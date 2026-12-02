@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "franzoesisch-entdecken-spike",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Daily request counter. Replace the id with the one printed by
+  // `npx wrangler kv namespace create RATE_LIMIT_KV` (see README).
+  "kv_namespaces": [
+    { "binding": "RATE_LIMIT_KV", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+  ],
+
+  // Non-secret configuration. Secrets (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION,
+  // GEMINI_API_KEY, APP_SHARED_TOKEN) are set with `wrangler secret put`.
+  "vars": {
+    "DAILY_REQUEST_LIMIT": "300",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
+  }
+}

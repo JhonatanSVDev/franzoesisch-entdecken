@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `npm run dev` (local only, never commit .dev.vars)
+AZURE_SPEECH_KEY=your-azure-speech-key
+AZURE_SPEECH_REGION=westeurope
+GEMINI_API_KEY=your-gemini-api-key
+APP_SHARED_TOKEN=a-long-random-string
