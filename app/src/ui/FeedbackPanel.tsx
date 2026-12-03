@@ -7,19 +7,20 @@ interface FeedbackPanelProps {
   correctionMessage?: string | null;
   correctedSentence?: string | null;
   continueOfferMessage?: string | null;
+  continueButtonLabel?: string;
   onContinue?: () => void;
 }
 
-export function FeedbackPanel({ feedbackMessage, correctionMessage, correctedSentence, continueOfferMessage, onContinue }: FeedbackPanelProps) {
+export function FeedbackPanel({ feedbackMessage, correctionMessage, correctedSentence, continueOfferMessage, continueButtonLabel = 'Weiter', onContinue }: FeedbackPanelProps) {
   return (
     <View style={panelStyles.panel}>
       <Text style={panelStyles.message}>{feedbackMessage}</Text>
       {correctionMessage ? <Text style={panelStyles.correction}>{correctionMessage}</Text> : null}
-      {correctedSentence ? <Text style={panelStyles.correctedSentence}>„{correctedSentence}"</Text> : null}
+      {correctedSentence ? <Text style={panelStyles.correctedSentence}>{`„${correctedSentence}“`}</Text> : null}
       {continueOfferMessage && onContinue ? (
         <View style={panelStyles.continueBox}>
           <Text style={panelStyles.continueText}>{continueOfferMessage}</Text>
-          <ActionButton buttonLabel="Weiter" onPress={onContinue} />
+          <ActionButton buttonLabel={continueButtonLabel} onPress={onContinue} />
         </View>
       ) : null}
     </View>

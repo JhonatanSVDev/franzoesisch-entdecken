@@ -1,14 +1,15 @@
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import { Alert } from 'react-native';
+import type { UiTexts } from '../i18n/uiText';
 
-function showGermanExplanation(): Promise<boolean> {
+function showExplanation(text: UiTexts): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
-      'Mikrofon',
-      'Damit du Französisch sprechen üben kannst, braucht die App dein Mikrofon. Deine Aufnahmen werden nicht gespeichert.',
+      text.microphoneTitle,
+      text.microphoneExplanation,
       [
-        { text: 'Später', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Erlauben', onPress: () => resolve(true) },
+        { text: text.microphoneLater, style: 'cancel', onPress: () => resolve(false) },
+        { text: text.microphoneAllow, onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     );
@@ -16,16 +17,16 @@ function showGermanExplanation(): Promise<boolean> {
 }
 
 /**
- * Android's own permission dialog cannot be translated by the app, so we first explain in German
- * why the microphone is needed, then ask the system.
+ * Android's own permission dialog cannot be translated by the app, so we first explain in the
+ * interface language why the microphone is needed, then ask the system.
  */
-export async function ensureMicrophonePermission(): Promise<boolean> {
+export async function ensureMicrophonePermission(text: UiTexts): Promise<boolean> {
   const currentPermission = await getRecordingPermissionsAsync();
   if (currentPermission.granted) return true;
   if (!currentPermission.canAskAgain) {
-    Alert.alert('Mikrofon', 'Bitte erlaube das Mikrofon in den Android-Einstellungen unter „Apps" für diese App.');
+    Alert.alert(text.microphoneTitle, text.microphoneOpenSettings);
     return false;
   }
-  if (!(await showGermanExplanation())) return false;
+  if (!(await showExplanation(text))) return false;
   return (await requestRecordingPermissionsAsync()).granted;
 }

@@ -5,7 +5,7 @@
  * The model name comes from the GEMINI_MODEL variable so it can change without a code change.
  */
 import type { FeedbackLanguageModel, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
-import { buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA, OPEN_ANSWER_SYSTEM_INSTRUCTION } from './openAnswerPrompt';
+import { buildOpenAnswerSystemInstruction, buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
 
 export class LanguageModelError extends Error {}
 
@@ -67,7 +67,7 @@ export class GeminiFeedbackModel implements FeedbackLanguageModel {
     if (includeResponseSchema) generationConfig.responseJsonSchema = OPEN_ANSWER_JSON_SCHEMA;
 
     const geminiRequestBody = {
-      systemInstruction: { parts: [{ text: OPEN_ANSWER_SYSTEM_INSTRUCTION }] },
+      systemInstruction: { parts: [{ text: buildOpenAnswerSystemInstruction(feedbackRequest.feedbackLanguage) }] },
       contents: [{ role: 'user', parts: [{ text: buildOpenAnswerUserMessage(feedbackRequest) }] }],
       generationConfig,
     };

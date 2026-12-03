@@ -4,11 +4,11 @@ import { assessScriptedPronunciation } from '../api/workerClient';
 import { playAudioFile, SLOW_SPEECH_RATE, speakFrench } from '../audio/audioPlayback';
 import { ensureMicrophonePermission } from '../audio/microphonePermission';
 import { useWavRecorder, type FinishedWavRecording } from '../audio/useWavRecorder';
-import { guidedReferenceSentence } from '../content/spikeContent';
+import type { PracticeSentence } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
 import { createFeedbackMessagePicker } from '../feedback/feedbackMessageBuilder';
-import { nothingHeardMessage, onlineCheckUnavailableMessage } from '../feedback/feedbackTemplates';
 import { useAttemptTracker } from '../feedback/useAttemptTracker';
+import { useUiLanguage } from '../i18n/UiLanguageContext';
 import { mapPronunciationToResult, type GuidedSentenceResult } from '../scoring/resultMapping';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { FeedbackPanel } from '../ui/FeedbackPanel';
@@ -17,10 +17,12 @@ import { WordHighlightRow } from '../ui/WordHighlightRow';
 import { sentenceStyles } from './sentenceStyles';
 
 /** Card 1 — guided sentence, detailed online pronunciation assessment (Azure via Worker). */
-export function ScriptedOnlineCard() {
+export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: PracticeSentence }) {
+  const guidedReferenceSentence = practiceSentence.frenchSentence;
+  const { uiLanguage, text, feedbackText } = useUiLanguage();
   const wavRecorder = useWavRecorder();
   const { addDebugLogEntry } = useDebugLog();
-  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker();
+  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker(feedbackText.continueOfferMessages);
   const pickFeedbackMessage = useMemo(() => createFeedbackMessagePicker(), []);
 
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -36,7 +38,7 @@ export function ScriptedOnlineCard() {
     setIsEvaluating(false);
 
     addDebugLogEntry({
-      cardName: 'Karte 1 · Nachsprechen online',
+      cardName: 'Card 1 · guided online',
       usedMode: 'online',
       latencyMilliseconds: assessmentOutcome.latencyMilliseconds,
       succeeded: assessmentOutcome.succeeded,
@@ -50,18 +52,18 @@ export function ScriptedOnlineCard() {
     });
 
     if (!assessmentOutcome.succeeded) {
-      setNoticeMessage(onlineCheckUnavailableMessage);
+      setNoticeMessage(feedbackText.onlineCheckUnavailableMessage);
       return;
     }
     const { responseBody } = assessmentOutcome;
     if (responseBody.recognitionStatus !== 'Success' || responseBody.words.length === 0) {
       setGuidedResult(null);
-      setFeedbackMessage(nothingHeardMessage);
+      setFeedbackMessage(feedbackText.nothingHeardMessage);
       return; // not counted as an attempt
     }
     const mappedResult = mapPronunciationToResult(responseBody.words);
     setGuidedResult(mappedResult);
-    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult));
+    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult, uiLanguage));
     registerAttempt(mappedResult.resultType);
   }
 
@@ -70,14 +72,14 @@ export function ScriptedOnlineCard() {
       await wavRecorder.stop();
       return;
     }
-    if (!(await ensureMicrophonePermission())) return;
+    if (!(await ensureMicrophonePermission(text))) return;
     setNoticeMessage(null);
     setFeedbackMessage(null);
     try {
       await wavRecorder.start((finishedRecording) => void evaluateRecording(finishedRecording));
     } catch (recordingError) {
-      setNoticeMessage('Die Aufnahme konnte nicht starten. Versuch es gern noch einmal.');
-      addDebugLogEntry({ cardName: 'Karte 1', usedMode: 'online', latencyMilliseconds: 0, succeeded: false, rawResponseBody: null, errorText: String(recordingError) });
+      setNoticeMessage(text.recordingCouldNotStart);
+      addDebugLogEntry({ cardName: 'Card 1', usedMode: 'online', latencyMilliseconds: 0, succeeded: false, rawResponseBody: null, errorText: String(recordingError) });
     }
   }
 
@@ -88,34 +90,44 @@ export function ScriptedOnlineCard() {
     setLastRecordingUri(null);
   }
 
-  const recordingSecondsLabel = `${Math.round(wavRecorder.recordedMilliseconds / 1000)} s`;
+  const speakButtonLabel = wavRecorder.isRecording
+    ? text.finishRecording(Math.round(wavRecorder.recordedMilliseconds / 1000))
+    : isEvaluating
+      ? text.oneMoment
+      : text.speak;
 
   return (
-    <PracticeCard cardTitle="1 · Nachsprechen" cardSubtitle="Hör zu und sprich den Satz nach.">
+    <PracticeCard cardTitle={text.card1Title} cardSubtitle={text.card1Subtitle}>
       {guidedResult && guidedResult.displayedWords.length > 0 ? (
         <WordHighlightRow displayedWords={guidedResult.displayedWords} />
       ) : (
         <Text style={sentenceStyles.referenceSentence}>{guidedReferenceSentence}</Text>
       )}
+      {uiLanguage === 'es' ? <Text style={sentenceStyles.translation}>{practiceSentence.spanishTranslation}</Text> : null}
       <ButtonRow>
-        <ActionButton buttonLabel="Anhören" onPress={() => speakFrench(guidedReferenceSentence)} />
-        <ActionButton buttonLabel="Langsam anhören" onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+        <ActionButton buttonLabel={text.listen} onPress={() => speakFrench(guidedReferenceSentence)} />
+        <ActionButton buttonLabel={text.listenSlowly} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
       </ButtonRow>
       <ActionButton
         buttonSize="big"
-        buttonLabel={wavRecorder.isRecording ? `Fertig (${recordingSecondsLabel})` : isEvaluating ? 'Einen Moment …' : 'Sprechen'}
+        buttonLabel={speakButtonLabel}
         isHighlighted={wavRecorder.isRecording}
         isBusy={isEvaluating}
         onPress={() => void handleSpeakButton()}
       />
       {noticeMessage ? <NoticeText>{noticeMessage}</NoticeText> : null}
       {feedbackMessage ? (
-        <FeedbackPanel feedbackMessage={feedbackMessage} continueOfferMessage={continueOfferMessage} onContinue={handleContinue} />
+        <FeedbackPanel
+          feedbackMessage={feedbackMessage}
+          continueOfferMessage={continueOfferMessage}
+          continueButtonLabel={text.continueButton}
+          onContinue={handleContinue}
+        />
       ) : null}
       {lastRecordingUri && !wavRecorder.isRecording ? (
         <ButtonRow>
-          <ActionButton buttonLabel="Meine Aufnahme" onPress={() => playAudioFile(lastRecordingUri)} />
-          <ActionButton buttonLabel="Modell anhören" onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+          <ActionButton buttonLabel={text.myRecording} onPress={() => playAudioFile(lastRecordingUri)} />
+          <ActionButton buttonLabel={text.listenToModel} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
         </ButtonRow>
       ) : null}
     </PracticeCard>

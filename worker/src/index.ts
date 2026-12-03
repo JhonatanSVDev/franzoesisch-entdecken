@@ -3,7 +3,7 @@ import { AzureSpeechError, recognizeFrenchSpeech } from './azureSpeech';
 import { ClientRequestError, createErrorResponse, createJsonResponse } from './httpResponses';
 import { readIncomingAudioRequest } from './incomingAudioRequest';
 import { createFeedbackLanguageModel } from './languageModel/createFeedbackLanguageModel';
-import type { OpenAnswerFeedback } from './languageModel/feedbackLanguageModel';
+import { parseFeedbackLanguage, type OpenAnswerFeedback } from './languageModel/feedbackLanguageModel';
 import {
   GENERIC_POSITIVE_FEEDBACK,
   NOTHING_HEARD_FEEDBACK,
@@ -33,7 +33,12 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
 /** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   const handlerStartTime = Date.now();
-  const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(request, ['question', 'suggestedAnswer']);
+  const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
+    request,
+    ['question', 'suggestedAnswer'],
+    ['feedbackLanguage'],
+  );
+  const feedbackLanguage = parseFeedbackLanguage(textFields.feedbackLanguage);
 
   const azureStartTime = Date.now();
   const { simplifiedResult } = await recognizeFrenchSpeech(environment, wavAudioBytes);
@@ -46,7 +51,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
   const languageModelStartTime = Date.now();
 
   if (transcript === '') {
-    openAnswerFeedback = NOTHING_HEARD_FEEDBACK;
+    openAnswerFeedback = NOTHING_HEARD_FEEDBACK[feedbackLanguage];
   } else {
     const feedbackLanguageModel = createFeedbackLanguageModel(environment);
     try {
@@ -54,17 +59,18 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
         characterQuestion: textFields.question ?? '',
         suggestedAnswer: textFields.suggestedAnswer ?? '',
         learnerTranscript: transcript,
+        feedbackLanguage,
       });
       const validationResult = validateOpenAnswerFeedback(rawModelFeedback);
       if (validationResult.isValid) {
         openAnswerFeedback = validationResult.feedback;
       } else {
-        openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK;
+        openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK[feedbackLanguage];
         usedFallbackFeedback = true;
         languageModelProblem = `invalid JSON: ${validationResult.validationProblem}`;
       }
     } catch (languageModelError) {
-      openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK;
+      openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK[feedbackLanguage];
       usedFallbackFeedback = true;
       languageModelProblem = languageModelError instanceof Error ? languageModelError.message : String(languageModelError);
     }

@@ -19,6 +19,7 @@ export interface IncomingAudioRequest {
 export async function readIncomingAudioRequest(
   request: Request,
   requiredTextFieldNames: readonly string[],
+  optionalTextFieldNames: readonly string[] = [],
 ): Promise<IncomingAudioRequest> {
   const contentType = request.headers.get('Content-Type') ?? '';
   if (!contentType.toLowerCase().startsWith('multipart/form-data')) {
@@ -61,6 +62,10 @@ export async function readIncomingAudioRequest(
       throw new ClientRequestError(400, 'missing_field', `Form field "${fieldName}" is required`);
     }
     textFields[fieldName] = fieldValue.trim();
+  }
+  for (const fieldName of optionalTextFieldNames) {
+    const fieldValue = formData.get(fieldName);
+    if (typeof fieldValue === 'string' && fieldValue.trim() !== '') textFields[fieldName] = fieldValue.trim();
   }
   return { wavAudioBytes, wavAudioFormat, textFields };
 }

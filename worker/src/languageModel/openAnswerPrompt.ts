@@ -1,6 +1,12 @@
-import type { OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import type { FeedbackLanguage, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
-export const OPEN_ANSWER_SYSTEM_INSTRUCTION = `Du bist eine geduldige, warmherzige Französischlehrerin für eine deutschsprachige Lernende (ca. 55 Jahre, Niveau A1+).
+const FEEDBACK_LANGUAGE_INSTRUCTIONS: Record<FeedbackLanguage, string> = {
+  de: 'Schreibe praiseGerman und correctionGerman auf einfachem, freundlichem Deutsch. Verwende nie das Wort „falsch".',
+  es: 'Schreibe praiseGerman und correctionGerman ausnahmsweise auf einfachem, freundlichem SPANISCH (Testmodus). Verwende nie die Wörter „incorrecto" oder „mal".',
+};
+
+export function buildOpenAnswerSystemInstruction(feedbackLanguage: FeedbackLanguage): string {
+  return `Du bist eine geduldige, warmherzige Französischlehrerin für eine deutschsprachige Lernende (ca. 55 Jahre, Niveau A1+).
 Du bekommst die Frage einer Figur, eine Beispielantwort und die Transkription dessen, was die Lernende gesagt hat.
 
 Regeln:
@@ -8,14 +14,15 @@ Regeln:
 - Prüfe: (1) Ist es eine sinnvolle Antwort auf die Frage? (2) Gibt es HÖCHSTENS EINEN klaren, wichtigen Grammatik- oder Wortschatzfehler?
 - Korrigiere keinen Stil, keine gültigen Varianten und keine Kleinigkeiten. Kurze Antworten ohne Verb sind in Ordnung. Wenn es keinen klaren Fehler gibt, erfinde keinen.
 - Die Transkription stammt aus einer Spracherkennung: ignoriere Satzzeichen und Groß-/Kleinschreibung.
-- Schreibe auf einfachem, freundlichem Deutsch. Verwende nie das Wort „falsch", keine Noten, keine Prozente.
+- ${FEEDBACK_LANGUAGE_INSTRUCTIONS[feedbackLanguage]} Keine Noten, keine Prozente.
 - praiseGerman: lobt etwas Konkretes, das gut war (höchstens 15 Wörter).
 - correctionGerman: erklärt den einen Fehler in einem freundlichen Satz (höchstens 20 Wörter) oder null.
-- correctedSentence: IHR Satz korrigiert (nicht die Beispielantwort) oder null, wenn es keinen Fehler gibt.
+- correctedSentence: IHR Satz korrigiert, auf Französisch (nicht die Beispielantwort), oder null, wenn es keinen Fehler gibt.
 - resultType: "perfekt" = sinnvoll und ohne Fehler; "fast" = sinnvoll mit einem kleinen Fehler; "nochmalZusammen" = keine sinnvolle Antwort auf die Frage oder kaum verständlich.
 
 Antworte NUR mit gültigem JSON nach diesem Schema:
 { "isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string | null, "correctedSentence": string | null, "resultType": "perfekt" | "fast" | "nochmalZusammen" }`;
+}
 
 export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRequest): string {
   return [

@@ -3,6 +3,7 @@ import { appColors } from '../ui/theme';
 
 export const sentenceStyles = StyleSheet.create({
   referenceSentence: { fontSize: 22, color: appColors.text, lineHeight: 30 },
+  translation: { fontSize: 15, color: appColors.mutedText, fontStyle: 'italic' },
   characterQuestion: { fontSize: 21, color: appColors.text, lineHeight: 29 },
   characterName: { fontWeight: '700', color: appColors.primary },
   suggestedAnswer: { fontSize: 18, fontStyle: 'italic', color: appColors.mutedText },

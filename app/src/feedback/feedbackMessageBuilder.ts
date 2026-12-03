@@ -1,5 +1,6 @@
+import type { UiLanguage } from '../i18n/uiText';
 import type { FeedbackResultType } from '../scoring/resultMapping';
-import { guidedSentenceTemplates } from './feedbackTemplates';
+import { feedbackTextByLanguage, type FeedbackTexts } from './feedbackTemplates';
 
 export interface TemplatePlaceholderValues {
   goodWord: string | null;
@@ -23,12 +24,17 @@ export function fillFeedbackTemplate(templateText: string, placeholderValues: Te
  * Picks templates in rotation per result type, so the same message never appears twice in a row.
  * Templates whose placeholders cannot be filled are skipped.
  */
-export function createFeedbackMessagePicker(templatesByResult: Record<FeedbackResultType, readonly string[]> = guidedSentenceTemplates) {
+export function createFeedbackMessagePicker(textsByLanguage: Record<UiLanguage, FeedbackTexts> = feedbackTextByLanguage) {
   const lastUsedTemplateIndex: Partial<Record<FeedbackResultType, number>> = {};
   let lastMessage: string | null = null;
 
-  return function pickFeedbackMessage(resultType: FeedbackResultType, placeholderValues: TemplatePlaceholderValues): string {
-    const availableTemplates = templatesByResult[resultType];
+  return function pickFeedbackMessage(
+    resultType: FeedbackResultType,
+    placeholderValues: TemplatePlaceholderValues,
+    uiLanguage: UiLanguage = 'de',
+  ): string {
+    const languageTexts = textsByLanguage[uiLanguage];
+    const availableTemplates = languageTexts.guidedSentenceTemplates[resultType];
     const startIndex = (lastUsedTemplateIndex[resultType] ?? -1) + 1;
     for (let offset = 0; offset < availableTemplates.length; offset++) {
       const templateIndex = (startIndex + offset) % availableTemplates.length;
@@ -40,7 +46,7 @@ export function createFeedbackMessagePicker(templatesByResult: Record<FeedbackRe
       }
     }
     // Every template needs a missing value (should not happen): fall back to a safe sentence.
-    lastMessage = 'Schön gemacht! Hör dir den Satz gern noch einmal an.';
+    lastMessage = languageTexts.safeFallbackMessage;
     return lastMessage;
   };
 }

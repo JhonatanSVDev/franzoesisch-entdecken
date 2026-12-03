@@ -1,4 +1,4 @@
-import type { FeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
+import type { FeedbackLanguage, FeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
 
 const VALID_RESULT_TYPES: readonly FeedbackResultType[] = ['perfekt', 'fast', 'nochmalZusammen'];
 
@@ -42,7 +42,7 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
   }
 
   const learnerFacingText = [feedbackFields.praiseGerman, correctionGerman ?? ''].join(' ');
-  if (/\bfalsch/i.test(learnerFacingText)) {
+  if (/\bfalsch|\bincorrect/i.test(learnerFacingText)) {
     return { isValid: false, validationProblem: 'learner-facing text contains „falsch"' };
   }
 
@@ -76,18 +76,36 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
 }
 
 /** Used whenever the LLM fails or answers with invalid JSON — never an error for the learner. */
-export const GENERIC_POSITIVE_FEEDBACK: OpenAnswerFeedback = {
-  isMeaningfulAnswer: true,
-  praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Weiter so.',
-  correctionGerman: null,
-  correctedSentence: null,
-  resultType: 'fast',
+export const GENERIC_POSITIVE_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
+  de: {
+    isMeaningfulAnswer: true,
+    praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Weiter so.',
+    correctionGerman: null,
+    correctedSentence: null,
+    resultType: 'fast',
+  },
+  es: {
+    isMeaningfulAnswer: true,
+    praiseGerman: '¡Qué bien que hayas respondido en francés! Sigue así.',
+    correctionGerman: null,
+    correctedSentence: null,
+    resultType: 'fast',
+  },
 };
 
-export const NOTHING_HEARD_FEEDBACK: OpenAnswerFeedback = {
-  isMeaningfulAnswer: false,
-  praiseGerman: 'Ich habe dich leider nicht gut gehört. Versuch es gern noch einmal – ganz in Ruhe!',
-  correctionGerman: null,
-  correctedSentence: null,
-  resultType: 'nochmalZusammen',
+export const NOTHING_HEARD_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
+  de: {
+    isMeaningfulAnswer: false,
+    praiseGerman: 'Ich habe dich leider nicht gut gehört. Versuch es gern noch einmal – ganz in Ruhe!',
+    correctionGerman: null,
+    correctedSentence: null,
+    resultType: 'nochmalZusammen',
+  },
+  es: {
+    isMeaningfulAnswer: false,
+    praiseGerman: 'No te he oído bien. Inténtalo otra vez, con calma.',
+    correctionGerman: null,
+    correctedSentence: null,
+    resultType: 'nochmalZusammen',
+  },
 };

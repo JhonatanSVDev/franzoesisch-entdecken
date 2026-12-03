@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
 import { shouldOfferContinue, type FeedbackResultType } from '../scoring/resultMapping';
-import { continueOfferMessages } from './feedbackTemplates';
 
 /** Counts attempts per card and decides when to offer „Weiter" with praise. */
-export function useAttemptTracker() {
+export function useAttemptTracker(continueOfferMessages: readonly string[]) {
   const [attemptCount, setAttemptCount] = useState(0);
   const [latestResultType, setLatestResultType] = useState<FeedbackResultType | null>(null);
 

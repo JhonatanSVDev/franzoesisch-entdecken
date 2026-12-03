@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react';
 import { Platform, Text } from 'react-native';
 import { SLOW_SPEECH_RATE, speakFrench } from '../audio/audioPlayback';
 import {
-  describeRecognitionErrorInGerman,
+  describeRecognitionError,
   requestFrenchOfflineModelDownload,
   useDeviceSpeechRecognition,
   type RecognitionCapabilities,
 } from '../audio/useDeviceSpeechRecognition';
-import { guidedReferenceSentence } from '../content/spikeContent';
+import type { PracticeSentence } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
 import { createFeedbackMessagePicker } from '../feedback/feedbackMessageBuilder';
-import { nothingHeardMessage } from '../feedback/feedbackTemplates';
 import { useAttemptTracker } from '../feedback/useAttemptTracker';
+import { useUiLanguage } from '../i18n/UiLanguageContext';
+import type { UiTexts } from '../i18n/uiText';
 import { mapWordComparisonToResult, type GuidedSentenceResult } from '../scoring/resultMapping';
 import { compareTranscriptWithReference } from '../scoring/wordComparison';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
@@ -20,23 +21,25 @@ import { NoticeText, PracticeCard } from '../ui/PracticeCard';
 import { WordHighlightRow } from '../ui/WordHighlightRow';
 import { sentenceStyles } from './sentenceStyles';
 
-export function describeRecognitionMode(recognitionCapabilities: RecognitionCapabilities | null): string {
-  if (!recognitionCapabilities) return 'Erkennung wird geprüft …';
+export function describeRecognitionMode(recognitionCapabilities: RecognitionCapabilities | null, text: UiTexts): string {
+  if (!recognitionCapabilities) return text.recognitionChecking;
   switch (recognitionCapabilities.recognitionLocation) {
     case 'onDevice':
-      return 'Erkennung: auf dem Gerät ✓ — funktioniert auch im Flugmodus.';
+      return text.recognitionOnDevice;
     case 'cloud':
-      return 'Erkennung: über die Cloud (Google) — im Flugmodus nicht verfügbar. Lade das französische Offline-Paket, um offline zu üben.';
+      return text.recognitionCloud;
     default:
-      return 'Auf diesem Gerät ist keine Spracherkennung verfügbar.';
+      return text.recognitionUnavailable;
   }
 }
 
 /** Card 2 — same sentence, device speech recognition, word-by-word comparison. */
-export function ScriptedOfflineCard() {
+export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: PracticeSentence }) {
+  const guidedReferenceSentence = practiceSentence.frenchSentence;
+  const { uiLanguage, text, feedbackText } = useUiLanguage();
   const deviceRecognition = useDeviceSpeechRecognition();
   const { addDebugLogEntry } = useDebugLog();
-  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker();
+  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker(feedbackText.continueOfferMessages);
   const pickFeedbackMessage = useMemo(() => createFeedbackMessagePicker(), []);
 
   const [guidedResult, setGuidedResult] = useState<GuidedSentenceResult | null>(null);
@@ -53,7 +56,7 @@ export function ScriptedOfflineCard() {
     setFeedbackMessage(null);
     const recognitionOutcome = await deviceRecognition.listenOnce();
     addDebugLogEntry({
-      cardName: 'Karte 2 · Nachsprechen offline',
+      cardName: 'Card 2 · guided offline',
       usedMode: 'offline',
       latencyMilliseconds: recognitionOutcome.latencyMilliseconds,
       succeeded: recognitionOutcome.errorCode === null,
@@ -62,20 +65,20 @@ export function ScriptedOfflineCard() {
       additionalInfo: { capabilities: deviceRecognition.capabilities },
     });
 
-    const germanErrorDescription = describeRecognitionErrorInGerman(recognitionOutcome.errorCode);
-    if (germanErrorDescription) {
-      setNoticeMessage(germanErrorDescription);
+    const recognitionErrorDescription = describeRecognitionError(recognitionOutcome.errorCode, text);
+    if (recognitionErrorDescription) {
+      setNoticeMessage(recognitionErrorDescription);
       return;
     }
     setLastTranscript(recognitionOutcome.transcript);
     if (recognitionOutcome.transcript.trim() === '') {
       setGuidedResult(null);
-      setFeedbackMessage(nothingHeardMessage);
+      setFeedbackMessage(feedbackText.nothingHeardMessage);
       return;
     }
     const mappedResult = mapWordComparisonToResult(compareTranscriptWithReference(guidedReferenceSentence, recognitionOutcome.transcript));
     setGuidedResult(mappedResult);
-    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult));
+    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult, uiLanguage));
     registerAttempt(mappedResult.resultType);
   }
 
@@ -83,12 +86,19 @@ export function ScriptedOfflineCard() {
     const downloadStatus = await requestFrenchOfflineModelDownload();
     setNoticeMessage(
       downloadStatus === 'download_success'
-        ? 'Das französische Offline-Paket ist installiert.'
+        ? text.offlineDownloadSuccess
         : downloadStatus.startsWith('error')
-          ? 'Der Download konnte nicht starten. In den Android-Einstellungen unter „Spracherkennung" lässt sich Französisch auch manuell laden.'
-          : 'Der Download wurde gestartet. Danach bitte „Erkennung prüfen" tippen.',
+          ? text.offlineDownloadFailed
+          : text.offlineDownloadStarted,
     );
-    addDebugLogEntry({ cardName: 'Karte 2 · Offline-Paket', usedMode: 'offline', latencyMilliseconds: 0, succeeded: !downloadStatus.startsWith('error'), rawResponseBody: { downloadStatus }, errorText: null });
+    addDebugLogEntry({
+      cardName: 'Card 2 · offline model',
+      usedMode: 'offline',
+      latencyMilliseconds: 0,
+      succeeded: !downloadStatus.startsWith('error'),
+      rawResponseBody: { downloadStatus },
+      errorText: null,
+    });
   }
 
   function handleContinue() {
@@ -101,37 +111,44 @@ export function ScriptedOfflineCard() {
   const recognitionCapabilities = deviceRecognition.capabilities;
 
   return (
-    <PracticeCard cardTitle="2 · Nachsprechen (offline)" cardSubtitle="Gleicher Satz – mit der Spracherkennung des Handys.">
+    <PracticeCard cardTitle={text.card2Title} cardSubtitle={text.card2Subtitle}>
       {guidedResult ? (
         <WordHighlightRow displayedWords={guidedResult.displayedWords} />
       ) : (
         <Text style={sentenceStyles.referenceSentence}>{guidedReferenceSentence}</Text>
       )}
-      <Text style={sentenceStyles.modeInfo}>{describeRecognitionMode(recognitionCapabilities)}</Text>
+      {uiLanguage === 'es' ? <Text style={sentenceStyles.translation}>{practiceSentence.spanishTranslation}</Text> : null}
+      <Text style={sentenceStyles.modeInfo}>{describeRecognitionMode(recognitionCapabilities, text)}</Text>
       <ButtonRow>
-        <ActionButton buttonLabel="Anhören" onPress={() => speakFrench(guidedReferenceSentence)} />
-        <ActionButton buttonLabel="Langsam anhören" onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+        <ActionButton buttonLabel={text.listen} onPress={() => speakFrench(guidedReferenceSentence)} />
+        <ActionButton buttonLabel={text.listenSlowly} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
       </ButtonRow>
       <ActionButton
         buttonSize="big"
-        buttonLabel={deviceRecognition.isListening ? 'Ich höre zu … (Fertig)' : 'Sprechen'}
+        buttonLabel={deviceRecognition.isListening ? text.listeningFinish : text.speak}
         isHighlighted={deviceRecognition.isListening}
         isDisabled={recognitionCapabilities?.recognitionLocation === 'unavailable'}
         onPress={() => void handleSpeakButton()}
       />
       {lastTranscript ? (
         <Text style={sentenceStyles.transcriptLabel}>
-          Verstanden: <Text style={sentenceStyles.transcript}>{lastTranscript}</Text>
+          {text.understoodLabel}
+          <Text style={sentenceStyles.transcript}>{lastTranscript}</Text>
         </Text>
       ) : null}
       {noticeMessage ? <NoticeText>{noticeMessage}</NoticeText> : null}
       {feedbackMessage ? (
-        <FeedbackPanel feedbackMessage={feedbackMessage} continueOfferMessage={continueOfferMessage} onContinue={handleContinue} />
+        <FeedbackPanel
+          feedbackMessage={feedbackMessage}
+          continueOfferMessage={continueOfferMessage}
+          continueButtonLabel={text.continueButton}
+          onContinue={handleContinue}
+        />
       ) : null}
       <ButtonRow>
-        <ActionButton buttonLabel="Erkennung prüfen" onPress={() => void deviceRecognition.refreshCapabilities()} />
+        <ActionButton buttonLabel={text.checkRecognition} onPress={() => void deviceRecognition.refreshCapabilities()} />
         {Platform.OS === 'android' && recognitionCapabilities?.recognitionLocation === 'cloud' ? (
-          <ActionButton buttonLabel="Französisch offline laden" onPress={() => void handleDownloadOfflineModel()} />
+          <ActionButton buttonLabel={text.downloadFrenchOffline} onPress={() => void handleDownloadOfflineModel()} />
         ) : null}
       </ButtonRow>
     </PracticeCard>

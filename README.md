@@ -91,11 +91,13 @@ npx wrangler kv namespace create RATE_LIMIT_KV
 
 Copia el `id` que imprime y pégalo en `worker/wrangler.jsonc`, en lugar de `REPLACE_WITH_YOUR_KV_NAMESPACE_ID`.
 
-Genera un token largo y aleatorio para la app y guárdalo, porque lo necesitarás también en el paso 4:
+**`APP_SHARED_TOKEN`** es una contraseña que te inventas tú. La app la envía en cada petición y el Worker la compara con la suya; así nadie más puede usar tu Worker (y gastar tu cuota de Azure o Gemini) aunque encuentre la URL. No viene de Azure ni de Google: la generas tú, una vez, con este comando de PowerShell, que la imprime y la copia al portapapeles:
 
 ```powershell
-[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$tokenBytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($tokenBytes); $appToken = [Convert]::ToBase64String($tokenBytes); $appToken; $appToken | Set-Clipboard
 ```
+
+Guárdala en un sitio seguro (por ejemplo tu gestor de contraseñas): la usarás dos veces, en `wrangler secret put APP_SHARED_TOKEN` y en `app/.env` (paso 4).
 
 Guarda los secretos. Cada comando te pide el valor:
 

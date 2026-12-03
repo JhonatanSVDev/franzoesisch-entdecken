@@ -7,6 +7,7 @@ import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-spe
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { maximumRecordingMilliseconds } from '../content/spikeContent';
+import type { UiTexts } from '../i18n/uiText';
 import { stopAllPlayback } from './audioPlayback';
 
 const FRENCH_LOCALE = 'fr-FR';
@@ -31,7 +32,7 @@ export interface DeviceRecognitionOutcome {
 export async function detectRecognitionCapabilities(): Promise<RecognitionCapabilities> {
   try {
     if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
-      return { recognitionLocation: 'unavailable', recognitionServicePackage: '-', frenchModelInstalled: false, details: 'Kein Spracherkennungsdienst auf dem Gerät' };
+      return { recognitionLocation: 'unavailable', recognitionServicePackage: '-', frenchModelInstalled: false, details: 'No speech recognition service on this device' };
     }
     const recognitionServicePackage =
       Platform.OS === 'android' ? ExpoSpeechRecognitionModule.getDefaultRecognitionService().packageName : 'ios';
@@ -83,8 +84,16 @@ export function useDeviceSpeechRecognition() {
   }, []);
 
   useEffect(() => {
-    void refreshCapabilities();
-  }, [refreshCapabilities]);
+    let isStillMounted = true;
+    detectRecognitionCapabilities().then((detectedCapabilities) => {
+      if (!isStillMounted) return;
+      capabilitiesRef.current = detectedCapabilities;
+      setCapabilities(detectedCapabilities);
+    });
+    return () => {
+      isStillMounted = false;
+    };
+  }, []);
 
   useSpeechRecognitionEvent('result', (resultEvent) => {
     const bestTranscript = resultEvent.results[0]?.transcript ?? '';
@@ -113,7 +122,7 @@ export function useDeviceSpeechRecognition() {
     const currentCapabilities = capabilitiesRef.current ?? (await refreshCapabilities());
     const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!permission.granted) {
-      return { transcript: '', errorCode: 'not-allowed', errorMessage: 'Mikrofon nicht erlaubt', recognitionLocation: currentCapabilities.recognitionLocation, latencyMilliseconds: 0 };
+      return { transcript: '', errorCode: 'not-allowed', errorMessage: 'Microphone permission denied', recognitionLocation: currentCapabilities.recognitionLocation, latencyMilliseconds: 0 };
     }
     finalTranscriptRef.current = '';
     errorRef.current = null;
@@ -138,22 +147,21 @@ export function useDeviceSpeechRecognition() {
   return { listenOnce, stopListening, isListening, capabilities, refreshCapabilities };
 }
 
-/** German, non-technical explanation for recogniser error codes. */
-export function describeRecognitionErrorInGerman(errorCode: string | null): string | null {
+/** Friendly, non-technical explanation of recogniser error codes in the interface language. */
+export function describeRecognitionError(errorCode: string | null, text: UiTexts): string | null {
   switch (errorCode) {
     case null:
     case 'no-speech':
     case 'speech-timeout':
-      return null; // handled as "nothing heard"
-    case 'network':
-      return 'Die Spracherkennung braucht hier Internet. Lade das französische Offline-Paket, dann klappt es auch im Flugmodus.';
-    case 'language-not-supported':
-      return 'Französisch ist für die Spracherkennung auf diesem Gerät noch nicht installiert.';
-    case 'not-allowed':
-      return 'Bitte erlaube das Mikrofon für diese App.';
     case 'aborted':
-      return null;
+      return null; // handled as "nothing heard" or a deliberate stop
+    case 'network':
+      return text.recognitionErrorNetwork;
+    case 'language-not-supported':
+      return text.recognitionErrorLanguageMissing;
+    case 'not-allowed':
+      return text.recognitionErrorNotAllowed;
     default:
-      return 'Die Spracherkennung hat gerade nicht geklappt. Versuch es gern noch einmal.';
+      return text.recognitionErrorGeneric;
   }
 }

@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+import type { UiLanguage } from '../i18n/uiText';
 import type { FeedbackResultType, PronunciationWordAssessment } from '../scoring/resultMapping';
 
 const workerBaseUrl = (process.env.EXPO_PUBLIC_WORKER_URL ?? '').replace(/\/+$/, '');
@@ -56,8 +58,9 @@ async function postAudioToWorker<ResponseBody>(
   }
 
   const multipartForm = new FormData();
-  // React Native's FormData accepts { uri, name, type } objects for files.
-  multipartForm.append('audio', { uri: wavFileUri, name: 'recording.wav', type: 'audio/wav' } as unknown as Blob);
+  // Expo SDK 58's fetch no longer accepts React Native's { uri, name, type } parts
+  // ("Unsupported FormDataPart implementation"); an expo-file-system File implements Blob.
+  multipartForm.append('audio', new File(wavFileUri), 'recording.wav');
   for (const [fieldName, fieldValue] of Object.entries(textFields)) multipartForm.append(fieldName, fieldValue);
 
   const timeoutController = new AbortController();
@@ -128,6 +131,7 @@ export function assessScriptedPronunciation(wavFileUri: string, referenceText: s
   return postAudioToWorker('/assess-scripted', wavFileUri, { referenceText }, isScriptedAssessmentResponse);
 }
 
-export function assessOpenAnswer(wavFileUri: string, question: string, suggestedAnswer: string) {
-  return postAudioToWorker('/assess-open', wavFileUri, { question, suggestedAnswer }, isOpenAnswerAssessmentResponse);
+/** feedbackLanguage: language the LLM writes praise/correction in ('de' in the real app, 'es' for testing). */
+export function assessOpenAnswer(wavFileUri: string, question: string, suggestedAnswer: string, feedbackLanguage: UiLanguage) {
+  return postAudioToWorker('/assess-open', wavFileUri, { question, suggestedAnswer, feedbackLanguage }, isOpenAnswerAssessmentResponse);
 }
