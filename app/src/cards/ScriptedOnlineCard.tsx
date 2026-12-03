@@ -1,35 +1,62 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Text } from 'react-native';
 import { assessScriptedPronunciation } from '../api/workerClient';
-import { playAudioFile, SLOW_SPEECH_RATE, speakFrench } from '../audio/audioPlayback';
+import { playAudioFile, speakFrench, type SpokenAudioInfo } from '../audio/audioPlayback';
 import { ensureMicrophonePermission } from '../audio/microphonePermission';
 import { useWavRecorder, type FinishedWavRecording } from '../audio/useWavRecorder';
+import { getSentenceCalibration, saveCalibrationAttempt } from '../calibration/calibrationStore';
+import { useAppConfig } from '../config/AppConfigContext';
 import type { PracticeSentence } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
-import { createFeedbackMessagePicker } from '../feedback/feedbackMessageBuilder';
-import { useAttemptTracker } from '../feedback/useAttemptTracker';
+import { translateFeedbackForDebug } from '../feedback/feedbackTemplatesSpanishDebug';
+import { chooseGuidedFeedback } from '../feedback/guidedFeedback';
+import { useSentencePractice } from '../feedback/sentencePracticeStore';
 import { useUiLanguage } from '../i18n/UiLanguageContext';
+import { toAttemptWordRecords } from '../scoring/attemptHistory';
+import { buildReferenceCalibration } from '../scoring/referenceCalibration';
 import { mapPronunciationToResult, type GuidedSentenceResult } from '../scoring/resultMapping';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
+import { CalibrationPanel } from '../ui/CalibrationPanel';
 import { FeedbackPanel } from '../ui/FeedbackPanel';
 import { NoticeText, PracticeCard } from '../ui/PracticeCard';
 import { WordHighlightRow } from '../ui/WordHighlightRow';
 import { sentenceStyles } from './sentenceStyles';
 
+interface DisplayedGuidedFeedback {
+  message: string;
+  templateNumber: number;
+  showContinueButton: boolean;
+}
+
 /** Card 1 — guided sentence, detailed online pronunciation assessment (Azure via Worker). */
 export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: PracticeSentence }) {
   const guidedReferenceSentence = practiceSentence.frenchSentence;
-  const { uiLanguage, text, feedbackText } = useUiLanguage();
+  const { uiLanguage, text, learnerMessages } = useUiLanguage();
+  const { appConfig, functionWordSet } = useAppConfig();
   const wavRecorder = useWavRecorder();
   const { addDebugLogEntry } = useDebugLog();
-  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker(feedbackText.continueOfferMessages);
-  const pickFeedbackMessage = useMemo(() => createFeedbackMessagePicker(), []);
+  const { getPracticeState, registerAttempt, resetAttempts } = useSentencePractice();
 
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [guidedResult, setGuidedResult] = useState<GuidedSentenceResult | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [guidedFeedback, setGuidedFeedback] = useState<DisplayedGuidedFeedback | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [lastRecordingUri, setLastRecordingUri] = useState<string | null>(null);
+
+  function logModelAudio(spokenAudioInfo: SpokenAudioInfo) {
+    addDebugLogEntry({
+      cardName: 'Card 1 · model audio',
+      usedMode: spokenAudioInfo.audioSource === 'azureNeural' ? 'online' : 'offline',
+      latencyMilliseconds: spokenAudioInfo.latencyMilliseconds,
+      succeeded: spokenAudioInfo.audioSource === 'azureNeural',
+      rawResponseBody: spokenAudioInfo,
+      errorText: spokenAudioInfo.fallbackReason,
+    });
+  }
+
+  function playModel(speechSpeed: 'normal' | 'slow', textToSpeak = guidedReferenceSentence) {
+    void speakFrench(textToSpeak, speechSpeed, 'narrator').then(logModelAudio);
+  }
 
   async function evaluateRecording(finishedRecording: FinishedWavRecording) {
     setIsEvaluating(true);
@@ -37,34 +64,71 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
     const assessmentOutcome = await assessScriptedPronunciation(finishedRecording.fileUri, guidedReferenceSentence);
     setIsEvaluating(false);
 
-    addDebugLogEntry({
-      cardName: 'Card 1 · guided online',
-      usedMode: 'online',
-      latencyMilliseconds: assessmentOutcome.latencyMilliseconds,
-      succeeded: assessmentOutcome.succeeded,
-      rawResponseBody: assessmentOutcome.rawResponseBody,
-      errorText: assessmentOutcome.succeeded ? null : `${assessmentOutcome.failureKind}: ${assessmentOutcome.failureDetails}`,
-      additionalInfo: {
-        recordedMs: finishedRecording.durationMilliseconds,
-        recorderFormat: `${finishedRecording.sampleRateHz} Hz / ${finishedRecording.channelCount} ch / ${finishedRecording.bitDepth} bit`,
-        autoStoppedAt15s: finishedRecording.stoppedBecauseOfMaximumDuration,
-      },
-    });
+    const debugInfo: Record<string, unknown> = {
+      recordedMs: finishedRecording.durationMilliseconds,
+      recorderFormat: `${finishedRecording.sampleRateHz} Hz / ${finishedRecording.channelCount} ch / ${finishedRecording.bitDepth} bit`,
+      autoStoppedAt15s: finishedRecording.stoppedBecauseOfMaximumDuration,
+    };
+    const logAttempt = () =>
+      addDebugLogEntry({
+        cardName: 'Card 1 · guided online',
+        usedMode: 'online',
+        latencyMilliseconds: assessmentOutcome.latencyMilliseconds,
+        succeeded: assessmentOutcome.succeeded,
+        rawResponseBody: assessmentOutcome.rawResponseBody,
+        errorText: assessmentOutcome.succeeded ? null : `${assessmentOutcome.failureKind}: ${assessmentOutcome.failureDetails}`,
+        additionalInfo: debugInfo,
+      });
 
     if (!assessmentOutcome.succeeded) {
-      setNoticeMessage(feedbackText.onlineCheckUnavailableMessage);
+      logAttempt();
+      setNoticeMessage(learnerMessages.onlineCheckUnavailableMessage);
       return;
     }
     const { responseBody } = assessmentOutcome;
     if (responseBody.recognitionStatus !== 'Success' || responseBody.words.length === 0) {
+      logAttempt();
       setGuidedResult(null);
-      setFeedbackMessage(feedbackText.nothingHeardMessage);
+      setGuidedFeedback(null);
+      setNoticeMessage(learnerMessages.nothingHeardMessage);
       return; // not counted as an attempt
     }
-    const mappedResult = mapPronunciationToResult(responseBody.words);
+
+    const practiceState = getPracticeState();
+    const sentenceCalibration = await getSentenceCalibration(guidedReferenceSentence);
+    const mappedResult = mapPronunciationToResult(responseBody.words, {
+      thresholds: appConfig.thresholds,
+      functionWordSet,
+      previousAttempts: practiceState.onlineAttemptHistory,
+      referenceCalibration: sentenceCalibration.referenceAssessment ? buildReferenceCalibration(sentenceCalibration.referenceAssessment.words) : null,
+    });
+    const attemptNumber = practiceState.exerciseProgress.guidedOnline.attemptCount + 1;
+    const selectedFeedback = chooseGuidedFeedback(
+      mappedResult,
+      'detailedOnline',
+      attemptNumber,
+      practiceState.exerciseProgress.guidedOnline.lastTemplateNumber,
+    );
+    registerAttempt('guidedOnline', selectedFeedback.templateNumber, toAttemptWordRecords(responseBody.words));
+    void saveCalibrationAttempt(guidedReferenceSentence, {
+      assessedAt: new Date().toISOString(),
+      phonemeDetailAvailable: responseBody.phonemeDetailAvailable ?? false,
+      transcript: responseBody.transcript,
+      words: responseBody.words,
+    });
+
+    Object.assign(debugInfo, {
+      attemptNumber,
+      resultType: mappedResult.resultType,
+      contentMeanAccuracy: mappedResult.contentMeanAccuracy,
+      flaggedContentWords: mappedResult.flaggedContentWordCount,
+      templateNumber: selectedFeedback.templateNumber,
+      usedReferenceCalibration: Boolean(sentenceCalibration.referenceAssessment),
+    });
+    logAttempt();
+    setNoticeMessage(null);
     setGuidedResult(mappedResult);
-    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult, uiLanguage));
-    registerAttempt(mappedResult.resultType);
+    setGuidedFeedback(selectedFeedback);
   }
 
   async function handleSpeakButton() {
@@ -74,7 +138,7 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
     }
     if (!(await ensureMicrophonePermission(text))) return;
     setNoticeMessage(null);
-    setFeedbackMessage(null);
+    setGuidedFeedback(null);
     try {
       await wavRecorder.start((finishedRecording) => void evaluateRecording(finishedRecording));
     } catch (recordingError) {
@@ -84,9 +148,9 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
   }
 
   function handleContinue() {
-    resetAttempts();
+    resetAttempts('guidedOnline');
     setGuidedResult(null);
-    setFeedbackMessage(null);
+    setGuidedFeedback(null);
     setLastRecordingUri(null);
   }
 
@@ -95,6 +159,7 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
     : isEvaluating
       ? text.oneMoment
       : text.speak;
+  const wordToImprove = guidedFeedback && !guidedFeedback.showContinueButton ? guidedResult?.wordToImprove : null;
 
   return (
     <PracticeCard cardTitle={text.card1Title} cardSubtitle={text.card1Subtitle}>
@@ -105,8 +170,8 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
       )}
       {uiLanguage === 'es' ? <Text style={sentenceStyles.translation}>{practiceSentence.spanishTranslation}</Text> : null}
       <ButtonRow>
-        <ActionButton buttonLabel={text.listen} onPress={() => speakFrench(guidedReferenceSentence)} />
-        <ActionButton buttonLabel={text.listenSlowly} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+        <ActionButton buttonLabel={text.listen} onPress={() => playModel('normal')} />
+        <ActionButton buttonLabel={text.listenSlowly} onPress={() => playModel('slow')} />
       </ButtonRow>
       <ActionButton
         buttonSize="big"
@@ -116,10 +181,13 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
         onPress={() => void handleSpeakButton()}
       />
       {noticeMessage ? <NoticeText>{noticeMessage}</NoticeText> : null}
-      {feedbackMessage ? (
+      {guidedFeedback ? (
         <FeedbackPanel
-          feedbackMessage={feedbackMessage}
-          continueOfferMessage={continueOfferMessage}
+          feedbackMessage={guidedFeedback.message}
+          debugTranslation={
+            uiLanguage === 'es' ? `${text.debugTranslationLabel}${translateFeedbackForDebug(guidedFeedback.templateNumber, guidedFeedback.message) ?? '—'}` : null
+          }
+          showContinueButton={guidedFeedback.showContinueButton}
           continueButtonLabel={text.continueButton}
           onContinue={handleContinue}
         />
@@ -127,9 +195,11 @@ export function ScriptedOnlineCard({ practiceSentence }: { practiceSentence: Pra
       {lastRecordingUri && !wavRecorder.isRecording ? (
         <ButtonRow>
           <ActionButton buttonLabel={text.myRecording} onPress={() => playAudioFile(lastRecordingUri)} />
-          <ActionButton buttonLabel={text.listenToModel} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+          <ActionButton buttonLabel={text.listenToModel} onPress={() => playModel('slow')} />
+          {wordToImprove ? <ActionButton buttonLabel={text.listenToWord(wordToImprove)} onPress={() => playModel('slow', wordToImprove)} /> : null}
         </ButtonRow>
       ) : null}
+      <CalibrationPanel frenchSentence={guidedReferenceSentence} />
     </PracticeCard>
   );
 }

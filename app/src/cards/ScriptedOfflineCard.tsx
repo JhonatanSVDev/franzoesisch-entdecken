@@ -1,16 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Platform, Text } from 'react-native';
-import { SLOW_SPEECH_RATE, speakFrench } from '../audio/audioPlayback';
+import { speakFrench } from '../audio/audioPlayback';
 import {
   describeRecognitionError,
   requestFrenchOfflineModelDownload,
   useDeviceSpeechRecognition,
   type RecognitionCapabilities,
 } from '../audio/useDeviceSpeechRecognition';
+import { useAppConfig } from '../config/AppConfigContext';
 import type { PracticeSentence } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
-import { createFeedbackMessagePicker } from '../feedback/feedbackMessageBuilder';
-import { useAttemptTracker } from '../feedback/useAttemptTracker';
+import { translateFeedbackForDebug } from '../feedback/feedbackTemplatesSpanishDebug';
+import { chooseGuidedFeedback } from '../feedback/guidedFeedback';
+import { useSentencePractice } from '../feedback/sentencePracticeStore';
 import { useUiLanguage } from '../i18n/UiLanguageContext';
 import type { UiTexts } from '../i18n/uiText';
 import { mapWordComparisonToResult, type GuidedSentenceResult } from '../scoring/resultMapping';
@@ -33,17 +35,23 @@ export function describeRecognitionMode(recognitionCapabilities: RecognitionCapa
   }
 }
 
-/** Card 2 — same sentence, device speech recognition, word-by-word comparison. */
+interface DisplayedGuidedFeedback {
+  message: string;
+  templateNumber: number;
+  showContinueButton: boolean;
+}
+
+/** Card 2 — same sentence, device speech recognition, word-by-word comparison (basic mode). */
 export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: PracticeSentence }) {
   const guidedReferenceSentence = practiceSentence.frenchSentence;
-  const { uiLanguage, text, feedbackText } = useUiLanguage();
+  const { uiLanguage, text, learnerMessages } = useUiLanguage();
+  const { appConfig, functionWordSet } = useAppConfig();
   const deviceRecognition = useDeviceSpeechRecognition();
   const { addDebugLogEntry } = useDebugLog();
-  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker(feedbackText.continueOfferMessages);
-  const pickFeedbackMessage = useMemo(() => createFeedbackMessagePicker(), []);
+  const { getPracticeState, registerAttempt, resetAttempts } = useSentencePractice();
 
   const [guidedResult, setGuidedResult] = useState<GuidedSentenceResult | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [guidedFeedback, setGuidedFeedback] = useState<DisplayedGuidedFeedback | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [lastTranscript, setLastTranscript] = useState<string | null>(null);
 
@@ -53,33 +61,51 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
       return;
     }
     setNoticeMessage(null);
-    setFeedbackMessage(null);
+    setGuidedFeedback(null);
     const recognitionOutcome = await deviceRecognition.listenOnce();
-    addDebugLogEntry({
-      cardName: 'Card 2 · guided offline',
-      usedMode: 'offline',
-      latencyMilliseconds: recognitionOutcome.latencyMilliseconds,
-      succeeded: recognitionOutcome.errorCode === null,
-      rawResponseBody: recognitionOutcome,
-      errorText: recognitionOutcome.errorCode ? `${recognitionOutcome.errorCode}: ${recognitionOutcome.errorMessage}` : null,
-      additionalInfo: { capabilities: deviceRecognition.capabilities },
-    });
 
     const recognitionErrorDescription = describeRecognitionError(recognitionOutcome.errorCode, text);
+    const debugInfo: Record<string, unknown> = { capabilities: deviceRecognition.capabilities };
+    const logAttempt = () =>
+      addDebugLogEntry({
+        cardName: 'Card 2 · guided offline',
+        usedMode: 'offline',
+        latencyMilliseconds: recognitionOutcome.millisecondsFromSpeechEndToResult ?? recognitionOutcome.latencyMilliseconds,
+        succeeded: recognitionOutcome.errorCode === null,
+        rawResponseBody: recognitionOutcome,
+        errorText: recognitionOutcome.errorCode ? `${recognitionOutcome.errorCode}: ${recognitionOutcome.errorMessage}` : null,
+        additionalInfo: debugInfo,
+      });
+
     if (recognitionErrorDescription) {
+      logAttempt();
       setNoticeMessage(recognitionErrorDescription);
       return;
     }
     setLastTranscript(recognitionOutcome.transcript);
     if (recognitionOutcome.transcript.trim() === '') {
+      logAttempt();
       setGuidedResult(null);
-      setFeedbackMessage(feedbackText.nothingHeardMessage);
+      setNoticeMessage(learnerMessages.nothingHeardMessage);
       return;
     }
-    const mappedResult = mapWordComparisonToResult(compareTranscriptWithReference(guidedReferenceSentence, recognitionOutcome.transcript));
+    const mappedResult = mapWordComparisonToResult(
+      compareTranscriptWithReference(guidedReferenceSentence, recognitionOutcome.transcript, appConfig.thresholds.offlineMaximumLevenshteinDistance),
+      functionWordSet,
+    );
+    const practiceState = getPracticeState();
+    const attemptNumber = practiceState.exerciseProgress.guidedOffline.attemptCount + 1;
+    const selectedFeedback = chooseGuidedFeedback(
+      mappedResult,
+      'basicOffline',
+      attemptNumber,
+      practiceState.exerciseProgress.guidedOffline.lastTemplateNumber,
+    );
+    registerAttempt('guidedOffline', selectedFeedback.templateNumber, null);
+    Object.assign(debugInfo, { attemptNumber, resultType: mappedResult.resultType, templateNumber: selectedFeedback.templateNumber });
+    logAttempt();
     setGuidedResult(mappedResult);
-    setFeedbackMessage(pickFeedbackMessage(mappedResult.resultType, mappedResult, uiLanguage));
-    registerAttempt(mappedResult.resultType);
+    setGuidedFeedback(selectedFeedback);
   }
 
   async function handleDownloadOfflineModel() {
@@ -102,13 +128,18 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
   }
 
   function handleContinue() {
-    resetAttempts();
+    resetAttempts('guidedOffline');
     setGuidedResult(null);
-    setFeedbackMessage(null);
+    setGuidedFeedback(null);
     setLastTranscript(null);
   }
 
   const recognitionCapabilities = deviceRecognition.capabilities;
+  const speakButtonLabel = !deviceRecognition.isListening
+    ? text.speak
+    : deviceRecognition.isReadyToSpeak
+      ? text.speakNow
+      : text.preparingMicrophone;
 
   return (
     <PracticeCard cardTitle={text.card2Title} cardSubtitle={text.card2Subtitle}>
@@ -120,13 +151,14 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
       {uiLanguage === 'es' ? <Text style={sentenceStyles.translation}>{practiceSentence.spanishTranslation}</Text> : null}
       <Text style={sentenceStyles.modeInfo}>{describeRecognitionMode(recognitionCapabilities, text)}</Text>
       <ButtonRow>
-        <ActionButton buttonLabel={text.listen} onPress={() => speakFrench(guidedReferenceSentence)} />
-        <ActionButton buttonLabel={text.listenSlowly} onPress={() => speakFrench(guidedReferenceSentence, SLOW_SPEECH_RATE)} />
+        <ActionButton buttonLabel={text.listen} onPress={() => void speakFrench(guidedReferenceSentence, 'normal')} />
+        <ActionButton buttonLabel={text.listenSlowly} onPress={() => void speakFrench(guidedReferenceSentence, 'slow')} />
       </ButtonRow>
       <ActionButton
         buttonSize="big"
-        buttonLabel={deviceRecognition.isListening ? text.listeningFinish : text.speak}
-        isHighlighted={deviceRecognition.isListening}
+        buttonLabel={speakButtonLabel}
+        isHighlighted={deviceRecognition.isReadyToSpeak}
+        isBusy={deviceRecognition.isListening && !deviceRecognition.isReadyToSpeak}
         isDisabled={recognitionCapabilities?.recognitionLocation === 'unavailable'}
         onPress={() => void handleSpeakButton()}
       />
@@ -137,10 +169,13 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
         </Text>
       ) : null}
       {noticeMessage ? <NoticeText>{noticeMessage}</NoticeText> : null}
-      {feedbackMessage ? (
+      {guidedFeedback ? (
         <FeedbackPanel
-          feedbackMessage={feedbackMessage}
-          continueOfferMessage={continueOfferMessage}
+          feedbackMessage={guidedFeedback.message}
+          debugTranslation={
+            uiLanguage === 'es' ? `${text.debugTranslationLabel}${translateFeedbackForDebug(guidedFeedback.templateNumber, guidedFeedback.message) ?? '—'}` : null
+          }
+          showContinueButton={guidedFeedback.showContinueButton}
           continueButtonLabel={text.continueButton}
           onContinue={handleContinue}
         />

@@ -57,6 +57,19 @@ export interface UiTexts {
   microphoneOpenSettings: string;
   recordingCouldNotStart: string;
   switchedToOffline: string;
+  preparingMicrophone: string;
+  speakNow: string;
+  listenToWord: (wordToImprove: string) => string;
+  debugTranslationLabel: string;
+  calibrationTitle: string;
+  evaluateReference: string;
+  exportCalibration: string;
+  calibrationNoReference: string;
+  calibrationReferenceSummary: (voiceName: string, unreliableWords: string) => string;
+  calibrationAttemptCount: (attemptCount: number) => string;
+  calibrationReferenceFailed: string;
+  calibrationNothingToExport: string;
+  calibrationPhonemesUnavailable: string;
 }
 
 export const uiText: Record<UiLanguage, UiTexts> = {
@@ -115,6 +128,20 @@ export const uiText: Record<UiLanguage, UiTexts> = {
     microphoneOpenSettings: 'Bitte erlaube das Mikrofon in den Android-Einstellungen unter „Apps" für diese App.',
     recordingCouldNotStart: 'Die Aufnahme konnte nicht starten. Versuch es gern noch einmal.',
     switchedToOffline: 'Keine Internetverbindung. Ich schalte auf die Offline-Erkennung um – sprich bitte noch einmal.',
+    preparingMicrophone: 'Mikrofon startet …',
+    speakNow: 'Jetzt sprechen … (Fertig)',
+    listenToWord: (wordToImprove) => `‚${wordToImprove}' anhören`,
+    debugTranslationLabel: 'ES (Debug): ',
+    calibrationTitle: 'Kalibrierung (nur Spike)',
+    evaluateReference: 'Referenz bewerten',
+    exportCalibration: 'Kalibrierung exportieren',
+    calibrationNoReference: 'Noch keine Referenz bewertet.',
+    calibrationReferenceSummary: (voiceName, unreliableWords) =>
+      `Referenz (${voiceName}) bewertet. Wörter unter 85 (werden nie markiert): ${unreliableWords || '—'}`,
+    calibrationAttemptCount: (attemptCount) => `${attemptCount} Versuche gespeichert.`,
+    calibrationReferenceFailed: 'Die Referenz konnte nicht bewertet werden (Internet? Worker?).',
+    calibrationNothingToExport: 'Noch nichts zu exportieren.',
+    calibrationPhonemesUnavailable: 'Hinweis: Azure hat keine Phonem-Details (IPA) für fr-FR geliefert.',
   },
   es: {
     appSubtitle: 'Práctica oral · versión de prueba',
@@ -171,5 +198,19 @@ export const uiText: Record<UiLanguage, UiTexts> = {
     microphoneOpenSettings: 'Permite el micrófono para esta app en Ajustes de Android → Aplicaciones.',
     recordingCouldNotStart: 'No se pudo iniciar la grabación. Inténtalo otra vez.',
     switchedToOffline: 'No hay conexión a internet. Paso al reconocimiento sin conexión: habla otra vez, por favor.',
+    preparingMicrophone: 'Preparando el micrófono…',
+    speakNow: '¡Habla ahora! (Terminar)',
+    listenToWord: (wordToImprove) => `Escuchar «${wordToImprove}»`,
+    debugTranslationLabel: 'ES (debug): ',
+    calibrationTitle: 'Calibración (solo spike)',
+    evaluateReference: 'Evaluar referencia',
+    exportCalibration: 'Exportar calibración',
+    calibrationNoReference: 'Aún no se ha evaluado la referencia.',
+    calibrationReferenceSummary: (voiceName, unreliableWords) =>
+      `Referencia (${voiceName}) evaluada. Palabras por debajo de 85 (nunca se marcan): ${unreliableWords || '—'}`,
+    calibrationAttemptCount: (attemptCount) => `${attemptCount} intentos guardados.`,
+    calibrationReferenceFailed: 'No se pudo evaluar la referencia (¿internet? ¿Worker?).',
+    calibrationNothingToExport: 'Todavía no hay nada que exportar.',
+    calibrationPhonemesUnavailable: 'Nota: Azure no devolvió detalle de fonemas (IPA) para fr-FR.',
   },
 };

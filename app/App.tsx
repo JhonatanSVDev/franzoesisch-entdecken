@@ -6,7 +6,9 @@ import { SentencePicker } from './src/ui/SentencePicker';
 import { OpenAnswerCard } from './src/cards/OpenAnswerCard';
 import { ScriptedOfflineCard } from './src/cards/ScriptedOfflineCard';
 import { ScriptedOnlineCard } from './src/cards/ScriptedOnlineCard';
+import { AppConfigProvider } from './src/config/AppConfigContext';
 import { DebugLogProvider } from './src/debug/debugLog';
+import { SentencePracticeProvider } from './src/feedback/sentencePracticeStore';
 import { DebugPanel } from './src/debug/DebugPanel';
 import { UiLanguageProvider, useUiLanguage } from './src/i18n/UiLanguageContext';
 import { ActionButton } from './src/ui/ActionButton';
@@ -30,9 +32,11 @@ function SpikeScreen() {
           onSelectSentence={setSelectedSentenceIndex}
           sentenceLabel={text.sentenceLabel}
         />
-        {/* key = sentence index: changing the sentence starts both cards fresh (attempts, feedback) */}
-        <ScriptedOnlineCard key={`online-${selectedSentenceIndex}`} practiceSentence={selectedSentence} />
-        <ScriptedOfflineCard key={`offline-${selectedSentenceIndex}`} practiceSentence={selectedSentence} />
+        {/* key = sentence index: changing the sentence resets attempt counters, history and feedback */}
+        <SentencePracticeProvider key={`sentence-${selectedSentenceIndex}`}>
+          <ScriptedOnlineCard practiceSentence={selectedSentence} />
+          <ScriptedOfflineCard practiceSentence={selectedSentence} />
+        </SentencePracticeProvider>
         <OpenAnswerCard />
         <DebugPanel />
       </ScrollView>
@@ -44,9 +48,11 @@ function SpikeScreen() {
 export default function App() {
   return (
     <UiLanguageProvider>
-      <DebugLogProvider>
-        <SpikeScreen />
-      </DebugLogProvider>
+      <AppConfigProvider>
+        <DebugLogProvider>
+          <SpikeScreen />
+        </DebugLogProvider>
+      </AppConfigProvider>
     </UiLanguageProvider>
   );
 }

@@ -11,6 +11,8 @@ export const appColors = {
   goodWordBackground: '#E3F4E6',
   improveWordText: '#9A4D00',
   improveWordBackground: '#FFEBD2',
+  neutralWordText: '#6B7280',
+  neutralWordBackground: '#EFEFEC',
   feedbackBackground: '#EEF3FB',
   noticeBackground: '#F1F1EC',
   border: '#E2E0D8',

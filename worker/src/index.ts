@@ -1,37 +1,58 @@
 import { isRequestFromOurApp, registerRequestWithinDailyLimit } from './accessControl';
 import { AzureSpeechError, recognizeFrenchSpeech } from './azureSpeech';
+import {
+  AzureTextToSpeechError,
+  buildSpeechCacheKey,
+  getSpeechContentType,
+  listFrenchVoices,
+  parseTextToSpeechRequest,
+  synthesizeFrenchSpeech,
+} from './azureTextToSpeech';
 import { ClientRequestError, createErrorResponse, createJsonResponse } from './httpResponses';
 import { readIncomingAudioRequest } from './incomingAudioRequest';
-import { createFeedbackLanguageModel } from './languageModel/createFeedbackLanguageModel';
-import { parseFeedbackLanguage, type OpenAnswerFeedback } from './languageModel/feedbackLanguageModel';
-import {
-  GENERIC_POSITIVE_FEEDBACK,
-  NOTHING_HEARD_FEEDBACK,
-  validateOpenAnswerFeedback,
-} from './languageModel/validateOpenAnswerFeedback';
+import { createLanguageModelChain, parseLanguageModelChain } from './languageModels/createLanguageModelChain';
+import { parseFeedbackLanguage } from './languageModels/feedbackLanguageModel';
+import { runLanguageModelChain, type LanguageModelChainOutcome } from './languageModels/languageModelChain';
+import { buildEvaluationRequest, findExpectationProblems, PROMPT_EVALUATION_CASES } from './languageModels/promptEvaluationCases';
+import { readProviderDailyUsage, todayAsIsoDate } from './languageModels/providerUsage';
+import { NOTHING_HEARD_FEEDBACK } from './languageModels/validateOpenAnswerFeedback';
+import { buildRemoteAppConfig } from './remoteAppConfig';
 import type { WorkerEnvironment } from './workerEnvironment';
+
+type RouteHandler = (request: Request, environment: WorkerEnvironment) => Promise<Response>;
+
+class DailyLimitReachedError extends Error {}
+
+async function requireDailyBudget(environment: WorkerEnvironment): Promise<void> {
+  if (!(await registerRequestWithinDailyLimit(environment))) {
+    throw new DailyLimitReachedError(`Limit: ${environment.DAILY_REQUEST_LIMIT} requests per day`);
+  }
+}
 
 /** POST /assess-scripted — form fields: audio (WAV), referenceText */
 async function handleScriptedAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(request, ['referenceText']);
   const referenceText = textFields.referenceText ?? '';
 
   const azureStartTime = Date.now();
-  const { simplifiedResult } = await recognizeFrenchSpeech(environment, wavAudioBytes, referenceText);
+  const { simplifiedResult, phonemeDetailAvailable } = await recognizeFrenchSpeech(environment, wavAudioBytes, referenceText);
   const azureDurationMs = Date.now() - azureStartTime;
 
   return createJsonResponse({
     recognitionStatus: simplifiedResult.recognitionStatus,
     transcript: simplifiedResult.transcript,
     words: simplifiedResult.words,
+    phonemeDetailAvailable,
     audioFormat: wavAudioFormat,
     serverTimings: { azureMs: azureDurationMs, totalMs: Date.now() - handlerStartTime },
   });
 }
 
-/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer */
+/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional feedbackLanguage */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
     request,
@@ -45,55 +66,162 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
   const azureDurationMs = Date.now() - azureStartTime;
   const transcript = simplifiedResult.transcript.trim();
 
-  let openAnswerFeedback: OpenAnswerFeedback;
-  let usedFallbackFeedback = false;
-  let languageModelProblem: string | null = null;
-  const languageModelStartTime = Date.now();
-
+  let chainOutcome: LanguageModelChainOutcome;
   if (transcript === '') {
-    openAnswerFeedback = NOTHING_HEARD_FEEDBACK[feedbackLanguage];
+    chainOutcome = {
+      feedback: NOTHING_HEARD_FEEDBACK[feedbackLanguage],
+      languageModelProvider: null,
+      languageModelMs: 0,
+      providerFailures: [],
+      usedFallbackFeedback: false,
+    };
   } else {
-    const feedbackLanguageModel = createFeedbackLanguageModel(environment);
-    try {
-      const rawModelFeedback = await feedbackLanguageModel.generateOpenAnswerFeedback({
+    chainOutcome = await runLanguageModelChain(
+      createLanguageModelChain(environment),
+      {
         characterQuestion: textFields.question ?? '',
         suggestedAnswer: textFields.suggestedAnswer ?? '',
         learnerTranscript: transcript,
         feedbackLanguage,
-      });
-      const validationResult = validateOpenAnswerFeedback(rawModelFeedback);
-      if (validationResult.isValid) {
-        openAnswerFeedback = validationResult.feedback;
-      } else {
-        openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK[feedbackLanguage];
-        usedFallbackFeedback = true;
-        languageModelProblem = `invalid JSON: ${validationResult.validationProblem}`;
-      }
-    } catch (languageModelError) {
-      openAnswerFeedback = GENERIC_POSITIVE_FEEDBACK[feedbackLanguage];
-      usedFallbackFeedback = true;
-      languageModelProblem = languageModelError instanceof Error ? languageModelError.message : String(languageModelError);
-    }
+      },
+      { usageStore: environment.RATE_LIMIT_KV },
+    );
   }
 
   return createJsonResponse({
     transcript,
-    ...openAnswerFeedback,
+    ...chainOutcome.feedback,
     recognitionStatus: simplifiedResult.recognitionStatus,
-    usedFallbackFeedback,
-    languageModelProblem,
+    usedFallbackFeedback: chainOutcome.usedFallbackFeedback,
+    languageModelProvider: chainOutcome.languageModelProvider,
+    languageModelMs: chainOutcome.languageModelMs,
+    providerFailures: chainOutcome.providerFailures,
     audioFormat: wavAudioFormat,
     serverTimings: {
       azureMs: azureDurationMs,
-      languageModelMs: transcript === '' ? 0 : Date.now() - languageModelStartTime,
+      languageModelMs: chainOutcome.languageModelMs,
       totalMs: Date.now() - handlerStartTime,
     },
   });
 }
 
-const ROUTE_HANDLERS: Record<string, (request: Request, environment: WorkerEnvironment) => Promise<Response>> = {
-  '/assess-scripted': handleScriptedAssessment,
-  '/assess-open': handleOpenAnswerAssessment,
+/**
+ * POST /tts — JSON {text, voice: "claire"|"narrator"|"fr-FR-…Neural", speed: "normal"|"slow", format: "mp3"|"wav"}.
+ * Served from the R2 cache when possible; only a cache miss counts against the daily limit.
+ */
+async function handleTextToSpeech(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  const handlerStartTime = Date.now();
+  let requestBody: unknown;
+  try {
+    requestBody = await request.json();
+  } catch {
+    throw new ClientRequestError(400, 'invalid_body', 'JSON body expected');
+  }
+  const speechRequest = parseTextToSpeechRequest(requestBody, environment);
+  const cacheKey = await buildSpeechCacheKey(speechRequest);
+  const responseHeaders = {
+    'Content-Type': getSpeechContentType(speechRequest.audioFormat),
+    'Cache-Control': 'private, max-age=86400',
+    'X-Tts-Voice': speechRequest.voiceName,
+  };
+
+  const cachedAudio = await environment.CONTENT_BUCKET?.get(cacheKey);
+  if (cachedAudio) {
+    return new Response(cachedAudio.body, {
+      headers: { ...responseHeaders, 'X-Tts-Cache': 'hit', 'X-Server-Ms': String(Date.now() - handlerStartTime) },
+    });
+  }
+
+  await requireDailyBudget(environment);
+  const synthesizedAudio = await synthesizeFrenchSpeech(environment, speechRequest);
+  await environment.CONTENT_BUCKET?.put(cacheKey, synthesizedAudio, {
+    httpMetadata: { contentType: responseHeaders['Content-Type'] },
+    customMetadata: { voice: speechRequest.voiceName, speed: speechRequest.speed },
+  });
+  return new Response(synthesizedAudio, {
+    headers: {
+      ...responseHeaders,
+      'X-Tts-Cache': environment.CONTENT_BUCKET ? 'miss' : 'disabled',
+      'X-Server-Ms': String(Date.now() - handlerStartTime),
+    },
+  });
+}
+
+/** GET /config — thresholds, function words and voices for the app (cached there). */
+async function handleRemoteConfig(_request: Request, environment: WorkerEnvironment): Promise<Response> {
+  return createJsonResponse(buildRemoteAppConfig(environment));
+}
+
+/** GET /usage?days=7 — per-provider requests and tokens per day, plus the active chain. */
+async function handleUsageReport(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  const requestedDays = Number.parseInt(new URL(request.url).searchParams.get('days') ?? '7', 10);
+  const numberOfDays = Math.min(Math.max(Number.isFinite(requestedDays) ? requestedDays : 7, 1), 31);
+  const providerNames = ['workersAi', 'claude', 'gemini'];
+  const usageByDay: Record<string, Record<string, unknown>> = {};
+  for (let dayOffset = 0; dayOffset < numberOfDays; dayOffset++) {
+    const isoDate = todayAsIsoDate(new Date(Date.now() - dayOffset * 24 * 60 * 60 * 1000));
+    const dayUsage: Record<string, unknown> = {};
+    for (const providerName of providerNames) {
+      const providerUsage = await readProviderDailyUsage(environment.RATE_LIMIT_KV, providerName, isoDate);
+      if (providerUsage.requests > 0) dayUsage[providerName] = providerUsage;
+    }
+    dayUsage.workerRequests = Number.parseInt((await environment.RATE_LIMIT_KV.get(`requests:${isoDate}`)) ?? '0', 10) || 0;
+    usageByDay[isoDate] = dayUsage;
+  }
+  return createJsonResponse({
+    activeChain: parseLanguageModelChain(environment.LANGUAGE_MODEL_CHAIN),
+    claudeEnabled: Boolean(environment.ANTHROPIC_API_KEY) && parseLanguageModelChain(environment.LANGUAGE_MODEL_CHAIN).includes('claude'),
+    limits: {
+      workerDailyRequests: environment.DAILY_REQUEST_LIMIT,
+      workersAiDailyRequests: environment.WORKERS_AI_DAILY_REQUEST_LIMIT ?? '200',
+      claudeDailyRequests: environment.CLAUDE_DAILY_REQUEST_LIMIT ?? '100',
+    },
+    usageByDay,
+  });
+}
+
+/** GET /tts-voices — fr-FR voices of this Azure resource (to verify names before choosing). */
+async function handleVoiceList(_request: Request, environment: WorkerEnvironment): Promise<Response> {
+  return createJsonResponse({ voices: await listFrenchVoices(environment) });
+}
+
+/**
+ * POST /eval-prompt?provider=workersAi — runs the 6 prompt cases against the REAL configured provider(s)
+ * (npm run eval:prompt). Each case is one model call and counts against the daily limits.
+ */
+async function handlePromptEvaluation(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  const requestedProvider = new URL(request.url).searchParams.get('provider');
+  const chainLinks = createLanguageModelChain(environment).filter(
+    (chainLink) => !requestedProvider || chainLink.languageModel.providerName === requestedProvider,
+  );
+  if (chainLinks.length === 0) throw new ClientRequestError(400, 'no_provider', 'No configured provider matches');
+  const caseResults = [];
+  for (const evaluationCase of PROMPT_EVALUATION_CASES) {
+    await requireDailyBudget(environment);
+    const chainOutcome = await runLanguageModelChain(chainLinks, buildEvaluationRequest(evaluationCase), { usageStore: environment.RATE_LIMIT_KV });
+    const problems = chainOutcome.usedFallbackFeedback ? ['no provider answered (neutral fallback)'] : findExpectationProblems(chainOutcome.feedback, evaluationCase.expectation);
+    caseResults.push({
+      caseName: evaluationCase.caseName,
+      learnerTranscript: evaluationCase.learnerTranscript,
+      passed: problems.length === 0,
+      problems,
+      languageModelProvider: chainOutcome.languageModelProvider,
+      languageModelMs: chainOutcome.languageModelMs,
+      providerFailures: chainOutcome.providerFailures,
+      feedback: chainOutcome.feedback,
+    });
+  }
+  return createJsonResponse({ passedCases: caseResults.filter((caseResult) => caseResult.passed).length, totalCases: caseResults.length, caseResults });
+}
+
+const ROUTE_HANDLERS: Record<string, { method: 'GET' | 'POST'; handler: RouteHandler }> = {
+  '/assess-scripted': { method: 'POST', handler: handleScriptedAssessment },
+  '/assess-open': { method: 'POST', handler: handleOpenAnswerAssessment },
+  '/tts': { method: 'POST', handler: handleTextToSpeech },
+  '/config': { method: 'GET', handler: handleRemoteConfig },
+  '/usage': { method: 'GET', handler: handleUsageReport },
+  '/tts-voices': { method: 'GET', handler: handleVoiceList },
+  '/eval-prompt': { method: 'POST', handler: handlePromptEvaluation },
 };
 
 export default {
@@ -101,21 +229,19 @@ export default {
     const requestPath = new URL(request.url).pathname;
     if (request.method === 'GET' && requestPath === '/health') return createJsonResponse({ status: 'ok' });
 
-    const routeHandler = ROUTE_HANDLERS[requestPath];
-    if (!routeHandler) return createErrorResponse(404, 'not_found');
-    if (request.method !== 'POST') return createErrorResponse(405, 'method_not_allowed');
+    const route = ROUTE_HANDLERS[requestPath];
+    if (!route) return createErrorResponse(404, 'not_found');
+    if (request.method !== route.method) return createErrorResponse(405, 'method_not_allowed');
     if (!isRequestFromOurApp(request, environment)) return createErrorResponse(401, 'unauthorized');
-    if (!(await registerRequestWithinDailyLimit(environment))) {
-      return createErrorResponse(429, 'daily_limit_reached', `Limit: ${environment.DAILY_REQUEST_LIMIT} requests per day`);
-    }
 
     try {
-      return await routeHandler(request, environment);
+      return await route.handler(request, environment);
     } catch (handlerError) {
+      if (handlerError instanceof DailyLimitReachedError) return createErrorResponse(429, 'daily_limit_reached', handlerError.message);
       if (handlerError instanceof ClientRequestError) {
         return createErrorResponse(handlerError.httpStatus, handlerError.errorCode, handlerError.message);
       }
-      if (handlerError instanceof AzureSpeechError) {
+      if (handlerError instanceof AzureSpeechError || handlerError instanceof AzureTextToSpeechError) {
         return createErrorResponse(502, 'speech_service_error', handlerError.message);
       }
       console.error('Unexpected error', handlerError);

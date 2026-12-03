@@ -1,12 +1,13 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { feedbackTextByLanguage, type FeedbackTexts } from '../feedback/feedbackTemplates';
+import { learnerMessagesByLanguage, type LearnerMessages } from '../feedback/learnerMessages';
 import { defaultUiLanguage, uiText, type UiLanguage, type UiTexts } from './uiText';
 
 interface UiLanguageContextValue {
   uiLanguage: UiLanguage;
   toggleUiLanguage: () => void;
   text: UiTexts;
-  feedbackText: FeedbackTexts;
+  /** Learner-facing messages outside the guided templates (German; Spanish only for testing). */
+  learnerMessages: LearnerMessages;
 }
 
 const UiLanguageContext = createContext<UiLanguageContextValue | null>(null);
@@ -18,7 +19,7 @@ export function UiLanguageProvider({ children }: { children: ReactNode }) {
       uiLanguage,
       toggleUiLanguage: () => setUiLanguage((previousLanguage) => (previousLanguage === 'de' ? 'es' : 'de')),
       text: uiText[uiLanguage],
-      feedbackText: feedbackTextByLanguage[uiLanguage],
+      learnerMessages: learnerMessagesByLanguage[uiLanguage],
     }),
     [uiLanguage],
   );

@@ -1,98 +1,151 @@
-import {
-  mapPronunciationToResult,
-  mapWordComparisonToResult,
-  shouldOfferContinue,
-  type PronunciationWordAssessment,
-} from '../scoring/resultMapping';
+import { DEFAULT_APP_CONFIG, type ScoringThresholds } from '../config/appConfig';
+import type { AttemptWordRecords } from '../scoring/attemptHistory';
+import { buildFunctionWordSet } from '../scoring/functionWords';
+import type { PronunciationWordAssessment } from '../scoring/pronunciationTypes';
+import { buildReferenceCalibration } from '../scoring/referenceCalibration';
+import { mapPronunciationToResult, mapWordComparisonToResult, type PronunciationScoringContext } from '../scoring/resultMapping';
 import { compareTranscriptWithReference } from '../scoring/wordComparison';
+
+const thresholds: ScoringThresholds = DEFAULT_APP_CONFIG.thresholds;
+const functionWordSet = buildFunctionWordSet(DEFAULT_APP_CONFIG.functionWords);
 
 function assessedWord(word: string, accuracyScore: number, errorType: PronunciationWordAssessment['errorType'] = 'None'): PronunciationWordAssessment {
   return { word, accuracyScore, errorType };
 }
 
-const allGoodWords = [
-  assessedWord('je', 95),
-  assessedWord('voudrais', 88),
-  assessedWord('une', 90),
-  assessedWord('baguette', 97),
-  assessedWord("s'il", 85),
-  assessedWord('vous', 92),
-  assessedWord('plaît', 81),
-];
+function scoringContext(overrides: Partial<PronunciationScoringContext> = {}): PronunciationScoringContext {
+  return { thresholds, functionWordSet, previousAttempts: [], referenceCalibration: null, ...overrides };
+}
 
-describe('mapPronunciationToResult', () => {
-  it('returns perfekt when every word is ≥ 80 and nothing is omitted', () => {
-    const guidedResult = mapPronunciationToResult(allGoodWords);
-    expect(guidedResult.resultType).toBe('perfekt');
-    expect(guidedResult.wordToImprove).toBeNull();
-    expect(guidedResult.goodWord).toBe('baguette');
-    expect(guidedResult.displayedWords.every((displayedWord) => displayedWord.displayStatus === 'good')).toBe(true);
+/** "Je voudrais une baguette." – content words: voudrais, baguette. */
+function sentenceWords(voudrais: number, baguette: number, je = 95, une = 90): PronunciationWordAssessment[] {
+  return [assessedWord('Je', je), assessedWord('voudrais', voudrais), assessedWord('une', une), assessedWord('baguette.', baguette)];
+}
+
+function asRecords(words: PronunciationWordAssessment[]): AttemptWordRecords {
+  return words.map((word) => ({
+    normalizedWord: word.word.toLowerCase().replace(/[^a-zà-ÿ]/g, ''),
+    accuracyScore: word.accuracyScore,
+    wasOmitted: word.errorType === 'Omission',
+  }));
+}
+
+describe('mapPronunciationToResult · thresholds (PRD 4.5)', () => {
+  it('is perfekt when no content word is flagged and the content mean is ≥ 70', () => {
+    const result = mapPronunciationToResult(sentenceWords(88, 97), scoringContext());
+    expect(result.resultType).toBe('perfekt');
+    expect(result.wordToImprove).toBeNull();
+    expect(result.contentMeanAccuracy).toBe(93);
   });
 
-  it('treats exactly 80 as good', () => {
-    expect(mapPronunciationToResult([assessedWord('je', 80)]).resultType).toBe('perfekt');
+  it('ignores function words: a very low "une" does not lower the result and is shown neutral', () => {
+    const result = mapPronunciationToResult(sentenceWords(88, 97, 20, 10), scoringContext());
+    expect(result.resultType).toBe('perfekt');
+    expect(result.displayedWords.map((displayedWord) => displayedWord.displayStatus)).toEqual(['neutral', 'good', 'neutral', 'good']);
   });
 
-  it('returns fast with one weak word and names it', () => {
-    const wordsWithOneWeak = allGoodWords.map((word) => (word.word === 'voudrais' ? assessedWord('voudrais', 62) : word));
-    const guidedResult = mapPronunciationToResult(wordsWithOneWeak);
-    expect(guidedResult.resultType).toBe('fast');
-    expect(guidedResult.wordToImprove).toBe('voudrais');
-    expect(guidedResult.displayedWords[1]).toEqual({ displayWord: 'voudrais', displayStatus: 'improve' });
+  it('is fast when the content mean is below 70 although nothing is flagged', () => {
+    expect(mapPronunciationToResult(sentenceWords(62, 70), scoringContext({ previousAttempts: [] })).resultType).toBe('fast');
   });
 
-  it('returns fast with one omission and names the omitted word', () => {
-    const wordsWithOmission = allGoodWords.map((word) => (word.word === 'une' ? assessedWord('une', 0, 'Omission') : word));
-    const guidedResult = mapPronunciationToResult(wordsWithOmission);
-    expect(guidedResult.resultType).toBe('fast');
-    expect(guidedResult.wordToImprove).toBe('une');
+  it('first attempt: only flags below 50', () => {
+    const result = mapPronunciationToResult(sentenceWords(55, 95), scoringContext());
+    expect(result.flaggedContentWordCount).toBe(0);
+    const weakResult = mapPronunciationToResult(sentenceWords(45, 95), scoringContext());
+    expect(weakResult.resultType).toBe('fast');
+    expect(weakResult.wordToImprove).toBe('voudrais');
   });
 
-  it('returns nochmalZusammen with two weak words and picks the lowest accuracy', () => {
-    const wordsWithTwoWeak = allGoodWords.map((word) =>
-      word.word === 'voudrais' ? assessedWord('voudrais', 70) : word.word === 'plaît' ? assessedWord('plaît', 40) : word,
-    );
-    const guidedResult = mapPronunciationToResult(wordsWithTwoWeak);
-    expect(guidedResult.resultType).toBe('nochmalZusammen');
-    expect(guidedResult.wordToImprove).toBe('plaît');
+  it('is nochmalZusammen with two flagged content words', () => {
+    expect(mapPronunciationToResult(sentenceWords(30, 40), scoringContext()).resultType).toBe('nochmalZusammen');
   });
 
-  it('ignores inserted words', () => {
-    const guidedResult = mapPronunciationToResult([...allGoodWords, assessedWord('merci', 20, 'Insertion')]);
-    expect(guidedResult.resultType).toBe('perfekt');
-    expect(guidedResult.displayedWords).toHaveLength(7);
+  it('always flags an omitted content word and names it', () => {
+    const words = [assessedWord('Je', 95), assessedWord('voudrais', 0, 'Omission'), assessedWord('une', 90), assessedWord('baguette.', 97)];
+    const result = mapPronunciationToResult(words, scoringContext());
+    expect(result.resultType).toBe('fast');
+    expect(result.wordToImprove).toBe('voudrais');
   });
 
-  it('returns nochmalZusammen when nothing was assessed', () => {
-    expect(mapPronunciationToResult([]).resultType).toBe('nochmalZusammen');
-  });
-});
-
-describe('mapWordComparisonToResult', () => {
-  const referenceSentence = "Je voudrais une baguette, s'il vous plaît.";
-
-  it('maps a complete transcript to perfekt', () => {
-    const guidedResult = mapWordComparisonToResult(compareTranscriptWithReference(referenceSentence, "je voudrais une baguette s'il vous plaît"));
-    expect(guidedResult.resultType).toBe('perfekt');
+  it('strips punctuation from the word to improve and keeps good words for the templates', () => {
+    const result = mapPronunciationToResult(sentenceWords(95, 40), scoringContext());
+    expect(result.wordToImprove).toBe('baguette');
+    expect(result.correctlySpokenWords).toEqual([{ text: 'voudrais', accuracyScore: 95 }]);
   });
 
-  it('maps one missing word to fast and strips punctuation from it', () => {
-    const guidedResult = mapWordComparisonToResult(compareTranscriptWithReference(referenceSentence, "je voudrais une baguette s'il vous"));
-    expect(guidedResult.resultType).toBe('fast');
-    expect(guidedResult.wordToImprove).toBe('plaît');
-  });
-
-  it('maps several missing words to nochmalZusammen', () => {
-    const guidedResult = mapWordComparisonToResult(compareTranscriptWithReference(referenceSentence, 'une baguette'));
-    expect(guidedResult.resultType).toBe('nochmalZusammen');
-    expect(guidedResult.goodWord).toBe('baguette');
+  it('returns nochmalZusammen when everything was omitted', () => {
+    const words = sentenceWords(0, 0).map((word) => ({ ...word, errorType: 'Omission' as const }));
+    expect(mapPronunciationToResult(words, scoringContext()).resultType).toBe('nochmalZusammen');
   });
 });
 
-describe('shouldOfferContinue', () => {
-  it('offers continue after a perfect attempt or after three attempts', () => {
-    expect(shouldOfferContinue(1, 'perfekt')).toBe(true);
-    expect(shouldOfferContinue(2, 'fast')).toBe(false);
-    expect(shouldOfferContinue(3, 'nochmalZusammen')).toBe(true);
+describe('consistency rule: weak in 2 of the last 3 attempts', () => {
+  it('does not flag a word that was fine in the previous attempts', () => {
+    const previousAttempts = [asRecords(sentenceWords(85, 90)), asRecords(sentenceWords(80, 92))];
+    expect(mapPronunciationToResult(sentenceWords(55, 95), scoringContext({ previousAttempts })).flaggedContentWordCount).toBe(0);
+  });
+
+  it('flags a word that was also weak in one of the last two attempts', () => {
+    const previousAttempts = [asRecords(sentenceWords(85, 90)), asRecords(sentenceWords(52, 92))];
+    const result = mapPronunciationToResult(sentenceWords(55, 95), scoringContext({ previousAttempts }));
+    expect(result.flaggedContentWordCount).toBe(1);
+    expect(result.wordToImprove).toBe('voudrais');
+  });
+
+  it('only looks at the window: a weak attempt 3 attempts ago does not count', () => {
+    const previousAttempts = [asRecords(sentenceWords(40, 90)), asRecords(sentenceWords(85, 92)), asRecords(sentenceWords(88, 92))];
+    expect(mapPronunciationToResult(sentenceWords(55, 95), scoringContext({ previousAttempts })).flaggedContentWordCount).toBe(0);
+  });
+
+  it('never flags when the current attempt is fine', () => {
+    const previousAttempts = [asRecords(sentenceWords(40, 90)), asRecords(sentenceWords(45, 92))];
+    expect(mapPronunciationToResult(sentenceWords(75, 95), scoringContext({ previousAttempts })).flaggedContentWordCount).toBe(0);
+  });
+});
+
+describe('reference calibration', () => {
+  it('never flags a word the reference audio scored below 85', () => {
+    const referenceCalibration = buildReferenceCalibration(sentenceWords(70, 98));
+    const result = mapPronunciationToResult(sentenceWords(30, 95), scoringContext({ referenceCalibration }));
+    expect(result.flaggedContentWordCount).toBe(0);
+  });
+
+  it('still flags words the reference scored well', () => {
+    const referenceCalibration = buildReferenceCalibration(sentenceWords(95, 98));
+    expect(mapPronunciationToResult(sentenceWords(30, 95), scoringContext({ referenceCalibration })).flaggedContentWordCount).toBe(1);
+  });
+
+  it('does not exempt omissions', () => {
+    const referenceCalibration = buildReferenceCalibration(sentenceWords(70, 98));
+    const words = [assessedWord('Je', 95), assessedWord('voudrais', 0, 'Omission'), assessedWord('une', 90), assessedWord('baguette.', 97)];
+    expect(mapPronunciationToResult(words, scoringContext({ referenceCalibration })).flaggedContentWordCount).toBe(1);
+  });
+});
+
+describe('mapWordComparisonToResult (offline, basic mode)', () => {
+  const offline = (reference: string, transcript: string) =>
+    mapWordComparisonToResult(compareTranscriptWithReference(reference, transcript, thresholds.offlineMaximumLevenshteinDistance), functionWordSet);
+
+  it('is perfekt when every content word was recognised', () => {
+    expect(offline('Je voudrais une baguette.', 'je voudrais une baguette').resultType).toBe('perfekt');
+  });
+
+  it('does not lower the result for a missing function word', () => {
+    const result = offline('Je voudrais une baguette.', 'je voudrais baguette');
+    expect(result.resultType).toBe('perfekt');
+    expect(result.displayedWords[2]?.displayStatus).toBe('neutral');
+  });
+
+  it('tolerates a Levenshtein distance of 1 (recogniser spelling)', () => {
+    expect(offline('Je voudrais une baguette.', 'je voudrai une baguette').resultType).toBe('perfekt');
+  });
+
+  it('is fast with one missing content word and nochmalZusammen with two', () => {
+    expect(offline('Je voudrais une baguette.', 'je voudrais une').resultType).toBe('fast');
+    expect(offline('Je voudrais une baguette.', 'je une').resultType).toBe('nochmalZusammen');
+  });
+
+  it('gives template words a score of 100 offline', () => {
+    expect(offline('Je voudrais une baguette.', 'je voudrais une').correctlySpokenWords).toEqual([{ text: 'voudrais', accuracyScore: 100 }]);
   });
 });

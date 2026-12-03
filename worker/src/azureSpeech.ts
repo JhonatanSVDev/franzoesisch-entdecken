@@ -7,10 +7,25 @@ import type { WorkerEnvironment } from './workerEnvironment';
 
 export type WordErrorType = 'None' | 'Mispronunciation' | 'Omission' | 'Insertion';
 
+export interface PhonemeAlternative {
+  phoneme: string;
+  score: number;
+}
+
+/** expectedPhoneme = what the reference text needs; heardPhoneme = Azure's best guess of what was said. */
+export interface AssessedPhoneme {
+  expectedPhoneme: string;
+  accuracyScore: number;
+  heardPhoneme: string | null;
+  alternatives: PhonemeAlternative[];
+}
+
 export interface AssessedWord {
   word: string;
   accuracyScore: number;
   errorType: WordErrorType;
+  /** Present when phoneme granularity was available (calibration data). */
+  phonemes?: AssessedPhoneme[];
 }
 
 export interface SpeechRecognitionResult {
@@ -47,14 +62,23 @@ export function encodeBase64Utf8(plainText: string): string {
   return btoa(binaryString);
 }
 
-export function buildPronunciationAssessmentHeader(referenceText: string): string {
-  const pronunciationAssessmentParameters = {
+/**
+ * withPhonemeDetail adds phoneme granularity with IPA symbols and the 3 most likely heard phonemes
+ * (calibration mode). If Azure rejects these options for fr-FR, recognizeFrenchSpeech retries
+ * without them and reports phonemeDetailAvailable = false.
+ */
+export function buildPronunciationAssessmentHeader(referenceText: string, withPhonemeDetail = false): string {
+  const pronunciationAssessmentParameters: Record<string, unknown> = {
     ReferenceText: referenceText,
     GradingSystem: 'HundredMark',
-    Granularity: 'Word',
+    Granularity: withPhonemeDetail ? 'Phoneme' : 'Word',
     Dimension: 'Comprehensive', // needed for ErrorType per word
     EnableMiscue: true,
   };
+  if (withPhonemeDetail) {
+    pronunciationAssessmentParameters.PhonemeAlphabet = 'IPA';
+    pronunciationAssessmentParameters.NBestPhonemeCount = 3;
+  }
   return encodeBase64Utf8(JSON.stringify(pronunciationAssessmentParameters));
 }
 
@@ -66,6 +90,27 @@ function readNumber(candidateValue: unknown): number | undefined {
 
 function isPlainObject(candidateValue: unknown): candidateValue is Record<string, unknown> {
   return typeof candidateValue === 'object' && candidateValue !== null && !Array.isArray(candidateValue);
+}
+
+/** Phoneme scores also come flat or nested under PronunciationAssessment, like word scores. */
+function simplifyAzurePhonemes(rawPhonemes: unknown): AssessedPhoneme[] | undefined {
+  if (!Array.isArray(rawPhonemes) || rawPhonemes.length === 0) return undefined;
+  return rawPhonemes.filter(isPlainObject).map((rawPhoneme) => {
+    const nestedAssessment = isPlainObject(rawPhoneme.PronunciationAssessment) ? rawPhoneme.PronunciationAssessment : {};
+    const rawAlternatives = rawPhoneme.NBestPhonemes ?? nestedAssessment.NBestPhonemes;
+    const alternatives: PhonemeAlternative[] = Array.isArray(rawAlternatives)
+      ? rawAlternatives.filter(isPlainObject).map((rawAlternative) => ({
+          phoneme: String(rawAlternative.Phoneme ?? ''),
+          score: readNumber(rawAlternative.Score) ?? 0,
+        }))
+      : [];
+    return {
+      expectedPhoneme: String(rawPhoneme.Phoneme ?? ''),
+      accuracyScore: readNumber(rawPhoneme.AccuracyScore) ?? readNumber(nestedAssessment.AccuracyScore) ?? 0,
+      heardPhoneme: alternatives[0]?.phoneme ?? null,
+      alternatives,
+    };
+  });
 }
 
 /**
@@ -96,37 +141,53 @@ export function simplifyAzureRecognitionResponse(azureResponseBody: unknown): Sp
     const nestedAssessment = isPlainObject(rawWord.PronunciationAssessment) ? rawWord.PronunciationAssessment : {};
     const rawErrorType = rawWord.ErrorType ?? nestedAssessment.ErrorType;
     const errorType = KNOWN_ERROR_TYPES.includes(rawErrorType as WordErrorType) ? (rawErrorType as WordErrorType) : 'None';
-    return {
+    const assessedWord: AssessedWord = {
       word: String(rawWord.Word ?? ''),
       accuracyScore: readNumber(rawWord.AccuracyScore) ?? readNumber(nestedAssessment.AccuracyScore) ?? 0,
       errorType,
     };
+    const phonemes = simplifyAzurePhonemes(rawWord.Phonemes);
+    if (phonemes) assessedWord.phonemes = phonemes;
+    return assessedWord;
   });
   return { recognitionStatus, transcript, words };
 }
 
-/** Sends the WAV to Azure. Pass referenceText to enable pronunciation assessment. */
-export async function recognizeFrenchSpeech(
-  environment: WorkerEnvironment,
-  wavAudioBytes: ArrayBuffer,
-  referenceText?: string,
-): Promise<{ simplifiedResult: SpeechRecognitionResult; azureResponseBody: unknown }> {
+async function postAudioToAzure(environment: WorkerEnvironment, wavAudioBytes: ArrayBuffer, pronunciationAssessmentHeader: string | null): Promise<Response> {
   const requestHeaders: Record<string, string> = {
     'Ocp-Apim-Subscription-Key': environment.AZURE_SPEECH_KEY,
     'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000',
     Accept: 'application/json',
   };
-  if (referenceText) requestHeaders['Pronunciation-Assessment'] = buildPronunciationAssessmentHeader(referenceText);
+  if (pronunciationAssessmentHeader) requestHeaders['Pronunciation-Assessment'] = pronunciationAssessmentHeader;
+  return fetch(buildShortAudioRecognitionUrl(environment), { method: 'POST', headers: requestHeaders, body: wavAudioBytes });
+}
 
-  const azureResponse = await fetch(buildShortAudioRecognitionUrl(environment), {
-    method: 'POST',
-    headers: requestHeaders,
-    body: wavAudioBytes,
-  });
+/**
+ * Sends the WAV to Azure. Pass referenceText to enable pronunciation assessment; phoneme detail
+ * (IPA, 3 best phonemes) is requested too and silently dropped if Azure rejects it with HTTP 400.
+ */
+export async function recognizeFrenchSpeech(
+  environment: WorkerEnvironment,
+  wavAudioBytes: ArrayBuffer,
+  referenceText?: string,
+): Promise<{ simplifiedResult: SpeechRecognitionResult; azureResponseBody: unknown; phonemeDetailAvailable: boolean }> {
+  let phonemeDetailAvailable = Boolean(referenceText);
+  let azureResponse = await postAudioToAzure(
+    environment,
+    wavAudioBytes,
+    referenceText ? buildPronunciationAssessmentHeader(referenceText, true) : null,
+  );
+  if (referenceText && azureResponse.status === 400) {
+    phonemeDetailAvailable = false;
+    azureResponse = await postAudioToAzure(environment, wavAudioBytes, buildPronunciationAssessmentHeader(referenceText, false));
+  }
   if (!azureResponse.ok) {
     const azureErrorText = (await azureResponse.text()).slice(0, 500);
     throw new AzureSpeechError(`Azure Speech HTTP ${azureResponse.status}: ${azureErrorText}`);
   }
   const azureResponseBody: unknown = await azureResponse.json();
-  return { simplifiedResult: simplifyAzureRecognitionResponse(azureResponseBody), azureResponseBody };
+  const simplifiedResult = simplifyAzureRecognitionResponse(azureResponseBody);
+  if (!simplifiedResult.words.some((assessedWord) => assessedWord.phonemes)) phonemeDetailAvailable = false;
+  return { simplifiedResult, azureResponseBody, phonemeDetailAvailable };
 }

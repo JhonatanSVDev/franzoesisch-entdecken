@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { validateOpenAnswerFeedback } from '../src/languageModel/validateOpenAnswerFeedback';
-import { parseJsonFromModelText, extractGeminiResponseText } from '../src/languageModel/geminiFeedbackModel';
+import { extractGeminiResponseText } from '../src/languageModels/geminiFeedbackModel';
+import { parseJsonFromModelText } from '../src/languageModels/modelJsonParsing';
+import { NEUTRAL_FALLBACK_FEEDBACK, validateOpenAnswerFeedback } from '../src/languageModels/validateOpenAnswerFeedback';
 
 const validPerfectFeedback = {
   isMeaningfulAnswer: true,
@@ -75,6 +76,21 @@ describe('validateOpenAnswerFeedback', () => {
   });
 });
 
+describe('neutral fallback', () => {
+  it.each(['de', 'es'] as const)('praises without judging content (%s)', (feedbackLanguage) => {
+    expect(NEUTRAL_FALLBACK_FEEDBACK[feedbackLanguage]).toMatchObject({
+      isMeaningfulAnswer: null,
+      resultType: 'neutral',
+      correctionGerman: null,
+      correctedSentence: null,
+    });
+  });
+
+  it('a model may not return "neutral" itself', () => {
+    expect(validateOpenAnswerFeedback({ ...validPerfectFeedback, resultType: 'neutral' }).isValid).toBe(false);
+  });
+});
+
 describe('Gemini response parsing', () => {
   it('extracts the text and skips thought parts', () => {
     const geminiResponseBody = {
@@ -85,6 +101,10 @@ describe('Gemini response parsing', () => {
 
   it('parses JSON even inside a code fence', () => {
     expect(parseJsonFromModelText('```json\n{"resultType":"fast"}\n```')).toEqual({ resultType: 'fast' });
+  });
+
+  it('parses a JSON object surrounded by chatter', () => {
+    expect(parseJsonFromModelText('Voilà : {"resultType":"perfekt"} Bonne journée')).toEqual({ resultType: 'perfekt' });
   });
 
   it('throws on non-JSON text', () => {

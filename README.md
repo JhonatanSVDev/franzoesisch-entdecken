@@ -4,17 +4,18 @@ Prototipo desechable que responde a una pregunta: **¿funciona de forma fiable y
 
 ```
 /app      React Native + TypeScript + Expo SDK 58 (development build, sin Expo Go)
-/worker   Cloudflare Worker en TypeScript (proxy hacia Azure Speech y Gemini)
+/worker   Cloudflare Worker en TypeScript (proxy hacia Azure Speech/TTS, Workers AI y, opcionalmente, Claude o Gemini)
 ```
 
 ## Arquitectura en una línea por pieza
 
 | Pieza | Qué hace |
 |---|---|
-| Tarjeta 1 · Nachsprechen | Graba un WAV (PCM 16 kHz mono 16 bit) → `POST /assess-scripted` → Azure Pronunciation Assessment → palabras en verde / naranja suave + plantilla de feedback en alemán |
-| Tarjeta 2 · Nachsprechen offline | Reconocimiento de voz del móvil (`expo-speech-recognition`, en el dispositivo si se puede) → comparación palabra a palabra en la app |
-| Tarjeta 3 · Freie Antwort | WAV → `POST /assess-open` → transcripción con Azure → Gemini (JSON estricto, validado) → elogio + como máximo una corrección. Sin conexión: reconocimiento del móvil y elogio genérico |
-| Panel Debug | JSON crudo, latencia en ms, modo online u offline, errores, formato real del WAV |
+| Tarjeta 1 · Nachsprechen | Graba un WAV (PCM 16 kHz mono 16 bit) → `POST /assess-scripted` → Azure Pronunciation Assessment (fonemas IPA) → palabras de contenido en verde / naranja suave, palabras funcionales en gris + plantilla revisada en alemán (traducción al español solo para pruebas). Panel de calibración: «Evaluar referencia» y «Exportar calibración» |
+| Tarjeta 2 · Nachsprechen offline | Reconocimiento de voz del móvil (`expo-speech-recognition`, en el dispositivo si se puede; «Jetzt sprechen» + vibración cuando el micro está listo) → comparación palabra a palabra con tolerancia Levenshtein ≤ 1 |
+| Tarjeta 3 · Freie Antwort | WAV → `POST /assess-open` → transcripción con Azure → cadena de modelos (Workers AI → Claude Haiku opcional → Gemini opcional → respuesta neutral) → elogio + como máximo una corrección. Sin conexión: reconocimiento del móvil y elogio genérico |
+| Audio modelo | `POST /tts` → Azure Neural TTS (SSML −10 % / −30 %), MP3 cacheado en R2 y en el móvil. `expo-speech` solo si no hay conexión |
+| Panel Debug | JSON crudo, latencia en ms, proveedor de IA usado y fallos, modo online u offline, errores, formato real del WAV |
 
 ### Librerías y por qué
 
@@ -22,10 +23,11 @@ Prototipo desechable que responde a una pregunta: **¿funciona de forma fiable y
 |---|---|---|
 | Grabar WAV PCM 16 kHz mono | `@siteed/audio-studio` (el nuevo nombre de `expo-audio-studio`) | En Android, `expo-audio` usa `MediaRecorder`, que **no puede generar WAV/PCM**. audio-studio usa `AudioRecord` y escribe una cabecera WAV real. Es un módulo de Expo mantenido. |
 | Reproducir la grabación | `expo-audio` | Librería oficial; solo se usa para reproducir |
-| TTS | `expo-speech` | fr-FR, velocidad 1.0 y 0.8 |
+| TTS | Azure Neural TTS vía Worker; `expo-speech` de respaldo | Voz natural por personaje; sin conexión, voz del móvil a 0.85 / 0.65 |
+| Compartir calibración | `Share` de React Native | Menú de compartir de Android sin dependencia nativa nueva (no hace falta recompilar) |
 | Reconocimiento del dispositivo | `expo-speech-recognition` | Detecta si hay reconocimiento en el dispositivo y si el paquete de francés está instalado, y puede lanzar su descarga |
 | Normalización y comparación | código propio | Sin dependencias: NFD, apóstrofos, ligaduras y alineación LCS |
-| Worker | sin framework, sin zod | 3 rutas y un esquema de 5 campos; validación escrita a mano |
+| Worker | sin framework, sin zod; `@anthropic-ai/sdk` solo para Claude | Pocas rutas; validación escrita a mano |
 
 ### Estructura
 
@@ -33,8 +35,10 @@ Prototipo desechable que responde a una pregunta: **¿funciona de forma fiable y
 app/
   App.tsx                      una pantalla: 3 tarjetas + DebugPanel
   src/cards/                   ScriptedOnlineCard, ScriptedOfflineCard, OpenAnswerCard
-  src/scoring/                 textNormalization, wordComparison, feedbackThresholds, resultMapping
-  src/feedback/                feedbackTemplates, feedbackMessageBuilder, useAttemptTracker
+  src/config/                  appConfig (umbrales y palabras funcionales por defecto) + AppConfigContext (GET /config con caché)
+  src/scoring/                 textNormalization, levenshtein, functionWords, wordComparison, attemptHistory (regla de consistencia), referenceCalibration, resultMapping
+  src/feedback/                feedbackTemplates (plantillas revisadas, sin cambios), traducción de debug, guidedFeedback, sentencePracticeStore (intentos por frase)
+  src/calibration/             almacenamiento y exportación JSON de la calibración
   src/api/workerClient.ts      multipart + X-App-Token + latencia
   src/audio/                   useWavRecorder, useDeviceSpeechRecognition, audioPlayback, microphonePermission
   src/debug/                   registro y panel de depuración
@@ -44,11 +48,30 @@ worker/
   src/index.ts                 router, token, límite diario
   src/azureSpeech.ts           REST de audio corto + Pronunciation-Assessment
   src/wavFormat.ts             comprueba que el WAV es 16 kHz/mono/16 bit (y lo devuelve en el debug)
-  src/languageModel/           interfaz FeedbackLanguageModel, Gemini, prompt, validación
+  src/azureTextToSpeech.ts     SSML, voces y síntesis (MP3 para reproducir, WAV para calibrar)
+  src/remoteAppConfig.ts       configuración que sirve GET /config
+  src/providerUsage.ts         contador diario por proveedor en KV (límites propios)
+  src/languageModels/          Workers AI, Claude, Gemini, cadena con timeout y reintento, prompt, validación
+  scripts/evalPrompt.mjs       npm run eval:prompt (6 casos contra el proveedor real)
   test/                        Vitest
 ```
 
-Para calibrar sin tocar el código: los umbrales están en `app/src/scoring/feedbackThresholds.ts` y los textos en `app/src/feedback/feedbackTemplates.ts`.
+Para calibrar sin compilar: los umbrales y las palabras funcionales llegan por `GET /config`. Se cambian con la variable `APP_CONFIG_OVERRIDES` del Worker (JSON, p. ej. `{"thresholds":{"weakWordAccuracy":55}}`) y la app los guarda en caché. Los valores por defecto están en `app/src/config/appConfig.ts` y `worker/src/remoteAppConfig.ts`. Las plantillas están en `app/src/feedback/feedbackTemplates.ts`.
+
+### Rutas del Worker
+
+Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
+
+| Ruta | Para qué |
+|---|---|
+| `GET /health` | comprobación |
+| `POST /assess-scripted` | evaluación de pronunciación (fonemas IPA, NBest 3) |
+| `POST /assess-open` | respuesta libre: Azure STT + cadena de modelos; devuelve `languageModelProvider`, `languageModelMs` y `providerFailures` |
+| `POST /tts` | `{text, voice: "claire"|"narrator", speed: "normal"|"slow", format: "mp3"|"wav"}` → audio; caché en R2 (`X-Cache: HIT/MISS`) |
+| `GET /config` | umbrales, palabras funcionales y voces |
+| `GET /usage?days=7` | llamadas por día y proveedor (Workers AI, Claude, Gemini, TTS) |
+| `GET /tts-voices` | voces fr-FR disponibles en tu región de Azure |
+| `POST /eval-prompt?provider=` | ejecuta los 6 casos de evaluación del prompt (lo usa `npm run eval:prompt`) |
 
 ---
 
@@ -66,7 +89,17 @@ Para calibrar sin tocar el código: los umbrales están en `app/src/scoring/feed
 
 > La documentación actual de la API REST de audio corto está en <https://learn.microsoft.com/azure/ai-services/speech-service/rest-speech-to-text-short>. Límites: 60 s de audio, y 30 s con evaluación de pronunciación. La app corta a los 15 s.
 
-## 2. Clave de Gemini API
+## 2. Modelos de lenguaje (coste 0 € por defecto)
+
+**Workers AI (principal, sin clave):** usa el binding `AI` del Worker. Modelo en `vars.WORKERS_AI_MODEL` (por defecto `@cf/mistralai/mistral-small-3.1-24b-instruct`). En el plan **Workers Free**, si se agota la asignación gratuita diaria, Workers AI devuelve error y la cadena pasa al siguiente proveedor o a la respuesta neutral: no se cobra nada. ⚠️ En el plan **Workers Paid**, el exceso sí se factura; además el Worker tiene su propio tope `WORKERS_AI_DAILY_REQUEST_LIMIT` (200/día).
+
+**Orden de la cadena:** `vars.LANGUAGE_MODEL_CHAIN`, p. ej. `"workersAi"` (por defecto) o `"workersAi,claude,gemini"`. Un proveedor sin clave se salta. Cada uno tiene ~4 s y un reintento si responde 429/503. Si todos fallan, la app recibe un resultado `neutral` y no muestra etiqueta.
+
+**Claude Haiku (opcional, desactivado):** solo con crédito prepago en la Anthropic Console, **sin recarga automática**. Protecciones: `max_tokens` 300, transcripción recortada a 500 caracteres y tope propio `CLAUDE_DAILY_REQUEST_LIMIT` (100/día). Para activarlo: `npx wrangler secret put ANTHROPIC_API_KEY` y añade `claude` a `LANGUAGE_MODEL_CHAIN`.
+
+**Gemini (opcional):** sigue disponible como antes (abajo).
+
+### Clave de Gemini API (opcional)
 
 1. Entra en <https://aistudio.google.com> e inicia sesión con una cuenta de Google.
 2. Ve a **Get API key**, pulsa **Create API key** y cópiala.
@@ -109,8 +142,20 @@ npx wrangler secret put AZURE_SPEECH_KEY
 npx wrangler secret put AZURE_SPEECH_REGION
 ```
 
+Opcionales (solo si los añades a `LANGUAGE_MODEL_CHAIN`):
+
 ```powershell
 npx wrangler secret put GEMINI_API_KEY
+```
+
+```powershell
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+
+Crea el bucket R2 para la caché de TTS (solo guarda los MP3/WAV generados por Azure TTS, nunca audio del usuario):
+
+```powershell
+npx wrangler r2 bucket create francais-entdecken-content
 ```
 
 ```powershell
@@ -128,9 +173,10 @@ curl.exe https://franzoesisch-entdecken-spike.<tu-subdominio>.workers.dev/health
 ```
 
 Debe responder `{"status":"ok"}`. El límite diario está en `vars.DAILY_REQUEST_LIMIT` (300 por defecto); al superarlo, el Worker devuelve HTTP 429.
+Comprueba el gasto con `GET /usage` y evalúa el prompt contra el proveedor real con `npm run eval:prompt` (lee la URL y el token de `../app/.env`).
 Tests y comprobación de tipos: `npm test` y `npm run typecheck`. Para desarrollo local: copia `.dev.vars.example` a `.dev.vars` y ejecuta `npm run dev`.
 
-**Seguridad:** las claves solo existen como secretos del Worker. El audio se procesa en memoria y **nunca se guarda**. Sin la cabecera `X-App-Token` correcta, el Worker devuelve 401.
+**Seguridad:** las claves solo existen como secretos del Worker. El audio del usuario se procesa en memoria y **nunca se guarda**; en R2 solo hay audio generado por TTS. Sin la cabecera `X-App-Token` correcta, el Worker devuelve 401.
 
 ## 4. Configurar la app
 

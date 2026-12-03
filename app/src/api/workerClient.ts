@@ -1,6 +1,6 @@
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import type { UiLanguage } from '../i18n/uiText';
-import type { FeedbackResultType, PronunciationWordAssessment } from '../scoring/resultMapping';
+import type { PronunciationWordAssessment } from '../scoring/pronunciationTypes';
 
 const workerBaseUrl = (process.env.EXPO_PUBLIC_WORKER_URL ?? '').replace(/\/+$/, '');
 const appSharedToken = process.env.EXPO_PUBLIC_APP_SHARED_TOKEN ?? '';
@@ -10,16 +10,24 @@ export interface ScriptedAssessmentResponse {
   recognitionStatus: string;
   transcript: string;
   words: PronunciationWordAssessment[];
+  /** false when Azure rejected phoneme detail (IPA) for fr-FR and only word scores came back. */
+  phonemeDetailAvailable?: boolean;
 }
+
+/** "neutral" = no language model could judge the answer: show praise only, no result label. */
+export type OpenAnswerResultType = 'perfekt' | 'fast' | 'nochmalZusammen' | 'neutral';
 
 export interface OpenAnswerAssessmentResponse {
   transcript: string;
-  isMeaningfulAnswer: boolean;
+  isMeaningfulAnswer: boolean | null;
   praiseGerman: string;
   correctionGerman: string | null;
   correctedSentence: string | null;
-  resultType: FeedbackResultType;
+  resultType: OpenAnswerResultType;
   usedFallbackFeedback?: boolean;
+  languageModelProvider?: string | null;
+  languageModelMs?: number;
+  providerFailures?: { provider: string; reason: string; attempts: number; milliseconds: number }[];
 }
 
 export type WorkerFailureKind = 'notConfigured' | 'network' | 'timeout' | 'httpError' | 'invalidResponse';
@@ -125,6 +133,92 @@ function isOpenAnswerAssessmentResponse(candidateBody: unknown): candidateBody i
     typeof responseFields.praiseGerman === 'string' &&
     typeof responseFields.resultType === 'string'
   );
+}
+
+async function fetchWithTimeout(endpointPath: string, requestInit: RequestInit, timeoutMilliseconds: number): Promise<Response> {
+  const timeoutController = new AbortController();
+  const timeoutHandle = setTimeout(() => timeoutController.abort(), timeoutMilliseconds);
+  try {
+    return await fetch(`${workerBaseUrl}${endpointPath}`, {
+      ...requestInit,
+      headers: { ...(requestInit.headers as Record<string, string> | undefined), 'X-App-Token': appSharedToken },
+      signal: timeoutController.signal,
+    });
+  } finally {
+    clearTimeout(timeoutHandle);
+  }
+}
+
+/** GET /config — returns the raw JSON (merged with defaults by the caller) or null when unreachable. */
+export async function fetchRemoteAppConfig(): Promise<unknown> {
+  if (!isWorkerConfigured()) return null;
+  try {
+    const configResponse = await fetchWithTimeout('/config', { method: 'GET' }, 5000);
+    return configResponse.ok ? await configResponse.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+export type SpeechSpeed = 'normal' | 'slow';
+export type SpeechAudioFormat = 'mp3' | 'wav';
+
+export interface SpeechAudioRequest {
+  text: string;
+  /** "claire", "narrator" or an explicit fr-FR-…Neural voice name. */
+  voice: string;
+  speed: SpeechSpeed;
+  format: SpeechAudioFormat;
+}
+
+export interface SpeechAudioOutcome {
+  fileUri: string;
+  /** hit = served from the R2 cache, miss = synthesized now, local = already on the phone. */
+  cacheStatus: 'hit' | 'miss' | 'local' | 'disabled';
+  voiceName: string | null;
+  latencyMilliseconds: number;
+}
+
+/** Simple stable hash (FNV-1a) for local cache file names. */
+function hashForFileName(plainText: string): string {
+  let hashValue = 0x811c9dc5;
+  for (let characterIndex = 0; characterIndex < plainText.length; characterIndex++) {
+    hashValue ^= plainText.charCodeAt(characterIndex);
+    hashValue = Math.imul(hashValue, 0x01000193) >>> 0;
+  }
+  return hashValue.toString(16).padStart(8, '0');
+}
+
+/**
+ * POST /tts — downloads the Azure neural TTS audio (MP3 for listening, WAV for calibration) into
+ * the app cache and returns the local file. Already-downloaded audio is reused without a request.
+ * Throws when the Worker is unreachable (the caller falls back to the device voice).
+ */
+export async function fetchSpeechAudioFile(speechRequest: SpeechAudioRequest): Promise<SpeechAudioOutcome> {
+  const requestStartTime = Date.now();
+  const localFile = new File(
+    Paths.cache,
+    `tts-${hashForFileName([speechRequest.voice, speechRequest.speed, speechRequest.format, speechRequest.text].join('|'))}.${speechRequest.format}`,
+  );
+  if (localFile.exists) return { fileUri: localFile.uri, cacheStatus: 'local', voiceName: null, latencyMilliseconds: 0 };
+  if (!isWorkerConfigured()) throw new Error('Worker not configured');
+
+  const speechResponse = await fetchWithTimeout(
+    '/tts',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(speechRequest) },
+    REQUEST_TIMEOUT_MILLISECONDS,
+  );
+  if (!speechResponse.ok) throw new Error(`TTS HTTP ${speechResponse.status}`);
+  const audioBytes = new Uint8Array(await speechResponse.arrayBuffer());
+  if (audioBytes.length === 0) throw new Error('TTS returned no audio');
+  await localFile.write(audioBytes);
+  const cacheHeader = speechResponse.headers.get('X-Tts-Cache');
+  return {
+    fileUri: localFile.uri,
+    cacheStatus: cacheHeader === 'hit' || cacheHeader === 'miss' ? cacheHeader : 'disabled',
+    voiceName: speechResponse.headers.get('X-Tts-Voice'),
+    latencyMilliseconds: Date.now() - requestStartTime,
+  };
 }
 
 export function assessScriptedPronunciation(wavFileUri: string, referenceText: string) {

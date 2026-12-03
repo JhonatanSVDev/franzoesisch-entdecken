@@ -1,3 +1,4 @@
+import { areWordsCloseEnough } from './levenshtein';
 import { splitSentenceIntoWords, type SentenceWord } from './textNormalization';
 
 export interface ComparedReferenceWord extends SentenceWord {
@@ -13,10 +14,14 @@ export interface WordComparisonResult {
 /**
  * Aligns the transcript with the reference sentence word by word (longest common subsequence),
  * so a missing or extra word does not shift every following word into "not spoken".
+ * maximumEditDistance > 0 tolerates small spelling differences of the recogniser
+ * ("et"/"est", "parc"/"parce"), compared after normalization.
  */
-export function compareTranscriptWithReference(referenceSentence: string, transcript: string): WordComparisonResult {
+export function compareTranscriptWithReference(referenceSentence: string, transcript: string, maximumEditDistance = 0): WordComparisonResult {
   const referenceWords = splitSentenceIntoWords(referenceSentence);
   const spokenWords = splitSentenceIntoWords(transcript);
+  const wordsMatch = (referenceWord: SentenceWord, spokenWord: SentenceWord): boolean =>
+    areWordsCloseEnough(referenceWord.normalizedWord, spokenWord.normalizedWord, maximumEditDistance);
 
   // commonLengthTable[referenceIndex][spokenIndex] = LCS length of the remaining suffixes
   const commonLengthTable: number[][] = Array.from({ length: referenceWords.length + 1 }, () =>
@@ -29,7 +34,7 @@ export function compareTranscriptWithReference(referenceSentence: string, transc
     const tableRow = commonLengthTable[referenceIndex]!;
     for (let spokenIndex = spokenWords.length - 1; spokenIndex >= 0; spokenIndex--) {
       tableRow[spokenIndex] =
-        referenceWords[referenceIndex]!.normalizedWord === spokenWords[spokenIndex]!.normalizedWord
+        wordsMatch(referenceWords[referenceIndex]!, spokenWords[spokenIndex]!)
           ? tableValue(referenceIndex + 1, spokenIndex + 1) + 1
           : Math.max(tableValue(referenceIndex + 1, spokenIndex), tableValue(referenceIndex, spokenIndex + 1));
     }
@@ -42,7 +47,7 @@ export function compareTranscriptWithReference(referenceSentence: string, transc
   while (referenceIndex < referenceWords.length && spokenIndex < spokenWords.length) {
     const referenceWord = referenceWords[referenceIndex]!;
     const spokenWord = spokenWords[spokenIndex]!;
-    if (referenceWord.normalizedWord === spokenWord.normalizedWord) {
+    if (wordsMatch(referenceWord, spokenWord)) {
       comparedReferenceWords.push({ ...referenceWord, wasSpoken: true });
       referenceIndex++;
       spokenIndex++;

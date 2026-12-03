@@ -133,3 +133,56 @@ describe('areTokensEqual', () => {
     expect(areTokensEqual('abc', 'abc123')).toBe(false);
   });
 });
+
+describe('phoneme detail (calibration mode)', () => {
+  it('asks for IPA phonemes with the 3 best alternatives', () => {
+    const headerParameters = JSON.parse(decodeBase64Utf8(buildPronunciationAssessmentHeader('Bonjour', true)));
+    expect(headerParameters).toMatchObject({ Granularity: 'Phoneme', PhonemeAlphabet: 'IPA', NBestPhonemeCount: 3 });
+  });
+
+  it('keeps word granularity without phoneme detail', () => {
+    const headerParameters = JSON.parse(decodeBase64Utf8(buildPronunciationAssessmentHeader('Bonjour')));
+    expect(headerParameters.Granularity).toBe('Word');
+    expect(headerParameters).not.toHaveProperty('PhonemeAlphabet');
+  });
+
+  it('reads expected and heard phonemes with their scores (nested shape)', () => {
+    const simplifiedResult = simplifyAzureRecognitionResponse({
+      RecognitionStatus: 'Success',
+      NBest: [
+        {
+          Display: 'Bonjour.',
+          Words: [
+            {
+              Word: 'bonjour',
+              PronunciationAssessment: { AccuracyScore: 72, ErrorType: 'None' },
+              Phonemes: [
+                {
+                  Phoneme: 'ʒ',
+                  PronunciationAssessment: {
+                    AccuracyScore: 41,
+                    NBestPhonemes: [
+                      { Phoneme: 'ʃ', Score: 80 },
+                      { Phoneme: 'ʒ', Score: 41 },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(simplifiedResult.words[0]?.phonemes).toEqual([
+      {
+        expectedPhoneme: 'ʒ',
+        accuracyScore: 41,
+        heardPhoneme: 'ʃ',
+        alternatives: [
+          { phoneme: 'ʃ', score: 80 },
+          { phoneme: 'ʒ', score: 41 },
+        ],
+      },
+    ]);
+  });
+});

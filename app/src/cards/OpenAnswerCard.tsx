@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { assessOpenAnswer } from '../api/workerClient';
+import { assessOpenAnswer, type OpenAnswerResultType } from '../api/workerClient';
 import { playAudioFile, speakFrench } from '../audio/audioPlayback';
 import { ensureMicrophonePermission } from '../audio/microphonePermission';
 import { describeRecognitionError, useDeviceSpeechRecognition } from '../audio/useDeviceSpeechRecognition';
 import { useWavRecorder, type FinishedWavRecording } from '../audio/useWavRecorder';
+import { useAppConfig } from '../config/AppConfigContext';
 import {
   openQuestionCharacterName,
   openQuestionSpanishTranslation,
@@ -13,10 +14,9 @@ import {
   openQuestionText,
 } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
-import { useAttemptTracker } from '../feedback/useAttemptTracker';
+import { feedbackTemplates } from '../feedback/feedbackTemplates';
+import { translateFeedbackForDebug } from '../feedback/feedbackTemplatesSpanishDebug';
 import { useUiLanguage } from '../i18n/UiLanguageContext';
-import { feedbackThresholds } from '../scoring/feedbackThresholds';
-import type { FeedbackResultType } from '../scoring/resultMapping';
 import { countSpokenWords } from '../scoring/textNormalization';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { FeedbackPanel } from '../ui/FeedbackPanel';
@@ -26,23 +26,40 @@ import { sentenceStyles } from './sentenceStyles';
 
 type AnswerMode = 'online' | 'offline';
 
+interface EncouragementTemplate {
+  templateNumber: number;
+  message: string;
+}
+
 interface DisplayedOpenFeedback {
   transcript: string;
-  resultType: FeedbackResultType | null;
+  /** null offline; 'neutral' = the model could not judge it, so no result label is shown. */
+  resultType: OpenAnswerResultType | null;
   praiseMessage: string;
   correctionMessage: string | null;
   correctedSentence: string | null;
   showSuggestedAnswerForComparison: boolean;
   offlineNotice: string | null;
+  encouragement: EncouragementTemplate | null;
+  showContinueButton: boolean;
+}
+
+/** Picks a reviewed category-4 template ("encourage after the third attempt"), never the same twice in a row. */
+export function pickEncouragementTemplate(lastTemplateNumber: number | null, randomNumberGenerator: () => number = Math.random): EncouragementTemplate {
+  const candidates = feedbackTemplates.filter(
+    (template) => template.subtype === 'encourageAfterThirdAttempt' && template.templateNumber !== lastTemplateNumber,
+  );
+  const chosen = candidates[Math.floor(randomNumberGenerator() * candidates.length)] ?? candidates[0];
+  return { templateNumber: chosen?.templateNumber ?? 0, message: chosen?.text ?? '' };
 }
 
 /** Card 3 — free answer: any meaningful answer counts. */
 export function OpenAnswerCard() {
-  const { uiLanguage, text, feedbackText } = useUiLanguage();
+  const { uiLanguage, text, learnerMessages } = useUiLanguage();
+  const { appConfig } = useAppConfig();
   const wavRecorder = useWavRecorder();
   const deviceRecognition = useDeviceSpeechRecognition();
   const { addDebugLogEntry } = useDebugLog();
-  const { registerAttempt, resetAttempts, continueOfferMessage } = useAttemptTracker(feedbackText.continueOfferMessages);
 
   const [answerMode, setAnswerMode] = useState<AnswerMode>('online');
   const [isSuggestedAnswerVisible, setIsSuggestedAnswerVisible] = useState(false);
@@ -50,8 +67,24 @@ export function OpenAnswerCard() {
   const [displayedFeedback, setDisplayedFeedback] = useState<DisplayedOpenFeedback | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [lastRecordingUri, setLastRecordingUri] = useState<string | null>(null);
+  const [countedAttempts, setCountedAttempts] = useState(0);
+  const [lastEncouragementNumber, setLastEncouragementNumber] = useState<number | null>(null);
 
   const fullQuestion = `${openQuestionCharacterName} : ${openQuestionText}`;
+
+  /** Counts a judged attempt and decides whether to add the encouragement + „Weiter". */
+  function countAttempt(resultType: OpenAnswerResultType | 'offline'): Pick<DisplayedOpenFeedback, 'encouragement' | 'showContinueButton'> {
+    if (resultType === 'neutral') return { encouragement: null, showContinueButton: false };
+    const attemptNumber = countedAttempts + 1;
+    setCountedAttempts(attemptNumber);
+    if (resultType === 'perfekt') return { encouragement: null, showContinueButton: true };
+    if (attemptNumber >= appConfig.thresholds.attemptsBeforeOfferingContinue) {
+      const encouragement = pickEncouragementTemplate(lastEncouragementNumber);
+      setLastEncouragementNumber(encouragement.templateNumber);
+      return { encouragement, showContinueButton: true };
+    }
+    return { encouragement: null, showContinueButton: false };
+  }
 
   async function evaluateOnlineAnswer(finishedRecording: FinishedWavRecording) {
     setIsEvaluating(true);
@@ -65,7 +98,14 @@ export function OpenAnswerCard() {
       succeeded: assessmentOutcome.succeeded,
       rawResponseBody: assessmentOutcome.rawResponseBody,
       errorText: assessmentOutcome.succeeded ? null : `${assessmentOutcome.failureKind}: ${assessmentOutcome.failureDetails}`,
-      additionalInfo: { recordedMs: finishedRecording.durationMilliseconds },
+      additionalInfo: assessmentOutcome.succeeded
+        ? {
+            recordedMs: finishedRecording.durationMilliseconds,
+            languageModelProvider: assessmentOutcome.responseBody.languageModelProvider ?? null,
+            languageModelMs: assessmentOutcome.responseBody.languageModelMs ?? null,
+            providerFailures: assessmentOutcome.responseBody.providerFailures ?? [],
+          }
+        : { recordedMs: finishedRecording.durationMilliseconds },
     });
 
     if (!assessmentOutcome.succeeded) {
@@ -74,14 +114,14 @@ export function OpenAnswerCard() {
         setAnswerMode('offline');
         setNoticeMessage(text.switchedToOffline);
       } else {
-        setNoticeMessage(feedbackText.onlineCheckUnavailableMessage);
+        setNoticeMessage(learnerMessages.onlineCheckUnavailableMessage);
       }
       return;
     }
     const { responseBody } = assessmentOutcome;
     if (responseBody.transcript.trim() === '') {
       setDisplayedFeedback(null);
-      setNoticeMessage(feedbackText.nothingHeardMessage);
+      setNoticeMessage(learnerMessages.nothingHeardMessage);
       return;
     }
     setDisplayedFeedback({
@@ -92,8 +132,8 @@ export function OpenAnswerCard() {
       correctedSentence: responseBody.correctedSentence,
       showSuggestedAnswerForComparison: false,
       offlineNotice: null,
+      ...countAttempt(responseBody.resultType),
     });
-    registerAttempt(responseBody.resultType);
   }
 
   async function answerOffline() {
@@ -101,7 +141,7 @@ export function OpenAnswerCard() {
     addDebugLogEntry({
       cardName: 'Card 3 · open answer offline',
       usedMode: 'offline',
-      latencyMilliseconds: recognitionOutcome.latencyMilliseconds,
+      latencyMilliseconds: recognitionOutcome.millisecondsFromSpeechEndToResult ?? recognitionOutcome.latencyMilliseconds,
       succeeded: recognitionOutcome.errorCode === null,
       rawResponseBody: recognitionOutcome,
       errorText: recognitionOutcome.errorCode ? `${recognitionOutcome.errorCode}: ${recognitionOutcome.errorMessage}` : null,
@@ -113,20 +153,20 @@ export function OpenAnswerCard() {
     }
     const transcript = recognitionOutcome.transcript.trim();
     if (transcript === '') {
-      setNoticeMessage(feedbackText.nothingHeardMessage);
+      setNoticeMessage(learnerMessages.nothingHeardMessage);
       return;
     }
-    const hasEnoughWords = countSpokenWords(transcript) >= feedbackThresholds.minimumWordsForOfflineOpenAnswer;
+    const hasEnoughWords = countSpokenWords(transcript) >= appConfig.thresholds.minimumWordsForOfflineOpenAnswer;
     setDisplayedFeedback({
       transcript,
       resultType: null,
-      praiseMessage: hasEnoughWords ? feedbackText.offlineOpenAnswerPraise : feedbackText.offlineOpenAnswerTooShort,
+      praiseMessage: hasEnoughWords ? learnerMessages.offlineOpenAnswerPraise : learnerMessages.offlineOpenAnswerTooShort,
       correctionMessage: null,
       correctedSentence: null,
       showSuggestedAnswerForComparison: hasEnoughWords,
-      offlineNotice: hasEnoughWords ? feedbackText.offlineOpenAnswerNotice : null,
+      offlineNotice: hasEnoughWords ? learnerMessages.offlineOpenAnswerNotice : null,
+      ...(hasEnoughWords ? countAttempt('offline') : { encouragement: null, showContinueButton: false }),
     });
-    if (hasEnoughWords) registerAttempt('fast');
   }
 
   async function handleSpeakButton() {
@@ -154,13 +194,23 @@ export function OpenAnswerCard() {
   }
 
   function handleContinue() {
-    resetAttempts();
+    setCountedAttempts(0);
     setDisplayedFeedback(null);
     setLastRecordingUri(null);
   }
 
   const isCapturing = wavRecorder.isRecording || deviceRecognition.isListening;
-  const speakButtonLabel = isCapturing ? text.finish : isEvaluating ? text.oneMoment : text.answer;
+  const speakButtonLabel = wavRecorder.isRecording
+    ? text.finish
+    : deviceRecognition.isListening
+      ? deviceRecognition.isReadyToSpeak
+        ? text.speakNow
+        : text.preparingMicrophone
+      : isEvaluating
+        ? text.oneMoment
+        : text.answer;
+  const shownResultType = displayedFeedback?.resultType && displayedFeedback.resultType !== 'neutral' ? displayedFeedback.resultType : null;
+  const encouragement = displayedFeedback?.encouragement ?? null;
 
   return (
     <PracticeCard cardTitle={text.card3Title} cardSubtitle={text.card3Subtitle}>
@@ -170,7 +220,7 @@ export function OpenAnswerCard() {
       </Text>
       {uiLanguage === 'es' ? <Text style={sentenceStyles.translation}>{openQuestionSpanishTranslation}</Text> : null}
       <ButtonRow>
-        <ActionButton buttonLabel={text.listenToQuestion} onPress={() => speakFrench(openQuestionText)} />
+        <ActionButton buttonLabel={text.listenToQuestion} onPress={() => void speakFrench(openQuestionText, 'normal', 'claire')} />
         <ActionButton
           buttonLabel={isSuggestedAnswerVisible ? text.hideExample : text.showExample}
           onPress={() => setIsSuggestedAnswerVisible((wasVisible) => !wasVisible)}
@@ -185,8 +235,8 @@ export function OpenAnswerCard() {
       <ActionButton
         buttonSize="big"
         buttonLabel={speakButtonLabel}
-        isHighlighted={isCapturing}
-        isBusy={isEvaluating}
+        isHighlighted={wavRecorder.isRecording || deviceRecognition.isReadyToSpeak}
+        isBusy={isEvaluating || (deviceRecognition.isListening && !deviceRecognition.isReadyToSpeak)}
         onPress={() => void handleSpeakButton()}
       />
       <ButtonRow>
@@ -205,17 +255,23 @@ export function OpenAnswerCard() {
             {text.youSaidLabel}
             <Text style={sentenceStyles.transcript}>{displayedFeedback.transcript}</Text>
           </Text>
-          {displayedFeedback.resultType ? (
+          {shownResultType ? (
             <Text style={sentenceStyles.transcriptLabel}>
               {text.resultLabel}
-              {text.resultTypeLabels[displayedFeedback.resultType]}
+              {text.resultTypeLabels[shownResultType]}
             </Text>
           ) : null}
           <FeedbackPanel
             feedbackMessage={displayedFeedback.praiseMessage}
             correctionMessage={displayedFeedback.correctionMessage}
             correctedSentence={displayedFeedback.correctedSentence}
-            continueOfferMessage={continueOfferMessage}
+            continueOfferMessage={encouragement?.message ?? null}
+            showContinueButton={displayedFeedback.showContinueButton}
+            debugTranslation={
+              uiLanguage === 'es' && encouragement
+                ? `${text.debugTranslationLabel}${translateFeedbackForDebug(encouragement.templateNumber, encouragement.message) ?? '—'}`
+                : null
+            }
             continueButtonLabel={text.continueButton}
             onContinue={handleContinue}
           />

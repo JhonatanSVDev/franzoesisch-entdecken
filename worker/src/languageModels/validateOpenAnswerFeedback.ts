@@ -1,6 +1,6 @@
-import type { FeedbackLanguage, FeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
+import type { FeedbackLanguage, ModelFeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
 
-const VALID_RESULT_TYPES: readonly FeedbackResultType[] = ['perfekt', 'fast', 'nochmalZusammen'];
+const VALID_RESULT_TYPES: readonly ModelFeedbackResultType[] = ['perfekt', 'fast', 'nochmalZusammen'];
 
 export type FeedbackValidationResult =
   | { isValid: true; feedback: OpenAnswerFeedback }
@@ -10,7 +10,7 @@ function readOptionalText(candidateValue: unknown): string | null | undefined {
   if (candidateValue === null || candidateValue === undefined) return null;
   if (typeof candidateValue !== 'string') return undefined; // wrong type
   const trimmedText = candidateValue.trim();
-  return trimmedText === '' ? null : trimmedText;
+  return trimmedText === '' || trimmedText.toLowerCase() === 'null' ? null : trimmedText;
 }
 
 /**
@@ -37,7 +37,7 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
   const correctedSentence = readOptionalText(feedbackFields.correctedSentence);
   if (correctionGerman === undefined) return { isValid: false, validationProblem: 'correctionGerman must be string or null' };
   if (correctedSentence === undefined) return { isValid: false, validationProblem: 'correctedSentence must be string or null' };
-  if (!VALID_RESULT_TYPES.includes(feedbackFields.resultType as FeedbackResultType)) {
+  if (!VALID_RESULT_TYPES.includes(feedbackFields.resultType as ModelFeedbackResultType)) {
     return { isValid: false, validationProblem: `resultType must be one of ${VALID_RESULT_TYPES.join(', ')}` };
   }
 
@@ -47,7 +47,7 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
   }
 
   const isMeaningfulAnswer = feedbackFields.isMeaningfulAnswer;
-  let resultType = feedbackFields.resultType as FeedbackResultType;
+  let resultType = feedbackFields.resultType as ModelFeedbackResultType;
   let finalCorrection = correctionGerman;
   let finalCorrectedSentence = correctedSentence;
 
@@ -75,21 +75,24 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
   };
 }
 
-/** Used whenever the LLM fails or answers with invalid JSON — never an error for the learner. */
-export const GENERIC_POSITIVE_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
+/**
+ * Used whenever every language model failed or answered invalid JSON. It praises the effort without
+ * judging the content: resultType "neutral" and isMeaningfulAnswer null, so the app shows no label.
+ */
+export const NEUTRAL_FALLBACK_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
   de: {
-    isMeaningfulAnswer: true,
-    praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Weiter so.',
+    isMeaningfulAnswer: null,
+    praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Jedes Sprechen bringt dich weiter.',
     correctionGerman: null,
     correctedSentence: null,
-    resultType: 'fast',
+    resultType: 'neutral',
   },
   es: {
-    isMeaningfulAnswer: true,
-    praiseGerman: '¡Qué bien que hayas respondido en francés! Sigue así.',
+    isMeaningfulAnswer: null,
+    praiseGerman: '¡Qué bien que hayas respondido en francés! Cada vez que hablas, avanzas.',
     correctionGerman: null,
     correctedSentence: null,
-    resultType: 'fast',
+    resultType: 'neutral',
   },
 };
 

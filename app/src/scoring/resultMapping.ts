@@ -1,17 +1,23 @@
-import { feedbackThresholds } from './feedbackThresholds';
+/**
+ * Turns an attempt into Perfekt / Fast / Nochmal zusammen (PRD 4.5):
+ * - only content words count; function words never lower the result and are shown in grey;
+ * - Perfekt: no flagged content word and mean content-word accuracy ≥ 70;
+ * - Fast: at most one flagged content word (below 60 consistently, or omitted);
+ * - Nochmal zusammen: the rest (or nothing recognisable).
+ * "Flagged" applies the consistency rule (attemptHistory.ts) and reference calibration
+ * (referenceCalibration.ts), so a word is only marked orange when Azure is reliably unhappy with it.
+ */
+import type { ScoringThresholds } from '../config/appConfig';
+import type { ScoredWord } from '../feedback/feedbackTemplates';
+import { isWordConsistentlyWeak, normalizeAssessedWord, type AttemptWordRecords } from './attemptHistory';
+import { isFunctionWord } from './functionWords';
+import { selectReferenceWords, type PronunciationWordAssessment } from './pronunciationTypes';
+import { isWordExemptByCalibration, type ReferenceWordScore } from './referenceCalibration';
 import type { WordComparisonResult } from './wordComparison';
 
-export type FeedbackResultType = 'perfekt' | 'fast' | 'nochmalZusammen';
-export type WordDisplayStatus = 'good' | 'improve';
-
-export type PronunciationErrorType = 'None' | 'Mispronunciation' | 'Omission' | 'Insertion';
-
-/** One word as returned by the Worker's /assess-scripted endpoint. */
-export interface PronunciationWordAssessment {
-  word: string;
-  accuracyScore: number;
-  errorType: PronunciationErrorType;
-}
+export type GuidedResultType = 'perfekt' | 'fast' | 'nochmalZusammen';
+/** neutral = function word (grey): neither praised nor flagged. */
+export type WordDisplayStatus = 'good' | 'improve' | 'neutral';
 
 export interface DisplayedWord {
   displayWord: string;
@@ -19,89 +25,128 @@ export interface DisplayedWord {
 }
 
 export interface GuidedSentenceResult {
-  resultType: FeedbackResultType;
+  resultType: GuidedResultType;
   displayedWords: DisplayedWord[];
-  /** A word that went well, to praise by name. */
-  goodWord: string | null;
-  /** The single word to practise (lowest accuracy, or the omitted one). */
+  /** Content words that went well, with their score (offline: 100), for the template placeholders. */
+  correctlySpokenWords: ScoredWord[];
+  /** The single word to practise (omitted first, then the lowest accuracy), or null. */
   wordToImprove: string | null;
+  /** Mean accuracy of the content words (online only), for the debug panel. */
+  contentMeanAccuracy: number | null;
+  flaggedContentWordCount: number;
 }
 
-function chooseGoodWord(candidateWords: readonly string[]): string | null {
-  // Prefer a "real" word over tiny ones like "je" or "s'il" when praising.
-  const longerWord = candidateWords.find((candidateWord) => candidateWord.replace(/[^\p{L}]/gu, '').length >= 4);
-  return longerWord ?? candidateWords[0] ?? null;
+export interface PronunciationScoringContext {
+  thresholds: ScoringThresholds;
+  functionWordSet: ReadonlySet<string>;
+  /** Earlier online attempts of this sentence, oldest first (current excluded). */
+  previousAttempts: readonly AttemptWordRecords[];
+  referenceCalibration: readonly ReferenceWordScore[] | null;
 }
 
-function stripTrailingPunctuation(displayWord: string): string {
-  return displayWord.replace(/[.,!?;:…»«"]+$/u, '').replace(/^[«"]+/u, '');
+export function stripSurroundingPunctuation(displayWord: string): string {
+  return displayWord.replace(/[.,!?;:…»«"]+$/u, '').replace(/^[«"¿¡]+/u, '');
 }
 
-/** Online guided sentence: Azure pronunciation scores → perfekt / fast / nochmalZusammen. */
-export function mapPronunciationToResult(assessedWords: readonly PronunciationWordAssessment[]): GuidedSentenceResult {
-  const referenceWords = assessedWords.filter((assessedWord) => assessedWord.errorType !== 'Insertion');
-  if (referenceWords.length === 0) {
-    return { resultType: 'nochmalZusammen', displayedWords: [], goodWord: null, wordToImprove: null };
+function decideResultType(flaggedCount: number, meanAccuracy: number, perfektMeanAccuracy: number): GuidedResultType {
+  if (flaggedCount === 0 && meanAccuracy >= perfektMeanAccuracy) return 'perfekt';
+  if (flaggedCount <= 1) return 'fast';
+  return 'nochmalZusammen';
+}
+
+const NOTHING_RECOGNISED: GuidedSentenceResult = {
+  resultType: 'nochmalZusammen',
+  displayedWords: [],
+  correctlySpokenWords: [],
+  wordToImprove: null,
+  contentMeanAccuracy: null,
+  flaggedContentWordCount: 0,
+};
+
+/** Online guided sentence: Azure pronunciation scores per word. */
+export function mapPronunciationToResult(
+  assessedWords: readonly PronunciationWordAssessment[],
+  scoringContext: PronunciationScoringContext,
+): GuidedSentenceResult {
+  const referenceWords = selectReferenceWords(assessedWords);
+  if (referenceWords.length === 0 || referenceWords.every((assessedWord) => assessedWord.errorType === 'Omission')) {
+    return { ...NOTHING_RECOGNISED, displayedWords: referenceWords.map((assessedWord) => ({ displayWord: assessedWord.word, displayStatus: 'improve' })) };
   }
 
-  const isWeakWord = (assessedWord: PronunciationWordAssessment): boolean =>
-    assessedWord.errorType === 'Omission' ||
-    assessedWord.errorType === 'Mispronunciation' ||
-    assessedWord.accuracyScore < feedbackThresholds.minimumGoodWordAccuracy;
+  const { thresholds, functionWordSet } = scoringContext;
+  const hasAnyContentWord = referenceWords.some((assessedWord) => !isFunctionWord(assessedWord.word, functionWordSet));
+  const wordAnalyses = referenceWords.map((assessedWord, wordPosition) => {
+    const normalizedWord = normalizeAssessedWord(assessedWord.word);
+    const isContentWord = !hasAnyContentWord || !isFunctionWord(assessedWord.word, functionWordSet);
+    const wasOmitted = assessedWord.errorType === 'Omission';
+    const isExempt =
+      !wasOmitted &&
+      isWordExemptByCalibration(wordPosition, normalizedWord, scoringContext.referenceCalibration, thresholds.referenceCalibrationMinimumAccuracy);
+    const isFlagged =
+      isContentWord &&
+      !isExempt &&
+      isWordConsistentlyWeak({
+        wordPosition,
+        normalizedWord,
+        currentAccuracy: assessedWord.accuracyScore,
+        wasOmitted,
+        previousAttempts: scoringContext.previousAttempts,
+        thresholds,
+      });
+    return { assessedWord, isContentWord, wasOmitted, isFlagged };
+  });
 
-  const weakWords = referenceWords.filter(isWeakWord);
-  const omittedWords = weakWords.filter((assessedWord) => assessedWord.errorType === 'Omission');
-
-  let resultType: FeedbackResultType;
-  if (weakWords.length === 0) resultType = 'perfekt';
-  else if (weakWords.length <= feedbackThresholds.maximumWeakWordsForFast) resultType = 'fast';
-  else resultType = 'nochmalZusammen';
-
-  const lowestAccuracyWord = [...weakWords].sort((firstWord, secondWord) => firstWord.accuracyScore - secondWord.accuracyScore)[0];
-  const wordToImprove = omittedWords[0] ?? lowestAccuracyWord;
-  const wellPronouncedWords = [...referenceWords]
-    .filter((assessedWord) => !isWeakWord(assessedWord))
-    .sort((firstWord, secondWord) => secondWord.accuracyScore - firstWord.accuracyScore)
-    .map((assessedWord) => stripTrailingPunctuation(assessedWord.word));
+  const contentAnalyses = wordAnalyses.filter((wordAnalysis) => wordAnalysis.isContentWord);
+  const contentMeanAccuracy =
+    contentAnalyses.reduce((accuracySum, wordAnalysis) => accuracySum + (wordAnalysis.wasOmitted ? 0 : wordAnalysis.assessedWord.accuracyScore), 0) /
+    Math.max(contentAnalyses.length, 1);
+  const flaggedAnalyses = contentAnalyses.filter((wordAnalysis) => wordAnalysis.isFlagged);
+  const omittedFlagged = flaggedAnalyses.find((wordAnalysis) => wordAnalysis.wasOmitted);
+  const lowestFlagged = [...flaggedAnalyses].sort(
+    (firstAnalysis, secondAnalysis) => firstAnalysis.assessedWord.accuracyScore - secondAnalysis.assessedWord.accuracyScore,
+  )[0];
+  const wordToImproveAnalysis = omittedFlagged ?? lowestFlagged;
 
   return {
-    resultType,
-    displayedWords: referenceWords.map((assessedWord) => ({
-      displayWord: assessedWord.word,
-      displayStatus: isWeakWord(assessedWord) ? 'improve' : 'good',
+    resultType: decideResultType(flaggedAnalyses.length, contentMeanAccuracy, thresholds.perfektMeanAccuracy),
+    displayedWords: wordAnalyses.map((wordAnalysis) => ({
+      displayWord: wordAnalysis.assessedWord.word,
+      displayStatus: !wordAnalysis.isContentWord ? 'neutral' : wordAnalysis.isFlagged ? 'improve' : 'good',
     })),
-    goodWord: chooseGoodWord(wellPronouncedWords),
-    wordToImprove: wordToImprove ? stripTrailingPunctuation(wordToImprove.word) : null,
+    correctlySpokenWords: contentAnalyses
+      .filter((wordAnalysis) => !wordAnalysis.isFlagged && !wordAnalysis.wasOmitted)
+      .map((wordAnalysis) => ({ text: stripSurroundingPunctuation(wordAnalysis.assessedWord.word), accuracyScore: wordAnalysis.assessedWord.accuracyScore })),
+    wordToImprove: wordToImproveAnalysis ? stripSurroundingPunctuation(wordToImproveAnalysis.assessedWord.word) : null,
+    contentMeanAccuracy: Math.round(contentMeanAccuracy),
+    flaggedContentWordCount: flaggedAnalyses.length,
   };
 }
 
-/** Offline guided sentence: only spoken vs. missing words are known. */
-export function mapWordComparisonToResult(wordComparison: WordComparisonResult): GuidedSentenceResult {
+/** Offline guided sentence: only spoken vs. missing words are known (basic mode). */
+export function mapWordComparisonToResult(wordComparison: WordComparisonResult, functionWordSet: ReadonlySet<string>): GuidedSentenceResult {
   const { referenceWords } = wordComparison;
-  const missingWords = referenceWords.filter((referenceWord) => !referenceWord.wasSpoken);
-  const spokenWords = referenceWords.filter((referenceWord) => referenceWord.wasSpoken);
+  const hasAnyContentWord = referenceWords.some((referenceWord) => !isFunctionWord(referenceWord.displayWord, functionWordSet));
+  const isContentWord = (displayWord: string) => !hasAnyContentWord || !isFunctionWord(displayWord, functionWordSet);
+  const contentWords = referenceWords.filter((referenceWord) => isContentWord(referenceWord.displayWord));
+  const missingContentWords = contentWords.filter((referenceWord) => !referenceWord.wasSpoken);
+  const spokenContentWords = contentWords.filter((referenceWord) => referenceWord.wasSpoken);
 
-  let resultType: FeedbackResultType;
-  if (spokenWords.length === 0) resultType = 'nochmalZusammen';
-  else if (missingWords.length === 0) resultType = 'perfekt';
-  else if (missingWords.length <= feedbackThresholds.maximumWeakWordsForFast) resultType = 'fast';
+  let resultType: GuidedResultType;
+  if (spokenContentWords.length === 0) resultType = 'nochmalZusammen';
+  else if (missingContentWords.length === 0) resultType = 'perfekt';
+  else if (missingContentWords.length === 1) resultType = 'fast';
   else resultType = 'nochmalZusammen';
-
-  const longestSpokenFirst = [...spokenWords]
-    .sort((firstWord, secondWord) => secondWord.normalizedWord.length - firstWord.normalizedWord.length)
-    .map((referenceWord) => stripTrailingPunctuation(referenceWord.displayWord));
 
   return {
     resultType,
     displayedWords: referenceWords.map((referenceWord) => ({
       displayWord: referenceWord.displayWord,
-      displayStatus: referenceWord.wasSpoken ? 'good' : 'improve',
+      displayStatus: !isContentWord(referenceWord.displayWord) ? 'neutral' : referenceWord.wasSpoken ? 'good' : 'improve',
     })),
-    goodWord: chooseGoodWord(longestSpokenFirst),
-    wordToImprove: missingWords[0] ? stripTrailingPunctuation(missingWords[0].displayWord) : null,
+    // Basic mode has no scores: recognised = 100 (see ScoredWord in feedbackTemplates.ts).
+    correctlySpokenWords: spokenContentWords.map((referenceWord) => ({ text: stripSurroundingPunctuation(referenceWord.displayWord), accuracyScore: 100 })),
+    wordToImprove: missingContentWords[0] ? stripSurroundingPunctuation(missingContentWords[0].displayWord) : null,
+    contentMeanAccuracy: null,
+    flaggedContentWordCount: missingContentWords.length,
   };
-}
-
-export function shouldOfferContinue(attemptCount: number, latestResultType: FeedbackResultType | null): boolean {
-  return latestResultType === 'perfekt' || attemptCount >= feedbackThresholds.attemptsBeforeOfferingContinue;
 }
