@@ -11,8 +11,8 @@ import {
 import { ClientRequestError, createErrorResponse, createJsonResponse } from './httpResponses';
 import { readIncomingAudioRequest } from './incomingAudioRequest';
 import { createLanguageModelChain, parseLanguageModelChain } from './languageModels/createLanguageModelChain';
-import { parseFeedbackLanguage } from './languageModels/feedbackLanguageModel';
-import { runLanguageModelChain, type LanguageModelChainOutcome } from './languageModels/languageModelChain';
+import { type LanguageModelChainOutcome } from './languageModels/languageModelChain';
+import { assessOpenAnswerWithSafetyRules } from './languageModels/openAnswerSafetyRules';
 import { buildEvaluationRequest, findExpectationProblems, PROMPT_EVALUATION_CASES } from './languageModels/promptEvaluationCases';
 import { readProviderDailyUsage, todayAsIsoDate } from './languageModels/providerUsage';
 import { NOTHING_HEARD_FEEDBACK } from './languageModels/validateOpenAnswerFeedback';
@@ -30,14 +30,20 @@ async function requireDailyBudget(environment: WorkerEnvironment): Promise<void>
 }
 
 /** POST /assess-scripted — form fields: audio (WAV), referenceText */
+function readBestHypothesis(azureResponseBody: unknown): unknown {
+  if (typeof azureResponseBody !== 'object' || azureResponseBody === null) return null;
+  const nBest = (azureResponseBody as { NBest?: unknown }).NBest;
+  return Array.isArray(nBest) ? nBest[0] ?? null : azureResponseBody;
+}
+
 async function handleScriptedAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
-  const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(request, ['referenceText']);
+  const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(request, ['referenceText'], ['includeRawAzure']);
   const referenceText = textFields.referenceText ?? '';
 
   const azureStartTime = Date.now();
-  const { simplifiedResult, phonemeDetailAvailable } = await recognizeFrenchSpeech(environment, wavAudioBytes, referenceText);
+  const { simplifiedResult, phonemeDetailAvailable, azureResponseBody } = await recognizeFrenchSpeech(environment, wavAudioBytes, referenceText);
   const azureDurationMs = Date.now() - azureStartTime;
 
   return createJsonResponse({
@@ -47,10 +53,12 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
     phonemeDetailAvailable,
     audioFormat: wavAudioFormat,
     serverTimings: { azureMs: azureDurationMs, totalMs: Date.now() - handlerStartTime },
+    // Calibration/debugging only: Azure's raw best hypothesis (text and scores, never audio).
+    ...(textFields.includeRawAzure === '1' ? { azureRawBestHypothesis: readBestHypothesis(azureResponseBody) } : {}),
   });
 }
 
-/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional feedbackLanguage */
+/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer (feedbackLanguage is accepted but ignored: feedback is always German) */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
@@ -59,7 +67,6 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
     ['question', 'suggestedAnswer'],
     ['feedbackLanguage'],
   );
-  const feedbackLanguage = parseFeedbackLanguage(textFields.feedbackLanguage);
 
   const azureStartTime = Date.now();
   const { simplifiedResult } = await recognizeFrenchSpeech(environment, wavAudioBytes);
@@ -69,20 +76,20 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
   let chainOutcome: LanguageModelChainOutcome;
   if (transcript === '') {
     chainOutcome = {
-      feedback: NOTHING_HEARD_FEEDBACK[feedbackLanguage],
+      feedback: NOTHING_HEARD_FEEDBACK,
       languageModelProvider: null,
       languageModelMs: 0,
       providerFailures: [],
       usedFallbackFeedback: false,
+      totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
     };
   } else {
-    chainOutcome = await runLanguageModelChain(
+    chainOutcome = await assessOpenAnswerWithSafetyRules(
       createLanguageModelChain(environment),
       {
         characterQuestion: textFields.question ?? '',
         suggestedAnswer: textFields.suggestedAnswer ?? '',
         learnerTranscript: transcript,
-        feedbackLanguage,
       },
       { usageStore: environment.RATE_LIMIT_KV },
     );
@@ -190,15 +197,21 @@ async function handleVoiceList(_request: Request, environment: WorkerEnvironment
  * (npm run eval:prompt). Each case is one model call and counts against the daily limits.
  */
 async function handlePromptEvaluation(request: Request, environment: WorkerEnvironment): Promise<Response> {
-  const requestedProvider = new URL(request.url).searchParams.get('provider');
-  const chainLinks = createLanguageModelChain(environment).filter(
+  const searchParameters = new URL(request.url).searchParams;
+  const requestedProvider = searchParameters.get('provider');
+  const requestedWorkersAiModel = searchParameters.get('model');
+  if (requestedWorkersAiModel && !/^@cf\/[\w.\-/]+$/.test(requestedWorkersAiModel)) {
+    throw new ClientRequestError(400, 'invalid_model', 'model must be a Workers AI model name like @cf/meta/llama-3.3-70b-instruct-fp8-fast');
+  }
+  const evaluationEnvironment = requestedWorkersAiModel ? { ...environment, WORKERS_AI_MODEL: requestedWorkersAiModel } : environment;
+  const chainLinks = createLanguageModelChain(evaluationEnvironment).filter(
     (chainLink) => !requestedProvider || chainLink.languageModel.providerName === requestedProvider,
   );
   if (chainLinks.length === 0) throw new ClientRequestError(400, 'no_provider', 'No configured provider matches');
   const caseResults = [];
   for (const evaluationCase of PROMPT_EVALUATION_CASES) {
     await requireDailyBudget(environment);
-    const chainOutcome = await runLanguageModelChain(chainLinks, buildEvaluationRequest(evaluationCase), { usageStore: environment.RATE_LIMIT_KV });
+    const chainOutcome = await assessOpenAnswerWithSafetyRules(chainLinks, buildEvaluationRequest(evaluationCase), { usageStore: environment.RATE_LIMIT_KV });
     const problems = chainOutcome.usedFallbackFeedback ? ['no provider answered (neutral fallback)'] : findExpectationProblems(chainOutcome.feedback, evaluationCase.expectation);
     caseResults.push({
       caseName: evaluationCase.caseName,
@@ -208,10 +221,16 @@ async function handlePromptEvaluation(request: Request, environment: WorkerEnvir
       languageModelProvider: chainOutcome.languageModelProvider,
       languageModelMs: chainOutcome.languageModelMs,
       providerFailures: chainOutcome.providerFailures,
+      tokenUsage: chainOutcome.totalTokenUsage,
       feedback: chainOutcome.feedback,
     });
   }
-  return createJsonResponse({ passedCases: caseResults.filter((caseResult) => caseResult.passed).length, totalCases: caseResults.length, caseResults });
+  return createJsonResponse({
+    workersAiModel: evaluationEnvironment.WORKERS_AI_MODEL ?? null,
+    passedCases: caseResults.filter((caseResult) => caseResult.passed).length,
+    totalCases: caseResults.length,
+    caseResults,
+  });
 }
 
 const ROUTE_HANDLERS: Record<string, { method: 'GET' | 'POST'; handler: RouteHandler }> = {

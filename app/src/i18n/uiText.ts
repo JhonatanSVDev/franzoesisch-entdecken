@@ -141,7 +141,7 @@ export const uiText: Record<UiLanguage, UiTexts> = {
     calibrationAttemptCount: (attemptCount) => `${attemptCount} Versuche gespeichert.`,
     calibrationReferenceFailed: 'Die Referenz konnte nicht bewertet werden (Internet? Worker?).',
     calibrationNothingToExport: 'Noch nichts zu exportieren.',
-    calibrationPhonemesUnavailable: 'Hinweis: Azure hat keine Phonem-Details (IPA) für fr-FR geliefert.',
+    calibrationPhonemesUnavailable: 'Hinweis: Azure hat keine Phonem-Werte geliefert (nur Wort-Werte).',
   },
   es: {
     appSubtitle: 'Práctica oral · versión de prueba',
@@ -211,6 +211,6 @@ export const uiText: Record<UiLanguage, UiTexts> = {
     calibrationAttemptCount: (attemptCount) => `${attemptCount} intentos guardados.`,
     calibrationReferenceFailed: 'No se pudo evaluar la referencia (¿internet? ¿Worker?).',
     calibrationNothingToExport: 'Todavía no hay nada que exportar.',
-    calibrationPhonemesUnavailable: 'Nota: Azure no devolvió detalle de fonemas (IPA) para fr-FR.',
+    calibrationPhonemesUnavailable: 'Nota: Azure no devolvió puntuaciones por fonema (solo por palabra).',
   },
 };

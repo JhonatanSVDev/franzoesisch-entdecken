@@ -7,23 +7,17 @@ export type FeedbackResultType = 'perfekt' | 'fast' | 'nochmalZusammen' | 'neutr
 /** Result types a language model may return (it never returns "neutral"). */
 export type ModelFeedbackResultType = Exclude<FeedbackResultType, 'neutral'>;
 
-/** Language of the learner-facing feedback: German in the product, Spanish only for testing. */
-export type FeedbackLanguage = 'de' | 'es';
-
-export function parseFeedbackLanguage(requestedLanguage: string | undefined): FeedbackLanguage {
-  return requestedLanguage === 'es' ? 'es' : 'de';
-}
-
 export interface OpenAnswerFeedbackRequest {
   characterQuestion: string;
   suggestedAnswer: string;
   learnerTranscript: string;
-  feedbackLanguage: FeedbackLanguage;
 }
 
 /**
- * Field names keep the "German" suffix from the spec; with feedbackLanguage "es" (testing only)
- * they contain Spanish text. isMeaningfulAnswer is null only in the neutral fallback.
+ * Learner-facing text is ALWAYS German (test 3: the model mixed in Spanish). A Spanish debug
+ * translation is made by the app, never by the language model. isMeaningfulAnswer is null only in
+ * the neutral fallback. exampleSuggestion: the French suggested answer offered as an idea when the
+ * answer was not meaningful (the app shows it with its own fixed German sentence).
  */
 export interface OpenAnswerFeedback {
   isMeaningfulAnswer: boolean | null;
@@ -31,6 +25,7 @@ export interface OpenAnswerFeedback {
   correctionGerman: string | null;
   correctedSentence: string | null;
   resultType: FeedbackResultType;
+  exampleSuggestion: string | null;
 }
 
 export interface TokenUsage {

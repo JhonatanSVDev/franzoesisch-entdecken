@@ -1,6 +1,7 @@
 /**
  * Calibration data (spike only): the Azure result of the reference audio of a sentence and every
- * online attempt, word by word with expected/heard phonemes. Exported as JSON through the Android
+ * online attempt, word by word with phoneme scores (by position: Azure gives no phoneme names for
+ * fr-FR) and syllable scores (with their spelling). Exported as a JSON file through the Android
  * share menu to compare reference vs. learner and tune the thresholds.
  */
 import type { PronunciationWordAssessment } from '../scoring/pronunciationTypes';
@@ -22,18 +23,13 @@ export interface SentenceCalibration {
 export const EMPTY_SENTENCE_CALIBRATION: SentenceCalibration = { referenceAssessment: null, referenceVoice: null, attempts: [] };
 export const MAXIMUM_STORED_CALIBRATION_ATTEMPTS = 30;
 
-interface ExportedPhoneme {
-  expectedPhoneme: string;
-  heardPhoneme: string | null;
-  accuracyScore: number;
-  alternatives: { phoneme: string; score: number }[];
-}
-
 interface ExportedWord {
   word: string;
   accuracyScore: number;
   errorType: string;
-  phonemes: ExportedPhoneme[];
+  /** Phoneme scores in order (positionInWord is 1-based). */
+  phonemes: { positionInWord: number; accuracyScore: number }[];
+  syllables: { grapheme: string; accuracyScore: number }[];
 }
 
 function exportWords(words: readonly PronunciationWordAssessment[]): ExportedWord[] {
@@ -41,12 +37,8 @@ function exportWords(words: readonly PronunciationWordAssessment[]): ExportedWor
     word: assessedWord.word,
     accuracyScore: assessedWord.accuracyScore,
     errorType: assessedWord.errorType,
-    phonemes: (assessedWord.phonemes ?? []).map((phoneme) => ({
-      expectedPhoneme: phoneme.expectedPhoneme,
-      heardPhoneme: phoneme.heardPhoneme,
-      accuracyScore: phoneme.accuracyScore,
-      alternatives: phoneme.alternatives,
-    })),
+    phonemes: (assessedWord.phonemes ?? []).map((phoneme) => ({ positionInWord: phoneme.positionInWord, accuracyScore: phoneme.accuracyScore })),
+    syllables: (assessedWord.syllables ?? []).map((syllable) => ({ grapheme: syllable.grapheme, accuracyScore: syllable.accuracyScore })),
   }));
 }
 

@@ -2,7 +2,7 @@
  * Cloudflare Workers AI through the `AI` binding (env.AI.run). Primary provider: free daily
  * allocation (10,000 neurons/day). On the Workers FREE plan, once the allocation is used up the
  * call fails (error 4006) and the chain moves on to the next provider — nothing is billed.
- * The model comes from WORKERS_AI_MODEL (default @cf/mistralai/mistral-small-3.1-24b-instruct).
+ * The model comes from WORKERS_AI_MODEL (default @cf/meta/llama-3.3-70b-instruct-fp8-fast, 9/9 in the prompt evaluation).
  */
 import {
   isRetryableHttpStatus,
@@ -15,8 +15,14 @@ import {
 import { parseJsonFromModelText } from './modelJsonParsing';
 import { buildOpenAnswerSystemInstruction, buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
 
-export const DEFAULT_WORKERS_AI_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+export const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAXIMUM_OUTPUT_TOKENS = 300;
+/** Reasoning models (gpt-oss, qwen3.x) spend tokens on hidden reasoning first; 300 would leave no JSON. */
+const REASONING_MODEL_OUTPUT_TOKENS = 1500;
+
+export function outputTokenBudgetForModel(workersAiModelName: string): number {
+  return /gpt-oss|qwen3\.|deepseek-r1|qwq/i.test(workersAiModelName) ? REASONING_MODEL_OUTPUT_TOKENS : MAXIMUM_OUTPUT_TOKENS;
+}
 
 /** The binding's run() typed loosely, because the model name is configuration, not a literal. */
 export interface WorkersAiRunner {
@@ -70,16 +76,16 @@ export class WorkersAiFeedbackModel implements FeedbackLanguageModel {
 
   constructor(
     private readonly workersAiRunner: WorkersAiRunner,
-    private readonly workersAiModelName: string,
+    readonly workersAiModelName: string,
   ) {}
 
   async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
     const modelInput = {
       messages: [
-        { role: 'system', content: buildOpenAnswerSystemInstruction(feedbackRequest.feedbackLanguage) },
+        { role: 'system', content: buildOpenAnswerSystemInstruction() },
         { role: 'user', content: buildOpenAnswerUserMessage(feedbackRequest) },
       ],
-      max_tokens: MAXIMUM_OUTPUT_TOKENS,
+      max_tokens: outputTokenBudgetForModel(this.workersAiModelName),
       temperature: 0.2,
       response_format: { type: 'json_schema', json_schema: OPEN_ANSWER_JSON_SCHEMA },
     };

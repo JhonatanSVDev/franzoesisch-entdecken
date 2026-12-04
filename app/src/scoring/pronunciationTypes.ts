@@ -1,11 +1,17 @@
 export type PronunciationErrorType = 'None' | 'Mispronunciation' | 'Omission' | 'Insertion';
 
-/** One phoneme of a word (calibration detail from Azure, IPA when available). */
+/**
+ * Azure gives phoneme names only for en-US; for fr-FR only the score and the position in the word.
+ * Syllables carry their spelling (grapheme), e.g. "vou" / "drais".
+ */
 export interface PhonemeAssessment {
-  expectedPhoneme: string;
+  positionInWord: number;
   accuracyScore: number;
-  heardPhoneme: string | null;
-  alternatives: { phoneme: string; score: number }[];
+}
+
+export interface SyllableAssessment {
+  grapheme: string;
+  accuracyScore: number;
 }
 
 /** One word as returned by the Worker's /assess-scripted endpoint. */
@@ -14,6 +20,7 @@ export interface PronunciationWordAssessment {
   accuracyScore: number;
   errorType: PronunciationErrorType;
   phonemes?: PhonemeAssessment[];
+  syllables?: SyllableAssessment[];
 }
 
 /** Reference words only (Azure "Insertion" words are extra words the learner added). */

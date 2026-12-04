@@ -9,7 +9,6 @@ const feedbackRequest: OpenAnswerFeedbackRequest = {
   characterQuestion: 'Claire : Qu\'est-ce que tu manges ce soir ?',
   suggestedAnswer: 'Ce soir, je mange du riz avec un œuf.',
   learnerTranscript: 'des pâtes',
-  feedbackLanguage: 'de',
 };
 
 const goodFeedback = {

@@ -1,16 +1,32 @@
-import type { FeedbackLanguage, ModelFeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
+import type { ModelFeedbackResultType, OpenAnswerFeedback } from './feedbackLanguageModel';
+import { findNonGermanText } from './germanLanguageCheck';
 
 const VALID_RESULT_TYPES: readonly ModelFeedbackResultType[] = ['perfekt', 'fast', 'nochmalZusammen'];
 
 export type FeedbackValidationResult =
   | { isValid: true; feedback: OpenAnswerFeedback }
-  | { isValid: false; validationProblem: string };
+  | { isValid: false; validationProblem: string; isRetryable: boolean };
 
 function readOptionalText(candidateValue: unknown): string | null | undefined {
   if (candidateValue === null || candidateValue === undefined) return null;
   if (typeof candidateValue !== 'string') return undefined; // wrong type
   const trimmedText = candidateValue.trim();
   return trimmedText === '' || trimmedText.toLowerCase() === 'null' ? null : trimmedText;
+}
+
+/**
+ * Test 3: Llama answered praiseGerman "," and Mistral "" for off-topic answers. The judgement itself
+ * was right, so only the praise is replaced by a fixed German sentence (translated by the app).
+ */
+export const FALLBACK_PRAISE_MEANINGFUL = 'Gut gemacht – du hast auf die Frage geantwortet!';
+export const FALLBACK_PRAISE_NOT_MEANINGFUL = 'Schön, dass du etwas auf Französisch gesagt hast!';
+
+function hasRealWords(praiseText: string): boolean {
+  return (praiseText.match(/\p{L}{2,}/gu) ?? []).length >= 2;
+}
+
+function fallbackPraiseFor(isMeaningfulAnswer: boolean): string {
+  return isMeaningfulAnswer ? FALLBACK_PRAISE_MEANINGFUL : FALLBACK_PRAISE_NOT_MEANINGFUL;
 }
 
 /**
@@ -23,27 +39,32 @@ function readOptionalText(candidateValue: unknown): string | null | undefined {
  */
 export function validateOpenAnswerFeedback(candidateFeedback: unknown): FeedbackValidationResult {
   if (typeof candidateFeedback !== 'object' || candidateFeedback === null || Array.isArray(candidateFeedback)) {
-    return { isValid: false, validationProblem: 'not an object' };
+    return { isValid: false, validationProblem: 'not an object', isRetryable: false };
   }
   const feedbackFields = candidateFeedback as Record<string, unknown>;
 
   if (typeof feedbackFields.isMeaningfulAnswer !== 'boolean') {
-    return { isValid: false, validationProblem: 'isMeaningfulAnswer must be boolean' };
+    return { isValid: false, validationProblem: 'isMeaningfulAnswer must be boolean', isRetryable: false };
   }
-  if (typeof feedbackFields.praiseGerman !== 'string' || feedbackFields.praiseGerman.trim() === '') {
-    return { isValid: false, validationProblem: 'praiseGerman must be a non-empty string' };
+  if (typeof feedbackFields.praiseGerman !== 'string') {
+    return { isValid: false, validationProblem: 'praiseGerman must be a string', isRetryable: false };
   }
   const correctionGerman = readOptionalText(feedbackFields.correctionGerman);
   const correctedSentence = readOptionalText(feedbackFields.correctedSentence);
-  if (correctionGerman === undefined) return { isValid: false, validationProblem: 'correctionGerman must be string or null' };
-  if (correctedSentence === undefined) return { isValid: false, validationProblem: 'correctedSentence must be string or null' };
+  if (correctionGerman === undefined) return { isValid: false, validationProblem: 'correctionGerman must be string or null', isRetryable: false };
+  if (correctedSentence === undefined) return { isValid: false, validationProblem: 'correctedSentence must be string or null', isRetryable: false };
   if (!VALID_RESULT_TYPES.includes(feedbackFields.resultType as ModelFeedbackResultType)) {
-    return { isValid: false, validationProblem: `resultType must be one of ${VALID_RESULT_TYPES.join(', ')}` };
+    return { isValid: false, validationProblem: `resultType must be one of ${VALID_RESULT_TYPES.join(', ')}`, isRetryable: false };
   }
 
   const learnerFacingText = [feedbackFields.praiseGerman, correctionGerman ?? ''].join(' ');
   if (/\bfalsch|\bincorrect/i.test(learnerFacingText)) {
-    return { isValid: false, validationProblem: 'learner-facing text contains „falsch"' };
+    return { isValid: false, validationProblem: 'learner-facing text contains „falsch"', isRetryable: false };
+  }
+
+  const nonGermanText = findNonGermanText([feedbackFields.praiseGerman, correctionGerman ?? '']);
+  if (nonGermanText) {
+    return { isValid: false, validationProblem: `learner-facing text is not German (${nonGermanText})`, isRetryable: true };
   }
 
   const isMeaningfulAnswer = feedbackFields.isMeaningfulAnswer;
@@ -67,10 +88,11 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
     isValid: true,
     feedback: {
       isMeaningfulAnswer,
-      praiseGerman: feedbackFields.praiseGerman.trim(),
+      praiseGerman: hasRealWords(feedbackFields.praiseGerman) ? feedbackFields.praiseGerman.trim() : fallbackPraiseFor(isMeaningfulAnswer),
       correctionGerman: finalCorrection,
       correctedSentence: finalCorrectedSentence,
       resultType,
+      exampleSuggestion: null,
     },
   };
 }
@@ -79,36 +101,20 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
  * Used whenever every language model failed or answered invalid JSON. It praises the effort without
  * judging the content: resultType "neutral" and isMeaningfulAnswer null, so the app shows no label.
  */
-export const NEUTRAL_FALLBACK_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
-  de: {
-    isMeaningfulAnswer: null,
-    praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Jedes Sprechen bringt dich weiter.',
-    correctionGerman: null,
-    correctedSentence: null,
-    resultType: 'neutral',
-  },
-  es: {
-    isMeaningfulAnswer: null,
-    praiseGerman: '¡Qué bien que hayas respondido en francés! Cada vez que hablas, avanzas.',
-    correctionGerman: null,
-    correctedSentence: null,
-    resultType: 'neutral',
-  },
+export const NEUTRAL_FALLBACK_FEEDBACK: OpenAnswerFeedback = {
+  isMeaningfulAnswer: null,
+  praiseGerman: 'Schön, dass du auf Französisch geantwortet hast! Jedes Sprechen bringt dich weiter.',
+  correctionGerman: null,
+  correctedSentence: null,
+  resultType: 'neutral',
+  exampleSuggestion: null,
 };
 
-export const NOTHING_HEARD_FEEDBACK: Record<FeedbackLanguage, OpenAnswerFeedback> = {
-  de: {
-    isMeaningfulAnswer: false,
-    praiseGerman: 'Ich habe dich leider nicht gut gehört. Versuch es gern noch einmal – ganz in Ruhe!',
-    correctionGerman: null,
-    correctedSentence: null,
-    resultType: 'nochmalZusammen',
-  },
-  es: {
-    isMeaningfulAnswer: false,
-    praiseGerman: 'No te he oído bien. Inténtalo otra vez, con calma.',
-    correctionGerman: null,
-    correctedSentence: null,
-    resultType: 'nochmalZusammen',
-  },
+export const NOTHING_HEARD_FEEDBACK: OpenAnswerFeedback = {
+  isMeaningfulAnswer: false,
+  praiseGerman: 'Ich habe dich leider nicht gut gehört. Versuch es gern noch einmal – ganz in Ruhe!',
+  correctionGerman: null,
+  correctedSentence: null,
+  resultType: 'nochmalZusammen',
+  exampleSuggestion: null,
 };

@@ -9,21 +9,37 @@ import { Platform, Vibration } from 'react-native';
 import { maximumRecordingMilliseconds } from '../content/spikeContent';
 import type { UiTexts } from '../i18n/uiText';
 import { stopAllPlayback } from './audioPlayback';
+import { releaseMicrophoneFromRecorder } from './microphoneOwnership';
+import {
+  selectRecognizedTranscript,
+  shouldIgnoreRecognitionError,
+  type RecognitionEventLogEntry,
+  type RecognitionEventName,
+  type RecognitionResultSnapshot,
+  type TranscriptSource,
+} from './recognitionTranscript';
 
 const FRENCH_LOCALE = 'fr-FR';
 
 /**
- * Android RecognizerIntent extras (test 2: the recogniser cut sentence starts and ended too early):
- * wait ~2 s of silence before finishing and never finish within the first 3 s. Google's on-device
- * recogniser may ignore some of them; that is why we also wait for the "start" event before
- * telling the learner to speak.
+ * Test 3: with silence extras + a vibration at "start" the on-device recogniser returned "no-speech"
+ * for almost everything. The recogniser now starts with the MINIMAL configuration; each improvement
+ * can be switched back on here, one at a time, and checked with the event log in the debug panel.
  */
-export const ANDROID_SILENCE_OPTIONS = {
+export const RECOGNITION_EXPERIMENTS = {
+  /** Vibrate when the recogniser is ready. The motor noise reaches the microphone right as it calibrates. */
+  vibrateWhenReady: false,
+  /** Android RecognizerIntent silence extras (wait ~2 s of silence before finishing). */
+  sendSilenceExtras: false,
+};
+
+const ANDROID_SILENCE_EXTRAS = {
   EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 2000,
   EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS: 2000,
-  EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: 3000,
 } as const;
 const READY_VIBRATION_MILLISECONDS = 60;
+/** Short pause after stopping playback/recording so the audio system has released the device. */
+const AUDIO_RELEASE_PAUSE_MILLISECONDS = 150;
 
 export type RecognitionLocation = 'onDevice' | 'cloud' | 'unavailable';
 
@@ -36,6 +52,8 @@ export interface RecognitionCapabilities {
 
 export interface DeviceRecognitionOutcome {
   transcript: string;
+  /** 'final' = final result, 'interim' = last interim result used because no final one arrived. */
+  transcriptSource: TranscriptSource;
   errorCode: string | null;
   errorMessage: string | null;
   recognitionLocation: RecognitionLocation;
@@ -43,8 +61,13 @@ export interface DeviceRecognitionOutcome {
   latencyMilliseconds: number;
   /** From tapping the button until the recogniser was ready ("Jetzt sprechen"). */
   millisecondsUntilReady: number | null;
-  /** From the end of speech (speechend) until the final result: the real offline latency. */
+  /** From the end of speech (speechend) until the end of recognition: the real offline latency. */
   millisecondsFromSpeechEndToResult: number | null;
+  /** Loudest microphone level the recogniser reported (RMS dB, about -2 … 10). Below ~2 = the mic heard silence. */
+  peakVolume: number | null;
+  /** Every recogniser event with its time, for the debug panel. */
+  eventLog: RecognitionEventLogEntry[];
+  usedExperiments: typeof RECOGNITION_EXPERIMENTS;
 }
 
 export async function detectRecognitionCapabilities(): Promise<RecognitionCapabilities> {
@@ -83,20 +106,32 @@ export async function requestFrenchOfflineModelDownload(): Promise<string> {
   }
 }
 
-/** Single-utterance French recognition with a promise-style API. */
+function waitFor(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/** Single-utterance French recognition with a promise-style API. "Fertig" calls stop(), never abort(). */
 export function useDeviceSpeechRecognition() {
   const [isListening, setIsListening] = useState(false);
-  /** true only after the recogniser emitted "start": then the learner may speak. */
+  /** true only after the recogniser emitted "start" (onReadyForSpeech): then the learner may speak. */
   const [isReadyToSpeak, setIsReadyToSpeak] = useState(false);
+  const [capabilities, setCapabilities] = useState<RecognitionCapabilities | null>(null);
+  const capabilitiesRef = useRef<RecognitionCapabilities | null>(null);
+
+  const listeningStartTimeRef = useRef(0);
   const readyTimeRef = useRef<number | null>(null);
   const speechEndTimeRef = useRef<number | null>(null);
-  const [capabilities, setCapabilities] = useState<RecognitionCapabilities | null>(null);
-  const finalTranscriptRef = useRef('');
+  const peakVolumeRef = useRef<number | null>(null);
+  const receivedResultsRef = useRef<RecognitionResultSnapshot[]>([]);
+  const eventLogRef = useRef<RecognitionEventLogEntry[]>([]);
   const errorRef = useRef<{ errorCode: string; errorMessage: string } | null>(null);
   const resolveOutcomeRef = useRef<((recognitionOutcome: DeviceRecognitionOutcome) => void) | null>(null);
-  const listeningStartTimeRef = useRef(0);
   const safetyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const capabilitiesRef = useRef<RecognitionCapabilities | null>(null);
+
+  const logEvent = useCallback((eventName: RecognitionEventName, detail?: string) => {
+    if (!resolveOutcomeRef.current) return; // not our session (e.g. another card's recogniser)
+    eventLogRef.current.push({ eventName, millisecondsSinceStart: Date.now() - listeningStartTimeRef.current, detail });
+  }, []);
 
   const refreshCapabilities = useCallback(async () => {
     const detectedCapabilities = await detectRecognitionCapabilities();
@@ -117,66 +152,106 @@ export function useDeviceSpeechRecognition() {
     };
   }, []);
 
-  const markReadyToSpeak = useCallback(() => {
-    if (readyTimeRef.current !== null || !resolveOutcomeRef.current) return;
+  useSpeechRecognitionEvent('start', () => {
+    if (!resolveOutcomeRef.current) return;
+    logEvent('start');
+    if (readyTimeRef.current !== null) return;
     readyTimeRef.current = Date.now();
     setIsReadyToSpeak(true);
-    Vibration.vibrate(READY_VIBRATION_MILLISECONDS);
-    // The 15 s safety limit counts from the moment the learner may speak.
+    if (RECOGNITION_EXPERIMENTS.vibrateWhenReady) Vibration.vibrate(READY_VIBRATION_MILLISECONDS);
     if (safetyTimeoutRef.current) clearTimeout(safetyTimeoutRef.current);
-    safetyTimeoutRef.current = setTimeout(() => ExpoSpeechRecognitionModule.stop(), maximumRecordingMilliseconds);
-  }, []);
-
-  useSpeechRecognitionEvent('start', markReadyToSpeak);
-  useSpeechRecognitionEvent('audiostart', markReadyToSpeak);
+    safetyTimeoutRef.current = setTimeout(() => {
+      logEvent('safety-timeout');
+      ExpoSpeechRecognitionModule.stop();
+    }, maximumRecordingMilliseconds);
+  });
+  useSpeechRecognitionEvent('audiostart', () => logEvent('audiostart'));
+  useSpeechRecognitionEvent('speechstart', () => logEvent('speechstart'));
   useSpeechRecognitionEvent('speechend', () => {
+    if (!resolveOutcomeRef.current) return;
     speechEndTimeRef.current = Date.now();
+    logEvent('speechend');
+  });
+  useSpeechRecognitionEvent('volumechange', (volumeEvent) => {
+    if (!resolveOutcomeRef.current) return;
+    if (peakVolumeRef.current === null || volumeEvent.value > peakVolumeRef.current) peakVolumeRef.current = volumeEvent.value;
   });
   useSpeechRecognitionEvent('result', (resultEvent) => {
+    if (!resolveOutcomeRef.current) return;
     const bestTranscript = resultEvent.results[0]?.transcript ?? '';
-    if (resultEvent.isFinal) finalTranscriptRef.current = `${finalTranscriptRef.current} ${bestTranscript}`.trim();
+    receivedResultsRef.current.push({ transcript: bestTranscript, isFinal: resultEvent.isFinal });
+    logEvent('result', `${resultEvent.isFinal ? 'final' : 'interim'} «${bestTranscript}»`);
   });
+  useSpeechRecognitionEvent('nomatch', () => logEvent('nomatch'));
   useSpeechRecognitionEvent('error', (errorEvent) => {
+    if (!resolveOutcomeRef.current) return;
     errorRef.current = { errorCode: errorEvent.error, errorMessage: errorEvent.message };
+    logEvent('error', `${errorEvent.error}: ${errorEvent.message}`);
   });
   useSpeechRecognitionEvent('end', () => {
+    const resolveOutcome = resolveOutcomeRef.current;
+    if (!resolveOutcome) return;
+    logEvent('end');
     const endTime = Date.now();
+    resolveOutcomeRef.current = null;
     setIsListening(false);
     setIsReadyToSpeak(false);
     if (safetyTimeoutRef.current) clearTimeout(safetyTimeoutRef.current);
-    const resolveOutcome = resolveOutcomeRef.current;
-    resolveOutcomeRef.current = null;
-    resolveOutcome?.({
-      transcript: finalTranscriptRef.current,
-      errorCode: errorRef.current?.errorCode ?? null,
-      errorMessage: errorRef.current?.errorMessage ?? null,
+
+    const selectedTranscript = selectRecognizedTranscript(receivedResultsRef.current);
+    const recognitionError = shouldIgnoreRecognitionError(errorRef.current?.errorCode ?? null, selectedTranscript) ? null : errorRef.current;
+    resolveOutcome({
+      transcript: selectedTranscript.transcript,
+      transcriptSource: selectedTranscript.transcriptSource,
+      errorCode: recognitionError?.errorCode ?? null,
+      errorMessage: recognitionError?.errorMessage ?? null,
       recognitionLocation: capabilitiesRef.current?.recognitionLocation ?? 'unavailable',
       latencyMilliseconds: endTime - listeningStartTimeRef.current,
       millisecondsUntilReady: readyTimeRef.current === null ? null : readyTimeRef.current - listeningStartTimeRef.current,
       millisecondsFromSpeechEndToResult: speechEndTimeRef.current === null ? null : endTime - speechEndTimeRef.current,
+      peakVolume: peakVolumeRef.current === null ? null : Math.round(peakVolumeRef.current * 10) / 10,
+      eventLog: eventLogRef.current,
+      usedExperiments: { ...RECOGNITION_EXPERIMENTS },
     });
   });
 
   /** Resolves after the recogniser ends (silence detected, stop() pressed, or 15 s). */
   const listenOnce = useCallback(async (): Promise<DeviceRecognitionOutcome> => {
+    const preparationStartTime = Date.now();
+    // Nothing else may hold the microphone or play sound while the recogniser starts.
     stopAllPlayback();
+    const recorderWasStopped = await releaseMicrophoneFromRecorder();
+    await waitFor(AUDIO_RELEASE_PAUSE_MILLISECONDS);
+
     const currentCapabilities = capabilitiesRef.current ?? (await refreshCapabilities());
     const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!permission.granted) {
       return {
         transcript: '',
+        transcriptSource: 'none',
         errorCode: 'not-allowed',
         errorMessage: 'Microphone permission denied',
         recognitionLocation: currentCapabilities.recognitionLocation,
         latencyMilliseconds: 0,
         millisecondsUntilReady: null,
         millisecondsFromSpeechEndToResult: null,
+        peakVolume: null,
+        eventLog: [],
+        usedExperiments: { ...RECOGNITION_EXPERIMENTS },
       };
     }
-    finalTranscriptRef.current = '';
+    receivedResultsRef.current = [];
     errorRef.current = null;
     readyTimeRef.current = null;
     speechEndTimeRef.current = null;
+    peakVolumeRef.current = null;
+    eventLogRef.current = [
+      {
+        eventName: 'prepared',
+        millisecondsSinceStart: 0,
+        detail: `preparation ${Date.now() - preparationStartTime} ms (playback stopped${recorderWasStopped ? ', WAV recorder stopped' : ''})`,
+      },
+    ];
     listeningStartTimeRef.current = Date.now();
 
     return new Promise<DeviceRecognitionOutcome>((resolve) => {
@@ -184,18 +259,25 @@ export function useDeviceSpeechRecognition() {
       setIsListening(true);
       ExpoSpeechRecognitionModule.start({
         lang: FRENCH_LOCALE,
-        interimResults: false,
+        interimResults: true,
         maxAlternatives: 1,
         continuous: false,
         requiresOnDeviceRecognition: currentCapabilities.recognitionLocation === 'onDevice',
-        androidIntentOptions: ANDROID_SILENCE_OPTIONS,
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 200 },
+        ...(RECOGNITION_EXPERIMENTS.sendSilenceExtras ? { androidIntentOptions: ANDROID_SILENCE_EXTRAS } : {}),
       });
       // Fallback limit in case "start" never arrives; replaced by the 15 s limit once ready.
-      safetyTimeoutRef.current = setTimeout(() => ExpoSpeechRecognitionModule.stop(), maximumRecordingMilliseconds + 5000);
+      safetyTimeoutRef.current = setTimeout(() => {
+        logEvent('safety-timeout');
+        ExpoSpeechRecognitionModule.stop();
+      }, maximumRecordingMilliseconds + 5000);
     });
-  }, [refreshCapabilities]);
+  }, [logEvent, refreshCapabilities]);
 
-  const stopListening = useCallback(() => ExpoSpeechRecognitionModule.stop(), []);
+  const stopListening = useCallback(() => {
+    logEvent('stop-requested', 'Fertig → stop()');
+    ExpoSpeechRecognitionModule.stop();
+  }, [logEvent]);
 
   return { listenOnce, stopListening, isListening, isReadyToSpeak, capabilities, refreshCapabilities };
 }

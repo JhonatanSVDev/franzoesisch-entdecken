@@ -47,7 +47,8 @@ describe('calibration export', () => {
         word: 'voudrais',
         accuracyScore: accuracy,
         errorType: 'None',
-        phonemes: [{ expectedPhoneme: 'v', accuracyScore: accuracy, heardPhoneme: 'v', alternatives: [{ phoneme: 'v', score: 90 }] }],
+        phonemes: [{ positionInWord: 1, accuracyScore: accuracy }],
+        syllables: [{ grapheme: 'vou', accuracyScore: accuracy }],
       },
     ],
   });
@@ -58,6 +59,9 @@ describe('calibration export', () => {
     expect(exported.reference?.voice).toBe('fr-FR-HenriNeural');
     expect(exported.attempts).toHaveLength(1);
     expect(exported.attempts[0]?.words[1]).toMatchObject({ word: 'voudrais', accuracyScore: 60, referenceAccuracyScore: 95 });
+    expect(exported.attempts[0]?.words[1]?.phonemes).toEqual([{ positionInWord: 1, accuracyScore: 60 }]);
+    expect(exported.attempts[0]?.words[1]?.syllables).toEqual([{ grapheme: 'vou', accuracyScore: 60 }]);
+    expect(JSON.stringify(exported)).not.toMatch(/expectedPhoneme|heardPhoneme/);
     expect(JSON.parse(JSON.stringify(exported))).toEqual(exported);
   });
 

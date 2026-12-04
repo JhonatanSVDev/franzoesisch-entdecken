@@ -135,38 +135,37 @@ describe('areTokensEqual', () => {
 });
 
 describe('phoneme detail (calibration mode)', () => {
-  it('asks for IPA phonemes with the 3 best alternatives', () => {
+  it('asks for phoneme granularity without the en-US-only options', () => {
     const headerParameters = JSON.parse(decodeBase64Utf8(buildPronunciationAssessmentHeader('Bonjour', true)));
-    expect(headerParameters).toMatchObject({ Granularity: 'Phoneme', PhonemeAlphabet: 'IPA', NBestPhonemeCount: 3 });
+    expect(headerParameters.Granularity).toBe('Phoneme');
+    expect(headerParameters).not.toHaveProperty('PhonemeAlphabet');
+    expect(headerParameters).not.toHaveProperty('NBestPhonemeCount');
   });
 
   it('keeps word granularity without phoneme detail', () => {
     const headerParameters = JSON.parse(decodeBase64Utf8(buildPronunciationAssessmentHeader('Bonjour')));
     expect(headerParameters.Granularity).toBe('Word');
-    expect(headerParameters).not.toHaveProperty('PhonemeAlphabet');
   });
 
-  it('reads expected and heard phonemes with their scores (nested shape)', () => {
+  it('reads the real fr-FR shape: empty phoneme names, scores, syllable graphemes', () => {
+    // Shape of a real Azure fr-FR response (2026-12-03): "Phoneme" is always "".
     const simplifiedResult = simplifyAzureRecognitionResponse({
       RecognitionStatus: 'Success',
       NBest: [
         {
-          Display: 'Bonjour.',
+          Display: 'Je voudrais.',
           Words: [
             {
-              Word: 'bonjour',
-              PronunciationAssessment: { AccuracyScore: 72, ErrorType: 'None' },
+              Word: 'voudrais',
+              AccuracyScore: 97,
+              ErrorType: 'None',
+              Syllables: [
+                { Syllable: '', Grapheme: 'vou', AccuracyScore: 95 },
+                { Syllable: '', Grapheme: 'drais', AccuracyScore: 98 },
+              ],
               Phonemes: [
-                {
-                  Phoneme: 'ʒ',
-                  PronunciationAssessment: {
-                    AccuracyScore: 41,
-                    NBestPhonemes: [
-                      { Phoneme: 'ʃ', Score: 80 },
-                      { Phoneme: 'ʒ', Score: 41 },
-                    ],
-                  },
-                },
+                { Phoneme: '', AccuracyScore: 97, NBestPhonemes: [{ Phoneme: '', Score: 100 }] },
+                { Phoneme: '', PronunciationAssessment: { AccuracyScore: 61 } },
               ],
             },
           ],
@@ -174,15 +173,12 @@ describe('phoneme detail (calibration mode)', () => {
       ],
     });
     expect(simplifiedResult.words[0]?.phonemes).toEqual([
-      {
-        expectedPhoneme: 'ʒ',
-        accuracyScore: 41,
-        heardPhoneme: 'ʃ',
-        alternatives: [
-          { phoneme: 'ʃ', score: 80 },
-          { phoneme: 'ʒ', score: 41 },
-        ],
-      },
+      { positionInWord: 1, accuracyScore: 97 },
+      { positionInWord: 2, accuracyScore: 61 },
+    ]);
+    expect(simplifiedResult.words[0]?.syllables).toEqual([
+      { grapheme: 'vou', accuracyScore: 95 },
+      { grapheme: 'drais', accuracyScore: 98 },
     ]);
   });
 });

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { runLanguageModelChain } from '../src/languageModels/languageModelChain';
 import {
   buildOpenAnswerSystemInstruction,
   buildOpenAnswerUserMessage,
   MAXIMUM_TRANSCRIPT_CHARACTERS,
 } from '../src/languageModels/openAnswerPrompt';
+import { assessOpenAnswerWithSafetyRules } from '../src/languageModels/openAnswerSafetyRules';
 import { buildEvaluationRequest, findExpectationProblems, PROMPT_EVALUATION_CASES } from '../src/languageModels/promptEvaluationCases';
 import { readWorkersAiOutput } from '../src/languageModels/workersAiFeedbackModel';
 import { answerStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
 
-/** What a well-behaved model answers for each of the 6 cases (the real check is `npm run eval:prompt`). */
+/** What a well-behaved model answers for each case (the real check is `npm run eval:prompt`). */
 const WELL_BEHAVED_ANSWERS: Record<string, unknown> = {
   'suggested answer': { isMeaningfulAnswer: true, praiseGerman: 'Wunderbar, ein ganzer Satz!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
   'valid alternative': { isMeaningfulAnswer: true, praiseGerman: 'Lecker, „des pâtes" passt super!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
@@ -28,49 +28,68 @@ const WELL_BEHAVED_ANSWERS: Record<string, unknown> = {
     correctedSentence: null,
     resultType: 'nochmalZusammen',
   },
+  'filler only': { isMeaningfulAnswer: false, praiseGerman: 'Schön, dass du etwas gesagt hast!', correctionGerman: null, correctedSentence: null, resultType: 'nochmalZusammen' },
+  'on topic, correct (hamburger)': { isMeaningfulAnswer: true, praiseGerman: 'Toll, ein ganzer Satz mit „je vais"!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+  'on topic, wrong person': {
+    isMeaningfulAnswer: true,
+    praiseGerman: 'Super, „un hamburger" passt genau zur Frage!',
+    correctionGerman: 'Wenn du von dir sprichst, sag „je vais" statt „elle va".',
+    correctedSentence: 'Je vais manger un hamburger au centre commercial.',
+    resultType: 'fast',
+  },
   'unrelated answer': { isMeaningfulAnswer: false, praiseGerman: 'Toller Satz! Erzähl mir noch, was du heute isst.', correctionGerman: null, correctedSentence: null, resultType: 'nochmalZusammen' },
 };
 
 describe('prompt rules', () => {
-  const systemInstruction = buildOpenAnswerSystemInstruction('de');
+  const systemInstruction = buildOpenAnswerSystemInstruction();
+
+  it('is written in English and demands German-only feedback', () => {
+    expect(systemInstruction).toMatch(/^You are a warm French teacher/);
+    expect(systemInstruction).toMatch(/ONLY in simple, friendly GERMAN/);
+  });
+
+  it('defines the three cases and prefers "on topic with an error" when in doubt', () => {
+    expect(systemInstruction).toMatch(/OFF TOPIC/);
+    expect(systemInstruction).toMatch(/ON TOPIC WITH ONE ERROR/);
+    expect(systemInstruction).toMatch(/ON TOPIC AND CORRECT/);
+    expect(systemInstruction).toMatch(/hesitate between case 1 and case 2, choose case 2/);
+    expect(systemInstruction).toContain('Je vais manger un hamburger');
+  });
 
   it('tells the model not to correct recognizer homophones', () => {
-    expect(systemInstruction).toContain('Homophone');
+    expect(systemInstruction).toContain('homophone');
     expect(systemInstruction).toContain("il n'y a rien");
   });
 
-  it('handles repeated questions and unrelated answers', () => {
-    expect(systemInstruction).toMatch(/Wiederholt die Lernende nur die Frage/);
-    expect(systemInstruction).toMatch(/eigenen Worten/);
-  });
-
   it('keeps the existing rules: one correction at most, no grades, never „falsch"', () => {
-    expect(systemInstruction).toMatch(/höchstens EINEN/);
-    expect(systemInstruction).toMatch(/Keine Noten/);
+    expect(systemInstruction).toMatch(/At most ONE correction/);
+    expect(systemInstruction).toMatch(/No grades/);
     expect(systemInstruction).toContain('falsch');
   });
 
   it('stays compact (cost)', () => {
-    expect(systemInstruction.length).toBeLessThan(2200);
+    expect(systemInstruction.length).toBeLessThan(2600);
   });
 
   it(`trims the transcript to ${MAXIMUM_TRANSCRIPT_CHARACTERS} characters`, () => {
     const veryLongTranscript = 'je mange '.repeat(200);
     const userMessage = buildOpenAnswerUserMessage({ ...buildEvaluationRequest(PROMPT_EVALUATION_CASES[0]!), learnerTranscript: veryLongTranscript });
     const transcriptLine = userMessage.split('\n').at(-1) ?? '';
-    expect(transcriptLine.length).toBeLessThanOrEqual('Transkription der Lernenden: '.length + MAXIMUM_TRANSCRIPT_CHARACTERS);
+    expect(transcriptLine.length).toBeLessThanOrEqual("Learner's transcribed answer: ".length + MAXIMUM_TRANSCRIPT_CHARACTERS);
   });
 });
 
 describe.each(PROMPT_EVALUATION_CASES.map((evaluationCase) => [evaluationCase.caseName, evaluationCase] as const))(
   'prompt case: %s (mocked provider)',
   (caseName, evaluationCase) => {
-    it('passes the transcript to the provider and accepts a well-behaved answer', async () => {
+    it('passes the transcript to the provider (unless a rule answers) and accepts a well-behaved answer', async () => {
       const mockedProvider = new ScriptedLanguageModel('workersAi', [answerStep(WELL_BEHAVED_ANSWERS[caseName])]);
-      const chainOutcome = await runLanguageModelChain([{ languageModel: mockedProvider, dailyRequestLimit: null }], buildEvaluationRequest(evaluationCase), {
+      const chainOutcome = await assessOpenAnswerWithSafetyRules([{ languageModel: mockedProvider, dailyRequestLimit: null }], buildEvaluationRequest(evaluationCase), {
         usageStore: new InMemoryUsageStore(),
       });
-      expect(mockedProvider.receivedRequests[0]?.learnerTranscript).toBe(evaluationCase.learnerTranscript);
+      if (chainOutcome.languageModelProvider !== 'rules') {
+        expect(mockedProvider.receivedRequests[0]?.learnerTranscript).toBe(evaluationCase.learnerTranscript);
+      }
       expect(findExpectationProblems(chainOutcome.feedback, evaluationCase.expectation)).toEqual([]);
     });
   },

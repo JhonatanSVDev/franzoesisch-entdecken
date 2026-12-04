@@ -11,7 +11,7 @@ Prototipo desechable que responde a una pregunta: **¿funciona de forma fiable y
 
 | Pieza | Qué hace |
 |---|---|
-| Tarjeta 1 · Nachsprechen | Graba un WAV (PCM 16 kHz mono 16 bit) → `POST /assess-scripted` → Azure Pronunciation Assessment (fonemas IPA) → palabras de contenido en verde / naranja suave, palabras funcionales en gris + plantilla revisada en alemán (traducción al español solo para pruebas). Panel de calibración: «Evaluar referencia» y «Exportar calibración» |
+| Tarjeta 1 · Nachsprechen | Graba un WAV (PCM 16 kHz mono 16 bit) → `POST /assess-scripted` → Azure Pronunciation Assessment (puntuación por palabra, sílaba y fonema) → palabras de contenido en verde / naranja suave, palabras funcionales en gris + plantilla revisada en alemán (traducción al español solo para pruebas). Panel de calibración: «Evaluar referencia» y «Exportar calibración» (comparte un archivo `.json` con `expo-sharing`) |
 | Tarjeta 2 · Nachsprechen offline | Reconocimiento de voz del móvil (`expo-speech-recognition`, en el dispositivo si se puede; «Jetzt sprechen» + vibración cuando el micro está listo) → comparación palabra a palabra con tolerancia Levenshtein ≤ 1 |
 | Tarjeta 3 · Freie Antwort | WAV → `POST /assess-open` → transcripción con Azure → cadena de modelos (Workers AI → Claude Haiku opcional → Gemini opcional → respuesta neutral) → elogio + como máximo una corrección. Sin conexión: reconocimiento del móvil y elogio genérico |
 | Audio modelo | `POST /tts` → Azure Neural TTS (SSML −10 % / −30 %), MP3 cacheado en R2 y en el móvil. `expo-speech` solo si no hay conexión |
@@ -52,7 +52,7 @@ worker/
   src/remoteAppConfig.ts       configuración que sirve GET /config
   src/providerUsage.ts         contador diario por proveedor en KV (límites propios)
   src/languageModels/          Workers AI, Claude, Gemini, cadena con timeout y reintento, prompt, validación
-  scripts/evalPrompt.mjs       npm run eval:prompt (6 casos contra el proveedor real)
+  scripts/evalPrompt.mjs       npm run eval:prompt [-- --model=@cf/…] (9 casos contra el proveedor real)
   test/                        Vitest
 ```
 
@@ -65,13 +65,13 @@ Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
 | Ruta | Para qué |
 |---|---|
 | `GET /health` | comprobación |
-| `POST /assess-scripted` | evaluación de pronunciación (fonemas IPA, NBest 3) |
+| `POST /assess-scripted` | evaluación de pronunciación (puntuaciones por fonema sin nombre; campo opcional `includeRawAzure=1` devuelve la respuesta cruda de Azure para depurar) |
 | `POST /assess-open` | respuesta libre: Azure STT + cadena de modelos; devuelve `languageModelProvider`, `languageModelMs` y `providerFailures` |
 | `POST /tts` | `{text, voice: "claire"|"narrator", speed: "normal"|"slow", format: "mp3"|"wav"}` → audio; caché en R2 (`X-Cache: HIT/MISS`) |
 | `GET /config` | umbrales, palabras funcionales y voces |
 | `GET /usage?days=7` | llamadas por día y proveedor (Workers AI, Claude, Gemini, TTS) |
 | `GET /tts-voices` | voces fr-FR disponibles en tu región de Azure |
-| `POST /eval-prompt?provider=` | ejecuta los 6 casos de evaluación del prompt (lo usa `npm run eval:prompt`) |
+| `POST /eval-prompt?provider=` | ejecuta los 9 casos de evaluación del prompt (`&model=@cf/…` para probar otro modelo de Workers AI) (lo usa `npm run eval:prompt`) |
 
 ---
 
@@ -91,13 +91,17 @@ Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
 
 ## 2. Modelos de lenguaje (coste 0 € por defecto)
 
-**Workers AI (principal, sin clave):** usa el binding `AI` del Worker. Modelo en `vars.WORKERS_AI_MODEL` (por defecto `@cf/mistralai/mistral-small-3.1-24b-instruct`). En el plan **Workers Free**, si se agota la asignación gratuita diaria, Workers AI devuelve error y la cadena pasa al siguiente proveedor o a la respuesta neutral: no se cobra nada. ⚠️ En el plan **Workers Paid**, el exceso sí se factura; además el Worker tiene su propio tope `WORKERS_AI_DAILY_REQUEST_LIMIT` (200/día).
+**Workers AI (principal, sin clave):** usa el binding `AI` del Worker. Modelo en `vars.WORKERS_AI_MODEL` (por defecto `@cf/meta/llama-3.3-70b-instruct-fp8-fast`: 9/9 en la evaluación, ≈24 Neurons por respuesta; Mistral Small 3.1 sacó 7/9 y gpt-oss-120b 6/9 con timeouts porque es un modelo de razonamiento). En el plan **Workers Free**, si se agota la asignación gratuita diaria, Workers AI devuelve error y la cadena pasa al siguiente proveedor o a la respuesta neutral: no se cobra nada. ⚠️ En el plan **Workers Paid**, el exceso sí se factura; además el Worker tiene su propio tope `WORKERS_AI_DAILY_REQUEST_LIMIT` (200/día).
 
 **Orden de la cadena:** `vars.LANGUAGE_MODEL_CHAIN`, p. ej. `"workersAi"` (por defecto) o `"workersAi,claude,gemini"`. Un proveedor sin clave se salta. Cada uno tiene ~4 s y un reintento si responde 429/503. Si todos fallan, la app recibe un resultado `neutral` y no muestra etiqueta.
 
 **Claude Haiku (opcional, desactivado):** solo con crédito prepago en la Anthropic Console, **sin recarga automática**. Protecciones: `max_tokens` 300, transcripción recortada a 500 caracteres y tope propio `CLAUDE_DAILY_REQUEST_LIMIT` (100/día). Para activarlo: `npx wrangler secret put ANTHROPIC_API_KEY` y añade `claude` a `LANGUAGE_MODEL_CHAIN`.
 
 **Gemini (opcional):** sigue disponible como antes (abajo).
+
+**Idioma y criterio del feedback (tarjeta 3):** el prompt de sistema está en inglés; `praiseGerman` y `correctionGerman` van solo en alemán (francés solo en `correctedSentence` y en el ejemplo citado). El Worker comprueba que no haya español (`germanLanguageCheck.ts`), reintenta una vez y, si vuelve a fallar, usa un elogio neutro fijo. Tres casos: fuera de tema o repetir la pregunta → `isMeaningfulAnswer:false`; en tema con un error → `fast` + corrección; en tema y correcto → `perfekt` (en la duda entre 1 y 2, gana 2). La traducción al español del panel Debug la hace la app (`openAnswerSpanishDebug.ts`) solo para los textos fijos; el texto libre del modelo se marca como tal.
+
+**Comparar modelos:** `npm run eval:prompt -- --model=@cf/openai/gpt-oss-120b` imprime aciertos, tokens y una estimación de Neurons (asignación gratuita: 10.000 Neurons/día).
 
 ### Clave de Gemini API (opcional)
 
@@ -253,6 +257,11 @@ También puedes copiar el APK al móvil y abrirlo, permitiendo «instalar apps d
    - **Tarjeta 2**: funciona igual si el paquete de francés está instalado. Si no, muestra «Die Spracherkennung braucht hier Internet…».
    - **Tarjeta 3**: el primer intento falla por red y la tarjeta cambia sola a modo offline («Keine Internetverbindung…»). Al repetir, transcribe en el móvil, elogia si hay al menos 2 palabras y muestra la respuesta de ejemplo.
 5. Requisitos del reconocimiento en el dispositivo: Android 13+ y un servicio de Google (`com.google.android.tts` o `com.google.android.as`). Algunos Samsung o Xiaomi usan otro servicio por defecto; el panel Debug muestra cuál se usa.
+6. **Panel Debug del reconocimiento:** cada intento muestra `recognitionEvents` (start, speechstart, speechend, result interim/final, nomatch, error, end con milisegundos), `transcriptSource` (`final`, `interim` o `none`), `peakVolume` y la latencia de `speechend` al resultado. Si el reconocedor termina con `nomatch` pero hubo resultados parciales, se usa el último parcial.
+7. **Experimentos de reconocimiento:** la configuración base es mínima (`fr-FR`, en el dispositivo, resultados parciales, sin extras de silencio ni vibración). Para volver a probar mejoras **de una en una**, cambia a `true` una sola clave de `RECOGNITION_EXPERIMENTS` en `app/src/audio/useDeviceSpeechRecognition.ts` (`sendSilenceExtras`, `vibrateWhenReady`) y compara el log de eventos. El valor activo aparece en el Debug (`usedExperiments`).
+
+### Limitación: fonemas en fr-FR
+Azure solo devuelve **nombres** de fonema (IPA/SAPI), sílabas por fonema y `NBestPhonemes` para **en-US** (SAPI también zh-CN). En fr-FR el campo `Phoneme` llega vacío; solo hay puntuación, posición y duración. Por eso la exportación de calibración guarda por palabra `phonemes: {positionInWord, accuracyScore}[]` y `syllables: {grapheme, accuracyScore}[]` (las sílabas sí traen el grafema, p. ej. «vou», «drais»).
 
 ---
 

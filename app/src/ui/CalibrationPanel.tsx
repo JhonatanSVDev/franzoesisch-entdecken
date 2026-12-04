@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { assessScriptedPronunciation, fetchSpeechAudioFile } from '../api/workerClient';
@@ -15,7 +16,7 @@ import { appColors } from './theme';
 /**
  * Spike-only calibration: assess the model audio (Azure TTS as 16 kHz WAV) with the same
  * pronunciation assessment as the learner, store it as this sentence's reference, and export
- * reference + attempts (word and phoneme scores) as JSON through the Android share menu.
+ * reference + attempts (word, syllable and phoneme scores) as a .json file through the Android share menu.
  */
 export function CalibrationPanel({ frenchSentence }: { frenchSentence: string }) {
   const { text } = useUiLanguage();
@@ -76,12 +77,32 @@ export function CalibrationPanel({ frenchSentence }: { frenchSentence: string })
       return;
     }
     const exportedJson = JSON.stringify(buildCalibrationExport(frenchSentence, sentenceCalibration, new Date()), null, 2);
-    const sentenceSlug = frenchSentence.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+    const sentenceSlug = frenchSentence.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
     try {
-      await new File(Paths.document, `calibration-${sentenceSlug}.json`).write(exportedJson);
-    } catch {
-      // the share sheet below still carries the JSON
+      // Share a real .json FILE (a long text message gets truncated by the receiving apps).
+      const exportFile = new File(Paths.cache, `calibration-${sentenceSlug}.json`);
+      if (exportFile.exists) exportFile.delete();
+      exportFile.create();
+      exportFile.write(exportedJson);
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(exportFile.uri, {
+          mimeType: 'application/json',
+          UTI: 'public.json',
+          dialogTitle: `Kalibrierung: ${frenchSentence}`,
+        });
+        return;
+      }
+    } catch (exportError) {
+      addDebugLogEntry({
+        cardName: 'Calibration · export',
+        usedMode: 'offline',
+        latencyMilliseconds: 0,
+        succeeded: false,
+        rawResponseBody: null,
+        errorText: String(exportError),
+      });
     }
+    // Fallback when file sharing is unavailable: plain text share sheet.
     await Share.share({ title: `Kalibrierung: ${frenchSentence}`, message: exportedJson });
   }
 

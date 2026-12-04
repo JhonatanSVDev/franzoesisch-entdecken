@@ -12,6 +12,7 @@ import {
   type OpenAnswerFeedback,
   type OpenAnswerFeedbackRequest,
   type ProviderFeedbackResult,
+  type TokenUsage,
 } from './feedbackLanguageModel';
 import { hasProviderReachedDailyLimit, recordProviderCall, type UsageKeyValueStore } from './providerUsage';
 import { NEUTRAL_FALLBACK_FEEDBACK, validateOpenAnswerFeedback } from './validateOpenAnswerFeedback';
@@ -36,6 +37,8 @@ export interface LanguageModelChainOutcome {
   languageModelMs: number;
   providerFailures: ProviderFailure[];
   usedFallbackFeedback: boolean;
+  /** Tokens of every model call in this chain run (failed attempts included), for cost estimates. */
+  totalTokenUsage: TokenUsage;
 }
 
 export interface LanguageModelChainOptions {
@@ -76,6 +79,7 @@ export async function runLanguageModelChain(
   const retryDelayMilliseconds = chainOptions.retryDelayMilliseconds ?? DEFAULT_RETRY_DELAY_MILLISECONDS;
   const chainStartTime = Date.now();
   const providerFailures: ProviderFailure[] = [];
+  const totalTokenUsage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
 
   for (const { languageModel, dailyRequestLimit } of chainLinks) {
     const providerName = languageModel.providerName;
@@ -104,6 +108,8 @@ export async function runLanguageModelChain(
         break;
       }
 
+      totalTokenUsage.inputTokens += providerResult.tokenUsage?.inputTokens ?? 0;
+      totalTokenUsage.outputTokens += providerResult.tokenUsage?.outputTokens ?? 0;
       const validationResult = validateOpenAnswerFeedback(providerResult.rawFeedback);
       await recordProviderCall(chainOptions.usageStore, providerName, { succeeded: validationResult.isValid, tokenUsage: providerResult.tokenUsage });
       if (validationResult.isValid) {
@@ -113,19 +119,23 @@ export async function runLanguageModelChain(
           languageModelMs: Date.now() - chainStartTime,
           providerFailures,
           usedFallbackFeedback: false,
+          totalTokenUsage,
         };
       }
       lastProblem = `invalid JSON: ${validationResult.validationProblem}`;
-      break; // invalid JSON is not retried on the same provider
+      // Broken JSON is not retried; mixed languages are retried once on the same provider.
+      if (validationResult.isRetryable && attemptCount === 1) continue;
+      break;
     }
     providerFailures.push({ provider: providerName, reason: lastProblem, attempts: attemptCount, milliseconds: Date.now() - providerStartTime });
   }
 
   return {
-    feedback: NEUTRAL_FALLBACK_FEEDBACK[feedbackRequest.feedbackLanguage],
+    feedback: NEUTRAL_FALLBACK_FEEDBACK,
     languageModelProvider: null,
     languageModelMs: Date.now() - chainStartTime,
     providerFailures,
     usedFallbackFeedback: true,
+    totalTokenUsage,
   };
 }

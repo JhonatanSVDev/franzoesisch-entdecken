@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { assessOpenAnswer, type OpenAnswerResultType } from '../api/workerClient';
 import { playAudioFile, speakFrench } from '../audio/audioPlayback';
 import { ensureMicrophonePermission } from '../audio/microphonePermission';
+import { formatRecognitionEventLog } from '../audio/recognitionTranscript';
 import { describeRecognitionError, useDeviceSpeechRecognition } from '../audio/useDeviceSpeechRecognition';
 import { useWavRecorder, type FinishedWavRecording } from '../audio/useWavRecorder';
 import { useAppConfig } from '../config/AppConfigContext';
@@ -16,6 +17,12 @@ import {
 import { useDebugLog } from '../debug/debugLog';
 import { feedbackTemplates } from '../feedback/feedbackTemplates';
 import { translateFeedbackForDebug } from '../feedback/feedbackTemplatesSpanishDebug';
+import {
+  FREE_MODEL_TEXT_MARKER,
+  OWN_WORDS_HINT_GERMAN,
+  OWN_WORDS_HINT_SPANISH,
+  translateOpenAnswerMessageForDebug,
+} from '../feedback/openAnswerSpanishDebug';
 import { useUiLanguage } from '../i18n/UiLanguageContext';
 import { countSpokenWords } from '../scoring/textNormalization';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
@@ -38,6 +45,8 @@ interface DisplayedOpenFeedback {
   praiseMessage: string;
   correctionMessage: string | null;
   correctedSentence: string | null;
+  /** French example from the Worker (off-topic answer); shown with a fixed German hint. */
+  exampleSuggestion: string | null;
   showSuggestedAnswerForComparison: boolean;
   offlineNotice: string | null;
   encouragement: EncouragementTemplate | null;
@@ -130,6 +139,7 @@ export function OpenAnswerCard() {
       praiseMessage: responseBody.praiseGerman,
       correctionMessage: responseBody.correctionGerman,
       correctedSentence: responseBody.correctedSentence,
+      exampleSuggestion: responseBody.exampleSuggestion ?? null,
       showSuggestedAnswerForComparison: false,
       offlineNotice: null,
       ...countAttempt(responseBody.resultType),
@@ -145,6 +155,11 @@ export function OpenAnswerCard() {
       succeeded: recognitionOutcome.errorCode === null,
       rawResponseBody: recognitionOutcome,
       errorText: recognitionOutcome.errorCode ? `${recognitionOutcome.errorCode}: ${recognitionOutcome.errorMessage}` : null,
+      additionalInfo: {
+        recognitionEvents: formatRecognitionEventLog(recognitionOutcome.eventLog),
+        transcriptSource: recognitionOutcome.transcriptSource,
+        peakVolume: recognitionOutcome.peakVolume,
+      },
     });
     const recognitionErrorDescription = describeRecognitionError(recognitionOutcome.errorCode, text);
     if (recognitionErrorDescription) {
@@ -163,6 +178,7 @@ export function OpenAnswerCard() {
       praiseMessage: hasEnoughWords ? learnerMessages.offlineOpenAnswerPraise : learnerMessages.offlineOpenAnswerTooShort,
       correctionMessage: null,
       correctedSentence: null,
+      exampleSuggestion: null,
       showSuggestedAnswerForComparison: hasEnoughWords,
       offlineNotice: hasEnoughWords ? learnerMessages.offlineOpenAnswerNotice : null,
       ...(hasEnoughWords ? countAttempt('offline') : { encouragement: null, showContinueButton: false }),
@@ -212,6 +228,19 @@ export function OpenAnswerCard() {
   const shownResultType = displayedFeedback?.resultType && displayedFeedback.resultType !== 'neutral' ? displayedFeedback.resultType : null;
   const encouragement = displayedFeedback?.encouragement ?? null;
 
+  /** Spanish debug line, built only from fixed app/worker texts (never translated by the language model). */
+  function buildSpanishDebugTranslation(): string | null {
+    if (!displayedFeedback) return null;
+    const translatedParts: string[] = [];
+    if (displayedFeedback.resultType !== null) {
+      translatedParts.push(translateOpenAnswerMessageForDebug(displayedFeedback.praiseMessage) ?? FREE_MODEL_TEXT_MARKER);
+      if (displayedFeedback.correctionMessage) translatedParts.push(FREE_MODEL_TEXT_MARKER);
+    }
+    if (displayedFeedback.exampleSuggestion) translatedParts.push(`${OWN_WORDS_HINT_SPANISH} «${displayedFeedback.exampleSuggestion}»`);
+    if (encouragement) translatedParts.push(translateFeedbackForDebug(encouragement.templateNumber, encouragement.message) ?? '—');
+    return translatedParts.length > 0 ? `${text.debugTranslationLabel}${translatedParts.join(' · ')}` : null;
+  }
+
   return (
     <PracticeCard cardTitle={text.card3Title} cardSubtitle={text.card3Subtitle}>
       <Text style={sentenceStyles.characterQuestion}>
@@ -236,7 +265,7 @@ export function OpenAnswerCard() {
         buttonSize="big"
         buttonLabel={speakButtonLabel}
         isHighlighted={wavRecorder.isRecording || deviceRecognition.isReadyToSpeak}
-        isBusy={isEvaluating || (deviceRecognition.isListening && !deviceRecognition.isReadyToSpeak)}
+        isBusy={isEvaluating}
         onPress={() => void handleSpeakButton()}
       />
       <ButtonRow>
@@ -267,14 +296,15 @@ export function OpenAnswerCard() {
             correctedSentence={displayedFeedback.correctedSentence}
             continueOfferMessage={encouragement?.message ?? null}
             showContinueButton={displayedFeedback.showContinueButton}
-            debugTranslation={
-              uiLanguage === 'es' && encouragement
-                ? `${text.debugTranslationLabel}${translateFeedbackForDebug(encouragement.templateNumber, encouragement.message) ?? '—'}`
-                : null
-            }
+            debugTranslation={uiLanguage === 'es' ? buildSpanishDebugTranslation() : null}
             continueButtonLabel={text.continueButton}
             onContinue={handleContinue}
           />
+          {displayedFeedback.exampleSuggestion ? (
+            <Text style={sentenceStyles.suggestedAnswer}>
+              {OWN_WORDS_HINT_GERMAN} „{displayedFeedback.exampleSuggestion}“
+            </Text>
+          ) : null}
           {displayedFeedback.showSuggestedAnswerForComparison ? (
             <Text style={sentenceStyles.suggestedAnswer}>
               {text.exampleLabel}

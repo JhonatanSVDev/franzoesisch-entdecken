@@ -8,6 +8,7 @@ import { useAudioRecorder, type AudioRecording } from '@siteed/audio-studio';
 import { useCallback, useRef } from 'react';
 import { maximumRecordingMilliseconds } from '../content/spikeContent';
 import { stopAllPlayback } from './audioPlayback';
+import { registerActiveRecording } from './microphoneOwnership';
 
 export interface FinishedWavRecording {
   fileUri: string;
@@ -58,15 +59,20 @@ export function useWavRecorder() {
         enableProcessing: false,
         keepAwake: true,
         onRecordingStopped: (audioRecording, stopReason) => {
+          registerActiveRecording(null);
           if (stopReason === 'maxDuration') deliverRecordingOnce(toFinishedRecording(audioRecording, true));
         },
       });
+      registerActiveRecording(async () => {
+        await stopRecording();
+      });
     },
-    [deliverRecordingOnce, startRecording],
+    [deliverRecordingOnce, startRecording, stopRecording],
   );
 
   const stop = useCallback(async () => {
     if (!finishedHandlerRef.current) return; // already delivered (e.g. auto-stop at 15 s)
+    registerActiveRecording(null);
     const audioRecording = await stopRecording();
     deliverRecordingOnce(toFinishedRecording(audioRecording, false));
   }, [deliverRecordingOnce, stopRecording]);

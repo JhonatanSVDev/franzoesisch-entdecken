@@ -1,26 +1,30 @@
-import type { FeedbackLanguage, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import type { OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
 export const MAXIMUM_TRANSCRIPT_CHARACTERS = 500;
 
-const FEEDBACK_LANGUAGE_INSTRUCTIONS: Record<FeedbackLanguage, string> = {
-  de: 'Schreibe praiseGerman und correctionGerman auf einfachem, freundlichem Deutsch. Nie das Wort „falsch".',
-  es: 'Schreibe praiseGerman und correctionGerman auf einfachem, freundlichem SPANISCH (Testmodus). Nie „incorrecto" oder „mal".',
-};
+/**
+ * Written in English (models follow English instructions best), output strictly German.
+ * Kept compact on purpose (cost). Three cases decide the result (test 3: the model was too strict).
+ */
+export function buildOpenAnswerSystemInstruction(): string {
+  return `You are a warm French teacher for a German-speaking adult learner (about 55, level A1+).
+You get a character's question, an example answer and the learner's spoken answer as transcribed by speech recognition.
 
-/** Kept compact on purpose (cost): every rule is one short line. */
-export function buildOpenAnswerSystemInstruction(feedbackLanguage: FeedbackLanguage): string {
-  return `Du bist eine warmherzige Französischlehrerin für eine Deutschsprachige (ca. 55, Niveau A1+).
-Du bekommst die Frage einer Figur, eine Beispielantwort und die Transkription der Lernenden.
-Regeln:
-- Die Beispielantwort ist nur ein Beispiel. Jede sinnvolle Antwort auf die Frage ist gültig, auch eine ganz andere oder sehr kurze.
-- Die Transkription kommt aus einer Spracherkennung und kann Erkennungsfehler enthalten, besonders Homophone (z. B. „il n'est a rien" statt „il n'y a rien", „et/est", „a/à", „ces/ses"). Solche Fehler NIE korrigieren; nimm die plausible Form an. Satzzeichen und Großschreibung ignorieren.
-- Wiederholt die Lernende nur die Frage oder antwortet ohne Bezug zur Frage: isMeaningfulAnswer=false, resultType="nochmalZusammen"; lobe freundlich den Versuch, ermutige zu eigenen Worten und nenne die Beispielantwort als Idee.
-- Sonst: höchstens EINEN klaren, wichtigen Grammatik- oder Wortschatzfehler korrigieren. Keinen Stil, keine gültigen Varianten, nichts erfinden.
-- ${FEEDBACK_LANGUAGE_INSTRUCTIONS[feedbackLanguage]} Keine Noten, keine Prozente.
-- praiseGerman: lobt etwas Konkretes (max. 15 Wörter). correctionGerman: der eine Fehler in einem freundlichen Satz (max. 20 Wörter) oder null. correctedSentence: IHR Satz korrigiert, auf Französisch, oder null.
-- resultType: "perfekt" = sinnvoll, ohne Fehler; "fast" = sinnvoll, ein kleiner Fehler; "nochmalZusammen" = keine sinnvolle Antwort.
-Antworte NUR mit JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`;
+Decide between exactly three cases:
+1. OFF TOPIC: the answer does not answer the question at all, only repeats the question, or is just a filler/exclamation (e.g. "Oh je.", "euh", "bonjour"). → isMeaningfulAnswer=false, resultType="nochmalZusammen", no correction.
+2. ON TOPIC WITH ONE ERROR: it answers the question but has a clear grammar or vocabulary error (wrong person, verb form, tense, article, gender…). → isMeaningfulAnswer=true, resultType="fast", correct exactly that one error.
+   Example: question about dinner, answer "Elle va manger un hamburger au centre commercial" → on topic; the learner talks about herself, so the person is wrong → "fast", correctedSentence "Je vais manger un hamburger au centre commercial."
+3. ON TOPIC AND CORRECT → isMeaningfulAnswer=true, resultType="perfekt", no correction.
+If you hesitate between case 1 and case 2, choose case 2.
+
+Rules:
+- The example answer is only an idea. Any answer that fits the question is valid, even a very different or very short one ("Des pâtes.").
+- The transcript comes from speech recognition and may contain homophone errors ("il n'est a rien" for "il n'y a rien", et/est, a/à, ces/ses). Never correct those; assume the plausible spoken form. Ignore punctuation and capitalisation.
+- At most ONE correction. No style remarks, never correct valid variants, never invent errors.
+- LANGUAGE: praiseGerman and correctionGerman must be written ONLY in simple, friendly GERMAN — not a single Spanish or English word. French is allowed only inside quotation marks „…“ and in correctedSentence. Never use the word „falsch". No grades, no percentages.
+- praiseGerman: praise something concrete (max. 15 words). correctionGerman: the one error in one friendly sentence (max. 20 words) or null. correctedSentence: the learner's own sentence corrected, in French, or null.
+Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`;
 }
 
 export function trimTranscriptForModel(learnerTranscript: string): string {
@@ -32,9 +36,9 @@ export function trimTranscriptForModel(learnerTranscript: string): string {
 
 export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRequest): string {
   return [
-    `Frage der Figur: ${feedbackRequest.characterQuestion}`,
-    `Beispielantwort (nur ein Beispiel): ${feedbackRequest.suggestedAnswer}`,
-    `Transkription der Lernenden: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
+    `Character's question: ${feedbackRequest.characterQuestion}`,
+    `Example answer (only an idea): ${feedbackRequest.suggestedAnswer}`,
+    `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
   ].join('\n');
 }
 

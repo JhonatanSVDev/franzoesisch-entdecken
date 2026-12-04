@@ -44,7 +44,7 @@ export class GeminiFeedbackModel implements FeedbackLanguageModel {
 
   async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
     const geminiRequestBody = {
-      systemInstruction: { parts: [{ text: buildOpenAnswerSystemInstruction(feedbackRequest.feedbackLanguage) }] },
+      systemInstruction: { parts: [{ text: buildOpenAnswerSystemInstruction() }] },
       contents: [{ role: 'user', parts: [{ text: buildOpenAnswerUserMessage(feedbackRequest) }] }],
       generationConfig: {
         responseMimeType: 'application/json',

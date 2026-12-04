@@ -7,17 +7,20 @@ import type { WorkerEnvironment } from './workerEnvironment';
 
 export type WordErrorType = 'None' | 'Mispronunciation' | 'Omission' | 'Insertion';
 
-export interface PhonemeAlternative {
-  phoneme: string;
-  score: number;
+/**
+ * Azure returns phoneme NAMES (IPA/SAPI) only for en-US (SAPI also zh-CN); for fr-FR "Phoneme" is an
+ * empty string (checked with a raw response, 2026-12-03). So only the score and the position inside
+ * the word are kept. Syllables do carry their spelling (Grapheme, e.g. "vou" / "drais").
+ */
+export interface AssessedPhoneme {
+  /** 1-based position of the phoneme inside the word. */
+  positionInWord: number;
+  accuracyScore: number;
 }
 
-/** expectedPhoneme = what the reference text needs; heardPhoneme = Azure's best guess of what was said. */
-export interface AssessedPhoneme {
-  expectedPhoneme: string;
+export interface AssessedSyllable {
+  grapheme: string;
   accuracyScore: number;
-  heardPhoneme: string | null;
-  alternatives: PhonemeAlternative[];
 }
 
 export interface AssessedWord {
@@ -26,6 +29,7 @@ export interface AssessedWord {
   errorType: WordErrorType;
   /** Present when phoneme granularity was available (calibration data). */
   phonemes?: AssessedPhoneme[];
+  syllables?: AssessedSyllable[];
 }
 
 export interface SpeechRecognitionResult {
@@ -63,9 +67,9 @@ export function encodeBase64Utf8(plainText: string): string {
 }
 
 /**
- * withPhonemeDetail adds phoneme granularity with IPA symbols and the 3 most likely heard phonemes
- * (calibration mode). If Azure rejects these options for fr-FR, recognizeFrenchSpeech retries
- * without them and reports phonemeDetailAvailable = false.
+ * withPhonemeDetail adds phoneme granularity (scores per phoneme and syllable). PhonemeAlphabet and
+ * NBestPhonemeCount are NOT sent: Azure supports them only for en-US. If Azure rejects phoneme
+ * granularity, recognizeFrenchSpeech retries with word granularity (phonemeDetailAvailable = false).
  */
 export function buildPronunciationAssessmentHeader(referenceText: string, withPhonemeDetail = false): string {
   const pronunciationAssessmentParameters: Record<string, unknown> = {
@@ -75,10 +79,6 @@ export function buildPronunciationAssessmentHeader(referenceText: string, withPh
     Dimension: 'Comprehensive', // needed for ErrorType per word
     EnableMiscue: true,
   };
-  if (withPhonemeDetail) {
-    pronunciationAssessmentParameters.PhonemeAlphabet = 'IPA';
-    pronunciationAssessmentParameters.NBestPhonemeCount = 3;
-  }
   return encodeBase64Utf8(JSON.stringify(pronunciationAssessmentParameters));
 }
 
@@ -92,25 +92,23 @@ function isPlainObject(candidateValue: unknown): candidateValue is Record<string
   return typeof candidateValue === 'object' && candidateValue !== null && !Array.isArray(candidateValue);
 }
 
-/** Phoneme scores also come flat or nested under PronunciationAssessment, like word scores. */
+/** Phoneme/syllable scores come flat or nested under PronunciationAssessment, like word scores. */
+function readScore(rawEntry: Record<string, unknown>): number {
+  const nestedAssessment = isPlainObject(rawEntry.PronunciationAssessment) ? rawEntry.PronunciationAssessment : {};
+  return readNumber(rawEntry.AccuracyScore) ?? readNumber(nestedAssessment.AccuracyScore) ?? 0;
+}
+
 function simplifyAzurePhonemes(rawPhonemes: unknown): AssessedPhoneme[] | undefined {
   if (!Array.isArray(rawPhonemes) || rawPhonemes.length === 0) return undefined;
-  return rawPhonemes.filter(isPlainObject).map((rawPhoneme) => {
-    const nestedAssessment = isPlainObject(rawPhoneme.PronunciationAssessment) ? rawPhoneme.PronunciationAssessment : {};
-    const rawAlternatives = rawPhoneme.NBestPhonemes ?? nestedAssessment.NBestPhonemes;
-    const alternatives: PhonemeAlternative[] = Array.isArray(rawAlternatives)
-      ? rawAlternatives.filter(isPlainObject).map((rawAlternative) => ({
-          phoneme: String(rawAlternative.Phoneme ?? ''),
-          score: readNumber(rawAlternative.Score) ?? 0,
-        }))
-      : [];
-    return {
-      expectedPhoneme: String(rawPhoneme.Phoneme ?? ''),
-      accuracyScore: readNumber(rawPhoneme.AccuracyScore) ?? readNumber(nestedAssessment.AccuracyScore) ?? 0,
-      heardPhoneme: alternatives[0]?.phoneme ?? null,
-      alternatives,
-    };
-  });
+  return rawPhonemes.filter(isPlainObject).map((rawPhoneme, phonemeIndex) => ({ positionInWord: phonemeIndex + 1, accuracyScore: readScore(rawPhoneme) }));
+}
+
+function simplifyAzureSyllables(rawSyllables: unknown): AssessedSyllable[] | undefined {
+  if (!Array.isArray(rawSyllables) || rawSyllables.length === 0) return undefined;
+  return rawSyllables.filter(isPlainObject).map((rawSyllable) => ({
+    grapheme: String(rawSyllable.Grapheme ?? rawSyllable.Syllable ?? ''),
+    accuracyScore: readScore(rawSyllable),
+  }));
 }
 
 /**
@@ -148,6 +146,8 @@ export function simplifyAzureRecognitionResponse(azureResponseBody: unknown): Sp
     };
     const phonemes = simplifyAzurePhonemes(rawWord.Phonemes);
     if (phonemes) assessedWord.phonemes = phonemes;
+    const syllables = simplifyAzureSyllables(rawWord.Syllables);
+    if (syllables) assessedWord.syllables = syllables;
     return assessedWord;
   });
   return { recognitionStatus, transcript, words };

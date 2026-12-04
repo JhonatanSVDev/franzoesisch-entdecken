@@ -35,7 +35,7 @@
 		"DAILY_REQUEST_LIMIT": "300",
 		// "workersAi" (default, 0 €) — "workersAi,claude" enables Haiku as fallback.
 		"LANGUAGE_MODEL_CHAIN": "workersAi",
-		"WORKERS_AI_MODEL": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+		"WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		"WORKERS_AI_DAILY_REQUEST_LIMIT": "200",
 		"CLAUDE_MODEL": "claude-haiku-5-5",
 		"CLAUDE_DAILY_REQUEST_LIMIT": "100",

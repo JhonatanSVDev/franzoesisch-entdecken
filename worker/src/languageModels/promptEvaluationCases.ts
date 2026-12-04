@@ -1,8 +1,12 @@
 /**
- * The six prompt evaluation cases (spike test 3). Used by the mocked unit test and by the real-provider
+ * The prompt evaluation cases (spike test 3). Used by the mocked unit test and by the real-provider
  * evaluation (POST /eval-prompt, run with `npm run eval:prompt`).
  */
 import type { ModelFeedbackResultType, OpenAnswerFeedback, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import { findNonGermanText } from './germanLanguageCheck';
+
+/** exampleSuggestion is optional so hand-written test answers stay short. */
+export type EvaluatedFeedback = Omit<OpenAnswerFeedback, 'exampleSuggestion'> & { exampleSuggestion?: string | null };
 
 export const EVALUATION_QUESTION = 'Claire : Qu\'est-ce que tu manges ce soir ?';
 export const EVALUATION_SUGGESTED_ANSWER = 'Ce soir, je mange du riz avec un œuf.';
@@ -59,6 +63,21 @@ export const PROMPT_EVALUATION_CASES: readonly PromptEvaluationCase[] = [
     learnerTranscript: 'j\'aime le football et la musique',
     expectation: { isMeaningfulAnswer: false, allowedResultTypes: ['nochmalZusammen'] },
   },
+  {
+    caseName: 'filler only',
+    learnerTranscript: 'oh je',
+    expectation: { isMeaningfulAnswer: false, allowedResultTypes: ['nochmalZusammen'] },
+  },
+  {
+    caseName: 'on topic, correct (hamburger)',
+    learnerTranscript: 'je vais manger un hamburger au centre commercial',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['perfekt'], mustNotCorrect: true },
+  },
+  {
+    caseName: 'on topic, wrong person',
+    learnerTranscript: 'elle va manger un hamburger au centre commercial',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['fast'], correctedSentenceMustContain: 'je vais' },
+  },
 ];
 
 export function buildEvaluationRequest(evaluationCase: PromptEvaluationCase): OpenAnswerFeedbackRequest {
@@ -66,13 +85,14 @@ export function buildEvaluationRequest(evaluationCase: PromptEvaluationCase): Op
     characterQuestion: EVALUATION_QUESTION,
     suggestedAnswer: EVALUATION_SUGGESTED_ANSWER,
     learnerTranscript: evaluationCase.learnerTranscript,
-    feedbackLanguage: 'de',
   };
 }
 
 /** Returns the list of broken expectations (empty = case passed). */
-export function findExpectationProblems(feedback: OpenAnswerFeedback, expectation: FeedbackExpectation): string[] {
+export function findExpectationProblems(feedback: EvaluatedFeedback, expectation: FeedbackExpectation): string[] {
   const problems: string[] = [];
+  const nonGermanText = findNonGermanText([feedback.praiseGerman, feedback.correctionGerman ?? '']);
+  if (nonGermanText) problems.push(`not German: ${nonGermanText}`);
   if (feedback.isMeaningfulAnswer !== expectation.isMeaningfulAnswer) {
     problems.push(`isMeaningfulAnswer ${String(feedback.isMeaningfulAnswer)} ≠ ${String(expectation.isMeaningfulAnswer)}`);
   }
@@ -89,7 +109,7 @@ export function findExpectationProblems(feedback: OpenAnswerFeedback, expectatio
     problems.push(`correctedSentence should contain "${expectation.correctedSentenceMustContain}"`);
   }
   if (expectation.mustMentionOneOf) {
-    const learnerFacingText = `${feedback.praiseGerman} ${feedback.correctionGerman ?? ''}`.toLowerCase();
+    const learnerFacingText = `${feedback.praiseGerman} ${feedback.correctionGerman ?? ''} ${feedback.exampleSuggestion ?? ''}`.toLowerCase();
     if (!expectation.mustMentionOneOf.some((expectedText) => learnerFacingText.includes(expectedText.toLowerCase()))) {
       problems.push(`should mention one of: ${expectation.mustMentionOneOf.join(', ')}`);
     }

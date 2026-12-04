@@ -10,7 +10,7 @@ export interface ScriptedAssessmentResponse {
   recognitionStatus: string;
   transcript: string;
   words: PronunciationWordAssessment[];
-  /** false when Azure rejected phoneme detail (IPA) for fr-FR and only word scores came back. */
+  /** false when Azure rejected phoneme granularity and only word scores came back. */
   phonemeDetailAvailable?: boolean;
 }
 
@@ -23,6 +23,8 @@ export interface OpenAnswerAssessmentResponse {
   praiseGerman: string;
   correctionGerman: string | null;
   correctedSentence: string | null;
+  /** French example answer the Worker suggests when the answer did not fit the question (else null/absent). */
+  exampleSuggestion?: string | null;
   resultType: OpenAnswerResultType;
   usedFallbackFeedback?: boolean;
   languageModelProvider?: string | null;

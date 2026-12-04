@@ -7,6 +7,7 @@ import {
   useDeviceSpeechRecognition,
   type RecognitionCapabilities,
 } from '../audio/useDeviceSpeechRecognition';
+import { formatRecognitionEventLog } from '../audio/recognitionTranscript';
 import { useAppConfig } from '../config/AppConfigContext';
 import type { PracticeSentence } from '../content/spikeContent';
 import { useDebugLog } from '../debug/debugLog';
@@ -65,7 +66,12 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
     const recognitionOutcome = await deviceRecognition.listenOnce();
 
     const recognitionErrorDescription = describeRecognitionError(recognitionOutcome.errorCode, text);
-    const debugInfo: Record<string, unknown> = { capabilities: deviceRecognition.capabilities };
+    const debugInfo: Record<string, unknown> = {
+      recognitionEvents: formatRecognitionEventLog(recognitionOutcome.eventLog),
+      transcriptSource: recognitionOutcome.transcriptSource,
+      peakVolume: recognitionOutcome.peakVolume,
+      capabilities: deviceRecognition.capabilities,
+    };
     const logAttempt = () =>
       addDebugLogEntry({
         cardName: 'Card 2 · guided offline',
@@ -158,7 +164,6 @@ export function ScriptedOfflineCard({ practiceSentence }: { practiceSentence: Pr
         buttonSize="big"
         buttonLabel={speakButtonLabel}
         isHighlighted={deviceRecognition.isReadyToSpeak}
-        isBusy={deviceRecognition.isListening && !deviceRecognition.isReadyToSpeak}
         isDisabled={recognitionCapabilities?.recognitionLocation === 'unavailable'}
         onPress={() => void handleSpeakButton()}
       />

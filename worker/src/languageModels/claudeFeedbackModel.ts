@@ -42,7 +42,7 @@ export class ClaudeFeedbackModel implements FeedbackLanguageModel {
         max_tokens: CLAUDE_MAXIMUM_OUTPUT_TOKENS,
         thinking: { type: 'disabled' },
         output_config: { effort: 'low', format: { type: 'json_schema', schema: OPEN_ANSWER_JSON_SCHEMA } },
-        system: buildOpenAnswerSystemInstruction(feedbackRequest.feedbackLanguage),
+        system: buildOpenAnswerSystemInstruction(),
         messages: [{ role: 'user', content: buildOpenAnswerUserMessage(feedbackRequest) }],
       });
     } catch (claudeError) {

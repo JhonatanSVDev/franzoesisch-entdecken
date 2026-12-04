@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { extractGeminiResponseText } from '../src/languageModels/geminiFeedbackModel';
 import { parseJsonFromModelText } from '../src/languageModels/modelJsonParsing';
-import { NEUTRAL_FALLBACK_FEEDBACK, validateOpenAnswerFeedback } from '../src/languageModels/validateOpenAnswerFeedback';
+import {
+  FALLBACK_PRAISE_MEANINGFUL,
+  FALLBACK_PRAISE_NOT_MEANINGFUL,
+  NEUTRAL_FALLBACK_FEEDBACK,
+  validateOpenAnswerFeedback,
+} from '../src/languageModels/validateOpenAnswerFeedback';
 
 const validPerfectFeedback = {
   isMeaningfulAnswer: true,
@@ -14,7 +19,7 @@ const validPerfectFeedback = {
 describe('validateOpenAnswerFeedback', () => {
   it('accepts a valid perfect answer unchanged', () => {
     const validationResult = validateOpenAnswerFeedback(validPerfectFeedback);
-    expect(validationResult).toEqual({ isValid: true, feedback: validPerfectFeedback });
+    expect(validationResult).toEqual({ isValid: true, feedback: { ...validPerfectFeedback, exampleSuggestion: null } });
   });
 
   it('accepts a valid answer with one correction', () => {
@@ -33,7 +38,7 @@ describe('validateOpenAnswerFeedback', () => {
     ['null', null],
     ['an array', []],
     ['a string', 'perfekt'],
-    ['missing praise', { ...validPerfectFeedback, praiseGerman: '' }],
+    ['missing praise', { ...validPerfectFeedback, praiseGerman: undefined }],
     ['non-boolean meaningful flag', { ...validPerfectFeedback, isMeaningfulAnswer: 'yes' }],
     ['unknown result type', { ...validPerfectFeedback, resultType: 'super' }],
     ['numeric correction', { ...validPerfectFeedback, correctionGerman: 3 }],
@@ -76,9 +81,18 @@ describe('validateOpenAnswerFeedback', () => {
   });
 });
 
+describe('empty praise (test 3: Llama answered ",")', () => {
+  it.each([',', '', '  .  '])('replaces %j with a fixed German praise and keeps the judgement', (emptyPraise) => {
+    const offTopic = validateOpenAnswerFeedback({ ...validPerfectFeedback, isMeaningfulAnswer: false, resultType: 'nochmalZusammen', praiseGerman: emptyPraise });
+    expect(offTopic).toMatchObject({ isValid: true, feedback: { isMeaningfulAnswer: false, praiseGerman: FALLBACK_PRAISE_NOT_MEANINGFUL } });
+    const onTopic = validateOpenAnswerFeedback({ ...validPerfectFeedback, praiseGerman: emptyPraise });
+    expect(onTopic).toMatchObject({ isValid: true, feedback: { praiseGerman: FALLBACK_PRAISE_MEANINGFUL } });
+  });
+});
+
 describe('neutral fallback', () => {
-  it.each(['de', 'es'] as const)('praises without judging content (%s)', (feedbackLanguage) => {
-    expect(NEUTRAL_FALLBACK_FEEDBACK[feedbackLanguage]).toMatchObject({
+  it('praises without judging content, in German', () => {
+    expect(NEUTRAL_FALLBACK_FEEDBACK).toMatchObject({
       isMeaningfulAnswer: null,
       resultType: 'neutral',
       correctionGerman: null,

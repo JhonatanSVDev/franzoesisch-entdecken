@@ -33,7 +33,11 @@
         {
           "microphonePermission": "Die App braucht das Mikrofon, damit du Französisch sprechen üben kannst.",
           "speechRecognitionPermission": "Die App nutzt die Spracherkennung, um deine Aussprache zu prüfen.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.tts", "com.google.android.as"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts",
+            "com.google.android.as"
+          ]
         }
       ],
       [
@@ -44,7 +48,8 @@
           "enableBackgroundAudio": false,
           "enableDeviceDetection": false
         }
-      ]
+      ],
+      "expo-sharing"
     ]
   }
 }
