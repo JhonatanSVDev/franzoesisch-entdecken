@@ -1,0 +1,26 @@
+# Episodio 1 — «Bonjour, Lyon !» (guion del 4 de diciembre de 2026, pendiente de revisión nativa)
+id: ep01
+order: 1
+titleFrench: "Bonjour, Lyon !"
+titleGerman: "Hallo, Lyon!"   # REVISAR: el guion no da título alemán del episodio
+lessonFiles:
+  - lesson-01-ankunft.yaml
+  - lesson-02-plaudern-mit-claire.yaml
+  - lesson-03-in-der-baeckerei.yaml
+  - lesson-04-der-erste-tag.yaml
+closingCanDoGerman: "Du kannst jetzt: dich vorstellen, erzählen, warum du in Lyon bist, in der Bäckerei bestellen und von deinem Tag berichten."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte Claire, meine neue Nachbarin in Lyon. Ich heiße Katrin, komme aus Deutschland und wohne einen Monat in Lyon. Mein Französisch ist auf Niveau A1 bis A2.
+
+    So möchte ich üben:
+    - Sprich nur Französisch, langsam und mit einfachen Sätzen.
+    - Stell immer nur eine Frage auf einmal und warte auf meine Antwort.
+    - Lass mir Zeit zum Nachdenken.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Themen: uns vorstellen, warum ich in Lyon bin, meine Familie, die Bäckerei von Monsieur Laurent und was ich heute gemacht habe.
+
+    Fang bitte an: Begrüß mich im Treppenhaus.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, Claire !“."

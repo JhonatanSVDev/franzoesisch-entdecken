@@ -1,0 +1,109 @@
+# Lección 4 — Der erste Tag. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep01-l4
+order: 4
+titleGerman: "Der erste Tag"
+goalGerman: "Mit dem Passé composé erzählen, was du gemacht hast, und dich abends verabschieden."   # REVISAR
+skippableWithChallenge: false
+
+scene:
+  illustration: l4-scene
+  description: "Al atardecer, en la escalera. Katrin vuelve con una bolsa de papel y se cruza con Claire, que riega las plantas del rellano. Por la ventana se ven los tejados de Lyon."
+
+vocabulary:
+  - id: ce-matin
+    french: "ce matin"
+    german: "heute Morgen"
+    example: "Ce matin, je suis‿allé[e] à la boulangeri[e]."
+  - id: cet-apres-midi
+    french: "cet‿aprè[s]-midi"
+    german: "heute Nachmittag"
+    example: "Cet‿aprè[s]-midi, j'ai visité Lyon."
+  - id: j-ai-achete
+    french: "j'ai acheté"
+    german: "ich habe gekauft"
+    example: "J'ai acheté {m:deu[x] croissan[ts]}."
+  - id: je-suis-allee
+    french: "je suis‿allé[e]"
+    german: "ich bin gegangen"
+    example: "Je suis‿allé[e] au marché."
+  - id: j-ai-mange
+    french: "j'ai mangé"
+    german: "ich habe gegessen"
+    example: "J'ai mangé dans‿{m:un bouchon}."
+  - id: un-bouchon
+    french: "{m:un bouchon}"
+    german: "ein typisches Lyoner Lokal"
+    example: "{m:Un bouchon} lyonnai[s]"
+  - id: fatiguee
+    french: "fatigué[e]"
+    german: "müde"
+    example: "Je sui[s] fatigué[e]."
+  - id: bonne-nuit
+    french: "Bonn[e] nui[t] !"
+    german: "Gute Nacht!"
+    example: "Bonn[e] nui[t], Clair[e] !"
+
+dialogue:
+  - line: "@claire: Bonsoir, Katrin ! Alor[s], cett[e] premièr[e] journé[e] ?"
+    german: "Guten Abend, Katrin! Na, wie war der erste Tag?"
+  - line: "@katrin: Trè[s] bien ! Ce matin, je suis‿allé[e] à {f:la boulangeri[e]}."
+    german: "Sehr gut! Heute Morgen war ich in der Bäckerei."
+  - line: "@claire: Che[z] Monsieu[r] Laurent ? Il‿es[t] sympa, hein ?"
+    german: "Bei Monsieur Laurent? Er ist nett, oder?"
+  - line: "@katrin: Oui, trè[s] sympa ! J'ai acheté {f:un[e] baguett[e]} e[t] {m:deu[x] croissan[ts]}."
+    german: "Ja, sehr nett! Ich habe ein Baguette und zwei Croissants gekauft."
+  - line: "@claire: E[t] cet‿aprè[s]-midi ?"
+    german: "Und heute Nachmittag?"
+  - line: "@katrin: J'ai visité {m:le Vieu[x] Lyon} e[t] j'ai mangé dans‿{m:un bouchon}."
+    german: "Ich habe die Altstadt besichtigt und in einem Bouchon gegessen."
+  - line: "@claire: {m:Un bouchon}, déjà ! Vous‿ave[z] aimé ?"
+    german: "Schon ein Bouchon! Hat es Ihnen gefallen?"
+  - line: "@katrin: J'ai adoré ! Mai[s] maintenan[t], je sui[s] fatigué[e]."
+    german: "Es war wunderbar! Aber jetzt bin ich müde."
+  - line: "@claire: Je compren[ds]. Bonn[e] nui[t], Katrin, à d[e]main !"
+    german: "Verstehe. Gute Nacht, Katrin, bis morgen!"
+  - line: "@katrin: Bonn[e] nui[t], Clair[e] !"
+    german: "Gute Nacht, Claire!"
+
+microExplanation:
+  titleGerman: "Was hast du gemacht? – Das Passé composé"
+  bodyGerman: |-
+    Das *passé composé* funktioniert fast wie unser Perfekt: *ich **habe** gekauft* → *j'**ai** acheté*.
+
+    Und wie im Deutschen nehmen Bewegungsverben oft „sein“: *ich **bin** gegangen* → *je **suis** allée*. Als Frau hängst du bei *être* ein **-e** an: *allé**e***. Man hört es nicht, aber man schreibt es.
+
+speaking:
+  - type: nachsprechen
+    id: ce-matin-boulangerie
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Ce matin, je suis‿allé[e] à la boulangeri[e]."
+    german: "Heute Morgen war ich in der Bäckerei."
+  - type: katrinsSatz
+    id: was-gekauft
+    instructionGerman: "Erzähl, was du in der Bäckerei gekauft hast (j'ai acheté …)."
+    acceptedAnswers:
+      - "J'ai acheté une baguette et deux croissants."
+      - "J'ai acheté un pain au chocolat."
+    requiredWords: ["j'ai acheté"]
+    openEvaluation: true   # el guion acepta «J'ai acheté + artículo de panadería»
+  - type: freieAntwort
+    id: dein-tag
+    instructionGerman: "Erzähl von deinem Tag."
+    speaker: claire
+    question: "Et vous, qu'est-ce que vous avez fait aujourd'hui ?"
+    suggestedAnswer: "J'ai visité le Vieux Lyon."
+    validExamples:
+      - "J'ai travaillé."
+      - "Je suis allée au supermarché."
+      - "J'ai fait du sport."
+    noteForModel: "Any answer about the learner's real day is correct. If she answers in the present tense and the answer makes sense, accept it and suggest the passé composé form as the one correction."
+
+miniGame:
+  type: zuordnen
+  id: gestern-oder-heute
+  instructionGerman: "Gestern oder heute? Verbinde die Paare."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "acheter", right: "j'ai acheté" }
+    - { left: "manger", right: "j'ai mangé" }
+    - { left: "visiter", right: "j'ai visité" }
+    - { left: "aller", right: "je suis allée" }

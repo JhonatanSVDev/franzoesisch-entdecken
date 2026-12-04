@@ -1,0 +1,118 @@
+# Lección 3 — In der Bäckerei. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep01-l3
+order: 3
+titleGerman: "In der Bäckerei"
+goalGerman: "Höflich bestellen, einfache Mengen nennen, nach dem Preis fragen und ihn verstehen."   # REVISAR
+skippableWithChallenge: false
+
+scene:
+  illustration: l3-scene
+  description: "A la mañana siguiente, en la panadería del barrio. Mostrador con baguettes, croissants y pains au chocolat; Monsieur Laurent, con delantal y bigote, sonríe detrás de la caja."
+
+vocabulary:
+  - id: la-boulangerie
+    french: "{f:la boulangeri[e]}"
+    german: "die Bäckerei"
+    example: "Je vai[s] à la boulangeri[e]."
+  - id: une-baguette
+    french: "{f:un[e] baguett[e]}"
+    german: "ein Baguette"
+    example: "{f:un[e] baguett[e] tradition}"
+  - id: un-croissant
+    french: "{m:un croissan[t]}"
+    german: "ein Croissant"
+    example: "{m:deu[x] croissan[ts]}"
+  - id: un-pain-au-chocolat
+    french: "{m:un pain au chocola[t]}"
+    german: "ein Schokoladencroissant"
+    example: "Je voudrai[s] {m:un pain au chocola[t]}."
+  - id: je-voudrais
+    french: "Je voudrai[s]…"
+    german: "Ich hätte gern …"
+    example: "Je voudrai[s] un[e] baguett[e]."
+  - id: avec-ceci
+    french: "Avec ceci ?"
+    german: "Sonst noch etwas?"
+    example: "Avec ceci, madam[e] ?"
+  - id: c-est-tout
+    french: "C'es[t] tou[t]."
+    german: "Das ist alles."
+    example: "C'es[t] tou[t], merci."
+  - id: ca-fait-combien
+    french: "Ça fai[t] combien ?"
+    german: "Was macht das?"
+    example: "Ça fai[t] combien, s'il vou[s] plaî[t] ?"
+  - id: bonne-journee
+    french: "Bonn[e] journé[e] !"
+    german: "Einen schönen Tag!"
+    example: "Merci, bonn[e] journé[e] !"
+
+dialogue:
+  - line: "@laurent: Bonjour, madam[e] ! Qu'es[t]-c[e] que je vou[s] ser[s] ?"
+    german: "Guten Tag! Was darf es sein?"
+  - line: "@katrin: Bonjour ! Je voudrai[s] {f:un[e] baguett[e]}, s'il vou[s] plaî[t]."
+    german: "Guten Tag! Ich hätte gern ein Baguette, bitte."
+  - line: "@laurent: {f:Un[e] tradition} ou {f:un[e] baguett[e] normal[e]} ?"
+    german: "Ein Traditionsbaguette oder ein normales?"
+  - line: "@katrin: Euh… {f:un[e] tradition}, s'il vou[s] plaî[t]. E[t] {m:deu[x] croissan[ts]}."
+    german: "Äh … ein Traditionsbaguette, bitte. Und zwei Croissants."
+  - line: "@laurent: Trè[s] bien. Avec ceci ?"
+    german: "Sehr gern. Sonst noch etwas?"
+  - line: "@katrin: C'es[t] tou[t], merci. Ça fai[t] combien ?"
+    german: "Das ist alles, danke. Was macht das?"
+  - line: "@laurent: Ça fai[t] trois‿euro[s] quatre-vin[gts]. Vou[s] n'êt[es] pa[s] d'ici, vou[s] ?"
+    german: "Das macht drei Euro achtzig. Sie sind nicht von hier, oder?"
+  - line: "@katrin: Non, je sui[s] allemand[e]. J'habit[e] à côté pour un moi[s]."
+    german: "Nein, ich bin Deutsche. Ich wohne einen Monat hier um die Ecke."
+  - line: "@laurent: Alor[s] à d[e]main, peut-êtr[e] ! Bonn[e] journé[e] !"
+    german: "Dann bis morgen vielleicht! Einen schönen Tag!"
+  - line: "@katrin: Merci, bonn[e] journé[e] !"
+    german: "Danke, einen schönen Tag!"
+
+microExplanation:
+  titleGerman: "Je voudrais – die höfliche Bestellung"
+  bodyGerman: |-
+    *Je voudrais* heißt „ich hätte gern“ oder „ich möchte“. *Je veux* („ich will“) klingt beim Bestellen genauso unhöflich wie im Deutschen. Mit *je voudrais* + *s'il vous plaît* bist du in jeder Bäckerei Frankreichs willkommen.
+
+    Tipp: Das **s** in *voudrais* ist stumm: [vudʁɛ].
+
+speaking:
+  - type: nachsprechen
+    id: je-voudrais-une-baguette
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] {f:un[e] baguett[e]}, s'il vou[s] plaî[t]."
+    german: "Ich hätte gern ein Baguette, bitte."
+  - type: katrinsSatz
+    id: wie-viel-kostet-es
+    instructionGerman: "Frag, wie viel es kostet."
+    acceptedAnswers:
+      - "Ça fait combien ?"
+      - "C'est combien ?"
+      - "Combien ça coûte ?"
+      - "Je vous dois combien ?"
+  - type: freieAntwort
+    id: bestellen
+    instructionGerman: "Bestell, was du möchtest."
+    speaker: laurent
+    question: "Qu'est-ce que je vous sers ?"
+    suggestedAnswer: "Je voudrais deux croissants, s'il vous plaît."
+    validExamples:
+      - "Un pain au chocolat, s'il vous plaît."
+      - "Je voudrais une baguette et un croissant."
+    noteForModel: "Role play in a bakery: any order of bakery products (bread, pastries, any quantity) is a correct answer."
+
+miniGame:
+  type: hoerenUndWaehlen
+  id: was-kostet-es
+  instructionGerman: "Was kostet es? Hör zu und wähle den Preis."   # REVISAR: el guion solo da el título
+  speaker: laurent
+  items:
+    - audioText: "Trois euros quatre-vingts"
+      options: ["3,80 €", "4,20 €", "3,20 €"]
+      correctOption: 0
+    - audioText: "Un euro quarante"
+      options: ["1,40 €", "4,10 €", "1,14 €"]
+      correctOption: 0
+    - audioText: "Deux euros cinquante"
+      options: ["2,15 €", "2,50 €", "12,50 €"]
+      correctOption: 1

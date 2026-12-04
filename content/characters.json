@@ -1,0 +1,6 @@
+[
+  { "id": "katrin", "displayName": "Katrin", "voiceName": "fr-FR-BrigitteNeural" },
+  { "id": "claire", "displayName": "Claire", "voiceName": "fr-FR-DeniseNeural" },
+  { "id": "laurent", "displayName": "Monsieur Laurent", "voiceName": "fr-FR-HenriNeural" },
+  { "id": "narrator", "displayName": "Sprecher", "voiceName": "fr-FR-YvesNeural" }
+]

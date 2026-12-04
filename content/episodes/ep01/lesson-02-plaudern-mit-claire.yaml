@@ -1,0 +1,122 @@
+# Lección 2 — Plaudern mit Claire. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep01-l2
+order: 2
+titleGerman: "Plaudern mit Claire"
+goalGerman: "Erzählen, warum du in Lyon bist, von deiner Familie sprechen und dein Alter sagen."   # REVISAR
+skippableWithChallenge: false
+
+scene:
+  illustration: l2-scene
+  description: "En el rellano. Claire se ha quedado charlando; Katrin sigue con la llave en la mano y la maleta a su lado."
+
+vocabulary:
+  - id: combien-de-temps
+    french: "combien d[e] temp[s]"
+    german: "wie lange"
+    example: "Vou[s] reste[z] combien d[e] temp[s] ?"
+  - id: un-mois
+    # El guion trae «{m:un moi`\[s\]}» (escape de Markdown); corregido a {m:un moi[s]}.
+    french: "{m:un moi[s]}"
+    german: "ein Monat"
+    example: "Je rest[e] un moi[s]."
+  - id: parce-que
+    french: "parc[e] que"
+    german: "weil"
+    example: "Parc[e] que j'ador[e] Lyon."
+  - id: la-cuisine
+    french: "{f:la cuisin[e]}"
+    german: "die Küche (das Essen)"
+    example: "{f:la cuisin[e] français[e]}"
+  - id: j-ai-ans
+    french: "j'ai … an[s]"
+    german: "ich bin … Jahre alt"
+    example: "J'ai cinquant[e]-cinq‿an[s]."
+  - id: la-fille
+    french: "{f:la fill[e]}"
+    german: "die Tochter"
+    example: "J'ai {f:un[e] fill[e]}."
+  - id: le-fils
+    french: "{m:le fi[l]s}"
+    german: "der Sohn"
+    example: "Ell[e] a {m:deu[x] fi[l]s}."
+  - id: encore
+    french: "encor[e]"
+    german: "noch"
+    example: "J'appren[ds] encor[e]."
+
+dialogue:
+  - line: "@claire: Vou[s] reste[z] combien d[e] temp[s] à Lyon ?"
+    german: "Wie lange bleiben Sie in Lyon?"
+  - line: "@katrin: Je rest[e] un moi[s]. J'ai {m:un‿appartemen[t]} pour quatr[e] semain[es]."
+    german: "Ich bleibe einen Monat. Ich habe eine Wohnung für vier Wochen."
+  - line: "@claire: Super ! E[t] pourquoi Lyon ?"
+    german: "Super! Und warum Lyon?"
+  - line: "@katrin: Parc[e] que j'ador[e] {f:la cuisin[e] français[e]}… e[t] parc[e] que je veu[x] parle[r] françai[s] !"
+    german: "Weil ich die französische Küche liebe … und weil ich Französisch sprechen will!"
+  - line: "@claire: Vou[s] parle[z] déjà trè[s] bien !"
+    german: "Sie sprechen schon sehr gut!"
+  - line: "@katrin: Merci, mai[s] j'appren[ds] encor[e]. J'ai cinquant[e]-cinq‿an[s] e[t] je suis‿encor[e] un[e] élèv[e] !"
+    german: "Danke, aber ich lerne noch. Ich bin 55 und immer noch Schülerin!"
+  - line: "@claire: On‿appren[d] à tout‿âg[e] ! Vous‿ave[z] des‿enfan[ts] ?"
+    german: "Man lernt in jedem Alter! Haben Sie Kinder?"
+  - line: "@katrin: Oui, j'ai {f:un[e] fill[e]}. Ell[e] a trent[e] an[s]. E[t] vou[s] ?"
+    german: "Ja, ich habe eine Tochter. Sie ist dreißig. Und Sie?"
+  - line: "@claire: Moi, j'ai {m:deu[x] fi[l]s}. Ils‿habit[ent] à Pari[s]."
+    german: "Ich habe zwei Söhne. Sie wohnen in Paris."
+
+microExplanation:
+  titleGerman: "Warum „j'ai 55 ans“ und nicht „je suis 55“?"
+  bodyGerman: |-
+    Im Deutschen sagen wir *ich **bin** 55 (Jahre alt)*. Im Französischen **hat** man sein Alter: *j'**ai** cinquante-cinq ans* – wörtlich „ich habe 55 Jahre“. Das Wort *ans* (Jahre) darf nie fehlen.
+
+    Genauso: *ich habe Hunger* → *j'ai faim* (wie im Deutschen), aber *ich bin 30* → *j'ai trente ans*.
+
+speaking:
+  - type: nachsprechen
+    id: cinquante-cinq-ans
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "J'ai cinquant[e]-cinq‿an[s]."
+    german: "Ich bin fünfundfünfzig Jahre alt."   # REVISAR: traducción añadida
+  - type: nachsprechen
+    id: des-enfants
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Vous‿ave[z] des‿enfan[ts] ?"
+    german: "Haben Sie Kinder?"
+  - type: katrinsSatz
+    id: warum-lyon
+    instructionGerman: "Sag, warum du in Lyon bist. Benutze „parce que“."
+    acceptedAnswers:
+      - "Parce que j'adore la cuisine française."
+      - "Parce que je veux parler français."
+      - "Parce que j'aime Lyon."
+    requiredWords: ["parce que"]
+    openEvaluation: true   # el guion acepta «cualquier motivo con parce que»
+  - type: freieAntwort
+    id: kinder
+    instructionGerman: "Antworte, wie es für dich stimmt."
+    speaker: claire
+    question: "Et vous, vous avez des enfants ?"
+    suggestedAnswer: "Oui, j'ai une fille."
+    validExamples:
+      - "Oui, j'ai deux enfants."
+      - "Non, je n'ai pas d'enfants."
+      - "Oui, un fils et une fille."
+    noteForModel: "Any true answer about having children or not is correct."
+
+miniGame:
+  type: multipleChoice
+  id: avoir-oder-etre
+  instructionGerman: "avoir oder être? Wähle die richtige Form."   # REVISAR: el guion solo da el título
+  items:
+    - prompt: "J'___ cinquante-cinq ans."
+      options: ["ai", "suis"]
+      correctOption: 0
+    - prompt: "Je ___ allemande."
+      options: ["ai", "suis"]
+      correctOption: 1
+    - prompt: "Elle ___ trente ans."
+      options: ["a", "est"]
+      correctOption: 0
+    - prompt: "Vous ___ des enfants ?"
+      options: ["avez", "êtes"]
+      correctOption: 0

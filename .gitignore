@@ -1,3 +1,6 @@
 .env
 .dev.vars
 node_modules/
+content/build/
+tools/.env.local
+.content-cache/

@@ -1,0 +1,13 @@
+{
+  "name": "franzoesisch-entdecken",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "content:compile": "npm run compile --workspace tools/content-compiler",
+    "test:content": "npm test --workspace tools/content-compiler && npm test --workspace packages/content-schema",
+    "typecheck:content": "npm run typecheck --workspace tools/content-compiler && npm run typecheck --workspace packages/content-schema"
+  }
+}

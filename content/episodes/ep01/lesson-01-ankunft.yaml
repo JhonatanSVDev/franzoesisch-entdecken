@@ -1,0 +1,129 @@
+# Lección 1 — Ankunft in Lyon. Texto copiado del guion; las líneas «REVISAR» son añadidos que el guion no trae.
+id: ep01-l1
+order: 1
+titleGerman: "Ankunft in Lyon"
+goalGerman: "Begrüßen, dich vorstellen und sagen, woher du kommst."   # REVISAR: objetivo traducido del guion
+skippableWithChallenge: true
+
+scene:
+  illustration: l1-scene
+  description: "Tarde de primavera. Katrin, con una maleta, abre la puerta de un edificio antiguo de la Croix-Rousse. En la escalera aparece Claire con una bolsa de la compra."
+
+vocabulary:
+  - id: bonjour
+    french: "Bonjour !"
+    german: "Guten Tag! / Hallo!"
+    example: "Bonjour, madam[e] !"
+  - id: enchantee
+    french: "Enchanté[e] !"
+    german: "Freut mich!"
+    example: "Enchanté[e], Katrin !"
+  - id: la-voisine
+    french: "{f:la voisin[e]}"
+    german: "die Nachbarin"
+    example: "C'es[t] {f:ma voisin[e]}."
+  - id: l-etage
+    french: "{m:l'étag[e]}"
+    german: "das Stockwerk"
+    example: "J'habit[e] au deuxièm[e] étag[e]."
+  - id: a-cote
+    french: "à côté"
+    german: "nebenan"
+    example: "J'habit[e] à côté."
+  - id: je-viens-de
+    french: "Je vien[s] d[e]…"
+    german: "Ich komme aus …"
+    example: "Je vien[s] d'Allemagn[e]."
+  - id: bienvenue
+    french: "Bienvenu[e] !"
+    german: "Willkommen!"
+    example: "Bienvenu[e] à Lyon !"
+  - id: c-est-tres-gentil
+    french: "C'es[t] trè[s] genti[l]."
+    german: "Das ist sehr nett."
+    example: "Merci, c'es[t] trè[s] genti[l] !"
+
+dialogue:
+  - line: "@claire: Bonjour ! Vous‿êt[es] {f:la nouvell[e] voisin[e]} ?"
+    german: "Hallo! Sind Sie die neue Nachbarin?"
+  - line: "@katrin: Oui, bonjour ! Je m'appell[e] Katrin. J'habit[e] au deuxièm[e] étag[e]."
+    german: "Ja, hallo! Ich heiße Katrin. Ich wohne im zweiten Stock."
+  - line: "@claire: Enchanté[e], Katrin ! Moi, c'es[t] Claire. J'habit[e] just[e] à côté."
+    german: "Freut mich, Katrin! Ich bin Claire. Ich wohne gleich nebenan."
+  - line: "@katrin: Enchanté[e] ! Vous‿êt[es] d[e] Lyon ?"
+    german: "Freut mich! Sind Sie aus Lyon?"
+  - line: "@claire: Oui, je sui[s] lyonnais[e]. E[t] vou[s], vou[s] vene[z] d'où ?"
+    german: "Ja, ich bin Lyonerin. Und Sie, woher kommen Sie?"
+  - line: "@katrin: Je vien[s] d'Allemagn[e], d[e] Munich."
+    german: "Ich komme aus Deutschland, aus München."
+  - line: "@claire: Ah, Munich ! C'est‿un[e] bell[e] vill[e]. Bienvenu[e] à Lyon !"
+    german: "Ah, München! Eine schöne Stadt. Willkommen in Lyon!"
+  - line: "@katrin: Merci beaucou[p] ! C'es[t] trè[s] genti[l]."
+    german: "Vielen Dank! Das ist sehr nett."
+
+microExplanation:
+  titleGerman: "Warum klingt „vous êtes“ wie „vu-zet“?"
+  bodyGerman: |-
+    Das **s** am Ende von *vous* spricht man normalerweise nicht. Kommt danach aber ein Vokal, „wandert“ es zum nächsten Wort und klingt wie ein weiches **[z]**: *vous‿êtes* → [vu-zɛt]. Das nennt man *Liaison*.
+
+    Im Deutschen machen wir vor einem Vokal einen kleinen Stopp (*Spiegel-ei*). Im Französischen fließen die Wörter dagegen ineinander. Tipp: Sprich *vous êtes* wie ein einziges Wort.
+
+speaking:
+  - type: nachsprechen
+    id: je-m-appelle
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je m'appell[e] Katrin."
+    german: "Ich heiße Katrin."
+  - type: nachsprechen
+    id: vous-etes-de-lyon
+    instructionGerman: "Hör zu und sprich nach. Achte auf die Liaison."
+    sentence: "Vous‿êt[es] d[e] Lyon ?"
+    german: "Sind Sie aus Lyon?"
+  - type: katrinsSatz
+    id: aus-deutschland
+    instructionGerman: "Sag, dass du aus Deutschland kommst."
+    acceptedAnswers:
+      - "Je viens d'Allemagne."
+      - "Je suis allemande."
+      - "Je viens de Munich, en Allemagne."
+  - type: freieAntwort
+    id: wie-heisst-du
+    instructionGerman: "Antworte mit deinem Namen."
+    speaker: claire
+    question: "Et vous, vous vous appelez comment ?"
+    suggestedAnswer: "Je m'appelle Katrin."
+    validExamples:
+      - "Je m'appelle Anne."
+      - "Moi, c'est Anne."
+    noteForModel: "Any first name is a correct answer: the learner may say her own name."
+
+miniGame:
+  type: satzBauen
+  id: woher-kommst-du
+  instructionGerman: "Bau den Satz."   # REVISAR: el guion solo dice «Satz bauen»
+  # REVISAR: el guion lista los bloques «vous · d'où · venez · Et · ?», con un solo «vous»,
+  # pero la solución tiene dos. El compilador lo detectó; aquí se añade el segundo «vous».
+  blocks: ["Et", "vous,", "vous", "venez", "d'où", "?"]
+  solution: "Et vous, vous venez d'où ?"
+
+canDoChallenge:
+  - type: hoerenUndWaehlen
+    id: reto-enchantee
+    instructionGerman: "Hör zu: Was bedeutet das?"   # REVISAR: opciones añadidas, el guion no las trae
+    speaker: claire
+    items:
+      - audioText: "Enchantée !"
+        options: ["Freut mich!", "Willkommen!", "Gute Nacht!"]
+        correctOption: 0
+  - type: multipleChoice
+    id: reto-je-viens
+    instructionGerman: "Ergänze den Satz."   # REVISAR
+    items:
+      - prompt: "Je ___ d'Allemagne."
+        options: ["viens", "suis", "habite"]
+        correctOption: 0
+  - type: sprechen
+    id: reto-name
+    instructionGerman: "Sag laut „Je m'appelle …“ mit deinem Namen."   # REVISAR
+    suggestedAnswer: "Je m'appell[e] Katrin."
+    requiredWords: ["je m'appelle"]
