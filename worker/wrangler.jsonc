@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "franzoesisch-entdecken-spike",
+	"name": "franzoesisch-entdecken",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-01",
 	"observability": {
@@ -17,16 +17,12 @@
 	"ai": {
 		"binding": "AI"
 	},
-	// ONLY cached TTS MP3/WAV. Create with: npx wrangler r2 bucket create francais-entdecken-content
+	// ONLY app content: lessons, illustrations and TTS MP3/WAV (content/v1/ and tts/). Never learner audio. Create with: npx wrangler r2 bucket create francais-entdecken-content
 	// Never point this at any other bucket.
 	"r2_buckets": [
 		{
 			"binding": "CONTENT_BUCKET",
 			"bucket_name": "francais-entdecken-content"
-		},
-		{
-			"bucket_name": "francais-entdecken-content",
-			"binding": "francais_entdecken_content"
 		}
 	],
 	// Non-secret configuration. Secrets (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, APP_SHARED_TOKEN,

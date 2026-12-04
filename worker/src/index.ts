@@ -1,5 +1,6 @@
 import { isRequestFromOurApp, registerRequestWithinDailyLimit } from './accessControl';
-import { AzureSpeechError, recognizeFrenchSpeech } from './azureSpeech';
+import { CONTENT_ROUTE_PREFIX, handleContentRequest } from './contentRoutes';
+import { AzureSpeechError, recognizeFrenchSpeech, AzureRecognitionResponseError } from './azureSpeech';
 import {
   AzureTextToSpeechError,
   buildSpeechCacheKey,
@@ -248,6 +249,12 @@ export default {
     const requestPath = new URL(request.url).pathname;
     if (request.method === 'GET' && requestPath === '/health') return createJsonResponse({ status: 'ok' });
 
+    if (requestPath.startsWith(CONTENT_ROUTE_PREFIX)) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return createErrorResponse(405, 'method_not_allowed');
+      if (!isRequestFromOurApp(request, environment)) return createErrorResponse(401, 'unauthorized');
+      return handleContentRequest(request, environment, requestPath);
+    }
+
     const route = ROUTE_HANDLERS[requestPath];
     if (!route) return createErrorResponse(404, 'not_found');
     if (request.method !== route.method) return createErrorResponse(405, 'method_not_allowed');
@@ -260,7 +267,7 @@ export default {
       if (handlerError instanceof ClientRequestError) {
         return createErrorResponse(handlerError.httpStatus, handlerError.errorCode, handlerError.message);
       }
-      if (handlerError instanceof AzureSpeechError || handlerError instanceof AzureTextToSpeechError) {
+      if (handlerError instanceof AzureSpeechError || handlerError instanceof AzureRecognitionResponseError || handlerError instanceof AzureTextToSpeechError) {
         return createErrorResponse(502, 'speech_service_error', handlerError.message);
       }
       console.error('Unexpected error', handlerError);

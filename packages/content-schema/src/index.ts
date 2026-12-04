@@ -83,6 +83,8 @@ export const nachsprechenExerciseSchema = z.object({
   german: z.string().optional(),
   /** Calibration (PRD 4.5): words the reference audio itself scored below 85 — never flagged. Filled by content:build. */
   referenceUnreliableWords: z.array(z.string()),
+  /** Azure score of every word of the reference audio, in order (Omission = 0). Empty until content:build ran. */
+  referenceWordScores: z.array(z.object({ word: z.string().min(1), accuracyScore: z.number().min(0).max(100) })),
 });
 
 export const katrinsSatzExerciseSchema = z.object({
@@ -197,7 +199,8 @@ export const lessonSchema = z.object({
   titleGerman: z.string().min(1),
   goalGerman: z.string().min(1),
   skippableWithChallenge: z.boolean(),
-  scene: z.object({ illustration: z.string().min(1), description: z.string().min(1) }),
+  /** imagePath (e.g. "images/ep01-l1-scene.png") is set by content:build: placeholder or final illustration. */
+  scene: z.object({ illustration: z.string().min(1), description: z.string().min(1), imagePath: z.string().min(1).optional() }),
   vocabulary: z.array(vocabularyCardSchema),
   dialogue: z.array(dialogueLineSchema),
   microExplanation: microExplanationSchema,

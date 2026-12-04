@@ -184,6 +184,7 @@ class LessonCompiler {
           model,
           ...(exercise.german ? { german: exercise.german } : {}),
           referenceUnreliableWords: [],
+          referenceWordScores: [],
         };
       }
       case 'katrinsSatz': {

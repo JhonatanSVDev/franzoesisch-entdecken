@@ -7,7 +7,9 @@
   ],
   "scripts": {
     "content:compile": "npm run compile --workspace tools/content-compiler",
-    "test:content": "npm test --workspace tools/content-compiler && npm test --workspace packages/content-schema",
-    "typecheck:content": "npm run typecheck --workspace tools/content-compiler && npm run typecheck --workspace packages/content-schema"
+    "content:build": "npm run build-content --workspace tools/content-pipeline --",
+    "content:publish": "npm run publish-content --workspace tools/content-pipeline --",
+    "test:content": "npm test --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline",
+    "typecheck:content": "npm run typecheck --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline"
   }
 }

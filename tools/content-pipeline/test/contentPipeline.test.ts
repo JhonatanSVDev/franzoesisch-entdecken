@@ -1,0 +1,218 @@
+import { mkdtempSync, readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { contentManifestSchema, lessonSchema } from '@franzoesisch/content-schema';
+import type { SpeechRecognitionResult } from '@franzoesisch/speech-shared';
+import { AzureSpeechClient, type SpeechService } from '../src/azureSpeechClient';
+import { buildContent, ContentBuildError } from '../src/buildContent';
+import { sha256Hex } from '../src/contentManifest';
+import { buildPlaceholderSvg, renderSvgToPng, wrapText } from '../src/placeholderImage';
+import { assertAllowedBucket, publishContent, type ContentStore } from '../src/publishContent';
+import { summarizeReferenceAssessment } from '../src/referenceCalibration';
+
+const REAL_CONTENT_ROOT = resolve(import.meta.dirname, '../../../content');
+const FAKE_PNG = new Uint8Array([137, 80, 78, 71]);
+
+/** Each synthesized file contains its own inputs, so tests can check which voice/speed was used. */
+class FakeSpeechService implements SpeechService {
+  synthesizeCalls: { cleanText: string; voiceName: string; speed: string; audioFormat: string }[] = [];
+  assessedReferences: string[] = [];
+  constructor(private readonly availableVoices: string[] = ['fr-FR-BrigitteNeural', 'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'fr-FR-YvesNeural']) {}
+
+  async synthesize(cleanText: string, voiceName: string, speed: 'normal' | 'slow', audioFormat: 'mp3' | 'wav') {
+    this.synthesizeCalls.push({ cleanText, voiceName, speed, audioFormat });
+    return new TextEncoder().encode(`${audioFormat}|${voiceName}|${speed}|${cleanText}`);
+  }
+  async listFrenchVoiceNames() {
+    return this.availableVoices;
+  }
+  async assessPronunciation(_wavAudio: Uint8Array, referenceText: string): Promise<SpeechRecognitionResult> {
+    this.assessedReferences.push(referenceText);
+    const words = referenceText.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+    return {
+      recognitionStatus: 'Success',
+      transcript: referenceText,
+      words: words.map((word) => ({ word, accuracyScore: word.toLowerCase().startsWith('boulangerie') ? 70 : 96, errorType: 'None' as const })),
+    };
+  }
+}
+
+function createTemporaryFolders() {
+  const temporaryRoot = mkdtempSync(join(tmpdir(), 'content-pipeline-'));
+  return { cacheRoot: join(temporaryRoot, 'cache'), outputRoot: join(temporaryRoot, 'publish'), temporaryRoot };
+}
+
+describe('buildContent (Episode 1, fake Azure)', () => {
+  it('synthesizes every audio once, calibrates Nachsprechen and writes a consistent manifest', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    const speechService = new FakeSpeechService();
+    const firstReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG, now: new Date('2026-12-04T12:00:00Z') });
+
+    const mp3Calls = speechService.synthesizeCalls.filter((call) => call.audioFormat === 'mp3');
+    expect(firstReport.synthesizedAudioCount).toBe(mp3Calls.length);
+    expect(mp3Calls.some((call) => call.voiceName === 'fr-FR-HenriNeural' && call.cleanText.startsWith('Bonjour, madame !'))).toBe(true);
+    expect(new Set(mp3Calls.map((call) => call.speed))).toEqual(new Set(['normal', 'slow']));
+    expect(speechService.assessedReferences).toContain('Ce matin, je suis allée à la boulangerie.');
+    expect(firstReport.calibratedSentenceCount).toBe(6);
+
+    const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    for (const asset of manifest.assets) {
+      const fileBytes = readFileSync(join(outputRoot, asset.path));
+      expect(sha256Hex(fileBytes)).toBe(asset.sha256);
+      expect(fileBytes.byteLength).toBe(asset.bytes);
+    }
+    expect(manifest.contentVersion).toBe(firstReport.contentVersion);
+
+    const lessonFour = lessonSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'episodes/ep01/lessons/ep01-l4.json'), 'utf8')));
+    const nachsprechen = lessonFour.speaking.find((exercise) => exercise.type === 'nachsprechen');
+    expect(nachsprechen?.type === 'nachsprechen' && nachsprechen.referenceUnreliableWords).toEqual(['boulangerie']);
+    expect(nachsprechen?.type === 'nachsprechen' && nachsprechen.referenceWordScores.length).toBe(8);
+    expect(lessonFour.scene.imagePath).toBe('images/ep01-l4-scene.png');
+    expect(manifest.assets.some((asset) => asset.path === 'images/ep01-l4-scene.png')).toBe(true);
+  });
+
+  it('second build uses only the cache and produces the same content version', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    const firstReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const secondService = new FakeSpeechService();
+    const secondReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: secondService, renderPng: () => FAKE_PNG });
+    expect(secondService.synthesizeCalls).toEqual([]);
+    expect(secondReport.cachedAudioCount).toBe(firstReport.synthesizedAudioCount);
+    expect(secondReport.contentVersion).toBe(firstReport.contentVersion);
+    // and without Azure at all, everything still builds from the cache
+    const offlineReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG });
+    expect(offlineReport.contentVersion).toBe(firstReport.contentVersion);
+  });
+
+  it('only regenerates the audio of a changed sentence', async () => {
+    const { cacheRoot, outputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentCopy = join(temporaryRoot, 'content');
+    cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+    await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const lessonPath = join(contentCopy, 'episodes/ep01/lesson-04-der-erste-tag.yaml');
+    writeFileSync(lessonPath, readFileSync(lessonPath, 'utf8').replace('@claire: Je compren[ds].', '@claire: Ah, je compren[ds].'));
+    const speechService = new FakeSpeechService();
+    await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG });
+    expect(speechService.synthesizeCalls.map((call) => `${call.speed}:${call.cleanText}`)).toEqual([
+      'normal:Ah, je comprends. Bonne nuit, Katrin, à demain !',
+      'slow:Ah, je comprends. Bonne nuit, Katrin, à demain !',
+    ]);
+  });
+
+  it('uses a final illustration when it exists', async () => {
+    const { cacheRoot, outputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentCopy = join(temporaryRoot, 'content');
+    cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+    mkdirSync(join(contentCopy, 'illustrations'), { recursive: true });
+    writeFileSync(join(contentCopy, 'illustrations', 'ep01-l1-scene.webp'), 'final-art');
+    await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const lessonOne = lessonSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'episodes/ep01/lessons/ep01-l1.json'), 'utf8')));
+    expect(lessonOne.scene.imagePath).toBe('images/ep01-l1-scene.webp');
+    expect(readFileSync(join(outputRoot, 'images/ep01-l1-scene.webp'), 'utf8')).toBe('final-art');
+  });
+
+  it('fails clearly without Azure credentials and an empty cache, and on a voice Azure does not offer', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    await expect(buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG })).rejects.toThrow(/tools\/\.env\.local/);
+    await expect(
+      buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(['fr-FR-DeniseNeural']), renderPng: () => FAKE_PNG }),
+    ).rejects.toThrow(ContentBuildError);
+  });
+});
+
+describe('reference calibration', () => {
+  it('keeps word scores in order, Omission = 0, and lists words below 85 once', () => {
+    const calibrationSummary = summarizeReferenceAssessment([
+      { word: "l'école", accuracyScore: 94, errorType: 'None' },
+      { word: 'matin', accuracyScore: 84.4, errorType: 'None' },
+      { word: 'bus', accuracyScore: 99, errorType: 'Omission' },
+      { word: 'euh', accuracyScore: 10, errorType: 'Insertion' },
+      { word: 'Matin', accuracyScore: 60, errorType: 'None' },
+    ]);
+    expect(calibrationSummary.referenceWordScores).toEqual([
+      { word: "l'école", accuracyScore: 94 },
+      { word: 'matin', accuracyScore: 84 },
+      { word: 'bus', accuracyScore: 0 },
+      { word: 'Matin', accuracyScore: 60 },
+    ]);
+    expect(calibrationSummary.referenceUnreliableWords).toEqual(['matin', 'bus']);
+  });
+});
+
+describe('AzureSpeechClient', () => {
+  it('retries a 429 after Retry-After and never puts the key in errors', async () => {
+    const fetchFunction = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response('busy', { status: 429, headers: { 'Retry-After': '2' } }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3])))
+      .mockResolvedValueOnce(new Response('bad voice', { status: 400 }));
+    const sleptMilliseconds: number[] = [];
+    const speechClient = new AzureSpeechClient(
+      { subscriptionKey: 'secret-key-123', region: 'westeurope' },
+      { fetchFunction, minimumMillisecondsBetweenRequests: 0, sleep: async (milliseconds) => void sleptMilliseconds.push(milliseconds) },
+    );
+    expect(await speechClient.synthesize('Bonjour !', 'fr-FR-DeniseNeural', 'slow', 'mp3')).toEqual(new Uint8Array([1, 2, 3]));
+    expect(sleptMilliseconds).toEqual([2000]);
+    const [requestUrl, requestInit] = fetchFunction.mock.calls[0] ?? [];
+    expect(requestUrl).toBe('https://westeurope.tts.speech.microsoft.com/cognitiveservices/v1');
+    expect(String(requestInit?.body)).toContain('<prosody rate="-30%">Bonjour !</prosody>');
+    const failure = speechClient.synthesize('Salut', 'fr-FR-Nope', 'normal', 'mp3');
+    await expect(failure).rejects.toThrow(/HTTP 400/);
+    await expect(failure).rejects.not.toThrow(/secret-key-123/);
+  });
+});
+
+describe('placeholder image', () => {
+  it('wraps the description and escapes XML', () => {
+    expect(wrapText('uno dos tres cuatro', 8)).toEqual(['uno dos', 'tres', 'cuatro']);
+    expect(buildPlaceholderSvg('A & B', 'C <D>', 0)).toContain('A &amp; B');
+  });
+  it('renders a real PNG', () => {
+    const pngBytes = renderSvgToPng(buildPlaceholderSvg('In der Bäckerei', 'Mostrador con baguettes y croissants.', 1));
+    expect([...pngBytes.slice(0, 4)]).toEqual([137, 80, 78, 71]);
+  }, 30_000);
+});
+
+class InMemoryContentStore implements ContentStore {
+  readonly objects = new Map<string, string>();
+  readonly uploadOrder: string[] = [];
+  constructor(readonly bucketName = 'francais-entdecken-content') {}
+  async readText(objectKey: string) {
+    return this.objects.get(objectKey) ?? null;
+  }
+  async uploadFile(objectKey: string, localFilePath: string) {
+    this.objects.set(objectKey, readFileSync(localFilePath, 'utf8'));
+    this.uploadOrder.push(objectKey);
+  }
+}
+
+describe('publishContent', () => {
+  it('uploads everything the first time, manifest last; nothing the second time; only changes afterwards', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const contentStore = new InMemoryContentStore();
+
+    const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    expect(firstPublish.uploadedPaths).toHaveLength(manifest.assets.length);
+    expect(contentStore.uploadOrder.at(-1)).toBe('content/v1/manifest.json');
+    expect(contentStore.uploadOrder.every((objectKey) => objectKey.startsWith('content/v1/'))).toBe(true);
+
+    const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    expect(secondPublish.uploadedPaths).toEqual([]);
+
+    const changedLessonPath = join(outputRoot, 'episodes/ep01/lessons/ep01-l2.json');
+    writeFileSync(changedLessonPath, readFileSync(changedLessonPath, 'utf8').replace('Plaudern mit Claire', 'Plaudern mit Claire!'));
+    const changedManifest = { ...manifest, contentVersion: 'changed', assets: manifest.assets.map((asset) => (asset.path.endsWith('ep01-l2.json') ? { ...asset, sha256: sha256Hex(readFileSync(changedLessonPath)) } : asset)) };
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify(changedManifest));
+    const thirdPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    expect(thirdPublish.uploadedPaths).toEqual(['episodes/ep01/lessons/ep01-l2.json']);
+  });
+
+  it('refuses any bucket other than the app bucket — never bodyli-backups', async () => {
+    expect(() => assertAllowedBucket('bodyli-backups')).toThrow(/no permitido/);
+    expect(() => assertAllowedBucket('another-bucket')).toThrow(/no permitido/);
+    await expect(publishContent({ publishRoot: '.', store: new InMemoryContentStore('bodyli-backups') })).rejects.toThrow(/no permitido/);
+  });
+});

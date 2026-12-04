@@ -1,0 +1,19 @@
+{
+  "name": "@franzoesisch/content-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-content": "tsx src/cli/build.ts",
+    "publish-content": "tsx src/cli/publish.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@franzoesisch/content-compiler": "1.0.0",
+    "@franzoesisch/content-schema": "1.0.0",
+    "@franzoesisch/speech-shared": "1.0.0",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "tsx": "^4.20.0", "typescript": "~6.0.3", "vitest": "^5.1.2" }
+}

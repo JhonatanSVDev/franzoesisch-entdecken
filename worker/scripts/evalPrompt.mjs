@@ -1,23 +1,27 @@
 // npm run eval:prompt [-- workersAi|claude|gemini]
 // Runs the 6 prompt cases against the REAL provider through the deployed Worker (POST /eval-prompt).
-// Reads WORKER_URL and APP_SHARED_TOKEN from the environment, or from ../app/.env
-// (EXPO_PUBLIC_WORKER_URL / EXPO_PUBLIC_APP_SHARED_TOKEN). Each case = 1 model call.
+// Reads WORKER_URL and APP_SHARED_TOKEN from the environment, tools/.env.local or spike/app/.env.
+// Each case = 1 model call.
 import { existsSync, readFileSync } from 'node:fs';
 
-function readAppEnvironmentFile() {
-  const appEnvironmentPath = new URL('../../app/.env', import.meta.url);
-  if (!existsSync(appEnvironmentPath)) return {};
+/** KEY=value lines; later files do not override earlier ones. */
+function readEnvironmentFiles(...relativePaths) {
   const environmentValues = {};
-  for (const environmentLine of readFileSync(appEnvironmentPath, 'utf8').split(/\r?\n/)) {
-    const lineMatch = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(environmentLine);
-    if (lineMatch) environmentValues[lineMatch[1]] = lineMatch[2].replace(/^["']|["']$/g, '');
+  for (const relativePath of relativePaths) {
+    const environmentPath = new URL(relativePath, import.meta.url);
+    if (!existsSync(environmentPath)) continue;
+    for (const environmentLine of readFileSync(environmentPath, 'utf8').split(/\r?\n/)) {
+      const lineMatch = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(environmentLine);
+      if (lineMatch && !(lineMatch[1] in environmentValues)) environmentValues[lineMatch[1]] = lineMatch[2].replace(/^["']|["']$/g, '');
+    }
   }
   return environmentValues;
 }
 
-const appEnvironment = readAppEnvironmentFile();
-const workerUrl = (process.env.WORKER_URL ?? appEnvironment.EXPO_PUBLIC_WORKER_URL ?? '').replace(/\/+$/, '');
-const appSharedToken = process.env.APP_SHARED_TOKEN ?? appEnvironment.EXPO_PUBLIC_APP_SHARED_TOKEN ?? '';
+// tools/.env.local (WORKER_URL, APP_SHARED_TOKEN) first; the spike app's .env as a fallback.
+const fileEnvironment = readEnvironmentFiles('../../tools/.env.local', '../../spike/app/.env');
+const workerUrl = (process.env.WORKER_URL ?? fileEnvironment.WORKER_URL ?? fileEnvironment.EXPO_PUBLIC_WORKER_URL ?? '').replace(/\/+$/, '');
+const appSharedToken = process.env.APP_SHARED_TOKEN ?? fileEnvironment.APP_SHARED_TOKEN ?? fileEnvironment.EXPO_PUBLIC_APP_SHARED_TOKEN ?? '';
 // npm run eval:prompt -- [provider] [--model=@cf/…]
 const commandArguments = process.argv.slice(2);
 const requestedProvider = commandArguments.find((argument) => !argument.startsWith('--'));
@@ -34,7 +38,7 @@ const WORKERS_AI_PRICES = {
 const USD_PER_THOUSAND_NEURONS = 0.011;
 
 if (!workerUrl || !appSharedToken) {
-  console.error('Set WORKER_URL and APP_SHARED_TOKEN (or fill app/.env).');
+  console.error('Set WORKER_URL and APP_SHARED_TOKEN (environment or tools/.env.local).');
   process.exit(1);
 }
 

@@ -1,5 +1,7 @@
 # Französisch entdecken — spike de práctica oral
 
+> **App real en construcción.** El spike está congelado en `spike/app` (tag `spike-final`). El contenido de las lecciones vive en `content/` (ver `content/README.md`). El Worker se llama ahora **`franzoesisch-entdecken`** (antes `franzoesisch-entdecken-spike`) y además sirve `GET /content/…` desde R2. Las claves para generar contenido van en `tools/.env.local` (ignorado por git).
+
 Prototipo desechable que responde a una pregunta: **¿funciona de forma fiable y rápida en un Android real la evaluación de la práctica oral, tanto con frases guiadas como con respuestas libres?**
 
 ```
@@ -173,11 +175,11 @@ npx wrangler deploy
 ```
 
 ```powershell
-curl.exe https://franzoesisch-entdecken-spike.<tu-subdominio>.workers.dev/health
+curl.exe https://franzoesisch-entdecken.<tu-subdominio>.workers.dev/health
 ```
 
 Debe responder `{"status":"ok"}`. El límite diario está en `vars.DAILY_REQUEST_LIMIT` (300 por defecto); al superarlo, el Worker devuelve HTTP 429.
-Comprueba el gasto con `GET /usage` y evalúa el prompt contra el proveedor real con `npm run eval:prompt` (lee la URL y el token de `../app/.env`).
+Comprueba el gasto con `GET /usage` y evalúa el prompt contra el proveedor real con `npm run eval:prompt` (lee `WORKER_URL` y `APP_SHARED_TOKEN` de `tools/.env.local` o, si no, de `spike/app/.env`).
 Tests y comprobación de tipos: `npm test` y `npm run typecheck`. Para desarrollo local: copia `.dev.vars.example` a `.dev.vars` y ejecuta `npm run dev`.
 
 **Seguridad:** las claves solo existen como secretos del Worker. El audio del usuario se procesa en memoria y **nunca se guarda**; en R2 solo hay audio generado por TTS. Sin la cabecera `X-App-Token` correcta, el Worker devuelve 401.

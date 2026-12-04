@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@franzoesisch/content-schema": "1.0.0",
+    "@franzoesisch/speech-shared": "1.0.0",
     "yaml": "^2.8.0",
     "zod": "^4.1.0"
   },

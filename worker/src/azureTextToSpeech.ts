@@ -8,16 +8,15 @@
 import { ClientRequestError } from './httpResponses';
 import type { WorkerEnvironment } from './workerEnvironment';
 
-export type SpeechSpeed = 'normal' | 'slow';
-export type SpeechAudioFormat = 'mp3' | 'wav';
+import {
+  AZURE_OUTPUT_FORMATS,
+  AZURE_VOICE_NAME_PATTERN,
+  buildSpeechSsml,
+  type SpeechAudioFormat,
+  type SpeechSpeed,
+} from '../../packages/speech-shared/src/ssml';
 
-export const SPEECH_RATE_BY_SPEED: Record<SpeechSpeed, string> = { normal: '-10%', slow: '-30%' };
-
-/** mp3 for playback; 16 kHz/16-bit/mono WAV for calibration (exactly what pronunciation assessment accepts). */
-const AZURE_OUTPUT_FORMATS: Record<SpeechAudioFormat, { azureFormat: string; contentType: string }> = {
-  mp3: { azureFormat: 'audio-24khz-48kbitrate-mono-mp3', contentType: 'audio/mpeg' },
-  wav: { azureFormat: 'riff-16khz-16bit-mono-pcm', contentType: 'audio/wav' },
-};
+export { buildSpeechSsml, escapeForSsml, SPEECH_RATE_BY_SPEED, type SpeechAudioFormat, type SpeechSpeed } from '../../packages/speech-shared/src/ssml';
 
 export const DEFAULT_CHARACTER_VOICES = {
   claire: 'fr-FR-DeniseNeural',
@@ -26,8 +25,6 @@ export const DEFAULT_CHARACTER_VOICES = {
 export type SpeakingCharacter = keyof typeof DEFAULT_CHARACTER_VOICES;
 
 const MAXIMUM_TTS_TEXT_CHARACTERS = 400;
-const AZURE_VOICE_NAME_PATTERN = /^fr-FR-[A-Za-z]+Neural$/;
-const PAUSE_BETWEEN_SENTENCES = '<break time="350ms"/>';
 
 export class AzureTextToSpeechError extends Error {}
 
@@ -36,30 +33,6 @@ export interface TextToSpeechRequest {
   voiceName: string;
   speed: SpeechSpeed;
   audioFormat: SpeechAudioFormat;
-}
-
-export function escapeForSsml(plainText: string): string {
-  return plainText
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-/** Slower prosody for a learner, and a short pause between sentences. */
-export function buildSpeechSsml(text: string, voiceName: string, speed: SpeechSpeed): string {
-  const sentences = text
-    .trim()
-    .split(/(?<=[.!?…])\s+/)
-    .filter((sentence) => sentence.length > 0)
-    .map(escapeForSsml);
-  return (
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-FR">` +
-    `<voice name="${voiceName}"><prosody rate="${SPEECH_RATE_BY_SPEED[speed]}">` +
-    sentences.join(PAUSE_BETWEEN_SENTENCES) +
-    `</prosody></voice></speak>`
-  );
 }
 
 /**
