@@ -27,6 +27,9 @@ Rules:
 Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`;
 }
 
+/** The note comes from our own lesson files; the cap only keeps the prompt (and the cost) small. */
+const MAXIMUM_NOTE_CHARACTERS = 400;
+
 export function trimTranscriptForModel(learnerTranscript: string): string {
   const trimmedTranscript = learnerTranscript.trim();
   return trimmedTranscript.length <= MAXIMUM_TRANSCRIPT_CHARACTERS
@@ -35,9 +38,11 @@ export function trimTranscriptForModel(learnerTranscript: string): string {
 }
 
 export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRequest): string {
+  const noteForModel = feedbackRequest.noteForModel?.trim().slice(0, MAXIMUM_NOTE_CHARACTERS);
   return [
     `Character's question: ${feedbackRequest.characterQuestion}`,
     `Example answer (only an idea): ${feedbackRequest.suggestedAnswer}`,
+    ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
     `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
   ].join('\n');
 }

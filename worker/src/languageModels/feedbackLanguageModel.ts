@@ -11,6 +11,8 @@ export interface OpenAnswerFeedbackRequest {
   characterQuestion: string;
   suggestedAnswer: string;
   learnerTranscript: string;
+  /** Exercise-specific hint from the lesson file (e.g. "Any first name is correct."), optional. */
+  noteForModel?: string;
 }
 
 /**

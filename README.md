@@ -77,6 +77,41 @@ Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
 
 ---
 
+## App real (`app/`)
+
+```
+app/
+  app/                 pantallas (expo-router): index (inicio), lesson/[lessonId], challenge/[lessonId], review, settings, ai-practice
+  src/content/         sincronización (manifiesto, SHA-256, activación todo o nada) y carga de lecciones
+  src/lesson/          motor de lección: pasos, progreso, pantallas de cada componente
+  src/practice/        práctica oral: scoring y plantillas del spike, Nachsprechen, Katrins Satz, Freie Antwort
+  src/miniGames/       Satz bauen, Multiple Choice, Zuordnen, Hören und wählen
+  src/audio/           grabación WAV, reconocimiento del móvil (del spike, sin cambios), reproducción
+  src/persistence/     SQLite con migraciones (progreso, ajustes)
+  src/i18n/de.ts       TODOS los textos de la interfaz (solo alemán)
+  src/debug/           modo debug oculto en español (7 toques en la versión, en Einstellungen)
+```
+
+- `app/.env` (no se sube): `EXPO_PUBLIC_WORKER_URL` y `EXPO_PUBLIC_APP_SHARED_TOKEN` (ver `app/.env.example`).
+- Contenido: la app lo descarga del Worker (`/content/…`) en el primer arranque y después funciona offline. Los archivos se guardan por hash; una versión nueva solo se activa cuando todo está descargado y verificado.
+- Tests: `npm run test:app` y `npm run typecheck:app` desde la raíz.
+- Compilar e instalar (móvil conectado por USB): `cd app` y `npx expo run:android --device`. La app nueva (`com.franzoesischentdecken.app`) convive con la del spike.
+- `react-native-reanimated` y `react-native-gesture-handler` están excluidos del autolinking (`expo.autolinking.exclude` en `app/package.json`): expo-router los instala como dependencias opcionales, la app no los usa (solo usa la pila nativa) y su código C++ alarga las rutas de compilación.
+
+### Windows: rutas de más de 260 caracteres (una sola vez)
+
+El código C++ generado por React Native (safe-area-context, screens, svg) produce rutas de más de 260 caracteres. El `ninja` 1.10 de la CMake 3.22.1 del SDK no las admite. Hace falta:
+
+1. Activar las rutas largas de Windows (PowerShell **como administrador**, y reiniciar después):
+   ```powershell
+   New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+   ```
+2. Instalar una CMake más nueva: Android Studio → *Settings* → *Languages & Frameworks* → *Android SDK* → pestaña *SDK Tools* → marca *Show Package Details* → en *CMake*, la versión 3.31.x o superior → *Apply*.
+3. Indicar esa CMake en `app/android/local.properties` (archivo local, no se sube), con la versión que hayas instalado:
+   ```
+   cmake.dir=C:/Users/<usuario>/AppData/Local/Android/Sdk/cmake/3.31.6
+   ```
+
 ## 1. Azure Speech, recurso gratuito (F0)
 
 1. Entra en <https://portal.azure.com> (una cuenta gratuita sirve).

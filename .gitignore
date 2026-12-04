@@ -4,3 +4,5 @@ node_modules/
 content/build/
 tools/.env.local
 .content-cache/
+.gradle-build.log
+.expo-export-check/

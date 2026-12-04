@@ -2,6 +2,7 @@
   "name": "franzoesisch-entdecken",
   "private": true,
   "workspaces": [
+    "app",
     "packages/*",
     "tools/*"
   ],
@@ -10,6 +11,8 @@
     "content:build": "npm run build-content --workspace tools/content-pipeline --",
     "content:publish": "npm run publish-content --workspace tools/content-pipeline --",
     "test:content": "npm test --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline",
-    "typecheck:content": "npm run typecheck --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline"
+    "typecheck:content": "npm run typecheck --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline",
+    "test:app": "npm test --workspace app",
+    "typecheck:app": "npm run typecheck --workspace app"
   }
 }

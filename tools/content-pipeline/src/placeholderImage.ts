@@ -28,9 +28,10 @@ export function wrapText(text: string, charactersPerLine: number): string[] {
   return wrappedLines;
 }
 
-export function buildPlaceholderSvg(titleText: string, descriptionText: string, colorIndex: number): string {
+/** subtitleText is German (the lesson goal): the scene description is a brief for the illustrator, in Spanish, and never shown in the app. */
+export function buildPlaceholderSvg(titleText: string, subtitleText: string, colorIndex: number): string {
   const backgroundColor = BACKGROUND_COLORS[colorIndex % BACKGROUND_COLORS.length];
-  const descriptionLines = wrapText(descriptionText, DESCRIPTION_CHARACTERS_PER_LINE).slice(0, 8);
+  const descriptionLines = wrapText(subtitleText, DESCRIPTION_CHARACTERS_PER_LINE).slice(0, 8);
   const descriptionElements = descriptionLines
     .map((descriptionLine, lineIndex) => `<text x="80" y="${330 + lineIndex * 46}" font-size="32" fill="#4A4038">${escapeXml(descriptionLine)}</text>`)
     .join('');

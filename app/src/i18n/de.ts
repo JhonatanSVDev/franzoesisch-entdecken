@@ -1,0 +1,197 @@
+/**
+ * Every interface text of the app, in German (PRD 9: 100 % German). Lesson content (French
+ * sentences, German translations, instructions) comes from the content files, not from here.
+ * Spanish exists only in the hidden debug mode (src/debug/spanishDebugTexts.ts).
+ */
+export const germanTexts = {
+  appTitle: 'Französisch entdecken',
+
+  navigation: {
+    home: 'Start',
+    review: 'Wiederholen',
+    settings: 'Einstellungen',
+    aiPractice: 'Mit KI üben',
+    back: 'Zurück',
+  },
+
+  home: {
+    episodeLabel: (episodeOrder: number) => `Episode ${episodeOrder}`,
+    lessonLabel: (lessonOrder: number) => `Lektion ${lessonOrder}`,
+    lessonCompleted: 'Geschafft',
+    lessonInProgress: 'Angefangen – hier geht es weiter',
+    lessonNotStarted: 'Noch offen',
+    lessonSkipped: 'Übersprungen – kannst du schon',
+    startLesson: 'Lektion starten',
+    continueLesson: 'Weitermachen',
+    repeatLesson: 'Noch einmal',
+    reviewButton: 'Wiederholen',
+    aiPracticeButton: 'Mit KI üben',
+    settingsButton: 'Einstellungen',
+  },
+
+  content: {
+    loadingTitle: 'Die Lektionen werden geladen …',
+    downloadingProgress: (downloadedCount: number, totalCount: number) => `${downloadedCount} von ${totalCount} Dateien`,
+    firstDownloadNeedsInternet:
+      'Für den ersten Start braucht die App einmal Internet, um die Lektionen zu laden. Danach geht alles auch offline.',
+    downloadFailed: 'Die Lektionen konnten gerade nicht geladen werden. Bitte prüfe die Internetverbindung.',
+    tryAgain: 'Noch einmal versuchen',
+    notConfigured: 'Die App ist noch nicht eingerichtet (Server-Adresse fehlt).',
+    missingLesson: 'Diese Lektion ist noch nicht auf dem Handy. Bitte einmal mit Internet öffnen.',
+  },
+
+  lesson: {
+    stepCounter: (stepNumber: number, stepCount: number) => `Schritt ${stepNumber} von ${stepCount}`,
+    continueButton: 'Weiter',
+    finishLesson: 'Lektion abschließen',
+    closeLesson: 'Lektion verlassen',
+    goalLabel: 'Ziel dieser Lektion',
+    sceneTitle: 'Die Szene',
+    vocabularyTitle: 'Neue Wörter',
+    vocabularyCardCounter: (cardNumber: number, cardCount: number) => `Karte ${cardNumber} von ${cardCount}`,
+    previousCard: 'Vorherige Karte',
+    nextCard: 'Nächste Karte',
+    exampleLabel: 'Beispiel',
+    dialogueTitle: 'Das Gespräch',
+    playWholeDialogue: 'Ganzes Gespräch anhören',
+    stopDialogue: 'Anhalten',
+    showTranslation: 'Übersetzung zeigen',
+    hideTranslation: 'Übersetzung verbergen',
+    explanationTitle: 'Kurz erklärt',
+    speakingTitle: 'Sprechen',
+    miniGameTitle: 'Kleines Spiel',
+    completedTitle: 'Geschafft!',
+    completedMessage: 'Du hast die Lektion abgeschlossen. Schön, dass du dabei bist!',
+    backToHome: 'Zurück zum Start',
+    alreadyKnowButton: 'Das kann ich schon',
+    challengeTitle: 'Das kann ich schon',
+    challengeIntro: 'Drei kurze Aufgaben. Wenn sie klappen, springst du direkt zur nächsten Lektion.',
+    challengeItemCounter: (itemNumber: number, itemCount: number) => `Aufgabe ${itemNumber} von ${itemCount}`,
+    challengePassedTitle: 'Stark – das kannst du wirklich schon!',
+    challengePassedMessage: 'Diese Lektion ist erledigt. Du kannst sie trotzdem jederzeit üben.',
+    challengeNotPassedTitle: 'Fast!',
+    challengeNotPassedMessage: 'Lass uns die Lektion gemeinsam machen – das geht schnell.',
+    startLessonNow: 'Lektion starten',
+  },
+
+  audio: {
+    listen: 'Anhören',
+    listenSlowly: 'Langsam anhören',
+    playLine: (speakerName: string) => `${speakerName} anhören`,
+    nowPlaying: 'Läuft gerade',
+  },
+
+  gender: {
+    masculineLabel: '(m.)',
+    feminineLabel: '(f.)',
+    masculineAccessibility: 'männlich',
+    feminineAccessibility: 'weiblich',
+    silentLettersAccessibility: 'stumme Buchstaben',
+    liaisonAccessibility: 'Bindung zum nächsten Wort',
+  },
+
+  speaking: {
+    exerciseTitles: {
+      nachsprechen: 'Nachsprechen',
+      katrinsSatz: 'Katrins Satz',
+      freieAntwort: 'Freie Antwort',
+    },
+    speak: 'Sprechen',
+    answer: 'Antworten',
+    finishRecording: (recordedSeconds: number) => `Fertig (${recordedSeconds} s)`,
+    finish: 'Fertig',
+    oneMoment: 'Einen Moment …',
+    preparingMicrophone: 'Mikrofon startet …',
+    speakNow: 'Jetzt sprechen … (Fertig)',
+    myRecording: 'Meine Aufnahme',
+    listenToModel: 'Vorbild anhören',
+    listenToWord: (wordToImprove: string) => `‚${wordToImprove}‘ anhören`,
+    listenToQuestion: 'Frage anhören',
+    showHint: 'Tipp zeigen',
+    hideHint: 'Tipp verbergen',
+    showExample: 'Beispiel zeigen',
+    hideExample: 'Beispiel verbergen',
+    understoodLabel: 'Verstanden: ',
+    youSaidLabel: 'Du hast gesagt: ',
+    exampleLabel: 'Beispiel: ',
+    ownWordsHint: 'Antworte gern mit eigenen Worten, zum Beispiel:',
+    continueButton: 'Weiter',
+    skipExercise: 'Überspringen',
+    nothingHeard: 'Ich habe dich leider nicht gut gehört. Sprich ruhig etwas näher am Handy – noch einmal?',
+    offlineOpenAnswerPraise: 'Schön, du hast auf Französisch geantwortet! Vergleiche gern mit der Beispielantwort.',
+    offlineOpenAnswerNotice: 'Für eine genaue Rückmeldung zu deinem Satz braucht die App Internet.',
+    offlineOpenAnswerTooShort: 'Ich habe nur wenig verstanden. Versuch es gern noch einmal mit einem kurzen Satz!',
+    offlineRequiredWordsMissing: (requiredWords: string) => `Schön! Versuch, in deinem Satz auch „${requiredWords}“ zu verwenden.`,
+    onlineCheckUnavailable: 'Die genaue Prüfung ist gerade nicht erreichbar. Ich nutze die Erkennung des Handys – sprich bitte noch einmal.',
+    switchedToOffline: 'Keine Internetverbindung. Ich nutze die Erkennung des Handys – sprich bitte noch einmal.',
+    recordingCouldNotStart: 'Die Aufnahme konnte nicht starten. Versuch es gern noch einmal.',
+    noRecognitionAvailable: 'Auf diesem Handy gibt es keine Spracherkennung. Hör dir das Vorbild an, sprich laut mit und tippe dann auf „Weiter“.',
+  },
+
+  recognition: {
+    errorNetwork: 'Die Spracherkennung braucht hier Internet. Lade das französische Offline-Paket, dann klappt es auch im Flugmodus.',
+    errorLanguageMissing: 'Französisch ist für die Spracherkennung auf diesem Handy noch nicht installiert.',
+    errorNotAllowed: 'Bitte erlaube das Mikrofon für diese App.',
+    errorGeneric: 'Die Spracherkennung hat gerade nicht geklappt. Versuch es gern noch einmal.',
+  },
+
+  microphone: {
+    title: 'Mikrofon',
+    explanation: 'Damit du Französisch sprechen üben kannst, braucht die App dein Mikrofon. Deine Aufnahmen werden nicht gespeichert.',
+    later: 'Später',
+    allow: 'Erlauben',
+    openSettings: 'Bitte erlaube das Mikrofon in den Android-Einstellungen unter „Apps“ für diese App.',
+  },
+
+  miniGame: {
+    checkAnswer: 'Prüfen',
+    resetBlocks: 'Neu anfangen',
+    tapBlocksHint: 'Tippe die Wörter in der richtigen Reihenfolge an.',
+    correct: 'Richtig, super!',
+    tryAgain: 'Noch nicht ganz – versuch es noch einmal.',
+    showSolution: 'Lösung zeigen',
+    solutionLabel: 'Lösung: ',
+    itemCounter: (itemNumber: number, itemCount: number) => `${itemNumber} von ${itemCount}`,
+    matchHint: 'Tippe links ein Wort an und dann rechts die passende Bedeutung.',
+    allPairsMatched: 'Alle Paare gefunden – sehr gut!',
+    listenAndChooseHint: 'Hör zu und wähle die passende Bedeutung.',
+  },
+
+  review: {
+    title: 'Wiederholen',
+    comingSoon: 'Hier wiederholst du bald jeden Tag ein paar Wörter und Sätze aus deinen Lektionen.',
+  },
+
+  aiPractice: {
+    title: 'Mit KI üben',
+    intro: 'Übe frei mit einem KI-Assistenten (ChatGPT, Gemini oder Claude). Kopiere diesen Text und füge ihn im Sprachmodus ein:',
+    tipTitle: 'Tipp',
+    copyPrompt: 'Text kopieren',
+    sharePrompt: 'Text teilen',
+    copied: 'Kopiert!',
+  },
+
+  settings: {
+    title: 'Einstellungen',
+    appVersionLabel: 'App-Version',
+    contentVersionLabel: 'Inhaltsversion',
+    debugEnabled: 'Testmodus ist an.',
+    debugDisabled: 'Testmodus ist aus.',
+    debugTapsRemaining: (tapsRemaining: number) => `Noch ${tapsRemaining}× tippen`,
+    checkForContent: 'Nach neuen Lektionen suchen',
+    contentUpToDate: 'Die Lektionen sind aktuell.',
+    contentUpdated: 'Neue Lektionen geladen.',
+    showTranslationByDefault: 'Übersetzung im Gespräch zeigen',
+    on: 'An',
+    off: 'Aus',
+    resetProgress: 'Fortschritt zurücksetzen',
+    resetProgressConfirmTitle: 'Fortschritt zurücksetzen?',
+    resetProgressConfirmMessage: 'Alle Lektionen werden wieder als offen angezeigt.',
+    cancel: 'Abbrechen',
+    confirm: 'Zurücksetzen',
+  },
+
+  resultTypeLabels: { perfekt: 'Perfekt', fast: 'Fast perfekt', nochmalZusammen: 'Nochmal zusammen' },
+} as const;
+
+export type GermanTexts = typeof germanTexts;

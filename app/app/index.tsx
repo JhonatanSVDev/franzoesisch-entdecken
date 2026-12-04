@@ -1,0 +1,75 @@
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import { useContentLibrary } from '../src/content/ContentContext';
+import { DebugPanel } from '../src/debug/DebugPanel';
+import { germanTexts } from '../src/i18n/de';
+import { useLessonProgress } from '../src/lesson/LessonProgressContext';
+import { describeLessonStatus, type LessonDisplayStatus } from '../src/lesson/lessonSteps';
+import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
+import { Card, Screen } from '../src/ui/Screen';
+import { appColors } from '../src/ui/theme';
+
+const text = germanTexts.home;
+
+const STATUS_TEXT: Record<LessonDisplayStatus, string> = {
+  notStarted: text.lessonNotStarted,
+  inProgress: text.lessonInProgress,
+  completed: text.lessonCompleted,
+  skipped: text.lessonSkipped,
+};
+/** Never colour alone: every status also has a symbol and a text. */
+const STATUS_SYMBOL: Record<LessonDisplayStatus, string> = { notStarted: '○', inProgress: '◐', completed: '✓', skipped: '✓' };
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const contentLibrary = useContentLibrary();
+  const { progressByLessonId } = useLessonProgress();
+
+  return (
+    <Screen>
+      {contentLibrary.episodes.map(({ episode, lessons }) => (
+        <View key={episode.id} style={homeStyles.episode}>
+          <Text style={homeStyles.episodeLabel}>{text.episodeLabel(episode.order)}</Text>
+          <Text accessibilityRole="header" style={homeStyles.episodeTitle} accessibilityLanguage="fr-FR">
+            {episode.titleFrench}
+          </Text>
+          <Text style={homeStyles.episodeSubtitle}>{episode.titleGerman}</Text>
+          {lessons.map((lesson) => {
+            const lessonProgress = progressByLessonId.get(lesson.id);
+            const displayStatus = describeLessonStatus(lessonProgress?.status, lessonProgress?.resumeStepKey);
+            const isFinished = displayStatus === 'completed' || displayStatus === 'skipped';
+            return (
+              <Card key={lesson.id}>
+                <Text style={homeStyles.lessonLabel}>{text.lessonLabel(lesson.order)}</Text>
+                <Text style={homeStyles.lessonTitle}>{lesson.titleGerman}</Text>
+                <Text style={[homeStyles.status, isFinished && homeStyles.finishedStatus]}>{`${STATUS_SYMBOL[displayStatus]}  ${STATUS_TEXT[displayStatus]}`}</Text>
+                <ActionButton
+                  buttonSize={displayStatus === 'completed' || displayStatus === 'skipped' ? 'normal' : 'big'}
+                  buttonLabel={displayStatus === 'inProgress' ? text.continueLesson : isFinished ? text.repeatLesson : text.startLesson}
+                  onPress={() => router.push({ pathname: '/lesson/[lessonId]', params: { lessonId: lesson.id } })}
+                />
+              </Card>
+            );
+          })}
+        </View>
+      ))}
+      <ButtonRow>
+        <ActionButton buttonLabel={text.reviewButton} onPress={() => router.push('/review')} />
+        <ActionButton buttonLabel={text.aiPracticeButton} onPress={() => router.push('/ai-practice')} />
+        <ActionButton buttonLabel={text.settingsButton} onPress={() => router.push('/settings')} />
+      </ButtonRow>
+      <DebugPanel extraLines={[`contentVersion ${contentLibrary.contentVersion}`]} />
+    </Screen>
+  );
+}
+
+const homeStyles = StyleSheet.create({
+  episode: { gap: 12 },
+  episodeLabel: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
+  episodeTitle: { fontSize: 28, fontWeight: '700', color: appColors.text },
+  episodeSubtitle: { fontSize: 18, color: appColors.mutedText, marginTop: -6 },
+  lessonLabel: { fontSize: 15, color: appColors.mutedText },
+  lessonTitle: { fontSize: 21, fontWeight: '700', color: appColors.text },
+  status: { fontSize: 16, color: appColors.mutedText },
+  finishedStatus: { color: appColors.goodWordText, fontWeight: '600' },
+});

@@ -1,0 +1,125 @@
+import type { Episode, Lesson } from '@franzoesisch/content-schema';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { stopAllPlayback } from '../../audio/audioPlayback';
+import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
+import { germanTexts } from '../../i18n/de';
+import { useSettings } from '../../settings/SettingsContext';
+import { ActionButton, ButtonRow } from '../../ui/ActionButton';
+import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
+import { Heading } from '../../ui/Screen';
+import { appColors, MINIMUM_TOUCH_SIZE } from '../../ui/theme';
+
+const text = germanTexts.lesson;
+
+/**
+ * Dialogue (PRD 4.3): play the whole conversation or line by line, normal or slow; the line that
+ * is playing is highlighted (one MP3 per line); German translation can be shown or hidden.
+ */
+export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Episode }) {
+  const { appSettings } = useSettings();
+  const playSpokenSentence = useSpokenSentencePlayer();
+  const [isTranslationVisible, setIsTranslationVisible] = useState(appSettings.showTranslationByDefault);
+  const [playingLineIndex, setPlayingLineIndex] = useState<number | null>(null);
+  const [isPlayingWholeDialogue, setIsPlayingWholeDialogue] = useState(false);
+  const wholeDialogueRunRef = useRef(0);
+
+  useEffect(() => () => stopAllPlayback(), []);
+
+  const speakerName = (speakerId: string) =>
+    episode.characters.find((character) => character.id === speakerId)?.displayName ?? speakerId;
+
+  async function playLine(lineIndex: number, speechSpeed: 'normal' | 'slow') {
+    const dialogueLine = lesson.dialogue[lineIndex];
+    if (!dialogueLine) return 'interrupted' as const;
+    setPlayingLineIndex(lineIndex);
+    const playbackReport = await playSpokenSentence(dialogueLine.spoken, speechSpeed);
+    setPlayingLineIndex((currentIndex) => (currentIndex === lineIndex ? null : currentIndex));
+    return playbackReport.playbackEnd;
+  }
+
+  async function playWholeDialogue(speechSpeed: 'normal' | 'slow') {
+    const thisRun = ++wholeDialogueRunRef.current;
+    setIsPlayingWholeDialogue(true);
+    for (let lineIndex = 0; lineIndex < lesson.dialogue.length; lineIndex++) {
+      const playbackEnd = await playLine(lineIndex, speechSpeed);
+      if (playbackEnd === 'interrupted' || thisRun !== wholeDialogueRunRef.current) break;
+    }
+    if (thisRun === wholeDialogueRunRef.current) setIsPlayingWholeDialogue(false);
+  }
+
+  function stopDialogue() {
+    wholeDialogueRunRef.current++;
+    stopAllPlayback();
+    setIsPlayingWholeDialogue(false);
+    setPlayingLineIndex(null);
+  }
+
+  return (
+    <>
+      <Heading>{text.dialogueTitle}</Heading>
+      <ButtonRow>
+        {isPlayingWholeDialogue ? (
+          <ActionButton buttonLabel={text.stopDialogue} isHighlighted onPress={stopDialogue} />
+        ) : (
+          <>
+            <ActionButton buttonLabel={text.playWholeDialogue} onPress={() => void playWholeDialogue('normal')} />
+            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} onPress={() => void playWholeDialogue('slow')} />
+          </>
+        )}
+        <ActionButton
+          buttonLabel={isTranslationVisible ? text.hideTranslation : text.showTranslation}
+          onPress={() => setIsTranslationVisible((wasVisible) => !wasVisible)}
+        />
+      </ButtonRow>
+      {lesson.dialogue.map((dialogueLine, lineIndex) => {
+        const isPlaying = playingLineIndex === lineIndex;
+        const lineSpeakerName = speakerName(dialogueLine.spoken.speakerId);
+        return (
+          <View key={dialogueLine.id} style={[dialogueStyles.line, isPlaying && dialogueStyles.playingLine]}>
+            <Text style={dialogueStyles.speaker}>
+              {lineSpeakerName}
+              {isPlaying ? `  ·  ${germanTexts.audio.nowPlaying}` : ''}
+            </Text>
+            <MarkedSentenceView sentence={dialogueLine.spoken.sentence} />
+            {isTranslationVisible ? <Text style={dialogueStyles.german}>{dialogueLine.german}</Text> : null}
+            <View style={dialogueStyles.lineButtons}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={germanTexts.audio.playLine(lineSpeakerName)}
+                onPress={() => void playLine(lineIndex, 'normal')}
+                style={dialogueStyles.lineButton}
+              >
+                <Text style={dialogueStyles.lineButtonText}>{germanTexts.audio.listen}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${germanTexts.audio.listenSlowly}: ${lineSpeakerName}`}
+                onPress={() => void playLine(lineIndex, 'slow')}
+                style={dialogueStyles.lineButton}
+              >
+                <Text style={dialogueStyles.lineButtonText}>{germanTexts.audio.listenSlowly}</Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
+const dialogueStyles = StyleSheet.create({
+  line: { backgroundColor: appColors.cardBackground, borderRadius: 14, padding: 14, gap: 6, borderWidth: 2, borderColor: appColors.border },
+  playingLine: { backgroundColor: appColors.activeLineBackground, borderColor: appColors.primary },
+  speaker: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
+  german: { fontSize: 17, color: appColors.mutedText, fontStyle: 'italic' },
+  lineButtons: { flexDirection: 'row', gap: 10 },
+  lineButton: {
+    minHeight: MINIMUM_TOUCH_SIZE,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: appColors.feedbackBackground,
+  },
+  lineButtonText: { fontSize: 16, fontWeight: '600', color: appColors.primary },
+});

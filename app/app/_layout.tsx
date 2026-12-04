@@ -1,0 +1,47 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ContentGate } from '../src/content/ContentGate';
+import { ContentProvider } from '../src/content/ContentContext';
+import { DebugLogProvider } from '../src/debug/debugLog';
+import { germanTexts } from '../src/i18n/de';
+import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
+import { AppConfigProvider } from '../src/practice/AppConfigContext';
+import { SettingsProvider } from '../src/settings/SettingsContext';
+import { appColors } from '../src/ui/theme';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <DebugLogProvider>
+        <SettingsProvider>
+          <AppConfigProvider>
+            <ContentProvider>
+              <LessonProgressProvider>
+                <ContentGate>
+                  <Stack
+                    screenOptions={{
+                      headerStyle: { backgroundColor: appColors.background },
+                      headerTintColor: appColors.text,
+                      headerTitleStyle: { fontWeight: '700' },
+                      headerBackButtonDisplayMode: 'minimal',
+                      contentStyle: { backgroundColor: appColors.background },
+                    }}
+                  >
+                    <Stack.Screen name="index" options={{ title: germanTexts.appTitle }} />
+                    <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
+                    <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
+                    <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
+                    <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
+                    <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
+                  </Stack>
+                </ContentGate>
+              </LessonProgressProvider>
+            </ContentProvider>
+          </AppConfigProvider>
+        </SettingsProvider>
+      </DebugLogProvider>
+    </SafeAreaProvider>
+  );
+}

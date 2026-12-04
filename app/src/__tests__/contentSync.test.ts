@@ -1,0 +1,218 @@
+import { createHash } from 'crypto';
+import type { ContentManifest } from '@franzoesisch/content-schema';
+import { loadContentLibrary } from '../content/contentLibrary';
+import {
+  selectMissingAssets,
+  selectUnreferencedFiles,
+  storedFileNameFor,
+  synchronizeContent,
+  type ContentFileStore,
+  type ContentSource,
+} from '../content/contentSync';
+
+const sha256 = async (fileBytes: Uint8Array) => createHash('sha256').update(fileBytes).digest('hex');
+const encode = (fileText: string) => new TextEncoder().encode(fileText);
+
+const spoken = (cleanText: string) => ({
+  sentence: { cleanText, words: [{ leadingText: '', segments: [{ text: cleanText, isSilent: false }], trailingText: '', liaisonToNext: false }] },
+  speakerId: 'katrin',
+  audio: { normal: 'audio/aaaa.mp3', slow: 'audio/bbbb.mp3' },
+});
+
+function buildLessonJson(titleGerman: string) {
+  return JSON.stringify({
+    schemaVersion: 1,
+    id: 'ep01-l1',
+    episodeId: 'ep01',
+    order: 1,
+    titleGerman,
+    goalGerman: 'Ziel',
+    skippableWithChallenge: false,
+    scene: { illustration: 'ep01-l1-scene', description: 'x' },
+    vocabulary: [],
+    dialogue: [],
+    microExplanation: { titleGerman: 'T', bodyGerman: 'B' },
+    speaking: [{ type: 'nachsprechen', id: 'n1', instructionGerman: 'Sprich nach.', model: spoken('Bonjour !'), referenceUnreliableWords: [], referenceWordScores: [] }],
+    miniGame: { type: 'zuordnen', id: 'g1', instructionGerman: 'Ordne zu.', pairs: [{ left: 'a', right: 'b' }, { left: 'c', right: 'd' }] },
+    canDoChallenge: [],
+    reviewItems: [],
+  });
+}
+
+const EPISODE_JSON = JSON.stringify({
+  schemaVersion: 1,
+  id: 'ep01',
+  order: 1,
+  titleFrench: 'Bonjour, Lyon !',
+  titleGerman: 'Hallo, Lyon!',
+  lessonIds: ['ep01-l1'],
+  closingCanDoGerman: 'Du kannst jetzt …',
+  aiPractice: { promptGerman: 'Spiel Claire.', tipGerman: 'Tipp' },
+  characters: [{ id: 'katrin', displayName: 'Katrin', voiceName: 'fr-FR-BrigitteNeural' }],
+});
+
+async function buildPublishedContent(contentVersion: string, files: Record<string, string>) {
+  const assets = await Promise.all(
+    Object.entries(files).map(async ([path, fileText]) => ({ path, sha256: await sha256(encode(fileText)), bytes: encode(fileText).length })),
+  );
+  const manifest: ContentManifest = {
+    schemaVersion: 1,
+    contentVersion,
+    generatedAt: '2026-12-04T10:00:00.000Z',
+    latestAppVersion: '1.0.0',
+    minAppVersion: '1.0.0',
+    apkDownloadUrl: '',
+    episodes: [{ id: 'ep01', file: 'episodes/ep01/episode.json', lessonFiles: ['episodes/ep01/lessons/ep01-l1.json'] }],
+    assets,
+  };
+  return { manifest, files };
+}
+
+class InMemoryFileStore implements ContentFileStore {
+  activeManifestText: string | null = null;
+  storedFiles = new Map<string, Uint8Array>();
+  async readActiveManifestText() {
+    return this.activeManifestText;
+  }
+  async writeActiveManifestText(manifestText: string) {
+    this.activeManifestText = manifestText;
+  }
+  async hasStoredFile(storedFileName: string) {
+    return this.storedFiles.has(storedFileName);
+  }
+  async writeStoredFile(storedFileName: string, fileBytes: Uint8Array) {
+    this.storedFiles.set(storedFileName, fileBytes);
+  }
+  async readStoredFileText(storedFileName: string) {
+    const fileBytes = this.storedFiles.get(storedFileName);
+    if (!fileBytes) throw new Error(`missing ${storedFileName}`);
+    return new TextDecoder().decode(fileBytes);
+  }
+  async listStoredFileNames() {
+    return [...this.storedFiles.keys()];
+  }
+  async deleteStoredFile(storedFileName: string) {
+    this.storedFiles.delete(storedFileName);
+  }
+}
+
+function buildSource(published: { manifest: ContentManifest; files: Record<string, string> } | null, corruptPath?: string): ContentSource & { requestedPaths: string[] } {
+  const requestedPaths: string[] = [];
+  return {
+    requestedPaths,
+    async fetchManifestText() {
+      if (!published) throw new Error('network down');
+      return JSON.stringify(published.manifest);
+    },
+    async fetchFileBytes(relativePath: string) {
+      requestedPaths.push(relativePath);
+      const fileText = published?.files[relativePath];
+      if (fileText === undefined) throw new Error('404');
+      return encode(relativePath === corruptPath ? `${fileText} corrupted` : fileText);
+    },
+  };
+}
+
+const BASE_FILES = {
+  'episodes/ep01/episode.json': EPISODE_JSON,
+  'episodes/ep01/lessons/ep01-l1.json': buildLessonJson('Ankunft'),
+  'audio/aaaa.mp3': 'mp3-normal',
+  'audio/bbbb.mp3': 'mp3-slow',
+};
+
+describe('content sync (PRD 6.8)', () => {
+  it('downloads everything on the first start, verifies it and activates it', async () => {
+    const fileStore = new InMemoryFileStore();
+    const published = await buildPublishedContent('v1', BASE_FILES);
+    const progressCalls: [number, number][] = [];
+    const syncResult = await synchronizeContent({
+      fileStore,
+      contentSource: buildSource(published),
+      computeSha256: sha256,
+      onProgress: (downloadedCount, totalCount) => progressCalls.push([downloadedCount, totalCount]),
+    });
+    expect(syncResult).toEqual({ outcome: 'updated', contentVersion: 'v1', previousContentVersion: null, downloadedFileCount: 4 });
+    expect(fileStore.storedFiles.size).toBe(4);
+    expect(progressCalls.at(-1)).toEqual([4, 4]);
+    const contentLibrary = await loadContentLibrary(JSON.parse(fileStore.activeManifestText ?? 'null'), (name) => fileStore.readStoredFileText(name));
+    expect(contentLibrary.findLesson('ep01-l1')?.lesson.titleGerman).toBe('Ankunft');
+    expect(contentLibrary.storedFileNameForPath('audio/aaaa.mp3')).toMatch(/^[0-9a-f]{64}\.mp3$/);
+  });
+
+  it('downloads only what changed and removes old files on the next sync', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    const changedFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': buildLessonJson('Ankunft in Lyon') };
+    const contentSource = buildSource(await buildPublishedContent('v2', changedFiles));
+    const syncResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 });
+    expect(syncResult.outcome).toBe('updated');
+    expect(contentSource.requestedPaths).toEqual(['episodes/ep01/lessons/ep01-l1.json']);
+    expect(fileStore.storedFiles.size).toBe(5); // the old lesson stays until the next sync
+    await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 });
+    expect(fileStore.storedFiles.size).toBe(4);
+  });
+
+  it('keeps the previous version when a file is corrupt (all or nothing)', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    const activeBefore = fileStore.activeManifestText;
+    const changedFiles = { ...BASE_FILES, 'audio/aaaa.mp3': 'new-mp3' };
+    const syncResult = await synchronizeContent({
+      fileStore,
+      contentSource: buildSource(await buildPublishedContent('v2', changedFiles), 'audio/aaaa.mp3'),
+      computeSha256: sha256,
+    });
+    expect(syncResult).toMatchObject({ outcome: 'failed', activeContentVersion: 'v1' });
+    expect(fileStore.activeManifestText).toBe(activeBefore);
+  });
+
+  it('keeps the previous version when a lesson does not match the schema', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    const brokenFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': '{"schemaVersion":1}' };
+    const syncResult = await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v2', brokenFiles)), computeSha256: sha256 });
+    expect(syncResult.outcome).toBe('failed');
+    expect(JSON.parse(fileStore.activeManifestText ?? '{}').contentVersion).toBe('v1');
+  });
+
+  it('works offline with what is on the phone', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    expect(await synchronizeContent({ fileStore, contentSource: buildSource(null), computeSha256: sha256 })).toEqual({ outcome: 'offline', activeContentVersion: 'v1' });
+    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: buildSource(null), computeSha256: sha256 })).toEqual({
+      outcome: 'offline',
+      activeContentVersion: null,
+    });
+  });
+
+  it('reports a server error (e.g. wrong token) as failed, not as offline', async () => {
+    const rejectingSource: ContentSource = {
+      fetchManifestText: async () => {
+        throw new Error('manifest HTTP 401');
+      },
+      fetchFileBytes: async () => new Uint8Array(),
+    };
+    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: rejectingSource, computeSha256: sha256 })).toEqual({
+      outcome: 'failed',
+      activeContentVersion: null,
+      failureReason: 'manifest HTTP 401',
+    });
+  });
+
+  it('reports up to date without downloading', async () => {
+    const fileStore = new InMemoryFileStore();
+    const published = await buildPublishedContent('v1', BASE_FILES);
+    await synchronizeContent({ fileStore, contentSource: buildSource(published), computeSha256: sha256 });
+    const contentSource = buildSource(published);
+    expect(await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 })).toEqual({ outcome: 'upToDate', contentVersion: 'v1' });
+    expect(contentSource.requestedPaths).toEqual([]);
+  });
+
+  it('names stored files by hash and finds missing and unreferenced ones', async () => {
+    const { manifest } = await buildPublishedContent('v1', BASE_FILES);
+    const firstAsset = manifest.assets[0]!;
+    expect(storedFileNameFor({ path: 'audio/X.MP3', sha256: 'ab' })).toBe('ab.mp3');
+    expect(selectMissingAssets(manifest, new Set([storedFileNameFor(firstAsset)]))).toHaveLength(3);
+    expect(selectUnreferencedFiles(manifest, [storedFileNameFor(firstAsset), 'old.mp3', '.x.part'])).toEqual(['old.mp3', '.x.part']);
+  });
+});

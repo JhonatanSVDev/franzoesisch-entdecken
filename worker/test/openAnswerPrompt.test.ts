@@ -134,4 +134,12 @@ describe('Workers AI output shapes', () => {
   it('throws when there is no text', () => {
     expect(() => readWorkersAiOutput({})).toThrow();
   });
+
+  it('adds the lesson note to the user message only when there is one', () => {
+    const baseRequest = { characterQuestion: 'Claire : Et vous vous appelez comment ?', suggestedAnswer: "Je m'appelle Katrin.", learnerTranscript: "Je m'appelle Anne." };
+    expect(buildOpenAnswerUserMessage(baseRequest)).not.toContain('Note from the lesson author');
+    const userMessage = buildOpenAnswerUserMessage({ ...baseRequest, noteForModel: 'Any first name is a correct answer.' });
+    expect(userMessage).toContain('Note from the lesson author (follow it): Any first name is a correct answer.');
+    expect(buildOpenAnswerUserMessage({ ...baseRequest, noteForModel: 'x'.repeat(1000) }).length).toBeLessThan(userMessage.length + 450);
+  });
 });

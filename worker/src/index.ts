@@ -59,14 +59,14 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
   });
 }
 
-/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer (feedbackLanguage is accepted but ignored: feedback is always German) */
+/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel (feedbackLanguage is accepted but ignored: feedback is always German) */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
     request,
     ['question', 'suggestedAnswer'],
-    ['feedbackLanguage'],
+    ['feedbackLanguage', 'noteForModel'],
   );
 
   const azureStartTime = Date.now();
@@ -91,6 +91,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
         characterQuestion: textFields.question ?? '',
         suggestedAnswer: textFields.suggestedAnswer ?? '',
         learnerTranscript: transcript,
+        noteForModel: textFields.noteForModel,
       },
       { usageStore: environment.RATE_LIMIT_KV },
     );

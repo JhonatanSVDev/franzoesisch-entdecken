@@ -157,7 +157,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
       const imagePath = `images/${illustrationId}.${finalExtension ?? 'png'}`;
       const imageBytes = finalExtension
         ? new Uint8Array(readFileSync(join(options.contentRoot, 'illustrations', `${illustrationId}.${finalExtension}`)))
-        : renderPng(buildPlaceholderSvg(lesson.titleGerman, lesson.scene.description, lessonColorIndex));
+        : renderPng(buildPlaceholderSvg(lesson.titleGerman, lesson.goalGerman, lessonColorIndex));
       lessonColorIndex += 1;
       publishedFiles.push({ path: imagePath, bytes: imageBytes });
       return lessonSchema.parse({ ...lesson, scene: { ...lesson.scene, imagePath } });
