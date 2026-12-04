@@ -11,6 +11,7 @@ import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/Co
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { spanishDebugLabels } from '../../src/debug/spanishDebugTexts';
 import { germanTexts } from '../../src/i18n/de';
+import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import { buildLessonSteps, findResumeStepIndex, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
@@ -46,6 +47,8 @@ function LessonScreenContent() {
   // The resume position is read once, when the lesson opens.
   const [stepIndex, setStepIndex] = useState(() => findResumeStepIndex(lessonSteps, progressByLessonId.get(lessonId ?? '')?.resumeStepKey ?? null));
   const [isLessonFinished, setIsLessonFinished] = useState(false);
+  /** This lesson was the last open one of its episode: «Weiter» leads to the closing screen. */
+  const [hasJustCompletedEpisode, setHasJustCompletedEpisode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => () => stopAllPlayback(), []);
@@ -67,7 +70,9 @@ function LessonScreenContent() {
     setIsSaving(true);
     try {
       if (isLastStep) {
+        const wasEpisodeComplete = describeEpisodeCompletion(episode.lessonIds, progressByLessonId).isComplete;
         await recordLessonFinished(lesson, 'completed', currentStep?.stepKey ?? null);
+        setHasJustCompletedEpisode(!wasEpisodeComplete && describeEpisodeCompletion(episode.lessonIds, progressByLessonId, lesson.id).isComplete);
         setIsLessonFinished(true);
       } else {
         await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
@@ -83,7 +88,19 @@ function LessonScreenContent() {
 
   if (isLessonFinished) {
     return (
-      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />}>
+      <Screen
+        footer={
+          hasJustCompletedEpisode ? (
+            <ActionButton
+              buttonSize="big"
+              buttonLabel={germanTexts.episodeClosing.showClosingButton}
+              onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: episode.id } })}
+            />
+          ) : (
+            <ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />
+          )
+        }
+      >
         <Stack.Screen options={{ title: lesson.titleGerman }} />
         <Heading>{text.completedTitle}</Heading>
         <BodyText>{text.completedMessage}</BodyText>

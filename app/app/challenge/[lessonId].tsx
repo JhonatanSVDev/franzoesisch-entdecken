@@ -10,6 +10,7 @@ import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { germanTexts } from '../../src/i18n/de';
+import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import { isChallengePassed } from '../../src/lesson/lessonSteps';
 import { MiniGameView } from '../../src/miniGames/MiniGameView';
@@ -39,12 +40,13 @@ function ChallengeScreenContent() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
-  const { recordLessonFinished } = useLessonProgress();
+  const { progressByLessonId, recordLessonFinished } = useLessonProgress();
   const foundLesson = useMemo(() => contentLibrary.findLesson(lessonId ?? ''), [contentLibrary, lessonId]);
   const challengeItems = useMemo(() => foundLesson?.lesson.canDoChallenge ?? [], [foundLesson]);
   const [itemIndex, setItemIndex] = useState(0);
   const [itemResults, setItemResults] = useState<boolean[]>([]);
   const [isFinished, setIsFinished] = useState(false);
+  const [hasJustCompletedEpisode, setHasJustCompletedEpisode] = useState(false);
 
   useEffect(() => () => stopAllPlayback(), []);
   useEffect(() => stopAllPlayback(), [itemIndex]);
@@ -66,7 +68,12 @@ function ChallengeScreenContent() {
       setItemIndex((currentIndex) => currentIndex + 1);
       return;
     }
-    if (isChallengePassed(itemResults, challengeItems.length)) await recordLessonFinished(foundLesson!.lesson, 'skipped', null);
+    if (isChallengePassed(itemResults, challengeItems.length) && foundLesson) {
+      const { lesson, episode } = foundLesson;
+      const wasEpisodeComplete = describeEpisodeCompletion(episode.lessonIds, progressByLessonId).isComplete;
+      await recordLessonFinished(lesson, 'skipped', null);
+      setHasJustCompletedEpisode(!wasEpisodeComplete && describeEpisodeCompletion(episode.lessonIds, progressByLessonId, lesson.id).isComplete);
+    }
     setIsFinished(true);
   }
 
@@ -74,7 +81,13 @@ function ChallengeScreenContent() {
     return (
       <Screen
         footer={
-          isPassed ? (
+          isPassed && hasJustCompletedEpisode && foundLesson ? (
+            <ActionButton
+              buttonSize="big"
+              buttonLabel={germanTexts.episodeClosing.showClosingButton}
+              onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: foundLesson.episode.id } })}
+            />
+          ) : isPassed ? (
             <ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />
           ) : (
             <ActionButton buttonSize="big" buttonLabel={text.startLessonNow} onPress={openLesson} />

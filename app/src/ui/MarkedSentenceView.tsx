@@ -80,7 +80,8 @@ const sentenceStyles = StyleSheet.create({
   wordWithGap: { flexDirection: 'row', alignItems: 'flex-end' },
   word: { fontWeight: '500' },
   genderWord: { fontWeight: '700' },
-  silentLetters: { color: appColors.silentLetters, fontWeight: '400' },
+  // Grey and slanted: the shape also marks the silent letters, not the colour alone.
+  silentLetters: { color: appColors.silentLetters, fontWeight: '400', fontStyle: 'italic' },
   genderLabel: { color: appColors.mutedText, fontWeight: '400' },
   arcContainer: { justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 1 },
 });

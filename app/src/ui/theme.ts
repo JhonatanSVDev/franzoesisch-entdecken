@@ -18,7 +18,10 @@ export const appColors = {
   neutralWordBackground: '#EFEFEC',
   feedbackBackground: '#EEF3FB',
   noticeBackground: '#F1F1EC',
+  /** Decorative lines between areas (no meaning of their own). */
   border: '#E2E0D8',
+  /** Outline of buttons and choices: ≥ 3:1 against white and the page background (WCAG 1.4.11). */
+  controlBorder: '#7A8594',
   activeLineBackground: '#FFF6DD',
   /** PRD 2.5: masculine = navy, feminine = terracotta, silent letters = readable grey. */
   masculine: '#1F3A68',

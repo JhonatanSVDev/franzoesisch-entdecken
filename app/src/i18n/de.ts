@@ -26,6 +26,27 @@ export const germanTexts = {
     repeatLesson: 'Noch einmal',
     aiPracticeButton: 'Mit KI üben',
     settingsButton: 'Einstellungen',
+    lessonButtonAccessibility: (buttonLabel: string, lessonTitle: string) => `${buttonLabel}: ${lessonTitle}`,
+    episodeProgress: (finishedCount: number, lessonCount: number) => `${finishedCount} von ${lessonCount} Lektionen geschafft`,
+    episodeCompleted: '✓ Episode geschafft!',
+    showEpisodeClosing: 'Rückblick ansehen',
+  },
+
+  episodeClosing: {
+    screenTitle: 'Episode geschafft',
+    title: (episodeOrder: number) => `Episode ${episodeOrder} geschafft!`,
+    congratulation: 'Herzlichen Glückwunsch! Du hast alle Lektionen dieser Episode gemacht.',
+    canDoTitle: 'Du kannst jetzt:',
+    nextStepsTitle: 'Wie geht es weiter?',
+    nextStepsReview: 'Wiederhole jeden Tag ein paar Minuten – so bleibt alles im Kopf.',
+    nextStepsAiPractice: 'Mit einer KI kannst du frei sprechen üben, wie in einem echten Gespräch.',
+    reviewButton: 'Wiederholen',
+    aiPracticeButton: 'Mit KI üben',
+    backToHome: 'Zur Übersicht',
+    showClosingButton: 'Weiter',
+    notCompleteYet: (finishedCount: number, lessonCount: number) =>
+      `Du hast ${finishedCount} von ${lessonCount} Lektionen geschafft. Wenn alle fertig sind, siehst du hier deinen Rückblick.`,
+    missingEpisode: 'Diese Episode ist nicht auf dem Handy.',
   },
 
   content: {
@@ -114,6 +135,13 @@ export const germanTexts = {
     liaisonAccessibility: 'Bindung zum nächsten Wort',
   },
 
+  wordFeedback: {
+    good: 'gut',
+    improve: 'noch üben',
+    neutral: 'nicht bewertet',
+    legend: '✓ gut   ·   unterstrichen: noch üben',
+  },
+
   speaking: {
     exerciseTitles: {
       nachsprechen: 'Nachsprechen',
@@ -172,6 +200,8 @@ export const germanTexts = {
     resetBlocks: 'Neu anfangen',
     tapBlocksHint: 'Tippe die Wörter in der richtigen Reihenfolge an.',
     correct: 'Richtig, super!',
+    correctMark: 'richtig',
+    wrongMark: 'nicht richtig',
     tryAgain: 'Noch nicht ganz – versuch es noch einmal.',
     showSolution: 'Lösung zeigen',
     solutionLabel: 'Lösung: ',
@@ -223,10 +253,22 @@ export const germanTexts = {
   aiPractice: {
     title: 'Mit KI üben',
     intro: 'Übe frei mit einem KI-Assistenten (ChatGPT, Gemini oder Claude). Kopiere diesen Text und füge ihn im Sprachmodus ein:',
+    stepsTitle: 'So geht es:',
+    steps: [
+      '1. Tippe auf «Text kopieren» (oder «Text teilen» und wähle direkt die KI-App).',
+      '2. Öffne die KI-App und füge den Text in ein neues Gespräch ein.',
+      '3. Schalte den Sprachmodus ein und sprich Französisch. Fehler sind erlaubt!',
+    ],
+    promptLabel: 'Text für die KI',
     tipTitle: 'Tipp',
     copyPrompt: 'Text kopieren',
     sharePrompt: 'Text teilen',
-    copied: 'Kopiert!',
+    copied: '✓ Kopiert!',
+    copiedAnnouncement: 'Der Text ist kopiert. Du kannst ihn jetzt in der KI-App einfügen.',
+    copyFailed: 'Das Kopieren hat nicht geklappt. Tippe lange auf den Text, um ihn zu markieren, oder nutze «Text teilen».',
+    shareTitle: (episodeTitle: string) => `Französisch üben: ${episodeTitle}`,
+    privacyNote: 'Die App schickt nichts an die KI. Du entscheidest selbst, was du teilst.',
+    episodeHeading: (episodeOrder: number, episodeTitle: string) => `Episode ${episodeOrder}: ${episodeTitle}`,
   },
 
   settings: {

@@ -3,13 +3,16 @@
  * is multiplied by 1, 1.2 or 1.4. Android's own text size applies on top, as with any React Native
  * text. Nested texts without their own fontSize inherit the already scaled size, so nothing is
  * scaled twice. Import { Text } from here instead of react-native.
+ * A text with decorative symbols (✓, ○, ⓘ …) gets a spoken label without them (TalkBack).
  */
 import { StyleSheet, Text as NativeText, type TextProps } from 'react-native';
 import { useFontScale } from '../settings/SettingsContext';
+import { spokenLabelIfDifferent } from './accessibilityText';
 import { scaledFontStyle } from './fontScaling';
 
 export function Text(textProps: TextProps) {
   const fontScale = useFontScale();
   const extraStyle = scaledFontStyle(StyleSheet.flatten(textProps.style), fontScale);
-  return <NativeText {...textProps} style={extraStyle ? [textProps.style, extraStyle] : textProps.style} />;
+  const accessibilityLabel = textProps.accessibilityLabel ?? spokenLabelIfDifferent(textProps.children);
+  return <NativeText {...textProps} accessibilityLabel={accessibilityLabel} style={extraStyle ? [textProps.style, extraStyle] : textProps.style} />;
 }

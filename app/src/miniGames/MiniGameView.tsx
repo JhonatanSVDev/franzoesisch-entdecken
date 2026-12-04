@@ -35,13 +35,13 @@ function ChoiceButton({ label, state, onPress }: { label: string; state: 'idle' 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={state === 'correct' ? `${label}: ${text.correctMark}` : state === 'wrong' ? `${label}: ${text.wrongMark}` : label}
       accessibilityState={{ selected: state === 'correct' }}
       onPress={onPress}
       style={[gameStyles.choice, state === 'correct' && gameStyles.correctChoice, state === 'wrong' && gameStyles.wrongChoice]}
     >
       <Text style={gameStyles.choiceText}>
-        {state === 'correct' ? '✓ ' : state === 'wrong' ? '· ' : ''}
+        {state === 'correct' ? '✓ ' : state === 'wrong' ? '✗ ' : ''}
         {label}
       </Text>
     </Pressable>
@@ -82,6 +82,7 @@ function SatzBauenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, 
               key={blockIndex}
               accessibilityRole="button"
               accessibilityLabel={blockText}
+              accessibilityLanguage="fr-FR"
               accessibilityState={{ disabled: isUsed }}
               disabled={isUsed || isCorrect === true}
               onPress={() => {
@@ -272,17 +273,27 @@ export function MiniGameView({ game, onFinished, showTitle = true }: { game: Min
 const gameStyles = StyleSheet.create({
   gameType: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
   counter: { fontSize: 16, color: appColors.mutedText },
-  builtSentence: { minHeight: 64, borderRadius: 12, borderWidth: 2, borderColor: appColors.border, borderStyle: 'dashed', padding: 12, justifyContent: 'center', backgroundColor: appColors.cardBackground },
+  builtSentence: { minHeight: 64, borderRadius: 12, borderWidth: 2, borderColor: appColors.controlBorder, borderStyle: 'dashed', padding: 12, justifyContent: 'center', backgroundColor: appColors.cardBackground },
   correctBuiltSentence: { borderColor: appColors.goodWordText, borderStyle: 'solid', backgroundColor: appColors.goodWordBackground },
   builtSentenceText: { fontSize: 21, color: appColors.text },
   blockRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  block: { minHeight: MINIMUM_TOUCH_SIZE, minWidth: MINIMUM_TOUCH_SIZE, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRadius: 12, backgroundColor: appColors.feedbackBackground },
+  block: {
+    minHeight: MINIMUM_TOUCH_SIZE,
+    minWidth: MINIMUM_TOUCH_SIZE,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: appColors.feedbackBackground,
+    borderWidth: 1.5,
+    borderColor: appColors.controlBorder,
+  },
   usedBlock: { opacity: 0.3 },
   blockText: { fontSize: 20, color: appColors.primary, fontWeight: '600' },
   choiceList: { gap: 10 },
-  choice: { minHeight: MINIMUM_TOUCH_SIZE + 8, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center', backgroundColor: appColors.cardBackground, borderWidth: 2, borderColor: appColors.border },
+  choice: { minHeight: MINIMUM_TOUCH_SIZE + 8, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center', backgroundColor: appColors.cardBackground, borderWidth: 2, borderColor: appColors.controlBorder },
   correctChoice: { borderColor: appColors.goodWordText, backgroundColor: appColors.goodWordBackground },
-  wrongChoice: { borderColor: appColors.improveWordBackground, backgroundColor: appColors.noticeBackground, opacity: 0.7 },
+  wrongChoice: { borderColor: appColors.controlBorder, borderStyle: 'dashed', backgroundColor: appColors.noticeBackground },
   choiceText: { fontSize: 18, color: appColors.text },
   matchColumns: { flexDirection: 'row', gap: 10 },
   matchColumn: { flex: 1, gap: 10 },

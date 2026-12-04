@@ -52,6 +52,7 @@ function OptionChoice<OptionValue extends string>({
           key={optionValue}
           buttonLabel={optionValue === chosenValue ? `✓ ${optionLabels[optionValue]}` : optionLabels[optionValue]}
           isHighlighted={optionValue === chosenValue}
+          isSelected={optionValue === chosenValue}
           onPress={() => onChoose(optionValue)}
         />
       ))}
@@ -80,7 +81,13 @@ function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: bool
   return (
     <View style={settingsStyles.row}>
       <Text style={settingsStyles.label}>{labelText}</Text>
-      <ActionButton buttonLabel={isOn ? text.on : text.off} isHighlighted={isOn} onPress={onToggle} />
+      <ActionButton
+        buttonLabel={isOn ? `✓ ${text.on}` : text.off}
+        accessibilityLabel={`${labelText}: ${isOn ? text.on : text.off}`}
+        isHighlighted={isOn}
+        isSelected={isOn}
+        onPress={onToggle}
+      />
     </View>
   );
 }

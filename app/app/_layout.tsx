@@ -47,6 +47,7 @@ export default function RootLayout() {
                     <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
                     <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
                     <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
+                    <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />
                   </Stack>
                 </ContentGate>
               </LessonProgressProvider>

@@ -202,6 +202,26 @@ npm run content:publish
 
 En el siguiente arranque con conexión, la app muestra el aviso.
 
+### Accesibilidad, cierre del episodio y «Mit KI üben» (Hito 6)
+
+- **Toques**: todo lo que se puede tocar mide al menos 48 × 48 dp (`MINIMUM_TOUCH_SIZE`). Los botones y opciones llevan contorno (`controlBorder`, ≥ 3:1), no solo un fondo pálido.
+- **Contraste**: `app/src/__tests__/accessibility.test.ts` comprueba con la fórmula WCAG cada color de texto sobre cada fondo en el que aparece (≥ 4,5:1, también el gris de las letras mudas) y los contornos y el arco de liaison (≥ 3:1). Si se cambia un color de `theme.ts` y baja del mínimo, el test falla.
+- **Nunca solo el color**: palabras bien dichas con ✓, palabras a mejorar en negrita y subrayadas (con leyenda), letras mudas en gris **y cursiva**, género con (m.)/(f.), respuestas con ✓/✗, opción elegida con ✓.
+- **TalkBack (etiquetas en alemán)**: los símbolos decorativos no se leen en voz alta (`accessibilityText.ts`); los botones de lección dicen también el título («Lektion starten: Ankunft in Lyon»); los interruptores dicen qué cambian («Tägliche Erinnerung: An»); las palabras del resultado dicen su estado («Bonjour: gut»); el francés se marca `fr-FR` para que TalkBack lo pronuncie en francés.
+- **Cierre del episodio** (`app/app/episode/[episodeId].tsx`): al terminar (o saltar con «Das kann ich schon») la última lección abierta, «Weiter» lleva a «Episode 1 geschafft!» con «Du kannst jetzt: …» (de `closingCanDoGerman` del contenido), y botones para el repaso y «Mit KI üben». En la pantalla de inicio: «x von y Lektionen geschafft» y, al terminar, «Rückblick ansehen».
+- **«Mit KI üben»**: pasos en alemán, el texto del episodio (seleccionable), «Text kopieren» (con aviso para TalkBack y mensaje si falla) y «Text teilen» (menú de compartir de Android, para enviarlo directamente a la app de IA). La app no envía nada a ninguna IA.
+
+## Checklist final de prueba en el móvil
+
+Prepara: contenido publicado (`npm run content:publish`), la app nueva instalada (no la del spike) y, para la prueba del día siguiente, el modo debug (7 toques en la versión, en Einstellungen).
+
+1. **Episodio 1 entero online**: con WLAN, haz todas las lecciones en orden. Al terminar la última, «Weiter» → «Episode 1 geschafft!» con «Du kannst jetzt: …». Prueba «Mit KI üben» → «Text kopieren» y pégalo en una app; «Text teilen» abre el menú de Android.
+2. **Repetir una lección en modo avión**: activa el modo avión, abre una lección ya hecha («Noch einmal»): audio, imágenes, minijuegos y práctica oral funcionan (la evaluación usa el reconocimiento del móvil, sin el detalle de Azure).
+3. **Cerrar a mitad de lección y retomar**: en el paso 3–4 de una lección, cierra la app desde «Recientes». Al abrirla, la lección dice «Angefangen – hier geht es weiter» y «Weitermachen» vuelve al paso siguiente al último terminado.
+4. **Repaso del día siguiente**: Einstellungen → modo debug → «Testdatum +1 Tag». En el inicio aparece «Wiederholen (n)»; haz el repaso. Después, «Heute» para volver a la fecha real.
+5. **Tamaño de letra**: Einstellungen → Schriftgröße «Sehr groß»: los textos crecen, nada se corta y los botones siguen siendo cómodos. Prueba también con el tamaño de fuente del sistema de Android al máximo.
+6. **TalkBack (opcional)**: activa TalkBack y recorre el inicio y una lección: todo se lee en alemán (el francés, con voz francesa) y no se leen símbolos sueltos.
+
 ## 1. Azure Speech, recurso gratuito (F0)
 
 1. Entra en <https://portal.azure.com> (una cuenta gratuita sirve).
