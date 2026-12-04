@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Text } from '../../src/ui/AppText';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
-import { useContentLibrary } from '../../src/content/ContentContext';
+import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { germanTexts } from '../../src/i18n/de';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
@@ -26,7 +26,16 @@ function ChallengeItemView({ challengeItem, onFinished }: { challengeItem: Chall
   return <MiniGameView key={challengeItem.id} game={challengeItem} onFinished={onFinished} showTitle={false} />;
 }
 
+/** The content stays as it was when the screen opened (no changes mid-session after a background update). */
 export default function ChallengeScreen() {
+  return (
+    <ContentSnapshotProvider>
+      <ChallengeScreenContent />
+    </ContentSnapshotProvider>
+  );
+}
+
+function ChallengeScreenContent() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const router = useRouter();
   const contentLibrary = useContentLibrary();

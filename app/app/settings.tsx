@@ -5,7 +5,9 @@
  */
 import { useRef, useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
-import { useContent } from '../src/content/ContentContext';
+import { formatMegabytes } from '../src/content/appUpdate';
+import type { ContentSyncResult } from '../src/content/contentSync';
+import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { describeDevice } from '../src/errors/deviceDescription';
 import { buildErrorReportText, MAXIMUM_REPORTED_ERRORS } from '../src/errors/errorReport';
@@ -57,6 +59,23 @@ function OptionChoice<OptionValue extends string>({
   );
 }
 
+function describeSyncResult(syncResult: ContentSyncResult): string {
+  switch (syncResult.outcome) {
+    case 'updated':
+      return text.contentUpdated;
+    case 'upToDate':
+      return text.contentUpToDate;
+    case 'waitingForWifi':
+      return text.contentWaitingForWifi(formatMegabytes(syncResult.pendingBytes));
+    case 'appUpdateRequired':
+      return text.contentNeedsAppUpdate;
+    case 'offline':
+      return text.contentOffline;
+    default:
+      return germanTexts.content.downloadFailed;
+  }
+}
+
 function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: boolean; onToggle: () => void }) {
   return (
     <View style={settingsStyles.row}>
@@ -71,6 +90,7 @@ export default function SettingsScreen() {
   const { loadState, checkForNewContent } = useContent();
   const { resetAllProgress } = useLessonProgress();
   const [contentMessage, setContentMessage] = useState<string | null>(null);
+  const [isWaitingForWifi, setIsWaitingForWifi] = useState(false);
   const [isCheckingContent, setIsCheckingContent] = useState(false);
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const [errorReportMessage, setErrorReportMessage] = useState<string | null>(null);
@@ -92,13 +112,13 @@ export default function SettingsScreen() {
     setVersionTapCount(tapCount);
   }
 
-  async function handleCheckForContent() {
+  async function handleCheckForContent(checkOptions?: CheckForNewContentOptions) {
     setIsCheckingContent(true);
-    const syncResult = await checkForNewContent();
+    setContentMessage(null);
+    const syncResult = await checkForNewContent(checkOptions);
     setIsCheckingContent(false);
-    setContentMessage(
-      syncResult.outcome === 'updated' ? text.contentUpdated : syncResult.outcome === 'upToDate' ? text.contentUpToDate : germanTexts.content.downloadFailed,
-    );
+    setIsWaitingForWifi(syncResult.outcome === 'waitingForWifi');
+    setContentMessage(describeSyncResult(syncResult));
   }
 
   /** PRD 9: before Android asks, the app explains in German what the permission is for. */
@@ -210,6 +230,19 @@ export default function SettingsScreen() {
         <SectionTitle>{text.sectionAbout}</SectionTitle>
         <ActionButton buttonLabel={text.checkForContent} isBusy={isCheckingContent} onPress={() => void handleCheckForContent()} />
         {contentMessage ? <BodyText isMuted>{contentMessage}</BodyText> : null}
+        {isWaitingForWifi && !isCheckingContent ? (
+          <ActionButton
+            buttonLabel={germanTexts.content.loadAnyway}
+            accessibilityHint={germanTexts.content.loadAnywayHint}
+            onPress={() => void handleCheckForContent({ ignoreWifiOnly: true })}
+          />
+        ) : null}
+        <OnOffRow
+          labelText={text.wifiOnlyDownload}
+          isOn={appSettings.isWifiOnlyDownloadEnabled}
+          onToggle={() => updateSetting('isWifiOnlyDownloadEnabled', !appSettings.isWifiOnlyDownloadEnabled)}
+        />
+        <BodyText isMuted>{text.wifiOnlyDownloadHint}</BodyText>
         <Text style={settingsStyles.label}>{`${text.contentVersionLabel}: ${contentVersion ?? '—'}`}</Text>
         <Pressable accessibilityRole="text" onPress={handleVersionTap} style={settingsStyles.versionRow}>
           <Text style={settingsStyles.label}>{`${text.appVersionLabel}: ${appVersionText()}`}</Text>

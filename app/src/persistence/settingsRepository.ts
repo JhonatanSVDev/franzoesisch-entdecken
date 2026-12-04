@@ -25,6 +25,10 @@ export interface AppSettings {
   dailyReminderMinutes: number;
   /** Debug only: pretend today is this many days later (test tomorrow's review today). */
   debugDayOffset: number;
+  /** «Nur über WLAN herunterladen»: new lessons wait for Wi-Fi (off by default: the content is small). */
+  isWifiOnlyDownloadEnabled: boolean;
+  /** The optional new-APK notice was hidden for this version ("" = never hidden). */
+  dismissedAppVersion: string;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -36,6 +40,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   isDailyReminderEnabled: false,
   dailyReminderMinutes: 18 * 60,
   debugDayOffset: 0,
+  isWifiOnlyDownloadEnabled: false,
+  dismissedAppVersion: '',
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -45,6 +51,7 @@ function isOneOf<Value extends string>(allowedValues: readonly Value[]) {
   return (storedValue: unknown): storedValue is Value => typeof storedValue === 'string' && (allowedValues as readonly string[]).includes(storedValue);
 }
 
+const isAppVersionOrEmpty = (storedValue: unknown): storedValue is string => typeof storedValue === 'string' && /^[0-9A-Za-z.+-]{0,32}$/.test(storedValue);
 const isBoolean = (storedValue: unknown): storedValue is boolean => typeof storedValue === 'boolean';
 const isWholeNumberBetween = (minimum: number, maximum: number) => (storedValue: unknown): storedValue is number =>
   typeof storedValue === 'number' && Number.isInteger(storedValue) && storedValue >= minimum && storedValue <= maximum;
@@ -58,6 +65,8 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   isDailyReminderEnabled: isBoolean,
   dailyReminderMinutes: isWholeNumberBetween(0, MINUTES_PER_DAY - 1),
   debugDayOffset: isWholeNumberBetween(0, MAXIMUM_DEBUG_DAY_OFFSET),
+  isWifiOnlyDownloadEnabled: isBoolean,
+  dismissedAppVersion: isAppVersionOrEmpty,
 };
 
 export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {

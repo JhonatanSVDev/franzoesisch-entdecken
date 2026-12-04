@@ -37,6 +37,31 @@ export const germanTexts = {
     tryAgain: 'Noch einmal versuchen',
     notConfigured: 'Die App ist noch nicht eingerichtet (Server-Adresse fehlt).',
     missingLesson: 'Diese Lektion ist noch nicht auf dem Handy. Bitte einmal mit Internet öffnen.',
+    waitingForWifi: (megabytesText: string) =>
+      `Die Lektionen (${megabytesText} MB) werden geladen, sobald das Handy im WLAN ist. Du hast «Nur über WLAN herunterladen» eingestellt.`,
+    loadAnyway: 'Trotzdem jetzt laden',
+    loadAnywayHint: 'Lädt über die mobilen Daten.',
+    appTooOldForContent: 'Für die Lektionen brauchst du eine neuere Version der App. Die Anleitung steht unten.',
+    freshContentNotice: 'Neue Lektionen sind da.',
+    closeNotice: 'Hinweis schließen',
+  },
+
+  appUpdate: {
+    optionalTitle: (versionText: string) => `Eine neue App-Version ist da (${versionText}).`,
+    optionalExplanation: 'Die neue Version ist nicht dringend. Du kannst sie installieren, wann es dir passt.',
+    requiredTitle: (versionText: string) => `Bitte installiere die neue App-Version (${versionText}).`,
+    requiredExplanation: 'Neue Lektionen brauchen die neue Version. Die Lektionen auf dem Handy und dein Fortschritt bleiben erhalten.',
+    stepsTitle: 'So geht es:',
+    steps: [
+      '1. Tippe auf «Neue Version herunterladen».',
+      '2. Öffne die heruntergeladene Datei, wenn der Download fertig ist.',
+      '3. Wenn Android fragt: Installieren aus dieser Quelle erlauben.',
+      '4. Tippe auf «Aktualisieren». Dein Fortschritt bleibt erhalten.',
+    ],
+    download: 'Neue Version herunterladen',
+    noDownloadLink: 'Bitte frag die Person, die dir die App eingerichtet hat, nach der neuen Version.',
+    later: 'Später',
+    openFailed: 'Der Link konnte nicht geöffnet werden. Bitte frag die Person, die dir die App eingerichtet hat.',
   },
 
   lesson: {
@@ -214,6 +239,11 @@ export const germanTexts = {
     checkForContent: 'Nach neuen Lektionen suchen',
     contentUpToDate: 'Die Lektionen sind aktuell.',
     contentUpdated: 'Neue Lektionen geladen.',
+    contentOffline: 'Kein Internet. Die Lektionen auf dem Handy funktionieren trotzdem.',
+    contentWaitingForWifi: (megabytesText: string) => `Neue Lektionen (${megabytesText} MB) warten auf WLAN.`,
+    contentNeedsAppUpdate: 'Die neuen Lektionen brauchen eine neuere App-Version. Die Anleitung steht auf der Startseite.',
+    wifiOnlyDownload: 'Nur über WLAN herunterladen',
+    wifiOnlyDownloadHint: 'Neue Lektionen werden nur im WLAN geladen. Die Lektionen auf dem Handy gehen immer, auch ohne Internet.',
     showTranslationByDefault: 'Übersetzung im Gespräch zeigen',
     on: 'An',
     off: 'Aus',

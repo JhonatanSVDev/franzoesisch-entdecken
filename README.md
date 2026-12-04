@@ -96,6 +96,7 @@ app/
 - Contenido: la app lo descarga del Worker (`/content/…`) en el primer arranque y después funciona offline. Los archivos se guardan por hash; una versión nueva solo se activa cuando todo está descargado y verificado.
 - Tests: `npm run test:app` y `npm run typecheck:app` desde la raíz.
 - Compilar e instalar (móvil conectado por USB): `cd app` y `npx expo run:android --device`. La app nueva (`com.franzoesischentdecken.app`) convive con la del spike.
+- ⚠️ Las dos apps de desarrollo (la nueva y la del spike) se conectan al **mismo Metro** (puerto 8081). Si abres la del spike con Metro de `app/` en marcha, carga el código nuevo sin sus módulos nativos y aparece `Cannot find native module 'ExpoApplication'` / `'ExpoClipboard'` (y avisos «missing the required default export»). Solución: abre «Französisch entdecken», no la del spike; si ya no la necesitas en el móvil: `adb uninstall com.franzoesischentdecken.spike`.
 - `react-native-reanimated` y `react-native-gesture-handler` están excluidos del autolinking (`expo.autolinking.exclude` en `app/package.json`): expo-router los instala como dependencias opcionales, la app no los usa (solo usa la pila nativa) y su código C++ alarga las rutas de compilación.
 
 ### Windows: rutas de más de 260 caracteres (una sola vez)
@@ -122,6 +123,84 @@ El código C++ generado por React Native (safe-area-context, screens, svg) produ
 - **Auto Backup**: `app/plugins/withAndroidBackupRules.js` incluye la base SQLite y excluye `files/content/` (se puede volver a descargar y no gasta los 25 MB de cuota). Las grabaciones van a la caché (`recordings/`), que nunca entra en la copia.
 - Probar la restauración (con el móvil por USB): `adb shell bmgr backupnow com.franzoesischentdecken.app`, desinstalar, reinstalar y abrir: el progreso vuelve.
 - ⚠️ `npx expo prebuild` vuelve a crear `app/android/` y borra `local.properties`: después hay que volver a poner `sdk.dir` y `cmake.dir` (ver «Windows: rutas de más de 260 caracteres» arriba).
+
+### Contenido offline, «Nur über WLAN» y aviso de APK nuevo (Hito 5)
+
+- **Primer arranque**: con conexión, la app descarga el manifiesto y todos los archivos del Episodio 1 (~5,5 MB), comprueba el SHA-256 de cada uno y solo entonces activa la versión (todo o nada; si algo falla, se queda la anterior). Después todo funciona sin internet, salvo la evaluación detallada (Azure) y el modelo de lenguaje, que caen al modo offline del Hito 3.
+- **«Nur über WLAN herunterladen»** (Einstellungen → Über die App, desactivado por defecto): sin WLAN, las lecciones nuevas esperan; la pantalla inicial y los ajustes muestran el tamaño pendiente y el botón «Trotzdem jetzt laden».
+- **Aviso de APK nuevo**: cada manifiesto lleva `latestAppVersion`, `minAppVersion` y `apkDownloadUrl` (de `content/release.json`). App < `latestAppVersion` → aviso amable en la pantalla de inicio que se puede ocultar con «Später» (por versión). App < `minAppVersion` → el contenido nuevo **no se activa**, las lecciones que ya están en el móvil siguen funcionando y aparece un aviso fijo con instrucciones paso a paso en alemán. El enlace solo se ofrece si empieza por `https://`; sin enlace, el aviso dice que pregunte a quien le instaló la app.
+- La app guarda la última información de versión vista (`files/content/release-info.json`), así el aviso también aparece sin conexión.
+- Una lección o un repaso en curso no cambian si se activan lecciones nuevas en segundo plano (`ContentSnapshotProvider`); al volver al inicio aparece «Neue Lektionen sind da».
+
+### APK release firmado (Hito 5)
+
+El APK para la persona se firma con **tu propia clave** (no con la de depuración). La clave y las contraseñas **no** van al repositorio: `app/plugins/withReleaseSigning.js` las lee de las propiedades de Gradle. Sin ellas, `assembleRelease` se detiene con un mensaje claro.
+
+**1. Crear la keystore (una sola vez)**, fuera del repositorio (`keytool` viene con el JDK 17):
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\franzoesisch-keystore"
+```
+
+```powershell
+keytool -genkeypair -v -storetype PKCS12 -keystore "$env:USERPROFILE\franzoesisch-keystore\franzoesisch-release.jks" -alias franzoesisch -keyalg RSA -keysize 4096 -validity 36500
+```
+
+Pide una contraseña (en PKCS12, la de la clave es la misma) y unos datos (nombre, etc.; puedes poner solo tu nombre).
+
+⚠️ **Haz dos copias de seguridad** del archivo `.jks` y de la contraseña, en dos sitios distintos (por ejemplo, un USB y tu gestor de contraseñas o una nube cifrada). Si se pierde, **ningún APK nuevo podrá actualizar la app instalada**: habría que desinstalarla, y el progreso solo volvería si Auto Backup lo tenía guardado.
+
+**2. Decirle a Gradle dónde está**: añade estas líneas a `%USERPROFILE%\.gradle\gradle.properties` (créalo si no existe; está fuera del repositorio). Usa barras `/` en la ruta:
+
+```
+FRANZ_RELEASE_STORE_FILE=C:/Users/<usuario>/franzoesisch-keystore/franzoesisch-release.jks
+FRANZ_RELEASE_STORE_PASSWORD=<contraseña>
+FRANZ_RELEASE_KEY_ALIAS=franzoesisch
+FRANZ_RELEASE_KEY_PASSWORD=<contraseña>
+```
+
+**3. Compilar el APK release** (con `app/.env` completo: la URL del Worker y el token se incrustan al compilar):
+
+```powershell
+cd app/android; .\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Para comprobar con qué clave está firmado:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<versión>\apksigner.bat" verify --print-certs app/android/app/build/outputs/apk/release/app-release.apk
+```
+
+**4. Instalarlo** (móvil por USB):
+
+```powershell
+adb install -r app/android/app/build/outputs/apk/release/app-release.apk
+```
+
+Si en ese móvil está instalada la build de desarrollo (firmada con la clave de depuración), Android rechaza la actualización (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Hay que desinstalarla antes, y **se pierde el progreso de ese móvil**: hazlo antes de que la persona empiece de verdad, y a partir de ahí dale solo APKs release.
+
+```powershell
+adb uninstall com.franzoesischentdecken.app
+```
+
+Sin PC: copia el APK al móvil (por ejemplo por Drive o por cable), ábrelo y permite «instalar apps desconocidas» para esa app.
+
+**5. Publicar una versión nueva de la app**
+
+1. En `app/app.json`, sube `expo.version` (por ejemplo `1.0.0` → `1.1.0`) y `expo.android.versionCode` (+1; Android no instala un `versionCode` menor o igual).
+2. Compila el APK (paso 3) y súbelo a un enlace `https://` de descarga directa que la persona pueda abrir.
+3. En `content/release.json`: `latestAppVersion` = la versión nueva y `apkDownloadUrl` = el enlace. Sube `minAppVersion` **solo** si el contenido nuevo necesita la app nueva (por ejemplo, un tipo de ejercicio nuevo): las apps más antiguas no activarán ese contenido.
+4. Publica (también sube el manifiesto aunque solo haya cambiado `release.json`):
+
+```powershell
+npm run content:build
+```
+
+```powershell
+npm run content:publish
+```
+
+En el siguiente arranque con conexión, la app muestra el aviso.
 
 ## 1. Azure Speech, recurso gratuito (F0)
 
@@ -287,7 +366,7 @@ cd app; npx expo prebuild -p android
 cd app/android; .\gradlew assembleRelease
 ```
 
-El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. La plantilla lo firma con la clave de depuración, lo que basta para instalarlo de forma privada:
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Desde el Hito 5, `assembleRelease` exige la keystore propia (ver «APK release firmado (Hito 5)»); sin ella, la compilación se detiene con un mensaje claro. Instalación:
 
 ```powershell
 adb install -r app/android/app/build/outputs/apk/release/app-release.apk

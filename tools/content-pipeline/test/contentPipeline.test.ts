@@ -208,6 +208,14 @@ describe('publishContent', () => {
     writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify(changedManifest));
     const thirdPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(thirdPublish.uploadedPaths).toEqual(['episodes/ep01/lessons/ep01-l2.json']);
+
+    // A new APK only changes the release info (not contentVersion): the manifest must still go up.
+    const uploadsBefore = contentStore.uploadOrder.length;
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...changedManifest, latestAppVersion: '1.1.0' }));
+    const releasePublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    expect(releasePublish.uploadedPaths).toEqual([]);
+    expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v1/manifest.json']);
+    expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}').latestAppVersion).toBe('1.1.0');
   });
 
   it('refuses any bucket other than the app bucket — never bodyli-backups', async () => {

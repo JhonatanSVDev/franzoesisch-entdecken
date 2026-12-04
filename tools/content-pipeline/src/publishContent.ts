@@ -80,7 +80,13 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
     previousContentVersion: remoteManifest?.contentVersion ?? null,
     contentVersion: localManifest.contentVersion,
   };
-  if (changedAssets.length === 0 && remoteManifest?.contentVersion === localManifest.contentVersion) {
+  // contentVersion ignores the release info (content/release.json): a new APK alone must still publish the manifest.
+  const isReleaseInfoUnchanged =
+    remoteManifest !== null &&
+    remoteManifest.latestAppVersion === localManifest.latestAppVersion &&
+    remoteManifest.minAppVersion === localManifest.minAppVersion &&
+    remoteManifest.apkDownloadUrl === localManifest.apkDownloadUrl;
+  if (changedAssets.length === 0 && remoteManifest?.contentVersion === localManifest.contentVersion && isReleaseInfoUnchanged) {
     log('Nada nuevo: el contenido publicado ya es esta versión.');
     return report;
   }

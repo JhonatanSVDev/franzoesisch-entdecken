@@ -12,6 +12,8 @@ import {
 
 const sha256 = async (fileBytes: Uint8Array) => createHash('sha256').update(fileBytes).digest('hex');
 const encode = (fileText: string) => new TextEncoder().encode(fileText);
+const APP_VERSION = '1.0.0';
+const RELEASE_INFO = { latestAppVersion: '1.0.0', minAppVersion: '1.0.0', apkDownloadUrl: '' };
 
 const spoken = (cleanText: string) => ({
   sentence: { cleanText, words: [{ leadingText: '', segments: [{ text: cleanText, isSilent: false }], trailingText: '', liaisonToNext: false }] },
@@ -51,7 +53,7 @@ const EPISODE_JSON = JSON.stringify({
   characters: [{ id: 'katrin', displayName: 'Katrin', voiceName: 'fr-FR-BrigitteNeural' }],
 });
 
-async function buildPublishedContent(contentVersion: string, files: Record<string, string>) {
+async function buildPublishedContent(contentVersion: string, files: Record<string, string>, releaseInfo = RELEASE_INFO) {
   const assets = await Promise.all(
     Object.entries(files).map(async ([path, fileText]) => ({ path, sha256: await sha256(encode(fileText)), bytes: encode(fileText).length })),
   );
@@ -59,9 +61,7 @@ async function buildPublishedContent(contentVersion: string, files: Record<strin
     schemaVersion: 1,
     contentVersion,
     generatedAt: '2026-12-04T10:00:00.000Z',
-    latestAppVersion: '1.0.0',
-    minAppVersion: '1.0.0',
-    apkDownloadUrl: '',
+    ...releaseInfo,
     episodes: [{ id: 'ep01', file: 'episodes/ep01/episode.json', lessonFiles: ['episodes/ep01/lessons/ep01-l1.json'] }],
     assets,
   };
@@ -128,10 +128,10 @@ describe('content sync (PRD 6.8)', () => {
     const syncResult = await synchronizeContent({
       fileStore,
       contentSource: buildSource(published),
-      computeSha256: sha256,
+      computeSha256: sha256, appVersion: APP_VERSION,
       onProgress: (downloadedCount, totalCount) => progressCalls.push([downloadedCount, totalCount]),
     });
-    expect(syncResult).toEqual({ outcome: 'updated', contentVersion: 'v1', previousContentVersion: null, downloadedFileCount: 4 });
+    expect(syncResult).toEqual({ outcome: 'updated', contentVersion: 'v1', previousContentVersion: null, downloadedFileCount: 4, releaseInfo: RELEASE_INFO });
     expect(fileStore.storedFiles.size).toBe(4);
     expect(progressCalls.at(-1)).toEqual([4, 4]);
     const contentLibrary = await loadContentLibrary(JSON.parse(fileStore.activeManifestText ?? 'null'), (name) => fileStore.readStoredFileText(name));
@@ -141,26 +141,26 @@ describe('content sync (PRD 6.8)', () => {
 
   it('downloads only what changed and removes old files on the next sync', async () => {
     const fileStore = new InMemoryFileStore();
-    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
     const changedFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': buildLessonJson('Ankunft in Lyon') };
     const contentSource = buildSource(await buildPublishedContent('v2', changedFiles));
-    const syncResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 });
+    const syncResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION });
     expect(syncResult.outcome).toBe('updated');
     expect(contentSource.requestedPaths).toEqual(['episodes/ep01/lessons/ep01-l1.json']);
     expect(fileStore.storedFiles.size).toBe(5); // the old lesson stays until the next sync
-    await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 });
+    await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION });
     expect(fileStore.storedFiles.size).toBe(4);
   });
 
   it('keeps the previous version when a file is corrupt (all or nothing)', async () => {
     const fileStore = new InMemoryFileStore();
-    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
     const activeBefore = fileStore.activeManifestText;
     const changedFiles = { ...BASE_FILES, 'audio/aaaa.mp3': 'new-mp3' };
     const syncResult = await synchronizeContent({
       fileStore,
       contentSource: buildSource(await buildPublishedContent('v2', changedFiles), 'audio/aaaa.mp3'),
-      computeSha256: sha256,
+      computeSha256: sha256, appVersion: APP_VERSION,
     });
     expect(syncResult).toMatchObject({ outcome: 'failed', activeContentVersion: 'v1' });
     expect(fileStore.activeManifestText).toBe(activeBefore);
@@ -168,18 +168,18 @@ describe('content sync (PRD 6.8)', () => {
 
   it('keeps the previous version when a lesson does not match the schema', async () => {
     const fileStore = new InMemoryFileStore();
-    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
     const brokenFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': '{"schemaVersion":1}' };
-    const syncResult = await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v2', brokenFiles)), computeSha256: sha256 });
+    const syncResult = await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v2', brokenFiles)), computeSha256: sha256, appVersion: APP_VERSION });
     expect(syncResult.outcome).toBe('failed');
     expect(JSON.parse(fileStore.activeManifestText ?? '{}').contentVersion).toBe('v1');
   });
 
   it('works offline with what is on the phone', async () => {
     const fileStore = new InMemoryFileStore();
-    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256 });
-    expect(await synchronizeContent({ fileStore, contentSource: buildSource(null), computeSha256: sha256 })).toEqual({ outcome: 'offline', activeContentVersion: 'v1' });
-    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: buildSource(null), computeSha256: sha256 })).toEqual({
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
+    expect(await synchronizeContent({ fileStore, contentSource: buildSource(null), computeSha256: sha256, appVersion: APP_VERSION })).toEqual({ outcome: 'offline', activeContentVersion: 'v1' });
+    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: buildSource(null), computeSha256: sha256, appVersion: APP_VERSION })).toEqual({
       outcome: 'offline',
       activeContentVersion: null,
     });
@@ -192,7 +192,7 @@ describe('content sync (PRD 6.8)', () => {
       },
       fetchFileBytes: async () => new Uint8Array(),
     };
-    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: rejectingSource, computeSha256: sha256 })).toEqual({
+    expect(await synchronizeContent({ fileStore: new InMemoryFileStore(), contentSource: rejectingSource, computeSha256: sha256, appVersion: APP_VERSION })).toEqual({
       outcome: 'failed',
       activeContentVersion: null,
       failureReason: 'manifest HTTP 401',
@@ -202,10 +202,59 @@ describe('content sync (PRD 6.8)', () => {
   it('reports up to date without downloading', async () => {
     const fileStore = new InMemoryFileStore();
     const published = await buildPublishedContent('v1', BASE_FILES);
-    await synchronizeContent({ fileStore, contentSource: buildSource(published), computeSha256: sha256 });
+    await synchronizeContent({ fileStore, contentSource: buildSource(published), computeSha256: sha256, appVersion: APP_VERSION });
     const contentSource = buildSource(published);
-    expect(await synchronizeContent({ fileStore, contentSource, computeSha256: sha256 })).toEqual({ outcome: 'upToDate', contentVersion: 'v1' });
+    expect(await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION })).toEqual({ outcome: 'upToDate', contentVersion: 'v1', releaseInfo: RELEASE_INFO });
     expect(contentSource.requestedPaths).toEqual([]);
+  });
+
+  it('still reports the release info when only it changed (new APK notice)', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
+    const newRelease = { latestAppVersion: '1.1.0', minAppVersion: '1.0.0', apkDownloadUrl: 'https://example.invalid/app.apk' };
+    const syncResult = await synchronizeContent({
+      fileStore,
+      contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES, newRelease)),
+      computeSha256: sha256,
+      appVersion: APP_VERSION,
+    });
+    expect(syncResult).toEqual({ outcome: 'upToDate', contentVersion: 'v1', releaseInfo: newRelease });
+  });
+
+  it('does not activate content that needs a newer app, and keeps the current lessons', async () => {
+    const fileStore = new InMemoryFileStore();
+    await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
+    const activeBefore = fileStore.activeManifestText;
+    const newRelease = { latestAppVersion: '1.1.0', minAppVersion: '1.1.0', apkDownloadUrl: '' };
+    const changedFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': buildLessonJson('Neu') };
+    const contentSource = buildSource(await buildPublishedContent('v2', changedFiles, newRelease));
+    const syncResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION });
+    expect(syncResult).toEqual({ outcome: 'appUpdateRequired', activeContentVersion: 'v1', releaseInfo: newRelease });
+    expect(contentSource.requestedPaths).toEqual([]);
+    expect(fileStore.activeManifestText).toBe(activeBefore);
+  });
+
+  it('waits for Wi-Fi before downloading, unless downloading is allowed', async () => {
+    const fileStore = new InMemoryFileStore();
+    const published = await buildPublishedContent('v1', BASE_FILES);
+    const contentSource = buildSource(published);
+    const waitingResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION, isDownloadAllowed: async () => false });
+    const totalBytes = published.manifest.assets.reduce((byteSum, asset) => byteSum + asset.bytes, 0);
+    expect(waitingResult).toEqual({ outcome: 'waitingForWifi', activeContentVersion: null, pendingBytes: totalBytes, releaseInfo: RELEASE_INFO });
+    expect(contentSource.requestedPaths).toEqual([]);
+    expect(fileStore.activeManifestText).toBeNull();
+    const allowedResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION, isDownloadAllowed: async () => true });
+    expect(allowedResult.outcome).toBe('updated');
+  });
+
+  it('does not ask about Wi-Fi when nothing must be downloaded', async () => {
+    const fileStore = new InMemoryFileStore();
+    const published = await buildPublishedContent('v1', BASE_FILES);
+    await synchronizeContent({ fileStore, contentSource: buildSource(published), computeSha256: sha256, appVersion: APP_VERSION });
+    const isDownloadAllowed = jest.fn(async () => false);
+    const syncResult = await synchronizeContent({ fileStore, contentSource: buildSource(published), computeSha256: sha256, appVersion: APP_VERSION, isDownloadAllowed });
+    expect(syncResult.outcome).toBe('upToDate');
+    expect(isDownloadAllowed).not.toHaveBeenCalled();
   });
 
   it('names stored files by hash and finds missing and unreferenced ones', async () => {

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text } from '../../src/ui/AppText';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
-import { useContentLibrary } from '../../src/content/ContentContext';
+import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { spanishDebugLabels } from '../../src/debug/spanishDebugTexts';
 import { germanTexts } from '../../src/i18n/de';
@@ -26,7 +26,16 @@ import { appColors } from '../../src/ui/theme';
 
 const text = germanTexts.lesson;
 
+/** The content stays as it was when the screen opened (no changes mid-session after a background update). */
 export default function LessonScreen() {
+  return (
+    <ContentSnapshotProvider>
+      <LessonScreenContent />
+    </ContentSnapshotProvider>
+  );
+}
+
+function LessonScreenContent() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const router = useRouter();
   const contentLibrary = useContentLibrary();

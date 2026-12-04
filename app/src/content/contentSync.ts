@@ -9,6 +9,10 @@
  * the active manifest are removed at the start of the next sync (never while a lesson might be
  * playing them).
  *
+ * The remote manifest is always read (it is small), so the release info for the new-APK notice
+ * arrives even when the lessons did not change. Downloading lessons can wait for Wi-Fi, and content
+ * that needs a newer app (minAppVersion) is never activated.
+ *
  * Pure logic: storage, network and hashing are injected, so it is tested without Expo.
  */
 import {
@@ -18,6 +22,7 @@ import {
   type ContentManifest,
   type ManifestAsset,
 } from '@franzoesisch/content-schema';
+import { isAppTooOldFor, releaseInfoOf, type ReleaseInfo } from './appUpdate';
 
 export interface ContentFileStore {
   readActiveManifestText(): Promise<string | null>;
@@ -70,8 +75,12 @@ export function selectUnreferencedFiles(activeManifest: ContentManifest, storedF
 }
 
 export type ContentSyncResult =
-  | { outcome: 'upToDate'; contentVersion: string }
-  | { outcome: 'updated'; contentVersion: string; previousContentVersion: string | null; downloadedFileCount: number }
+  | { outcome: 'upToDate'; contentVersion: string; releaseInfo: ReleaseInfo }
+  | { outcome: 'updated'; contentVersion: string; previousContentVersion: string | null; downloadedFileCount: number; releaseInfo: ReleaseInfo }
+  /** New lessons are ready on the server, but downloads are only allowed over Wi-Fi right now. */
+  | { outcome: 'waitingForWifi'; activeContentVersion: string | null; pendingBytes: number; releaseInfo: ReleaseInfo }
+  /** The new content needs a newer app: nothing was downloaded, the current lessons stay. */
+  | { outcome: 'appUpdateRequired'; activeContentVersion: string | null; releaseInfo: ReleaseInfo }
   /** Not reachable: keep using what is on the phone (activeContentVersion is null on a first start without internet). */
   | { outcome: 'offline'; activeContentVersion: string | null }
   | { outcome: 'failed'; activeContentVersion: string | null; failureReason: string };
@@ -80,6 +89,10 @@ export interface ContentSyncOptions {
   fileStore: ContentFileStore;
   contentSource: ContentSource;
   computeSha256: Sha256Function;
+  /** Version of the installed app (e.g. "1.0.0"), compared with the manifest's minAppVersion. */
+  appVersion: string;
+  /** Asked only when files must be downloaded: false while "nur über WLAN" is on and there is no Wi-Fi. */
+  isDownloadAllowed?: () => Promise<boolean>;
   concurrentDownloads?: number;
   onProgress?: (downloadedCount: number, totalCount: number) => void;
 }
@@ -125,9 +138,15 @@ export async function synchronizeContent(options: ContentSyncOptions): Promise<C
   if (remoteManifestText === null) return { outcome: 'offline', activeContentVersion };
   const remoteManifest = parseManifestText(remoteManifestText);
   if (!remoteManifest) return { outcome: 'failed', activeContentVersion, failureReason: 'Manifest ungültig' };
-  if (remoteManifest.contentVersion === activeContentVersion) return { outcome: 'upToDate', contentVersion: remoteManifest.contentVersion };
+  const releaseInfo = releaseInfoOf(remoteManifest);
+  if (remoteManifest.contentVersion === activeContentVersion) return { outcome: 'upToDate', contentVersion: remoteManifest.contentVersion, releaseInfo };
+  if (isAppTooOldFor(options.appVersion, remoteManifest)) return { outcome: 'appUpdateRequired', activeContentVersion, releaseInfo };
 
   const missingAssets = selectMissingAssets(remoteManifest, new Set(await fileStore.listStoredFileNames()));
+  if (missingAssets.length > 0 && options.isDownloadAllowed && !(await options.isDownloadAllowed())) {
+    const pendingBytes = missingAssets.reduce((byteSum, missingAsset) => byteSum + missingAsset.bytes, 0);
+    return { outcome: 'waitingForWifi', activeContentVersion, pendingBytes, releaseInfo };
+  }
   let downloadedCount = 0;
   options.onProgress?.(0, missingAssets.length);
   const pendingAssets = [...missingAssets];
@@ -155,5 +174,6 @@ export async function synchronizeContent(options: ContentSyncOptions): Promise<C
     contentVersion: remoteManifest.contentVersion,
     previousContentVersion: activeContentVersion,
     downloadedFileCount: downloadedCount,
+    releaseInfo,
   };
 }

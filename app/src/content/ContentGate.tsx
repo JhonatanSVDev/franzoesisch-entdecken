@@ -1,46 +1,77 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Text } from '../ui/AppText';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { germanTexts } from '../i18n/de';
 import { ActionButton } from '../ui/ActionButton';
+import { Text } from '../ui/AppText';
 import { appColors } from '../ui/theme';
-import { useContent } from './ContentContext';
+import { formatMegabytes } from './appUpdate';
+import { AppUpdateNoticeCard } from './AppUpdateNoticeCard';
+import { useContent, type ContentLoadState } from './ContentContext';
 
 const text = germanTexts.content;
 
+function unavailableMessage(loadState: Extract<ContentLoadState, { status: 'unavailable' }>): string {
+  switch (loadState.reason) {
+    case 'notConfigured':
+      return text.notConfigured;
+    case 'offline':
+      return text.firstDownloadNeedsInternet;
+    case 'waitingForWifi':
+      return text.waitingForWifi(formatMegabytes(loadState.pendingBytes));
+    case 'appUpdateRequired':
+      return text.appTooOldForContent;
+    default:
+      return text.downloadFailed;
+  }
+}
+
 /** Nothing else is shown until lesson content is on the phone (first start). */
 export function ContentGate({ children }: { children: ReactNode }) {
-  const { loadState, checkForNewContent } = useContent();
+  const { loadState, checkForNewContent, appUpdateNotice } = useContent();
   if (loadState.status === 'ready') return <>{children}</>;
 
   return (
-    <SafeAreaView style={gateStyles.container}>
-      <Text accessibilityRole="header" style={gateStyles.title}>
-        {germanTexts.appTitle}
-      </Text>
-      {loadState.status === 'loading' || loadState.status === 'downloading' ? (
-        <View style={gateStyles.box}>
-          <ActivityIndicator size="large" color={appColors.primary} />
-          <Text style={gateStyles.message}>{text.loadingTitle}</Text>
-          {loadState.status === 'downloading' ? (
-            <Text style={gateStyles.progress}>{text.downloadingProgress(loadState.downloadedCount, loadState.totalCount)}</Text>
-          ) : null}
-        </View>
-      ) : (
-        <View style={gateStyles.box}>
-          <Text style={gateStyles.message}>
-            {loadState.reason === 'notConfigured' ? text.notConfigured : loadState.reason === 'offline' ? text.firstDownloadNeedsInternet : text.downloadFailed}
-          </Text>
-          <ActionButton buttonSize="big" buttonLabel={text.tryAgain} onPress={() => void checkForNewContent()} />
-        </View>
-      )}
+    <SafeAreaView style={gateStyles.safeArea}>
+      <ScrollView contentContainerStyle={gateStyles.container}>
+        <Text accessibilityRole="header" style={gateStyles.title}>
+          {germanTexts.appTitle}
+        </Text>
+        {loadState.status === 'loading' || loadState.status === 'downloading' ? (
+          <View style={gateStyles.box} accessibilityLiveRegion="polite">
+            <ActivityIndicator size="large" color={appColors.primary} accessibilityLabel={text.loadingTitle} />
+            <Text style={gateStyles.message}>{text.loadingTitle}</Text>
+            {loadState.status === 'downloading' ? (
+              <Text style={gateStyles.progress}>{text.downloadingProgress(loadState.downloadedCount, loadState.totalCount)}</Text>
+            ) : null}
+          </View>
+        ) : (
+          <View style={gateStyles.box}>
+            <Text style={gateStyles.message}>{unavailableMessage(loadState)}</Text>
+            {loadState.reason === 'appUpdateRequired' ? <AppUpdateNoticeCard appUpdateNotice={appUpdateNotice} /> : null}
+            {loadState.reason === 'waitingForWifi' ? (
+              <ActionButton
+                buttonSize="big"
+                buttonLabel={text.loadAnyway}
+                accessibilityHint={text.loadAnywayHint}
+                onPress={() => void checkForNewContent({ ignoreWifiOnly: true })}
+              />
+            ) : null}
+            <ActionButton
+              buttonSize={loadState.reason === 'waitingForWifi' ? 'normal' : 'big'}
+              buttonLabel={text.tryAgain}
+              onPress={() => void checkForNewContent()}
+            />
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const gateStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: appColors.background, padding: 24, justifyContent: 'center', gap: 32 },
+  safeArea: { flex: 1, backgroundColor: appColors.background },
+  container: { flexGrow: 1, padding: 24, justifyContent: 'center', gap: 32 },
   title: { fontSize: 30, fontWeight: '700', color: appColors.text, textAlign: 'center' },
   box: { gap: 18, alignItems: 'stretch' },
   message: { fontSize: 19, lineHeight: 27, color: appColors.text, textAlign: 'center' },

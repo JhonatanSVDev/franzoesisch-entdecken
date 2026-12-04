@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { stopAllPlayback } from '../src/audio/audioPlayback';
-import { useContentLibrary } from '../src/content/ContentContext';
+import { ContentSnapshotProvider, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { germanTexts } from '../src/i18n/de';
 import { recordAppError } from '../src/persistence/errorLogRepository';
@@ -46,7 +46,16 @@ function describeDay(day: CalendarDay, today: CalendarDay): string {
   return text.relativeDay(daysBetween(today, day), Number(dayText), Number(monthText));
 }
 
+/** The content stays as it was when the screen opened (no changes mid-session after a background update). */
 export default function ReviewScreen() {
+  return (
+    <ContentSnapshotProvider>
+      <ReviewScreenContent />
+    </ContentSnapshotProvider>
+  );
+}
+
+function ReviewScreenContent() {
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { appSettings, areSettingsLoaded } = useSettings();

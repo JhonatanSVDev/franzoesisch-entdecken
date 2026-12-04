@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../src/ui/AppText';
-import { useContentLibrary } from '../src/content/ContentContext';
+import { AppUpdateNoticeCard } from '../src/content/AppUpdateNoticeCard';
+import { useContent, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
 import { describeLessonStatus, type LessonDisplayStatus } from '../src/lesson/lessonSteps';
 import { useTodayReviewCount } from '../src/review/useTodayReviewCount';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
-import { Card, Screen } from '../src/ui/Screen';
+import { Card, NoticeText, Screen } from '../src/ui/Screen';
 import { appColors } from '../src/ui/theme';
 
 const text = germanTexts.home;
@@ -27,9 +28,17 @@ export default function HomeScreen() {
   const contentLibrary = useContentLibrary();
   const { progressByLessonId } = useLessonProgress();
   const todayReviewCount = useTodayReviewCount();
+  const { appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice } = useContent();
 
   return (
     <Screen>
+      <AppUpdateNoticeCard appUpdateNotice={appUpdateNotice} />
+      {hasFreshContentNotice ? (
+        <View style={homeStyles.freshContent} accessibilityLiveRegion="polite">
+          <NoticeText>{`ⓘ  ${germanTexts.content.freshContentNotice}`}</NoticeText>
+          <ActionButton buttonLabel={germanTexts.content.closeNotice} onPress={dismissFreshContentNotice} />
+        </View>
+      ) : null}
       {contentLibrary.episodes.map(({ episode, lessons }) => (
         <View key={episode.id} style={homeStyles.episode}>
           <Text style={homeStyles.episodeLabel}>{text.episodeLabel(episode.order)}</Text>
@@ -68,6 +77,7 @@ export default function HomeScreen() {
 
 const homeStyles = StyleSheet.create({
   episode: { gap: 12 },
+  freshContent: { gap: 8 },
   episodeLabel: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
   episodeTitle: { fontSize: 28, fontWeight: '700', color: appColors.text },
   episodeSubtitle: { fontSize: 18, color: appColors.mutedText, marginTop: -6 },

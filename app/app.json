@@ -53,7 +53,8 @@
       ],
       "expo-sharing",
       "expo-notifications",
-      "./plugins/withAndroidBackupRules"
+      "./plugins/withAndroidBackupRules",
+      "./plugins/withReleaseSigning"
     ],
     "experiments": {
       "typedRoutes": false
