@@ -1,0 +1,149 @@
+import { existsSync, readFileSync, readdirSync } from 'fs';
+import { join } from 'path';
+import { lessonSchema, type ReviewItem } from '@franzoesisch/content-schema';
+import { createItemState } from '../review/leitner';
+import {
+  acceptedAnswersOf,
+  availableExerciseTypes,
+  buildChoicePools,
+  buildFrenchQuestion,
+  buildMeaningQuestion,
+  collectReviewItems,
+  germanMeaningOf,
+} from '../review/reviewContent';
+import {
+  EMPTY_SPEAKING_REVIEW_PROGRESS,
+  firstWordsHint,
+  outcomeOfChoice,
+  outcomeOfSpeaking,
+  planReviewSession,
+  recordSpeakingReviewAttempt,
+} from '../review/reviewSession';
+
+function reviewItem(id: string, kind: ReviewItem['kind'], french: string, german?: string, extra: Partial<ReviewItem> = {}): ReviewItem {
+  return {
+    id,
+    kind,
+    french: {
+      sentence: { cleanText: french, words: [{ leadingText: '', segments: [{ text: french, isSilent: false }], trailingText: '', liaisonToNext: false }] },
+      speakerId: 'katrin',
+      audio: { normal: `audio/${id}.mp3`, slow: `audio/${id}-slow.mp3` },
+    },
+    ...(german !== undefined ? { german } : {}),
+    alternativeAnswers: [],
+    ...extra,
+  };
+}
+
+const vocabularyItems = [
+  reviewItem('l1/bonjour', 'vocabulary', 'Bonjour !', 'Guten Tag!'),
+  reviewItem('l1/merci', 'vocabulary', 'Merci.', 'Danke.'),
+  reviewItem('l1/voisine', 'vocabulary', 'la voisine', 'die Nachbarin'),
+  reviewItem('l1/etage', 'vocabulary', "l'étage", 'das Stockwerk'),
+];
+const sentenceItems = [
+  reviewItem('l1/je-m-appelle', 'sentence', "Je m'appelle Katrin.", 'Ich heiße Katrin.'),
+  reviewItem('l1/aus-deutschland', 'sentence', "Je viens d'Allemagne.", 'Sag, dass du aus Deutschland kommst.', {
+    germanIsInstruction: true,
+    alternativeAnswers: ['Je suis allemande.'],
+  }),
+  reviewItem('l1/no-german', 'sentence', 'Vous êtes de Lyon ?'),
+];
+const allItems = [...vocabularyItems, ...sentenceItems];
+const choicePools = buildChoicePools(allItems);
+let seed = 1;
+const seededRandom = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+
+describe('review content', () => {
+  it('never offers an instruction as a German meaning', () => {
+    expect(germanMeaningOf(sentenceItems[1]!)).toBeNull();
+    expect(choicePools.germanMeanings).not.toContain('Sag, dass du aus Deutschland kommst.');
+    expect(availableExerciseTypes(sentenceItems[1]!, choicePools)).toEqual(['chooseFrench', 'sayFromGerman', 'listenAndRepeat']);
+  });
+
+  it('offers only listening and repeating when there is no German at all', () => {
+    expect(availableExerciseTypes(sentenceItems[2]!, choicePools)).toEqual(['listenAndRepeat']);
+  });
+
+  it('offers all four types for a word with a meaning', () => {
+    expect(availableExerciseTypes(vocabularyItems[0]!, choicePools)).toEqual(['chooseMeaning', 'chooseFrench', 'sayFromGerman', 'listenAndRepeat']);
+  });
+
+  it('builds choices with the right answer exactly once and no duplicates', () => {
+    for (let round = 0; round < 30; round++) {
+      const meaningQuestion = buildMeaningQuestion(vocabularyItems[1]!, choicePools, seededRandom);
+      expect(meaningQuestion.options[meaningQuestion.correctOptionIndex]).toBe('Danke.');
+      expect(new Set(meaningQuestion.options).size).toBe(meaningQuestion.options.length);
+      expect(meaningQuestion.options.length).toBeGreaterThanOrEqual(3);
+      expect(meaningQuestion.options.length).toBeLessThanOrEqual(4);
+
+      const frenchQuestion = buildFrenchQuestion(sentenceItems[0]!, choicePools, seededRandom);
+      expect(frenchQuestion.options[frenchQuestion.correctOptionIndex]).toBe("Je m'appelle Katrin.");
+      expect(frenchQuestion.options.filter((optionText) => optionText === "Je m'appelle Katrin.")).toHaveLength(1);
+    }
+  });
+
+  it('accepts the alternative answers of Katrins Satz', () => {
+    expect(acceptedAnswersOf(sentenceItems[1]!)).toEqual(["Je viens d'Allemagne.", 'Je suis allemande.']);
+  });
+});
+
+describe('review session', () => {
+  const reviewItemsById = new Map(allItems.map((item) => [item.id, { reviewItem: item, lessonId: 'l1' }]));
+
+  it('plans due cards with varied exercise types and skips items without content', () => {
+    const itemStates = [...allItems.map((item) => createItemState(item.id, 'l1', 1, '2026-12-03')), createItemState('l9/removed', 'l9', 1, '2026-12-03')];
+    const reviewCards = planReviewSession({ itemStates, reviewItemsById, choicePools, today: '2026-12-04', reviewsDoneToday: 0, dailyLimit: 20, randomNumber: seededRandom });
+    expect(reviewCards).toHaveLength(allItems.length);
+    expect(reviewCards.map((reviewCard) => reviewCard.reviewItem.id)).not.toContain('l9/removed');
+    for (let cardIndex = 1; cardIndex < reviewCards.length; cardIndex++) {
+      const sameAsBefore = reviewCards[cardIndex]!.exerciseType === reviewCards[cardIndex - 1]!.exerciseType;
+      // only allowed when the item has no other type (the item without German)
+      if (sameAsBefore) expect(reviewCards[cardIndex]!.reviewItem.id).toBe('l1/no-german');
+    }
+  });
+
+  it('turns choices and speaking into Leitner outcomes', () => {
+    expect(outcomeOfChoice(true)).toBe('correct');
+    expect(outcomeOfChoice(false)).toBe('incorrect');
+
+    const rightAtOnce = recordSpeakingReviewAttempt(EMPTY_SPEAKING_REVIEW_PROGRESS, true);
+    expect(outcomeOfSpeaking(rightAtOnce)).toBe('correct');
+    const rightSecondTime = recordSpeakingReviewAttempt(recordSpeakingReviewAttempt(EMPTY_SPEAKING_REVIEW_PROGRESS, false), true);
+    expect(outcomeOfSpeaking(rightSecondTime)).toBe('withHint');
+    expect(outcomeOfSpeaking({ ...rightAtOnce, usedHint: true })).toBe('withHint');
+    expect(outcomeOfSpeaking(recordSpeakingReviewAttempt(EMPTY_SPEAKING_REVIEW_PROGRESS, false))).toBe('incorrect');
+    // a wrong try after a right one does not undo it
+    expect(outcomeOfSpeaking(recordSpeakingReviewAttempt(rightAtOnce, false))).toBe('correct');
+  });
+
+  it('gives a gentle hint without the whole answer', () => {
+    expect(firstWordsHint("Je viens d'Allemagne.")).toBe('Je');
+    expect(firstWordsHint('Je voudrais un café, s’il vous plaît.')).toBe('Je voudrais');
+    expect(firstWordsHint('Bonjour !')).toBe('Bo');
+  });
+});
+
+/** The built Episode 1 content (skipped on a fresh checkout without `npm run content:build`). */
+const builtLessonsFolder = join(__dirname, '../../../content/build/publish/episodes/ep01/lessons');
+const builtLessons = existsSync(builtLessonsFolder)
+  ? readdirSync(builtLessonsFolder)
+      .filter((fileName) => fileName.endsWith('.json'))
+      .map((fileName) => lessonSchema.parse(JSON.parse(readFileSync(join(builtLessonsFolder, fileName), 'utf8'))))
+  : [];
+
+(builtLessons.length > 0 ? describe : describe.skip)('review with the Episode 1 content', () => {
+  it('can build at least one exercise for every review item', () => {
+    const reviewItemsById = collectReviewItems({ episodes: [{ episode: {} as never, lessons: builtLessons }] });
+    const builtPools = buildChoicePools([...reviewItemsById.values()].map((locatedItem) => locatedItem.reviewItem));
+    expect(reviewItemsById.size).toBeGreaterThan(20);
+    for (const { reviewItem: builtItem } of reviewItemsById.values()) {
+      const exerciseTypes = availableExerciseTypes(builtItem, builtPools);
+      expect(exerciseTypes).toContain('listenAndRepeat');
+      if (exerciseTypes.includes('chooseMeaning')) expect(buildMeaningQuestion(builtItem, builtPools, Math.random).options.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

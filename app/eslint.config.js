@@ -7,4 +7,9 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // Tests mock native modules with jest.mock() before importing the code under test.
+    files: ['src/__tests__/**/*.ts'],
+    rules: { 'import/first': 'off', '@typescript-eslint/no-require-imports': 'off' },
+  },
 ]);

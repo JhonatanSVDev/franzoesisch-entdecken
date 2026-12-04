@@ -16,6 +16,7 @@ import { useAppConfig } from '../AppConfigContext';
 import { chooseGuidedFeedback } from '../feedback/guidedFeedback';
 import { buildNoteForOpenKatrinsSatz, evaluateAgainstAcceptedAnswers } from '../katrinsSatzEvaluation';
 import { EMPTY_EXERCISE_PRACTICE_STATE, recordPracticeAttempt, type ExercisePracticeState } from '../practiceState';
+import { useSpeakingAttemptRecorder } from '../PracticeContext';
 import { useOpenAnswerAttempt } from '../useOpenAnswerAttempt';
 import { useSpeechAttempt, type AttemptControls, type CapturedAttempt } from '../useSpeechAttempt';
 import { ExerciseHeader, GuidedFeedbackView, HintBox, SpeakArea, type ShownGuidedFeedback } from './ExerciseParts';
@@ -50,9 +51,10 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
   const { addDebugLogEntry } = useDebugLog();
   const practiceStateRef = useRef<ExercisePracticeState>(EMPTY_EXERCISE_PRACTICE_STATE);
   const [shownFeedback, setShownFeedback] = useState<ShownGuidedFeedback | null>(null);
+  const recordSpeakingAttempt = useSpeakingAttemptRecorder(exercise.id, 'katrinsSatz');
 
   const showContentResult = useCallback(
-    (transcript: string) => {
+    (transcript: string, captureMode: 'online' | 'offline') => {
       const practiceState = practiceStateRef.current;
       const { guidedResult } = evaluateAgainstAcceptedAnswers(
         transcript,
@@ -64,15 +66,16 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
       const selectedFeedback = chooseGuidedFeedback(guidedResult, 'basicOffline', practiceState.attemptCount + 1, practiceState.lastTemplateNumber);
       practiceStateRef.current = recordPracticeAttempt(practiceState, selectedFeedback.templateNumber, null);
       setShownFeedback({ guidedResult, ...selectedFeedback, transcript });
+      recordSpeakingAttempt(captureMode, guidedResult.resultType);
     },
-    [appConfig.thresholds.offlineMaximumLevenshteinDistance, exercise.acceptedAnswers, functionWordSet],
+    [appConfig.thresholds.offlineMaximumLevenshteinDistance, exercise.acceptedAnswers, functionWordSet, recordSpeakingAttempt],
   );
 
   const evaluateAttempt = useCallback(
     async (capturedAttempt: CapturedAttempt, attemptControls: AttemptControls) => {
       if (capturedAttempt.captureMode === 'recordOnly') return;
       if (capturedAttempt.captureMode === 'offline') {
-        showContentResult(capturedAttempt.transcript);
+        showContentResult(capturedAttempt.transcript, 'offline');
         return;
       }
       const assessmentOutcome = await assessScriptedPronunciation(capturedAttempt.recording.fileUri, exercise.acceptedAnswers[0] ?? '');
@@ -94,7 +97,7 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
         attemptControls.showNotice(text.nothingHeard);
         return;
       }
-      showContentResult(transcript);
+      showContentResult(transcript, 'online');
     },
     [addDebugLogEntry, exercise, showContentResult],
   );
@@ -124,7 +127,10 @@ function OpenKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
     }),
     [exercise],
   );
-  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Katrins Satz ${exercise.id}`, openAnswerRequest, exercise.requiredWords);
+  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Katrins Satz ${exercise.id}`, openAnswerRequest, exercise.requiredWords, {
+    exerciseId: exercise.id,
+    exerciseType: 'katrinsSatz',
+  });
   return (
     <>
       <ExerciseHeader exerciseTitle={text.exerciseTitles.katrinsSatz} instructionGerman={exercise.instructionGerman} />

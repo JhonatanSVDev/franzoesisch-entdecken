@@ -186,6 +186,9 @@ export const reviewItemSchema = z.object({
   french: spokenSentenceSchema,
   /** German meaning or prompt; absent when the source has no German text. */
   german: z.string().optional(),
+  /** True when german is an instruction ("Sag, dass …") rather than the meaning: the item is then only
+   * used for exercises that start from German, never as an answer option. Absent in older content. */
+  germanIsInstruction: z.boolean().optional(),
   /** Other French answers that count as correct (Katrins Satz). */
   alternativeAnswers: z.array(z.string()),
 });

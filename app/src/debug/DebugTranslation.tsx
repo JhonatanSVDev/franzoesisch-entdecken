@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../ui/AppText';
 import { useIsDebugMode } from '../settings/SettingsContext';
 import { appColors } from '../ui/theme';
 import { SPANISH_DEBUG_PREFIX, translateMessageForDebug } from './spanishDebugTexts';

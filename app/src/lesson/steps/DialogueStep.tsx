@@ -1,6 +1,7 @@
 import type { Episode, Lesson } from '@franzoesisch/content-schema';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { stopAllPlayback } from '../../audio/audioPlayback';
 import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../../i18n/de';

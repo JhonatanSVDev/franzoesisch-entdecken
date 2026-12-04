@@ -8,6 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
+import { setContentVersionForErrorLog } from '../persistence/errorLogRepository';
 import { loadContentLibrary, type ContentLibrary } from './contentLibrary';
 import { parseManifestText, synchronizeContent, type ContentSyncResult } from './contentSync';
 import { computeSha256WithExpoCrypto, expoContentFileStore, storedFileUri, workerContentSource } from './expoContentStorage';
@@ -45,6 +46,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const loadStateRef = useRef(loadState);
   useEffect(() => {
     loadStateRef.current = loadState;
+    setContentVersionForErrorLog(loadState.status === 'ready' ? loadState.library.contentVersion : null);
   }, [loadState]);
   const { addDebugLogEntry } = useDebugLog();
 

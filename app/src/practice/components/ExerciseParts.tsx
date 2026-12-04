@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { DebugTranslation } from '../../debug/DebugTranslation';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';

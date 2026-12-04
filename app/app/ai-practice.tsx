@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Share, StyleSheet, Text } from 'react-native';
+import { Share, StyleSheet } from 'react-native';
+import { Text } from '../src/ui/AppText';
 import { useContentLibrary } from '../src/content/ContentContext';
 import { germanTexts } from '../src/i18n/de';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';

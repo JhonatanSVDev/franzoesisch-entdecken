@@ -1,5 +1,6 @@
 import type { Lesson } from '@franzoesisch/content-schema';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { useContent } from '../../content/ContentContext';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';

@@ -11,6 +11,7 @@ import { assessOpenAnswer, type OpenAnswerRequest, type OpenAnswerResultType } f
 import { useDebugLog } from '../debug/debugLog';
 import { germanTexts } from '../i18n/de';
 import { useAppConfig } from './AppConfigContext';
+import { useSpeakingAttemptRecorder } from './PracticeContext';
 import { findMissingRequiredWords } from './katrinsSatzEvaluation';
 import { judgeOfflineOpenAnswer, pickEncouragementTemplate, type EncouragementTemplate } from './openAnswerEvaluation';
 import { useSpeechAttempt, type AttemptControls, type CapturedAttempt } from './useSpeechAttempt';
@@ -34,8 +35,14 @@ export interface ShownOpenFeedback {
   isAcceptableAnswer: boolean;
 }
 
-export function useOpenAnswerAttempt(exerciseLabel: string, openAnswerRequest: OpenAnswerRequest, requiredWords: readonly string[]) {
+export function useOpenAnswerAttempt(
+  exerciseLabel: string,
+  openAnswerRequest: OpenAnswerRequest,
+  requiredWords: readonly string[],
+  exerciseIdentity: { exerciseId: string; exerciseType: string },
+) {
   const { appConfig } = useAppConfig();
+  const recordSpeakingAttempt = useSpeakingAttemptRecorder(exerciseIdentity.exerciseId, exerciseIdentity.exerciseType);
   const { addDebugLogEntry } = useDebugLog();
   const [shownFeedback, setShownFeedback] = useState<ShownOpenFeedback | null>(null);
   const judgedAttemptCountRef = useRef(0);
@@ -81,6 +88,7 @@ export function useOpenAnswerAttempt(exerciseLabel: string, openAnswerRequest: O
           isAcceptableAnswer: offlineVerdict === 'enoughWords',
           ...(offlineVerdict === 'tooShort' ? { encouragement: null, showContinueButton: false } : countJudgedAttempt('offline')),
         });
+        recordSpeakingAttempt('offline', offlineVerdict);
         return;
       }
 
@@ -122,8 +130,9 @@ export function useOpenAnswerAttempt(exerciseLabel: string, openAnswerRequest: O
         isAcceptableAnswer: responseBody.resultType !== 'nochmalZusammen',
         ...countJudgedAttempt(responseBody.resultType),
       });
+      recordSpeakingAttempt('online', responseBody.resultType);
     },
-    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, exerciseLabel, openAnswerRequest, requiredWords],
+    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, exerciseLabel, openAnswerRequest, recordSpeakingAttempt, requiredWords],
   );
 
   const speechAttempt = useSpeechAttempt(exerciseLabel, evaluateAttempt);

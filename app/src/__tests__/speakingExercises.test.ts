@@ -83,6 +83,7 @@ describe('interface texts', () => {
             ? Object.values(textValue).flatMap(collectTexts)
             : [];
     const allTexts = collectTexts(germanTexts).join('\n');
-    expect(allTexts).not.toMatch(/[ñ¿¡]|\b(el|los|las|una|por favor|lección|ajustes)\b/i);
+    // "los" is left out on purpose: it is German too («Los geht’s»).
+    expect(allTexts).not.toMatch(/[ñ¿¡]|\b(el|las|una|por favor|lección|ajustes)\b/i);
   });
 });

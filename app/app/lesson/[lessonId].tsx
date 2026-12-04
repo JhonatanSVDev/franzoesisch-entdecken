@@ -4,12 +4,14 @@
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../../src/ui/AppText';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { spanishDebugLabels } from '../../src/debug/spanishDebugTexts';
 import { germanTexts } from '../../src/i18n/de';
+import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import { buildLessonSteps, findResumeStepIndex, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
 import { DialogueStep } from '../../src/lesson/steps/DialogueStep';
@@ -56,12 +58,15 @@ export default function LessonScreen() {
     setIsSaving(true);
     try {
       if (isLastStep) {
-        await recordLessonFinished(lesson.id, 'completed');
+        await recordLessonFinished(lesson, 'completed', currentStep?.stepKey ?? null);
         setIsLessonFinished(true);
       } else {
-        await recordResumeStep(lesson.id, nextResumeStepKey(lessonSteps, stepIndex));
+        await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
         setStepIndex((currentIndex) => currentIndex + 1);
       }
+    } catch (saveError) {
+      // The step stays on screen; «Weiter» can simply be pressed again.
+      recordAppError('progress', saveError);
     } finally {
       setIsSaving(false);
     }

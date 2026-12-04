@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { DebugTranslation } from '../../debug/DebugTranslation';
 import { germanTexts } from '../../i18n/de';
 import { FeedbackPanel } from '../../ui/FeedbackPanel';

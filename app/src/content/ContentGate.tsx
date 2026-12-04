@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { germanTexts } from '../i18n/de';
 import { ActionButton } from '../ui/ActionButton';

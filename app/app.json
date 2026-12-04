@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": true
     },
     "plugins": [
       "expo-router",
@@ -50,7 +51,9 @@
           "enableDeviceDetection": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-notifications",
+      "./plugins/withAndroidBackupRules"
     ],
     "experiments": {
       "typedRoutes": false

@@ -48,6 +48,8 @@ describe('compileLessonSource', () => {
     expect(lesson?.dialogue[0]?.spoken.audio.normal).toBe(audioPathFor('Bonjour ! Vous êtes la nouvelle voisine ?', 'fr-FR-DeniseNeural', 'normal'));
     expect(lesson?.reviewItems.map((reviewItem) => reviewItem.id)).toEqual(['ep99-l1/la-voisine', 'ep99-l1/aus-deutschland']);
     expect(lesson?.reviewItems[1]?.alternativeAnswers).toEqual(['Je suis allemande.']);
+    expect(lesson?.reviewItems[1]?.germanIsInstruction).toBe(true);
+    expect(lesson?.reviewItems[0]?.germanIsInstruction).toBeUndefined();
   });
 
   it('reports an unknown character with its line', () => {

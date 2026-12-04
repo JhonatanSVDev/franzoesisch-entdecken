@@ -1,7 +1,7 @@
 /** Freie Antwort (PRD 4.5): a character asks an open question; any meaningful answer is right. */
 import type { FreieAntwortExercise as FreieAntwortContent } from '@franzoesisch/content-schema';
 import { useMemo, useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { playAudioFile } from '../../audio/audioPlayback';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
@@ -21,7 +21,10 @@ export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { ex
     () => ({ question: exercise.question.sentence.cleanText, suggestedAnswer: exercise.suggestedAnswer.sentence.cleanText, noteForModel: exercise.noteForModel }),
     [exercise],
   );
-  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Freie Antwort ${exercise.id}`, openAnswerRequest, []);
+  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Freie Antwort ${exercise.id}`, openAnswerRequest, [], {
+    exerciseId: exercise.id,
+    exerciseType: 'freieAntwort',
+  });
 
   return (
     <>

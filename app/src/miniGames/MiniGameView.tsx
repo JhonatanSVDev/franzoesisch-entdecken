@@ -4,7 +4,8 @@
  */
 import type { ChallengeItem, MiniGame } from '@franzoesisch/content-schema';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/AppText';
 import { useSpokenSentencePlayer } from '../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../i18n/de';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';

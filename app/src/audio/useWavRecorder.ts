@@ -9,6 +9,7 @@ import { useCallback, useRef } from 'react';
 import { MAXIMUM_RECORDING_MILLISECONDS } from './recordingLimits';
 import { stopAllPlayback } from './audioPlayback';
 import { registerActiveRecording } from './microphoneOwnership';
+import { recordingsDirectoryPath } from './recordingStorage';
 
 export interface FinishedWavRecording {
   fileUri: string;
@@ -53,6 +54,7 @@ export function useWavRecorder() {
         channels: 1,
         encoding: 'pcm_16bit',
         output: { primary: { enabled: true, format: 'wav' } },
+        outputDirectory: recordingsDirectoryPath(),
         maxDurationMs: MAXIMUM_RECORDING_MILLISECONDS,
         autoStopOnMaxDuration: true,
         showNotification: false,

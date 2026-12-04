@@ -1,21 +1,33 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ContentGate } from '../src/content/ContentGate';
+import { removeLegacyRecordings } from '../src/audio/recordingStorage';
 import { ContentProvider } from '../src/content/ContentContext';
 import { DebugLogProvider } from '../src/debug/debugLog';
+import { installGlobalErrorHandler } from '../src/errors/globalErrorHandler';
 import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
+import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider } from '../src/settings/SettingsContext';
 import { appColors } from '../src/ui/theme';
 
+installGlobalErrorHandler();
+
 export default function RootLayout() {
+  // Builds before Milestone 4 kept recordings in the documents folder (included in backups): remove them once.
+  useEffect(() => {
+    removeLegacyRecordings();
+  }, []);
+
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <DebugLogProvider>
         <SettingsProvider>
+          <ReminderSync />
           <AppConfigProvider>
             <ContentProvider>
               <LessonProgressProvider>

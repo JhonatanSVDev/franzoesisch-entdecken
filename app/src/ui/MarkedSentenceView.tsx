@@ -7,9 +7,11 @@
  * Screen readers read the clean French sentence.
  */
 import type { DisplayWord, MarkedSentence } from '@franzoesisch/content-schema';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from './AppText';
 import Svg, { Path } from 'react-native-svg';
 import { germanTexts } from '../i18n/de';
+import { useFontScale } from '../settings/SettingsContext';
 import { appColors } from './theme';
 
 export type SentenceTextSize = 'normal' | 'large';
@@ -34,6 +36,11 @@ function LiaisonArc({ fontSize }: { fontSize: number }) {
 
 export function MarkedSentenceView({ sentence, textSize = 'normal' }: { sentence: MarkedSentence; textSize?: SentenceTextSize }) {
   const fontSize = FONT_SIZE_BY_TEXT_SIZE[textSize];
+  // The text itself is scaled by AppText (learner's choice) and by Android (system text size);
+  // the arc and the gaps must grow with the size the letters are really drawn at.
+  const learnerFontScale = useFontScale();
+  const { fontScale: systemFontScale } = useWindowDimensions();
+  const drawnFontSize = fontSize * learnerFontScale * systemFontScale;
   return (
     <View accessible accessibilityLabel={sentence.cleanText} accessibilityLanguage="fr-FR" style={sentenceStyles.sentenceRow}>
       {sentence.words.map((displayWord, wordPosition) => {
@@ -57,9 +64,9 @@ export function MarkedSentenceView({ sentence, textSize = 'normal' }: { sentence
               <Text style={{ color: appColors.text }}>{trailingPunctuation}</Text>
             </Text>
             {displayWord.liaisonToNext ? (
-              <LiaisonArc fontSize={fontSize} />
+              <LiaisonArc fontSize={drawnFontSize} />
             ) : hasSpaceAfter ? (
-              <View style={{ width: fontSize * 0.3 }} />
+              <View style={{ width: drawnFontSize * 0.3 }} />
             ) : null}
           </View>
         );

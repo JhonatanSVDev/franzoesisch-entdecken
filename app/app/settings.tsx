@@ -1,12 +1,23 @@
-import * as Application from 'expo-application';
+/**
+ * Settings (PRD 5.4, 6.7, 9): text size, listening speed, translation, pace, daily reminder,
+ * «Fehlerbericht senden», content and app versions. The hidden debug mode (7 taps on the version)
+ * adds the test date, the progress reset and the debug panel.
+ */
 import { useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useContent } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
+import { describeDevice } from '../src/errors/deviceDescription';
+import { buildErrorReportText, MAXIMUM_REPORTED_ERRORS } from '../src/errors/errorReport';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
+import { appVersionText, readRecentErrors, recordAppError } from '../src/persistence/errorLogRepository';
+import type { AppSettings } from '../src/persistence/settingsRepository';
+import { requestReminderPermission } from '../src/reminder/dailyReminder';
+import { formatReminderTime, shiftReminderMinutes } from '../src/reminder/reminderTime';
 import { useSettings } from '../src/settings/SettingsContext';
-import { ActionButton } from '../src/ui/ActionButton';
+import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
+import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Screen } from '../src/ui/Screen';
 import { appColors, MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
 
@@ -14,17 +25,59 @@ const text = germanTexts.settings;
 const TAPS_TO_TOGGLE_DEBUG_MODE = 7;
 const TAP_SERIES_TIMEOUT_MILLISECONDS = 3000;
 
+function SectionTitle({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="header" style={settingsStyles.sectionTitle}>
+      {children}
+    </Text>
+  );
+}
+
+/** One choice out of a few; the chosen one is marked with ✓ (never colour alone). */
+function OptionChoice<OptionValue extends string>({
+  optionLabels,
+  chosenValue,
+  onChoose,
+}: {
+  optionLabels: Record<OptionValue, string>;
+  chosenValue: OptionValue;
+  onChoose: (optionValue: OptionValue) => void;
+}) {
+  return (
+    <ButtonRow>
+      {(Object.keys(optionLabels) as OptionValue[]).map((optionValue) => (
+        <ActionButton
+          key={optionValue}
+          buttonLabel={optionValue === chosenValue ? `✓ ${optionLabels[optionValue]}` : optionLabels[optionValue]}
+          isHighlighted={optionValue === chosenValue}
+          onPress={() => onChoose(optionValue)}
+        />
+      ))}
+    </ButtonRow>
+  );
+}
+
+function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: boolean; onToggle: () => void }) {
+  return (
+    <View style={settingsStyles.row}>
+      <Text style={settingsStyles.label}>{labelText}</Text>
+      <ActionButton buttonLabel={isOn ? text.on : text.off} isHighlighted={isOn} onPress={onToggle} />
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
   const { appSettings, updateSetting } = useSettings();
   const { loadState, checkForNewContent } = useContent();
   const { resetAllProgress } = useLessonProgress();
   const [contentMessage, setContentMessage] = useState<string | null>(null);
   const [isCheckingContent, setIsCheckingContent] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
+  const [errorReportMessage, setErrorReportMessage] = useState<string | null>(null);
   const [versionTapCount, setVersionTapCount] = useState(0);
   const lastVersionTapRef = useRef(0);
 
-  const appVersion = `${Application.nativeApplicationVersion ?? '?'} (${Application.nativeBuildVersion ?? '?'})`;
-  const contentVersion = loadState.status === 'ready' ? loadState.library.contentVersion : '—';
+  const contentVersion = loadState.status === 'ready' ? loadState.library.contentVersion : null;
 
   /** Hidden debug mode: tap the version 7 times within a few seconds. */
   function handleVersionTap() {
@@ -48,6 +101,49 @@ export default function SettingsScreen() {
     );
   }
 
+  /** PRD 9: before Android asks, the app explains in German what the permission is for. */
+  function handleReminderToggle() {
+    setReminderMessage(null);
+    if (appSettings.isDailyReminderEnabled) {
+      updateSetting('isDailyReminderEnabled', false);
+      return;
+    }
+    Alert.alert(text.reminderPermissionTitle, text.reminderPermissionMessage, [
+      { text: text.cancel, style: 'cancel' },
+      {
+        text: text.reminderPermissionContinue,
+        onPress: () => {
+          requestReminderPermission()
+            .then((isGranted) => {
+              if (isGranted) updateSetting('isDailyReminderEnabled', true);
+              else setReminderMessage(text.reminderPermissionDenied);
+            })
+            .catch((permissionError: unknown) => {
+              recordAppError('reminder', permissionError);
+              setReminderMessage(text.reminderPermissionDenied);
+            });
+        },
+      },
+    ]);
+  }
+
+  async function handleSendErrorReport() {
+    setErrorReportMessage(null);
+    try {
+      const recentErrors = await readRecentErrors(MAXIMUM_REPORTED_ERRORS);
+      const reportText = buildErrorReportText(recentErrors, {
+        appVersion: appVersionText(),
+        contentVersion,
+        deviceDescription: describeDevice(),
+        generatedAt: new Date(),
+      });
+      await Share.share({ message: reportText, title: text.sendErrorReport });
+    } catch (reportError) {
+      recordAppError('errorReport', reportError);
+      setErrorReportMessage(text.errorReportFailed);
+    }
+  }
+
   function confirmResetProgress() {
     Alert.alert(text.resetProgressConfirmTitle, text.resetProgressConfirmMessage, [
       { text: text.cancel, style: 'cancel' },
@@ -55,29 +151,82 @@ export default function SettingsScreen() {
     ]);
   }
 
+  const chooseSetting =
+    <SettingKey extends keyof AppSettings>(settingKey: SettingKey) =>
+    (settingValue: AppSettings[SettingKey]) =>
+      updateSetting(settingKey, settingValue);
+
   return (
     <Screen>
       <Card>
-        <View style={settingsStyles.row}>
-          <Text style={settingsStyles.label}>{text.showTranslationByDefault}</Text>
-          <ActionButton
-            buttonLabel={appSettings.showTranslationByDefault ? text.on : text.off}
-            onPress={() => updateSetting('showTranslationByDefault', !appSettings.showTranslationByDefault)}
-          />
-        </View>
+        <SectionTitle>{text.sectionText}</SectionTitle>
+        <Text style={settingsStyles.label}>{text.fontSize}</Text>
+        <OptionChoice optionLabels={text.fontSizeLevels} chosenValue={appSettings.fontSizeLevel} onChoose={chooseSetting('fontSizeLevel')} />
+        <BodyText isMuted>{text.fontSizeExample}</BodyText>
       </Card>
+
       <Card>
+        <SectionTitle>{text.sectionListening}</SectionTitle>
+        <Text style={settingsStyles.label}>{text.listeningSpeed}</Text>
+        <OptionChoice optionLabels={text.listeningSpeeds} chosenValue={appSettings.listeningSpeed} onChoose={chooseSetting('listeningSpeed')} />
+        <BodyText isMuted>{text.listeningSpeedHint}</BodyText>
+        <OnOffRow
+          labelText={text.showTranslationByDefault}
+          isOn={appSettings.showTranslationByDefault}
+          onToggle={() => updateSetting('showTranslationByDefault', !appSettings.showTranslationByDefault)}
+        />
+      </Card>
+
+      <Card>
+        <SectionTitle>{text.sectionLearning}</SectionTitle>
+        <Text style={settingsStyles.label}>{text.learningPace}</Text>
+        <OptionChoice optionLabels={text.learningPaces} chosenValue={appSettings.learningPace} onChoose={chooseSetting('learningPace')} />
+        <BodyText isMuted>{text.learningPaceHint}</BodyText>
+      </Card>
+
+      <Card>
+        <SectionTitle>{text.sectionReminder}</SectionTitle>
+        <OnOffRow labelText={text.dailyReminder} isOn={appSettings.isDailyReminderEnabled} onToggle={handleReminderToggle} />
+        {appSettings.isDailyReminderEnabled ? (
+          <>
+            <Text style={settingsStyles.label}>{text.reminderTime(formatReminderTime(appSettings.dailyReminderMinutes))}</Text>
+            <ButtonRow>
+              <ActionButton buttonLabel={text.reminderEarlier} onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, -1))} />
+              <ActionButton buttonLabel={text.reminderLater} onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, 1))} />
+            </ButtonRow>
+          </>
+        ) : null}
+        {reminderMessage ? <BodyText isMuted>{reminderMessage}</BodyText> : null}
+      </Card>
+
+      <Card>
+        <SectionTitle>{text.sectionHelp}</SectionTitle>
+        <ActionButton buttonLabel={text.sendErrorReport} onPress={() => void handleSendErrorReport()} />
+        <BodyText isMuted>{text.errorReportHint}</BodyText>
+        {errorReportMessage ? <BodyText isMuted>{errorReportMessage}</BodyText> : null}
+      </Card>
+
+      <Card>
+        <SectionTitle>{text.sectionAbout}</SectionTitle>
         <ActionButton buttonLabel={text.checkForContent} isBusy={isCheckingContent} onPress={() => void handleCheckForContent()} />
         {contentMessage ? <BodyText isMuted>{contentMessage}</BodyText> : null}
-        <Text style={settingsStyles.label}>{`${text.contentVersionLabel}: ${contentVersion}`}</Text>
+        <Text style={settingsStyles.label}>{`${text.contentVersionLabel}: ${contentVersion ?? '—'}`}</Text>
         <Pressable accessibilityRole="text" onPress={handleVersionTap} style={settingsStyles.versionRow}>
-          <Text style={settingsStyles.label}>{`${text.appVersionLabel}: ${appVersion}`}</Text>
+          <Text style={settingsStyles.label}>{`${text.appVersionLabel}: ${appVersionText()}`}</Text>
         </Pressable>
         {versionTapCount >= 3 ? <BodyText isMuted>{text.debugTapsRemaining(TAPS_TO_TOGGLE_DEBUG_MODE - versionTapCount)}</BodyText> : null}
         {appSettings.isDebugModeEnabled ? <BodyText isMuted>{text.debugEnabled}</BodyText> : null}
       </Card>
+
       {appSettings.isDebugModeEnabled ? (
         <>
+          <Card>
+            <Text style={settingsStyles.label}>{text.debugDayOffset(appSettings.debugDayOffset)}</Text>
+            <ButtonRow>
+              <ActionButton buttonLabel={text.debugNextDay} onPress={() => updateSetting('debugDayOffset', Math.min(365, appSettings.debugDayOffset + 1))} />
+              <ActionButton buttonLabel={text.debugResetDay} onPress={() => updateSetting('debugDayOffset', 0)} />
+            </ButtonRow>
+          </Card>
           <ActionButton buttonLabel={text.resetProgress} onPress={confirmResetProgress} />
           <DebugPanel />
         </>
@@ -87,6 +236,7 @@ export default function SettingsScreen() {
 }
 
 const settingsStyles = StyleSheet.create({
+  sectionTitle: { fontSize: 19, fontWeight: '700', color: appColors.text },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 17, color: appColors.text, flexShrink: 1 },
   versionRow: { minHeight: MINIMUM_TOUCH_SIZE, justifyContent: 'center' },

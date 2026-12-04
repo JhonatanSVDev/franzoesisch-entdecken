@@ -1,8 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DEFAULT_APP_SETTINGS, readAppSettings, writeAppSetting, type AppSettings } from '../persistence/settingsRepository';
+import { setListeningSpeedFactor } from '../audio/audioPlayback';
+import { recordAppError } from '../persistence/errorLogRepository';
+import {
+  DEFAULT_APP_SETTINGS,
+  effectiveDayOffset,
+  FONT_SCALE_BY_LEVEL,
+  LISTENING_SPEED_FACTOR,
+  readAppSettings,
+  writeAppSetting,
+  type AppSettings,
+} from '../persistence/settingsRepository';
+import { calendarDayOf, type CalendarDay } from '../review/leitner';
 
 interface SettingsContextValue {
   appSettings: AppSettings;
+  /** False until the stored settings are read (the defaults are shown meanwhile). */
+  areSettingsLoaded: boolean;
   updateSetting: <SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: AppSettings[SettingKey]) => void;
 }
 
@@ -10,17 +23,33 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [appSettings, setAppSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [areSettingsLoaded, setAreSettingsLoaded] = useState(false);
 
   useEffect(() => {
-    void readAppSettings().then(setAppSettings);
+    let isStillMounted = true;
+    readAppSettings()
+      .then((storedSettings) => {
+        if (isStillMounted) setAppSettings(storedSettings);
+      })
+      .catch((readError: unknown) => recordAppError('settings', readError))
+      .finally(() => {
+        if (isStillMounted) setAreSettingsLoaded(true);
+      });
+    return () => {
+      isStillMounted = false;
+    };
   }, []);
+
+  useEffect(() => {
+    setListeningSpeedFactor(LISTENING_SPEED_FACTOR[appSettings.listeningSpeed]);
+  }, [appSettings.listeningSpeed]);
 
   const updateSetting = useCallback(<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: AppSettings[SettingKey]) => {
     setAppSettings((previousSettings) => ({ ...previousSettings, [settingKey]: settingValue }));
-    void writeAppSetting(settingKey, settingValue);
+    writeAppSetting(settingKey, settingValue).catch((writeError: unknown) => recordAppError('settings', writeError));
   }, []);
 
-  const contextValue = useMemo(() => ({ appSettings, updateSetting }), [appSettings, updateSetting]);
+  const contextValue = useMemo(() => ({ appSettings, areSettingsLoaded, updateSetting }), [appSettings, areSettingsLoaded, updateSetting]);
   return <SettingsContext.Provider value={contextValue}>{children}</SettingsContext.Provider>;
 }
 
@@ -32,4 +61,15 @@ export function useSettings(): SettingsContextValue {
 
 export function useIsDebugMode(): boolean {
   return useSettings().appSettings.isDebugModeEnabled;
+}
+
+/** The learner's text size choice (1, 1.2 or 1.4); the system text size applies on top. */
+export function useFontScale(): number {
+  const contextValue = useContext(SettingsContext);
+  return contextValue ? FONT_SCALE_BY_LEVEL[contextValue.appSettings.fontSizeLevel] : 1;
+}
+
+/** Today as a local calendar day (shifted by the debug day offset while debug mode is on). */
+export function todayFor(appSettings: Pick<AppSettings, 'isDebugModeEnabled' | 'debugDayOffset'>): CalendarDay {
+  return calendarDayOf(new Date(), effectiveDayOffset(appSettings));
 }

@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../src/ui/AppText';
 import { useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
 import { describeLessonStatus, type LessonDisplayStatus } from '../src/lesson/lessonSteps';
+import { useTodayReviewCount } from '../src/review/useTodayReviewCount';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Card, Screen } from '../src/ui/Screen';
 import { appColors } from '../src/ui/theme';
@@ -24,6 +26,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { progressByLessonId } = useLessonProgress();
+  const todayReviewCount = useTodayReviewCount();
 
   return (
     <Screen>
@@ -54,7 +57,7 @@ export default function HomeScreen() {
         </View>
       ))}
       <ButtonRow>
-        <ActionButton buttonLabel={text.reviewButton} onPress={() => router.push('/review')} />
+        <ActionButton buttonLabel={germanTexts.review.homeButton(todayReviewCount)} onPress={() => router.push('/review')} />
         <ActionButton buttonLabel={text.aiPracticeButton} onPress={() => router.push('/ai-practice')} />
         <ActionButton buttonLabel={text.settingsButton} onPress={() => router.push('/settings')} />
       </ButtonRow>

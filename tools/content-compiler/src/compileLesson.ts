@@ -306,7 +306,7 @@ export function buildReviewItems(vocabulary: readonly VocabularyCard[], speaking
     if (exercise.type === 'nachsprechen') {
       sentenceItems.push({ id: exercise.id, kind: 'sentence', french: exercise.model, ...(exercise.german ? { german: exercise.german } : {}), alternativeAnswers: [] });
     } else if (exercise.type === 'katrinsSatz' && !exercise.openEvaluation) {
-      sentenceItems.push({ id: exercise.id, kind: 'sentence', french: exercise.model, german: exercise.instructionGerman, alternativeAnswers: exercise.acceptedAnswers.slice(1) });
+      sentenceItems.push({ id: exercise.id, kind: 'sentence', french: exercise.model, german: exercise.instructionGerman, germanIsInstruction: true, alternativeAnswers: exercise.acceptedAnswers.slice(1) });
     }
   }
   return [...vocabularyItems, ...sentenceItems];

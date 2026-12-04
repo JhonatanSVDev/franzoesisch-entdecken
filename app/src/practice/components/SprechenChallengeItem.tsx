@@ -18,7 +18,10 @@ export function SprechenChallengeItem({ challengeItem, onFinished }: { challenge
     }),
     [challengeItem],
   );
-  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Challenge ${challengeItem.id}`, openAnswerRequest, challengeItem.requiredWords);
+  const { speechAttempt, shownFeedback } = useOpenAnswerAttempt(`Challenge ${challengeItem.id}`, openAnswerRequest, challengeItem.requiredWords, {
+    exerciseId: challengeItem.id,
+    exerciseType: 'sprechen',
+  });
   const reportedRef = useRef(false);
 
   useEffect(() => {

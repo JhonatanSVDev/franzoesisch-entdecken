@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../ui/AppText';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useIsDebugMode } from '../settings/SettingsContext';
 import { appColors } from '../ui/theme';

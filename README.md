@@ -109,8 +109,19 @@ El código C++ generado por React Native (safe-area-context, screens, svg) produ
 2. Instalar una CMake más nueva: Android Studio → *Settings* → *Languages & Frameworks* → *Android SDK* → pestaña *SDK Tools* → marca *Show Package Details* → en *CMake*, la versión 3.31.x o superior → *Apply*.
 3. Indicar esa CMake en `app/android/local.properties` (archivo local, no se sube), con la versión que hayas instalado:
    ```
-   cmake.dir=C:/Users/<usuario>/AppData/Local/Android/Sdk/cmake/3.31.6
+   sdk.dir=C:/Users/<usuario>/AppData/Local/Android/Sdk
+   cmake.dir=C:/Users/<usuario>/AppData/Local/Android/Sdk/cmake/4.1.2
    ```
+
+### Repaso, ajustes y copia de seguridad (Hito 4)
+
+- **Leitner de 4 cajas** (`app/src/review/leitner.ts`, lógica pura con tests): intervalos 1 / 3 / 7 / 21–30 días; correcta sin ayuda sube, con pista se queda, incorrecta baja (mínimo 1). A la caja 4 solo se llega **diciéndolo** (PRD 3.3). Los elementos entran al terminar una lección (caja 1, primer repaso al día siguiente) o al superar «Das kann ich schon» (caja 2).
+- **Repaso diario** (`app/app/review.tsx`): cuatro tipos que se alternan (significado, elegir el francés, decirlo desde el alemán, escuchar y repetir); tope diario según el ritmo (entspannt 12, zügig 20 — nunca más de 20); después de días sin usar, primero la caja 1 y lo que más ha esperado.
+- **SQLite v2** (`app/src/persistence/migrations.ts`): pasos completados, elementos Leitner e historial de repasos, intentos de habla (sin audio ni transcripción) y registro de errores (últimos 300).
+- **Ajustes**: tamaño de letra (Normal / Groß / Sehr groß, encima de la escala del sistema), Hörtempo, traducción, ritmo, recordatorio diario (desactivado por defecto, notificación local), «Fehlerbericht senden» (texto por el menú de compartir de Android). Debug: fecha de prueba «+1 Tag» para probar el repaso del día siguiente.
+- **Auto Backup**: `app/plugins/withAndroidBackupRules.js` incluye la base SQLite y excluye `files/content/` (se puede volver a descargar y no gasta los 25 MB de cuota). Las grabaciones van a la caché (`recordings/`), que nunca entra en la copia.
+- Probar la restauración (con el móvil por USB): `adb shell bmgr backupnow com.franzoesischentdecken.app`, desinstalar, reinstalar y abrir: el progreso vuelve.
+- ⚠️ `npx expo prebuild` vuelve a crear `app/android/` y borra `local.properties`: después hay que volver a poner `sdk.dir` y `cmake.dir` (ver «Windows: rutas de más de 260 caracteres» arriba).
 
 ## 1. Azure Speech, recurso gratuito (F0)
 

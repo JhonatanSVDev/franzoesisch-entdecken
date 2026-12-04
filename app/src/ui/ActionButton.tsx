@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { appColors, MINIMUM_TOUCH_SIZE } from './theme';
 
 interface ActionButtonProps {

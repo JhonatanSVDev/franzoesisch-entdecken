@@ -5,7 +5,7 @@
 import type { ChallengeItem } from '@franzoesisch/content-schema';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '../../src/ui/AppText';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
@@ -13,6 +13,7 @@ import { germanTexts } from '../../src/i18n/de';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import { isChallengePassed } from '../../src/lesson/lessonSteps';
 import { MiniGameView } from '../../src/miniGames/MiniGameView';
+import { PracticeContextProvider } from '../../src/practice/PracticeContext';
 import { SprechenChallengeItem } from '../../src/practice/components/SprechenChallengeItem';
 import { ActionButton } from '../../src/ui/ActionButton';
 import { BodyText, Heading, Screen } from '../../src/ui/Screen';
@@ -56,7 +57,7 @@ export default function ChallengeScreen() {
       setItemIndex((currentIndex) => currentIndex + 1);
       return;
     }
-    if (isChallengePassed(itemResults, challengeItems.length)) await recordLessonFinished(foundLesson!.lesson.id, 'skipped');
+    if (isChallengePassed(itemResults, challengeItems.length)) await recordLessonFinished(foundLesson!.lesson, 'skipped', null);
     setIsFinished(true);
   }
 
@@ -90,12 +91,14 @@ export default function ChallengeScreen() {
     >
       <Text style={{ fontSize: 15, color: appColors.mutedText }}>{text.challengeItemCounter(itemIndex + 1, challengeItems.length)}</Text>
       {currentItem ? (
-        <ChallengeItemView
-          challengeItem={currentItem}
-          onFinished={(solvedWithoutHelp) =>
-            setItemResults((previousResults) => (previousResults.length > itemIndex ? previousResults : [...previousResults, solvedWithoutHelp]))
-          }
-        />
+        <PracticeContextProvider practiceContext="challenge">
+          <ChallengeItemView
+            challengeItem={currentItem}
+            onFinished={(solvedWithoutHelp) =>
+              setItemResults((previousResults) => (previousResults.length > itemIndex ? previousResults : [...previousResults, solvedWithoutHelp]))
+            }
+          />
+        </PracticeContextProvider>
       ) : null}
       <DebugPanel extraLines={[`challenge ${foundLesson.lesson.id} · results ${JSON.stringify(itemResults)}`]} />
     </Screen>

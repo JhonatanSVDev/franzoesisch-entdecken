@@ -1,5 +1,6 @@
 import type { Lesson } from '@franzoesisch/content-schema';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../../ui/AppText';
 import { germanTexts } from '../../i18n/de';
 import { Card, Heading } from '../../ui/Screen';
 import { appColors } from '../../ui/theme';

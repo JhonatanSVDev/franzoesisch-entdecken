@@ -2,7 +2,9 @@
  * Lesson progress (PRD 4.1): saved at the end of every step, so leaving in the middle loses nothing.
  * A completed lesson stays completed when it is repeated; only its resume position changes.
  */
+import type { LeitnerItemState } from '../review/leitner';
 import { getDatabase } from './database';
+import { deleteAllReviewData, insertNewReviewItems } from './reviewRepository';
 
 export type LessonStatus = 'inProgress' | 'completed' | 'skipped';
 
@@ -36,33 +38,66 @@ export async function readAllLessonProgress(): Promise<Map<string, LessonProgres
   return new Map(progressRows.map((progressRow) => [progressRow.lesson_id, toRecord(progressRow)]));
 }
 
-/** Called when a step is finished: the lesson resumes at nextStepKey. */
-export async function saveResumeStep(lessonId: string, nextStepKey: string | null): Promise<void> {
+/** Called when a step is finished: the step counts as done and the lesson resumes at nextStepKey. */
+export async function saveResumeStep(lessonId: string, finishedStepKey: string, nextStepKey: string | null): Promise<void> {
   const database = await getDatabase();
-  await database.runAsync(
-    `INSERT INTO lesson_progress (lesson_id, status, resume_step_key, completed_at, updated_at)
-     VALUES (?, 'inProgress', ?, NULL, ?)
-     ON CONFLICT (lesson_id) DO UPDATE SET resume_step_key = excluded.resume_step_key, updated_at = excluded.updated_at`,
-    [lessonId, nextStepKey, new Date().toISOString()],
-  );
+  const savedAt = new Date().toISOString();
+  await database.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync(
+      `INSERT INTO lesson_progress (lesson_id, status, resume_step_key, completed_at, updated_at)
+       VALUES (?, 'inProgress', ?, NULL, ?)
+       ON CONFLICT (lesson_id) DO UPDATE SET resume_step_key = excluded.resume_step_key, updated_at = excluded.updated_at`,
+      [lessonId, nextStepKey, savedAt],
+    );
+    await transaction.runAsync('INSERT OR IGNORE INTO lesson_step_completion (lesson_id, step_key, completed_at) VALUES (?, ?, ?)', [
+      lessonId,
+      finishedStepKey,
+      savedAt,
+    ]);
+  });
 }
 
-export async function markLessonFinished(lessonId: string, finalStatus: 'completed' | 'skipped'): Promise<void> {
+/**
+ * The lesson is done (or skipped with «Das kann ich schon»): its words and sentences enter the
+ * review (PRD 5.1) in the same transaction, so progress and review never disagree.
+ */
+export async function markLessonFinished(
+  lessonId: string,
+  finalStatus: 'completed' | 'skipped',
+  lastStepKey: string | null,
+  newReviewItems: readonly LeitnerItemState[],
+): Promise<void> {
   const database = await getDatabase();
   const finishedAt = new Date().toISOString();
-  await database.runAsync(
-    `INSERT INTO lesson_progress (lesson_id, status, resume_step_key, completed_at, updated_at)
-     VALUES (?, ?, NULL, ?, ?)
-     ON CONFLICT (lesson_id) DO UPDATE SET
-       status = CASE WHEN lesson_progress.status = 'completed' THEN 'completed' ELSE excluded.status END,
-       resume_step_key = NULL,
-       completed_at = COALESCE(lesson_progress.completed_at, excluded.completed_at),
-       updated_at = excluded.updated_at`,
-    [lessonId, finalStatus, finishedAt, finishedAt],
-  );
+  await database.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync(
+      `INSERT INTO lesson_progress (lesson_id, status, resume_step_key, completed_at, updated_at)
+       VALUES (?, ?, NULL, ?, ?)
+       ON CONFLICT (lesson_id) DO UPDATE SET
+         status = CASE WHEN lesson_progress.status = 'completed' THEN 'completed' ELSE excluded.status END,
+         resume_step_key = NULL,
+         completed_at = COALESCE(lesson_progress.completed_at, excluded.completed_at),
+         updated_at = excluded.updated_at`,
+      [lessonId, finalStatus, finishedAt, finishedAt],
+    );
+    if (lastStepKey) {
+      await transaction.runAsync('INSERT OR IGNORE INTO lesson_step_completion (lesson_id, step_key, completed_at) VALUES (?, ?, ?)', [
+        lessonId,
+        lastStepKey,
+        finishedAt,
+      ]);
+    }
+    await insertNewReviewItems(transaction, newReviewItems);
+  });
 }
 
-export async function deleteAllLessonProgress(): Promise<void> {
+/** Debug only: start again from zero (lessons, steps, review, speaking history). Settings stay. */
+export async function deleteAllLearningProgress(): Promise<void> {
   const database = await getDatabase();
-  await database.runAsync('DELETE FROM lesson_progress', []);
+  await database.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync('DELETE FROM lesson_progress', []);
+    await transaction.runAsync('DELETE FROM lesson_step_completion', []);
+    await transaction.runAsync('DELETE FROM speaking_attempt', []);
+    await deleteAllReviewData(transaction);
+  });
 }

@@ -1,38 +1,106 @@
+/**
+ * Learner settings (PRD 5.4, 9), stored as one JSON value per key in app_setting.
+ * Every stored value is checked against its key: a broken or outdated value falls back to the default.
+ */
 import { getDatabase } from './database';
+
+export type FontSizeLevel = 'normal' | 'gross' | 'sehrGross';
+export type ListeningSpeed = 'normal' | 'etwasLangsamer' | 'langsam';
+export type LearningPace = 'entspannt' | 'zuegig';
 
 export interface AppSettings {
   /** Hidden Spanish debug mode: 7 taps on the version in the settings. */
   isDebugModeEnabled: boolean;
   /** PRD 3.3: the German translation in the dialogue is visible or hidden by default. */
   showTranslationByDefault: boolean;
+  /** PRD 9: on top of the system text size. */
+  fontSizeLevel: FontSizeLevel;
+  /** Slows every French voice down a little more (both the normal and the slow audio). */
+  listeningSpeed: ListeningSpeed;
+  /** PRD 3.3: how many reviews a day (entspannt 12, zügig 20 — the PRD maximum). */
+  learningPace: LearningPace;
+  /** PRD 5.4: off by default. */
+  isDailyReminderEnabled: boolean;
+  /** Minutes after midnight, e.g. 18:00 → 1080. */
+  dailyReminderMinutes: number;
+  /** Debug only: pretend today is this many days later (test tomorrow's review today). */
+  debugDayOffset: number;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   isDebugModeEnabled: false,
   showTranslationByDefault: true,
+  fontSizeLevel: 'normal',
+  listeningSpeed: 'normal',
+  learningPace: 'entspannt',
+  isDailyReminderEnabled: false,
+  dailyReminderMinutes: 18 * 60,
+  debugDayOffset: 0,
 };
 
-export async function readAppSettings(): Promise<AppSettings> {
-  const database = await getDatabase();
-  const settingRows = await database.getAllAsync<{ setting_key: string; setting_value: string }>('SELECT setting_key, setting_value FROM app_setting');
-  const storedSettings: Partial<AppSettings> = {};
+const MINUTES_PER_DAY = 24 * 60;
+const MAXIMUM_DEBUG_DAY_OFFSET = 365;
+
+function isOneOf<Value extends string>(allowedValues: readonly Value[]) {
+  return (storedValue: unknown): storedValue is Value => typeof storedValue === 'string' && (allowedValues as readonly string[]).includes(storedValue);
+}
+
+const isBoolean = (storedValue: unknown): storedValue is boolean => typeof storedValue === 'boolean';
+const isWholeNumberBetween = (minimum: number, maximum: number) => (storedValue: unknown): storedValue is number =>
+  typeof storedValue === 'number' && Number.isInteger(storedValue) && storedValue >= minimum && storedValue <= maximum;
+
+const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unknown) => storedValue is AppSettings[SettingKey] } = {
+  isDebugModeEnabled: isBoolean,
+  showTranslationByDefault: isBoolean,
+  fontSizeLevel: isOneOf<FontSizeLevel>(['normal', 'gross', 'sehrGross']),
+  listeningSpeed: isOneOf<ListeningSpeed>(['normal', 'etwasLangsamer', 'langsam']),
+  learningPace: isOneOf<LearningPace>(['entspannt', 'zuegig']),
+  isDailyReminderEnabled: isBoolean,
+  dailyReminderMinutes: isWholeNumberBetween(0, MINUTES_PER_DAY - 1),
+  debugDayOffset: isWholeNumberBetween(0, MAXIMUM_DEBUG_DAY_OFFSET),
+};
+
+export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {
+  return SETTING_VALIDATORS[settingKey](settingValue);
+}
+
+/** Pure: stored key/JSON rows → complete settings. */
+export function settingsFromStoredRows(settingRows: readonly { setting_key: string; setting_value: string }[]): AppSettings {
+  const storedSettings: Partial<Record<keyof AppSettings, unknown>> = {};
   for (const settingRow of settingRows) {
-    if (!(settingRow.setting_key in DEFAULT_APP_SETTINGS)) continue;
+    if (!(settingRow.setting_key in SETTING_VALIDATORS)) continue;
+    const settingKey = settingRow.setting_key as keyof AppSettings;
     try {
       const storedValue: unknown = JSON.parse(settingRow.setting_value);
-      const settingKey = settingRow.setting_key as keyof AppSettings;
-      if (typeof storedValue === typeof DEFAULT_APP_SETTINGS[settingKey]) Object.assign(storedSettings, { [settingKey]: storedValue });
+      if (isValidSettingValue(settingKey, storedValue)) storedSettings[settingKey] = storedValue;
     } catch {
       // ignore a broken value: the default applies
     }
   }
-  return { ...DEFAULT_APP_SETTINGS, ...storedSettings };
+  return { ...DEFAULT_APP_SETTINGS, ...(storedSettings as Partial<AppSettings>) };
+}
+
+export async function readAppSettings(): Promise<AppSettings> {
+  const database = await getDatabase();
+  return settingsFromStoredRows(await database.getAllAsync<{ setting_key: string; setting_value: string }>('SELECT setting_key, setting_value FROM app_setting'));
 }
 
 export async function writeAppSetting<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: AppSettings[SettingKey]): Promise<void> {
+  if (!isValidSettingValue(settingKey, settingValue)) throw new Error(`Invalid value for ${settingKey}`);
   const database = await getDatabase();
   await database.runAsync(
     'INSERT INTO app_setting (setting_key, setting_value) VALUES (?, ?) ON CONFLICT (setting_key) DO UPDATE SET setting_value = excluded.setting_value',
     [settingKey, JSON.stringify(settingValue)],
   );
+}
+
+// ---------- derived values ----------
+
+export const FONT_SCALE_BY_LEVEL: Record<FontSizeLevel, number> = { normal: 1, gross: 1.2, sehrGross: 1.4 };
+export const LISTENING_SPEED_FACTOR: Record<ListeningSpeed, number> = { normal: 1, etwasLangsamer: 0.9, langsam: 0.8 };
+export const DAILY_REVIEW_LIMIT_BY_PACE: Record<LearningPace, number> = { entspannt: 12, zuegig: 20 };
+
+/** The debug day offset only counts while the debug mode is on. */
+export function effectiveDayOffset(appSettings: Pick<AppSettings, 'isDebugModeEnabled' | 'debugDayOffset'>): number {
+  return appSettings.isDebugModeEnabled ? appSettings.debugDayOffset : 0;
 }
