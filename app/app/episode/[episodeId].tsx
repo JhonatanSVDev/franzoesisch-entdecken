@@ -4,7 +4,7 @@
  * and from the home screen.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useContentLibrary } from '../../src/content/ContentContext';
 import { germanTexts } from '../../src/i18n/de';
 import { canDoListText, describeEpisodeCompletion } from '../../src/episode/episodeClosing';
@@ -13,10 +13,12 @@ import { ActionButton } from '../../src/ui/ActionButton';
 import { Text } from '../../src/ui/AppText';
 import { AppIcon } from '../../src/ui/AppIcon';
 import { BodyText, Card, Eyebrow, Heading, HeroCard, Screen, SectionHeader } from '../../src/ui/Screen';
-import { appColors } from '../../src/ui/theme';
+import { createThemedStyles, useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.episodeClosing;
 export default function EpisodeClosingScreen() {
+  const closingStyles = useClosingStyles();
+  const appColors = useAppColors();
   const { episodeId } = useLocalSearchParams<{ episodeId: string }>();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
@@ -70,7 +72,7 @@ export default function EpisodeClosingScreen() {
   );
 }
 
-const closingStyles = StyleSheet.create({
+const useClosingStyles = createThemedStyles((appColors) => ({
   header: { alignItems: 'center', gap: 10, paddingVertical: 6 },
   canDo: { fontSize: 20, lineHeight: 30, color: appColors.text },
-});
+}));

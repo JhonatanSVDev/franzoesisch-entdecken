@@ -3,7 +3,7 @@
  * review, «Mit KI üben» and settings. Status is always text + symbol, never colour alone.
  */
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { AppUpdateNoticeCard } from '../src/content/AppUpdateNoticeCard';
 import { useContent, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
@@ -17,7 +17,8 @@ import { ActionTile } from '../src/ui/ActionTile';
 import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
 import { Text } from '../src/ui/AppText';
 import { Card, Eyebrow, Heading, HeroCard, NoticeText, ProgressBar, Screen } from '../src/ui/Screen';
-import { appColors, appFonts } from '../src/ui/theme';
+import { appFonts } from '../src/ui/theme';
+import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
 
 const text = germanTexts.home;
 
@@ -48,6 +49,8 @@ function lessonButtonLabel(displayStatus: LessonDisplayStatus): string {
 
 /** Round "station" with the lesson number; a finished lesson shows a check instead. */
 function LessonMedallion({ lessonOrder, isFinished }: { lessonOrder: number; isFinished: boolean }) {
+  const homeStyles = useHomeStyles();
+  const appColors = useAppColors();
   return (
     <View style={[homeStyles.medallion, isFinished && homeStyles.finishedMedallion]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {isFinished ? (
@@ -60,6 +63,8 @@ function LessonMedallion({ lessonOrder, isFinished }: { lessonOrder: number; isF
 }
 
 export default function HomeScreen() {
+  const homeStyles = useHomeStyles();
+  const appColors = useAppColors();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { progressByLessonId } = useLessonProgress();
@@ -145,12 +150,12 @@ export default function HomeScreen() {
   );
 }
 
-const homeStyles = StyleSheet.create({
+const useHomeStyles = createThemedStyles((appColors) => ({
   episode: { gap: 14 },
   freshContent: { gap: 8 },
   episodeTitle: { fontFamily: appFonts.display, fontSize: 30, lineHeight: 38, color: appColors.titleText },
   episodeSubtitle: { fontSize: 18, color: appColors.mutedText, marginTop: -4 },
-  episodeProgress: { fontSize: 16, color: appColors.mutedText },
+  episodeProgress: { fontSize: 18, color: appColors.mutedText },
   completedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   episodeCompleted: { fontSize: 20, fontWeight: '700', color: appColors.goodWordText },
   lessonHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
@@ -167,10 +172,10 @@ const homeStyles = StyleSheet.create({
   },
   finishedMedallion: { backgroundColor: appColors.primary },
   medallionNumber: { fontFamily: appFonts.display, fontSize: 22, color: appColors.titleText },
-  lessonLabel: { fontSize: 13, fontWeight: '800', letterSpacing: 1.8, color: appColors.primary },
+  lessonLabel: { fontSize: 16, fontWeight: '800', letterSpacing: 1.2, color: appColors.primary },
   lessonTitle: { fontSize: 21, fontWeight: '700', color: appColors.text },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { fontSize: 16, color: appColors.mutedText, flexShrink: 1 },
+  status: { fontSize: 18, color: appColors.mutedText, flexShrink: 1 },
   finishedStatus: { color: appColors.goodWordText, fontWeight: '600' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-});
+}));

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { spokenLabel } from './accessibilityText';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Text } from './AppText';
 import { GradientFill } from './GradientFill';
-import { appColors, MINIMUM_TOUCH_SIZE } from './theme';
+import { MINIMUM_TOUCH_SIZE } from './theme';
+import { createThemedStyles, useAppColors } from './ThemeContext';
 
 interface ActionButtonProps {
   buttonLabel: string;
@@ -38,6 +39,8 @@ export function ActionButton({
   accessibilityHint,
   accessibilityLabel,
 }: ActionButtonProps) {
+  const buttonStyles = useButtonStyles();
+  const appColors = useAppColors();
   const isBig = buttonSize === 'big';
   const hasDarkLabel = isBig || isHighlighted;
   const contentColor = hasDarkLabel ? appColors.onAccentText : appColors.primary;
@@ -69,10 +72,11 @@ export function ActionButton({
 }
 
 export function ButtonRow({ children }: { children: ReactNode }) {
+  const buttonStyles = useButtonStyles();
   return <View style={buttonStyles.buttonRow}>{children}</View>;
 }
 
-const buttonStyles = StyleSheet.create({
+const useButtonStyles = createThemedStyles((appColors) => ({
   button: {
     borderRadius: 16,
     alignItems: 'center',
@@ -95,7 +99,7 @@ const buttonStyles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   label: { fontWeight: '700', textAlign: 'center', flexShrink: 1 },
-  normalLabel: { fontSize: 17 },
+  normalLabel: { fontSize: 18 },
   bigLabel: { fontSize: 21, letterSpacing: 0.3 },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-});
+}));

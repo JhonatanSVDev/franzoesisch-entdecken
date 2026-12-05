@@ -1,6 +1,6 @@
 import type { Episode, Lesson } from '@franzoesisch/content-schema';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppIcon } from '../../ui/AppIcon';
 import { Text } from '../../ui/AppText';
 import { stopAllPlayback } from '../../audio/audioPlayback';
@@ -10,7 +10,8 @@ import { useSettings } from '../../settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { Heading } from '../../ui/Screen';
-import { appColors, MINIMUM_TOUCH_SIZE } from '../../ui/theme';
+import { MINIMUM_TOUCH_SIZE } from '../../ui/theme';
+import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
 
 const text = germanTexts.lesson;
 
@@ -19,6 +20,8 @@ const text = germanTexts.lesson;
  * is playing is highlighted (one MP3 per line); German translation can be shown or hidden.
  */
 export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Episode }) {
+  const dialogueStyles = useDialogueStyles();
+  const appColors = useAppColors();
   const { appSettings } = useSettings();
   const playSpokenSentence = useSpokenSentencePlayer();
   const [isTranslationVisible, setIsTranslationVisible] = useState(appSettings.showTranslationByDefault);
@@ -112,11 +115,11 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
   );
 }
 
-const dialogueStyles = StyleSheet.create({
+const useDialogueStyles = createThemedStyles((appColors) => ({
   line: { backgroundColor: appColors.cardBackground, borderRadius: 14, padding: 14, gap: 6, borderWidth: 2, borderColor: appColors.border },
   playingLine: { backgroundColor: appColors.activeLineBackground, borderColor: appColors.primary },
-  speaker: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
-  german: { fontSize: 17, color: appColors.mutedText, fontStyle: 'italic' },
+  speaker: { fontSize: 18, fontWeight: '700', color: appColors.mutedText },
+  german: { fontSize: 18, color: appColors.mutedText, fontStyle: 'italic' },
   lineButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   lineButton: {
     minHeight: MINIMUM_TOUCH_SIZE,
@@ -129,5 +132,5 @@ const dialogueStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: appColors.controlBorder,
   },
-  lineButtonText: { fontSize: 16, fontWeight: '600', color: appColors.primary },
-});
+  lineButtonText: { fontSize: 18, fontWeight: '600', color: appColors.primary },
+}));

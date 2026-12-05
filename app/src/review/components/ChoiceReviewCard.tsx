@@ -5,17 +5,17 @@
  */
 import type { ReviewItem } from '@franzoesisch/content-schema';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { BodyText, Card, QuestionText } from '../../ui/Screen';
 import { Text } from '../../ui/AppText';
-import { appColors } from '../../ui/theme';
 import type { ReviewOutcome } from '../leitner';
 import { buildFrenchQuestion, buildMeaningQuestion, type ChoicePools } from '../reviewContent';
 import { outcomeOfChoice } from '../reviewSession';
+import { createThemedStyles } from '../../ui/ThemeContext';
 
 const text = germanTexts.review;
 
@@ -27,6 +27,7 @@ interface ChoiceReviewCardProps {
 }
 
 export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnswered }: ChoiceReviewCardProps) {
+  const cardStyles = useCardStyles();
   // Options are drawn once per card, so a re-render never reshuffles them under the learner's finger.
   const [choiceQuestion] = useState(() =>
     exerciseType === 'chooseMeaning' ? buildMeaningQuestion(reviewItem, choicePools, Math.random) : buildFrenchQuestion(reviewItem, choicePools, Math.random),
@@ -84,7 +85,7 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
   );
 }
 
-const cardStyles = StyleSheet.create({
-  exerciseType: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
+const useCardStyles = createThemedStyles((appColors) => ({
+  exerciseType: { fontSize: 16, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
   options: { gap: 10 },
-});
+}));

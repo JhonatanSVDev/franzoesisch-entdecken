@@ -5,7 +5,7 @@
  */
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { stopAllPlayback } from '../src/audio/audioPlayback';
 import { ContentSnapshotProvider, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
@@ -23,7 +23,7 @@ import { todayFor, useSettings } from '../src/settings/SettingsContext';
 import { ActionButton } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Heading, NoticeText, QuestionText, Screen } from '../src/ui/Screen';
-import { appColors } from '../src/ui/theme';
+import { createThemedStyles } from '../src/ui/ThemeContext';
 
 const text = germanTexts.review;
 
@@ -56,6 +56,7 @@ export default function ReviewScreen() {
 }
 
 function ReviewScreenContent() {
+  const reviewStyles = useReviewStyles();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { appSettings, areSettingsLoaded } = useSettings();
@@ -224,9 +225,9 @@ function ReviewScreenContent() {
   );
 }
 
-const reviewStyles = StyleSheet.create({
-  counter: { fontSize: 15, color: appColors.mutedText },
+const useReviewStyles = createThemedStyles((appColors) => ({
+  counter: { fontSize: 18, color: appColors.mutedText },
   cardArea: { gap: 16 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: appColors.text },
-  boxLine: { fontSize: 17, color: appColors.text },
-});
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: appColors.text },
+  boxLine: { fontSize: 18, color: appColors.text },
+}));

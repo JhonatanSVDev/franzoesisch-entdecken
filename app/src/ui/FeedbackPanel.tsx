@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from './AppText';
 import { ActionButton } from './ActionButton';
-import { appColors } from './theme';
+import { createThemedStyles } from './ThemeContext';
 
 interface FeedbackPanelProps {
   feedbackMessage: string;
@@ -17,6 +17,7 @@ interface FeedbackPanelProps {
 }
 
 export function FeedbackPanel({ feedbackMessage, debugTranslation, correctionMessage, correctedSentence, continueOfferMessage, showContinueButton = false, continueButtonLabel = 'Weiter', onContinue }: FeedbackPanelProps) {
+  const panelStyles = usePanelStyles();
   return (
     <View style={panelStyles.panel}>
       <Text style={panelStyles.message}>{feedbackMessage}</Text>
@@ -34,7 +35,7 @@ export function FeedbackPanel({ feedbackMessage, debugTranslation, correctionMes
   );
 }
 
-const panelStyles = StyleSheet.create({
+const usePanelStyles = createThemedStyles((appColors) => ({
   panel: {
     backgroundColor: appColors.feedbackBackground,
     borderRadius: 16,
@@ -44,9 +45,9 @@ const panelStyles = StyleSheet.create({
     borderLeftColor: appColors.primary,
   },
   message: { fontSize: 18, color: appColors.text, lineHeight: 26 },
-  debugTranslation: { fontSize: 14, color: appColors.mutedText, fontStyle: 'italic' },
-  correction: { fontSize: 16, color: appColors.text, lineHeight: 23 },
+  debugTranslation: { fontSize: 18, color: appColors.mutedText, fontStyle: 'italic' },
+  correction: { fontSize: 18, color: appColors.text, lineHeight: 26 },
   correctedSentence: { fontSize: 18, fontStyle: 'italic', color: appColors.primary },
   continueBox: { marginTop: 6, gap: 8 },
-  continueText: { fontSize: 16, color: appColors.goodWordText },
-});
+  continueText: { fontSize: 18, color: appColors.goodWordText },
+}));

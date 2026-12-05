@@ -4,7 +4,7 @@
  */
 import type { ChallengeItem, MiniGame } from '@franzoesisch/content-schema';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '../ui/AppText';
 import { useSpokenSentencePlayer } from '../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../i18n/de';
@@ -12,7 +12,7 @@ import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { ListenButtons } from '../ui/ListenButtons';
 import { MarkedSentenceView } from '../ui/MarkedSentenceView';
 import { BodyText, Heading, NoticeText } from '../ui/Screen';
-import { appColors, MINIMUM_TOUCH_SIZE } from '../ui/theme';
+import { MINIMUM_TOUCH_SIZE } from '../ui/theme';
 import {
   EMPTY_MATCHING_STATE,
   isMatchingComplete,
@@ -21,6 +21,7 @@ import {
   tryMatchPair,
   type MatchingState,
 } from './miniGameLogic';
+import { createThemedStyles } from '../ui/ThemeContext';
 
 const text = germanTexts.miniGame;
 
@@ -32,6 +33,7 @@ interface GameProps<GameContent> {
 }
 
 function ChoiceButton({ label, state, onPress }: { label: string; state: 'idle' | 'correct' | 'wrong'; onPress: () => void }) {
+  const gameStyles = useGameStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -54,6 +56,7 @@ function FeedbackLine({ isCorrect }: { isCorrect: boolean | null }) {
 }
 
 function SatzBauenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'satzBauen' }>>) {
+  const gameStyles = useGameStyles();
   const shuffledBlocks = useMemo(() => shuffleDifferently(game.blocks.map((blockText, blockIndex) => ({ blockText, blockIndex }))), [game]);
   const [chosenBlockIndexes, setChosenBlockIndexes] = useState<number[]>([]);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
@@ -128,6 +131,7 @@ function ChoiceItemsGame({
   onFinished: (solvedWithoutHelp: boolean) => void;
   hint?: string;
 }) {
+  const gameStyles = useGameStyles();
   const [itemIndex, setItemIndex] = useState(0);
   const [wrongOptionIndexes, setWrongOptionIndexes] = useState<number[]>([]);
   const [isItemSolved, setIsItemSolved] = useState(false);
@@ -175,6 +179,7 @@ function ChoiceItemsGame({
 }
 
 function ZuordnenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'zuordnen' }>>) {
+  const gameStyles = useGameStyles();
   const shuffledRightItems = useMemo(() => shuffleDifferently(game.pairs.map((pair) => pair.right)), [game]);
   const [matchingState, setMatchingState] = useState<MatchingState>(EMPTY_MATCHING_STATE);
   const [lastAttemptWrong, setLastAttemptWrong] = useState(false);
@@ -258,6 +263,7 @@ function MultipleChoiceGame({ game, onFinished }: GameProps<Extract<MiniGameCont
 }
 
 export function MiniGameView({ game, onFinished, showTitle = true }: { game: MiniGameContent; onFinished: (solvedWithoutHelp: boolean) => void; showTitle?: boolean }) {
+  const gameStyles = useGameStyles();
   return (
     <>
       {showTitle ? <Text style={gameStyles.gameType}>{germanTexts.lesson.miniGameTitle}</Text> : null}
@@ -270,9 +276,9 @@ export function MiniGameView({ game, onFinished, showTitle = true }: { game: Min
   );
 }
 
-const gameStyles = StyleSheet.create({
-  gameType: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
-  counter: { fontSize: 16, color: appColors.mutedText },
+const useGameStyles = createThemedStyles((appColors) => ({
+  gameType: { fontSize: 16, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
+  counter: { fontSize: 18, color: appColors.mutedText },
   builtSentence: { minHeight: 64, borderRadius: 12, borderWidth: 2, borderColor: appColors.controlBorder, borderStyle: 'dashed', padding: 12, justifyContent: 'center', backgroundColor: appColors.cardBackground },
   correctBuiltSentence: { borderColor: appColors.goodWordText, borderStyle: 'solid', backgroundColor: appColors.goodWordBackground },
   builtSentenceText: { fontSize: 21, color: appColors.text },
@@ -297,4 +303,4 @@ const gameStyles = StyleSheet.create({
   choiceText: { fontSize: 18, color: appColors.text },
   matchColumns: { flexDirection: 'row', gap: 10 },
   matchColumn: { flex: 1, gap: 10 },
-});
+}));

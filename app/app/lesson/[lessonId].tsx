@@ -13,7 +13,7 @@ import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
-import { buildLessonSteps, findResumeStepIndex, isFirstVisitOfStep, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
+import { buildLessonSteps, findResumeStepIndex, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
 import { DialogueStep } from '../../src/lesson/steps/DialogueStep';
 import { ExplanationStep } from '../../src/lesson/steps/ExplanationStep';
 import { SceneStep } from '../../src/lesson/steps/SceneStep';
@@ -60,6 +60,8 @@ function LessonScreenContent() {
   /** This lesson was the last open one of its episode: «Weiter» leads to the closing screen. */
   const [hasJustCompletedEpisode, setHasJustCompletedEpisode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  /** Position in the vocabulary cards: «Weiter»/«Zurück» move one card before leaving the step. */
+  const [vocabularyCardIndex, setVocabularyCardIndex] = useState(0);
 
   useEffect(() => () => stopAllPlayback(), []);
   useEffect(() => stopAllPlayback(), [stepIndex]);
@@ -75,6 +77,24 @@ function LessonScreenContent() {
   const currentStep: LessonStep | undefined = lessonSteps[stepIndex];
   const isLastStep = stepIndex === lessonSteps.length - 1;
 
+  function handleContinuePress() {
+    if (currentStep?.kind === 'vocabulary') {
+      const cardMove = moveThroughCards(vocabularyCardIndex, lesson.vocabulary.length, 'forward');
+      if (cardMove.kind === 'showCard') return setVocabularyCardIndex(cardMove.cardIndex);
+    }
+    void finishCurrentStep();
+  }
+
+  function handleBackPress() {
+    if (currentStep?.kind === 'vocabulary') {
+      const cardMove = moveThroughCards(vocabularyCardIndex, lesson.vocabulary.length, 'back');
+      if (cardMove.kind === 'showCard') return setVocabularyCardIndex(cardMove.cardIndex);
+    }
+    // Coming back into the cards from the step after them shows the last card.
+    if (lessonSteps[stepIndex - 1]?.kind === 'vocabulary') setVocabularyCardIndex(Math.max(0, lesson.vocabulary.length - 1));
+    setStepIndex(stepIndex - 1);
+  }
+
   async function finishCurrentStep() {
     if (isSaving) return;
     setIsSaving(true);
@@ -88,6 +108,7 @@ function LessonScreenContent() {
         if (isFirstVisitOfStep(stepIndex, furthestStepIndex)) {
           await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
         }
+        if (lessonSteps[stepIndex + 1]?.kind === 'vocabulary') setVocabularyCardIndex(0);
         setStepIndex(stepIndex + 1);
         setFurthestStepIndex((previousFurthest) => Math.max(previousFurthest, stepIndex + 1));
       }
@@ -134,7 +155,7 @@ function LessonScreenContent() {
               iconName="arrow-back"
               accessibilityHint={text.backButtonHint}
               isDisabled={isSaving}
-              onPress={() => setStepIndex(stepIndex - 1)}
+              onPress={handleBackPress}
             />
           ) : null}
           <View style={lessonStyles.continueButton}>
@@ -144,7 +165,7 @@ function LessonScreenContent() {
               iconName={isLastStep ? 'flag' : 'arrow-forward'}
               isIconAfterLabel={!isLastStep}
               isBusy={isSaving}
-              onPress={() => void finishCurrentStep()}
+              onPress={handleContinuePress}
             />
           </View>
         </View>
@@ -165,7 +186,7 @@ function LessonScreenContent() {
           }
         />
       ) : null}
-      {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} /> : null}
+      {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} cardIndex={vocabularyCardIndex} onCardIndexChange={setVocabularyCardIndex} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
       {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}
       {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} episode={episode} onContinue={() => void finishCurrentStep()} /> : null}

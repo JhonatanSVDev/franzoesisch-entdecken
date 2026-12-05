@@ -1,13 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../ui/AppText';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useIsDebugMode } from '../settings/SettingsContext';
-import { appColors } from '../ui/theme';
 import { useDebugLog } from './debugLog';
 import { spanishDebugLabels } from './spanishDebugTexts';
+import { createThemedStyles } from '../ui/ThemeContext';
 
 /** Last requests with latency and raw response — only in debug mode. */
 export function DebugPanel({ extraLines = [] }: { extraLines?: readonly string[] }) {
+  const debugPanelStyles = useDebugPanelStyles();
   const isDebugMode = useIsDebugMode();
   const { debugLogEntries } = useDebugLog();
   if (!isDebugMode) return null;
@@ -32,8 +33,8 @@ export function DebugPanel({ extraLines = [] }: { extraLines?: readonly string[]
   );
 }
 
-const debugPanelStyles = StyleSheet.create({
+const useDebugPanelStyles = createThemedStyles((appColors) => ({
   panel: { borderWidth: 1, borderColor: appColors.border, borderStyle: 'dashed', borderRadius: 10, padding: 10, gap: 6 },
   title: { fontSize: 14, fontWeight: '700', color: appColors.mutedText },
   entry: { fontSize: 11, color: appColors.mutedText, fontFamily: 'monospace' },
-});
+}));

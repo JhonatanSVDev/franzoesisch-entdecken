@@ -7,7 +7,6 @@
  */
 import type { ReviewItem } from '@franzoesisch/content-schema';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
 import { assessScriptedPronunciation } from '../../api/workerClient';
 import { playAudioFile } from '../../audio/audioPlayback';
 import { useDebugLog } from '../../debug/debugLog';
@@ -24,7 +23,6 @@ import { Text } from '../../ui/AppText';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { BodyText, Card, QuestionText } from '../../ui/Screen';
-import { appColors } from '../../ui/theme';
 import type { ReviewOutcome } from '../leitner';
 import { acceptedAnswersOf } from '../reviewContent';
 import {
@@ -34,6 +32,7 @@ import {
   recordSpeakingReviewAttempt,
   type SpeakingReviewProgress,
 } from '../reviewSession';
+import { createThemedStyles } from '../../ui/ThemeContext';
 
 const text = germanTexts.review;
 const speakingText = germanTexts.speaking;
@@ -46,6 +45,7 @@ interface SpeakingReviewCardProps {
 }
 
 export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged }: SpeakingReviewCardProps) {
+  const cardStyles = useCardStyles();
   const { appConfig, functionWordSet } = useAppConfig();
   const { addDebugLogEntry } = useDebugLog();
   const recordSpeakingAttempt = useSpeakingAttemptRecorder(reviewItem.id, `review:${exerciseType}`);
@@ -180,6 +180,6 @@ export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged 
   );
 }
 
-const cardStyles = StyleSheet.create({
-  exerciseType: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
-});
+const useCardStyles = createThemedStyles((appColors) => ({
+  exerciseType: { fontSize: 16, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
+}));

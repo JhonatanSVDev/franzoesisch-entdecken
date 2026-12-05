@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Text } from './AppText';
-import { appColors, appFonts } from './theme';
+import { appFonts } from './theme';
+import { createThemedStyles, useAppColors } from './ThemeContext';
 
 /** Scrollable page with the app's background and an optional fixed footer (e.g. the big «Weiter»). */
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return (
     <SafeAreaView style={screenStyles.safeArea} edges={['bottom', 'left', 'right']}>
       <ScrollView contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled">
@@ -18,16 +20,19 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
 }
 
 export function Card({ children }: { children: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return <View style={screenStyles.card}>{children}</View>;
 }
 
 /** The most important block of a screen: warm background, gold outline and a soft glow. */
 export function HeroCard({ children }: { children: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return <View style={[screenStyles.card, screenStyles.heroCard]}>{children}</View>;
 }
 
 /** Serif title (Cinzel) in pale gold. */
 export function Heading({ children }: { children: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return (
     <Text accessibilityRole="header" style={screenStyles.heading}>
       {children}
@@ -37,6 +42,7 @@ export function Heading({ children }: { children: ReactNode }) {
 
 /** A question or instruction (whole sentences): bold and large, in the readable system font. */
 export function QuestionText({ children }: { children: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return (
     <Text accessibilityRole="header" style={screenStyles.question}>
       {children}
@@ -46,6 +52,8 @@ export function QuestionText({ children }: { children: ReactNode }) {
 
 /** Small gold label in spaced capitals above a title («✦ EPISODE 1»). */
 export function Eyebrow({ children, iconName = 'sparkles' }: { children: string; iconName?: AppIconName }) {
+  const screenStyles = useScreenStyles();
+  const appColors = useAppColors();
   return (
     <View style={screenStyles.eyebrowRow}>
       <AppIcon iconName={iconName} iconSize={15} iconColor={appColors.primary} />
@@ -56,6 +64,8 @@ export function Eyebrow({ children, iconName = 'sparkles' }: { children: string;
 
 /** Title of a block with its icon (settings sections, lesson steps). */
 export function SectionHeader({ children, iconName }: { children: string; iconName: AppIconName }) {
+  const screenStyles = useScreenStyles();
+  const appColors = useAppColors();
   return (
     <View style={screenStyles.sectionRow}>
       <View style={screenStyles.sectionIcon}>
@@ -69,15 +79,18 @@ export function SectionHeader({ children, iconName }: { children: string; iconNa
 }
 
 export function BodyText({ children, isMuted = false }: { children: ReactNode; isMuted?: boolean }) {
+  const screenStyles = useScreenStyles();
   return <Text style={[screenStyles.bodyText, isMuted && screenStyles.mutedText]}>{children}</Text>;
 }
 
 export function NoticeText({ children }: { children: ReactNode }) {
+  const screenStyles = useScreenStyles();
   return <Text style={screenStyles.notice}>{children}</Text>;
 }
 
 /** Gold progress bar; the words next to it say the same for TalkBack. */
 export function ProgressBar({ progressFraction }: { progressFraction: number }) {
+  const screenStyles = useScreenStyles();
   const percent = Math.round(Math.min(1, Math.max(0, progressFraction)) * 100);
   return (
     <View style={screenStyles.progressTrack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -86,7 +99,7 @@ export function ProgressBar({ progressFraction }: { progressFraction: number }) 
   );
 }
 
-const screenStyles = StyleSheet.create({
+const useScreenStyles = createThemedStyles((appColors) => ({
   safeArea: { flex: 1, backgroundColor: appColors.background },
   content: { padding: 16, gap: 16, paddingBottom: 36 },
   footer: { padding: 16, paddingTop: 10, backgroundColor: appColors.background, borderTopWidth: 1, borderTopColor: appColors.border },
@@ -95,12 +108,12 @@ const screenStyles = StyleSheet.create({
     backgroundColor: appColors.heroBackground,
     borderColor: appColors.controlBorder,
     borderWidth: 1.5,
-    boxShadow: '0px 0px 28px rgba(232, 180, 78, 0.22)',
+    boxShadow: `0px 0px 28px ${appColors.heroGlow}`,
   },
   heading: { fontFamily: appFonts.display, fontSize: 25, lineHeight: 33, color: appColors.titleText, letterSpacing: 0.4 },
   question: { fontSize: 23, lineHeight: 31, fontWeight: '700', color: appColors.text },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  eyebrow: { fontSize: 13, fontWeight: '800', letterSpacing: 2.6, color: appColors.primary },
+  eyebrow: { fontSize: 16, fontWeight: '800', letterSpacing: 1.6, color: appColors.primary },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionIcon: {
     width: 40,
@@ -114,10 +127,10 @@ const screenStyles = StyleSheet.create({
   },
   sectionTitle: { fontFamily: appFonts.displaySemiBold, fontSize: 19, color: appColors.titleText, flexShrink: 1 },
   bodyText: { fontSize: 18, lineHeight: 27, color: appColors.text },
-  mutedText: { color: appColors.mutedText, fontSize: 16, lineHeight: 23 },
+  mutedText: { color: appColors.mutedText, fontSize: 18, lineHeight: 26 },
   notice: {
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 18,
+    lineHeight: 26,
     color: appColors.text,
     backgroundColor: appColors.noticeBackground,
     padding: 12,
@@ -127,4 +140,4 @@ const screenStyles = StyleSheet.create({
   },
   progressTrack: { height: 10, borderRadius: 5, backgroundColor: appColors.noticeBackground, borderWidth: 1, borderColor: appColors.controlBorder, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: appColors.primary, borderRadius: 5 },
-});
+}));

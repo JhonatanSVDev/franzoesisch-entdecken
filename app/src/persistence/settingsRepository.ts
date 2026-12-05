@@ -29,6 +29,8 @@ export interface AppSettings {
   isWifiOnlyDownloadEnabled: boolean;
   /** The optional new-APK notice was hidden for this version ("" = never hidden). */
   dismissedAppVersion: string;
+  /** «Dunkles Design» (PRD 9): the light cream theme is the default. */
+  isDarkThemeEnabled: boolean;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -42,6 +44,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   debugDayOffset: 0,
   isWifiOnlyDownloadEnabled: false,
   dismissedAppVersion: '',
+  isDarkThemeEnabled: false,
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -67,6 +70,7 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   debugDayOffset: isWholeNumberBetween(0, MAXIMUM_DEBUG_DAY_OFFSET),
   isWifiOnlyDownloadEnabled: isBoolean,
   dismissedAppVersion: isAppVersionOrEmpty,
+  isDarkThemeEnabled: isBoolean,
 };
 
 export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {

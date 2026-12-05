@@ -6,8 +6,8 @@
     "scheme": "franzoesischentdecken",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0F16",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FAF4E8",
     "android": {
       "package": "com.franzoesischentdecken.app",
       "versionCode": 1,

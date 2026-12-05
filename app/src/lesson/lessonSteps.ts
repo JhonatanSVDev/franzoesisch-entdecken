@@ -56,3 +56,14 @@ export function describeLessonStatus(progressStatus: 'inProgress' | 'completed' 
   if (progressStatus === 'inProgress' && resumeStepKey) return 'inProgress';
   return 'notStarted';
 }
+
+export type CardMove = { kind: 'showCard'; cardIndex: number } | { kind: 'leaveStep' };
+
+/**
+ * One way to move (PRD 9): «Weiter» shows the next card and, after the last one, goes to the next
+ * step; «Zurück» does the opposite. Swiping the cards changes cardIndex directly.
+ */
+export function moveThroughCards(cardIndex: number, cardCount: number, direction: 'forward' | 'back'): CardMove {
+  const nextCardIndex = direction === 'forward' ? cardIndex + 1 : cardIndex - 1;
+  return nextCardIndex >= 0 && nextCardIndex < cardCount ? { kind: 'showCard', cardIndex: nextCardIndex } : { kind: 'leaveStep' };
+}

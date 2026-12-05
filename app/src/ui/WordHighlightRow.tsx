@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { germanTexts } from '../i18n/de';
 import type { DisplayedWord } from '../practice/scoring/resultMapping';
 import { Text } from './AppText';
-import { appColors } from './theme';
+import { createThemedStyles } from './ThemeContext';
 
 const text = germanTexts.wordFeedback;
 
@@ -12,6 +12,7 @@ const text = germanTexts.wordFeedback;
  * TalkBack reads the status with every word.
  */
 export function WordHighlightRow({ displayedWords }: { displayedWords: readonly DisplayedWord[] }) {
+  const highlightStyles = useHighlightStyles();
   const hasJudgedWords = displayedWords.some((displayedWord) => displayedWord.displayStatus !== 'neutral');
   return (
     <View style={highlightStyles.container}>
@@ -36,7 +37,7 @@ export function WordHighlightRow({ displayedWords }: { displayedWords: readonly 
   );
 }
 
-const highlightStyles = StyleSheet.create({
+const useHighlightStyles = createThemedStyles((appColors) => ({
   container: { gap: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   word: { fontSize: 20, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, overflow: 'hidden' },
@@ -48,5 +49,5 @@ const highlightStyles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   neutral: { color: appColors.neutralWordText, backgroundColor: appColors.neutralWordBackground },
-  legend: { fontSize: 14, color: appColors.mutedText },
-});
+  legend: { fontSize: 18, color: appColors.mutedText },
+}));

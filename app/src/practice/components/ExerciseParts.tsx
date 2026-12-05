@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../../ui/AppText';
 import { DebugTranslation } from '../../debug/DebugTranslation';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
 import { FeedbackPanel } from '../../ui/FeedbackPanel';
 import { Eyebrow, NoticeText, QuestionText } from '../../ui/Screen';
-import { appColors } from '../../ui/theme';
 import { WordHighlightRow } from '../../ui/WordHighlightRow';
 import type { GuidedSentenceResult } from '../scoring/resultMapping';
 import type { useSpeechAttempt } from '../useSpeechAttempt';
+import { createThemedStyles } from '../../ui/ThemeContext';
 
 export function ExerciseHeader({ exerciseTitle, instructionGerman }: { exerciseTitle: string; instructionGerman: string }) {
+  const partStyles = usePartStyles();
   return (
     <View style={partStyles.header}>
       <Eyebrow iconName="mic-outline">{exerciseTitle}</Eyebrow>
@@ -69,6 +70,7 @@ export function GuidedFeedbackView({ shownFeedback, onContinue }: { shownFeedbac
 }
 
 export function TranscriptLine({ labelText, transcript }: { labelText: string; transcript: string }) {
+  const partStyles = usePartStyles();
   return (
     <Text style={partStyles.transcriptLabel}>
       {labelText}
@@ -78,12 +80,13 @@ export function TranscriptLine({ labelText, transcript }: { labelText: string; t
 }
 
 export function HintBox({ children }: { children: ReactNode }) {
+  const partStyles = usePartStyles();
   return <View style={partStyles.hintBox}>{children}</View>;
 }
 
-const partStyles = StyleSheet.create({
+const usePartStyles = createThemedStyles((appColors) => ({
   header: { gap: 8 },
-  transcriptLabel: { fontSize: 16, color: appColors.mutedText },
+  transcriptLabel: { fontSize: 18, color: appColors.mutedText },
   transcript: { color: appColors.text, fontStyle: 'italic' },
   hintBox: { gap: 8, backgroundColor: appColors.noticeBackground, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: appColors.controlBorder },
-});
+}));

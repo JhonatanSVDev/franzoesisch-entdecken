@@ -18,7 +18,7 @@ import { PracticeContextProvider } from '../../src/practice/PracticeContext';
 import { SprechenChallengeItem } from '../../src/practice/components/SprechenChallengeItem';
 import { ActionButton } from '../../src/ui/ActionButton';
 import { BodyText, Heading, Screen } from '../../src/ui/Screen';
-import { appColors } from '../../src/ui/theme';
+import { useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.lesson;
 
@@ -37,6 +37,7 @@ export default function ChallengeScreen() {
 }
 
 function ChallengeScreenContent() {
+  const appColors = useAppColors();
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
@@ -111,7 +112,7 @@ function ChallengeScreenContent() {
         />
       }
     >
-      <Text style={{ fontSize: 15, color: appColors.mutedText }}>{text.challengeItemCounter(itemIndex + 1, challengeItems.length)}</Text>
+      <Text style={{ fontSize: 18, color: appColors.mutedText }}>{text.challengeItemCounter(itemIndex + 1, challengeItems.length)}</Text>
       {currentItem ? (
         <PracticeContextProvider practiceContext="challenge">
           <ChallengeItemView

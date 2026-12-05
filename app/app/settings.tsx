@@ -4,7 +4,7 @@
  * adds the test date, the progress reset and the debug panel.
  */
 import { useRef, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Share, View } from 'react-native';
 import { formatMegabytes } from '../src/content/appUpdate';
 import type { ContentSyncResult } from '../src/content/contentSync';
 import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
@@ -21,7 +21,8 @@ import { useSettings } from '../src/settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Screen, SectionHeader } from '../src/ui/Screen';
-import { appColors, MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
+import { MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
+import { createThemedStyles } from '../src/ui/ThemeContext';
 
 const text = germanTexts.settings;
 const TAPS_TO_TOGGLE_DEBUG_MODE = 7;
@@ -71,6 +72,7 @@ function describeSyncResult(syncResult: ContentSyncResult): string {
 }
 
 function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: boolean; onToggle: () => void }) {
+  const settingsStyles = useSettingsStyles();
   return (
     <View style={settingsStyles.row}>
       <Text style={settingsStyles.label}>{labelText}</Text>
@@ -87,6 +89,7 @@ function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: bool
 }
 
 export default function SettingsScreen() {
+  const settingsStyles = useSettingsStyles();
   const { appSettings, updateSetting } = useSettings();
   const { loadState, checkForNewContent } = useContent();
   const { resetAllProgress } = useLessonProgress();
@@ -184,6 +187,8 @@ export default function SettingsScreen() {
         <Text style={settingsStyles.label}>{text.fontSize}</Text>
         <OptionChoice optionLabels={text.fontSizeLevels} chosenValue={appSettings.fontSizeLevel} onChoose={chooseSetting('fontSizeLevel')} />
         <BodyText isMuted>{text.fontSizeExample}</BodyText>
+        <OnOffRow labelText={text.darkTheme} isOn={appSettings.isDarkThemeEnabled} onToggle={() => updateSetting('isDarkThemeEnabled', !appSettings.isDarkThemeEnabled)} />
+        <BodyText isMuted>{text.darkThemeHint}</BodyText>
       </Card>
 
       <Card>
@@ -270,8 +275,8 @@ export default function SettingsScreen() {
   );
 }
 
-const settingsStyles = StyleSheet.create({
+const useSettingsStyles = createThemedStyles((appColors) => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  label: { fontSize: 17, color: appColors.text, flexShrink: 1 },
+  label: { fontSize: 18, color: appColors.text, flexShrink: 1 },
   versionRow: { minHeight: MINIMUM_TOUCH_SIZE, justifyContent: 'center' },
-});
+}));

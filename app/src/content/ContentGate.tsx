@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { germanTexts } from '../i18n/de';
 import { ActionButton } from '../ui/ActionButton';
 import { Text } from '../ui/AppText';
 import { AppIcon } from '../ui/AppIcon';
-import { appColors, appFonts } from '../ui/theme';
+import { appFonts } from '../ui/theme';
 import { formatMegabytes } from './appUpdate';
 import { AppUpdateNoticeCard } from './AppUpdateNoticeCard';
 import { useContent, type ContentLoadState } from './ContentContext';
+import { createThemedStyles, useAppColors } from '../ui/ThemeContext';
 
 const text = germanTexts.content;
 
@@ -29,6 +30,8 @@ function unavailableMessage(loadState: Extract<ContentLoadState, { status: 'unav
 
 /** Nothing else is shown until lesson content is on the phone (first start). */
 export function ContentGate({ children }: { children: ReactNode }) {
+  const gateStyles = useGateStyles();
+  const appColors = useAppColors();
   const { loadState, checkForNewContent, appUpdateNotice } = useContent();
   if (loadState.status === 'ready') return <>{children}</>;
 
@@ -73,12 +76,12 @@ export function ContentGate({ children }: { children: ReactNode }) {
   );
 }
 
-const gateStyles = StyleSheet.create({
+const useGateStyles = createThemedStyles((appColors) => ({
   safeArea: { flex: 1, backgroundColor: appColors.background },
   container: { flexGrow: 1, padding: 24, justifyContent: 'center', gap: 32 },
   titleBox: { alignItems: 'center', gap: 12 },
   title: { fontFamily: appFonts.display, fontSize: 30, lineHeight: 40, color: appColors.titleText, textAlign: 'center' },
   box: { gap: 18, alignItems: 'stretch' },
   message: { fontSize: 19, lineHeight: 27, color: appColors.text, textAlign: 'center' },
-  progress: { fontSize: 16, color: appColors.mutedText, textAlign: 'center' },
-});
+  progress: { fontSize: 18, color: appColors.mutedText, textAlign: 'center' },
+}));

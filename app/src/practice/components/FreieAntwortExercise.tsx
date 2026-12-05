@@ -8,14 +8,15 @@ import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { Card } from '../../ui/Screen';
-import { appColors } from '../../ui/theme';
 import { useOpenAnswerAttempt } from '../useOpenAnswerAttempt';
 import { ExerciseHeader, HintBox, SpeakArea } from './ExerciseParts';
 import { OpenFeedbackView } from './OpenFeedbackView';
+import { useAppColors } from '../../ui/ThemeContext';
 
 const text = germanTexts.speaking;
 
 export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { exercise: FreieAntwortContent; speakerName: string; onContinue: () => void }) {
+  const appColors = useAppColors();
   const [isExampleVisible, setIsExampleVisible] = useState(false);
   const openAnswerRequest = useMemo(
     () => ({ question: exercise.question.sentence.cleanText, suggestedAnswer: exercise.suggestedAnswer.sentence.cleanText, noteForModel: exercise.noteForModel }),
@@ -30,7 +31,7 @@ export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { ex
     <>
       <ExerciseHeader exerciseTitle={text.exerciseTitles.freieAntwort} instructionGerman={exercise.instructionGerman} />
       <Card>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: appColors.mutedText }}>{speakerName}</Text>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: appColors.mutedText }}>{speakerName}</Text>
         <MarkedSentenceView sentence={exercise.question.sentence} textSize="large" />
         <ListenButtons spokenSentence={exercise.question} normalLabel={text.listenToQuestion} />
       </Card>

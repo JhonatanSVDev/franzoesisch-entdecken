@@ -15,7 +15,6 @@ import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { Card } from '../../ui/Screen';
-import { appColors } from '../../ui/theme';
 import { useAppConfig } from '../AppConfigContext';
 import { chooseGuidedFeedback } from '../feedback/guidedFeedback';
 import { EMPTY_EXERCISE_PRACTICE_STATE, recordPracticeAttempt, type ExercisePracticeState } from '../practiceState';
@@ -26,10 +25,12 @@ import { compareTranscriptWithReference } from '../scoring/wordComparison';
 import { useSpeakingAttemptRecorder } from '../PracticeContext';
 import { useSpeechAttempt, type AttemptControls, type CapturedAttempt } from '../useSpeechAttempt';
 import { ExerciseHeader, GuidedFeedbackView, SpeakArea, type ShownGuidedFeedback } from './ExerciseParts';
+import { useAppColors } from '../../ui/ThemeContext';
 
 const text = germanTexts.speaking;
 
 export function NachsprechenExercise({ exercise, voiceName, onContinue }: { exercise: NachsprechenContent; voiceName: string; onContinue: () => void }) {
+  const appColors = useAppColors();
   const { appConfig, functionWordSet } = useAppConfig();
   const { addDebugLogEntry } = useDebugLog();
   const playSpokenSentence = useSpokenSentencePlayer();
@@ -97,7 +98,7 @@ export function NachsprechenExercise({ exercise, voiceName, onContinue }: { exer
       <ExerciseHeader exerciseTitle={text.exerciseTitles.nachsprechen} instructionGerman={exercise.instructionGerman} />
       <Card>
         <MarkedSentenceView sentence={exercise.model.sentence} textSize="large" />
-        {exercise.german ? <Text style={{ fontSize: 17, color: appColors.mutedText }}>{exercise.german}</Text> : null}
+        {exercise.german ? <Text style={{ fontSize: 18, color: appColors.mutedText }}>{exercise.german}</Text> : null}
         <ListenButtons spokenSentence={exercise.model} />
       </Card>
       <SpeakArea speechAttempt={speechAttempt} />

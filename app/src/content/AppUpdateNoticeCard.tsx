@@ -3,19 +3,20 @@
  * hidden; the optional one can be hidden for that version («Später»).
  */
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { germanTexts } from '../i18n/de';
 import { recordAppError } from '../persistence/errorLogRepository';
 import { useSettings } from '../settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { Text } from '../ui/AppText';
 import { BodyText } from '../ui/Screen';
-import { appColors } from '../ui/theme';
 import type { AppUpdateNotice } from './appUpdate';
+import { createThemedStyles } from '../ui/ThemeContext';
 
 const text = germanTexts.appUpdate;
 
 export function AppUpdateNoticeCard({ appUpdateNotice }: { appUpdateNotice: AppUpdateNotice }) {
+  const noticeStyles = useNoticeStyles();
   const { updateSetting } = useSettings();
   const [hasOpenFailed, setHasOpenFailed] = useState(false);
   if (appUpdateNotice.kind === 'none') return null;
@@ -56,7 +57,7 @@ export function AppUpdateNoticeCard({ appUpdateNotice }: { appUpdateNotice: AppU
   );
 }
 
-const noticeStyles = StyleSheet.create({
+const useNoticeStyles = createThemedStyles((appColors) => ({
   card: {
     backgroundColor: appColors.feedbackBackground,
     borderRadius: 16,
@@ -66,4 +67,4 @@ const noticeStyles = StyleSheet.create({
     borderColor: appColors.primary,
   },
   title: { fontSize: 19, lineHeight: 26, fontWeight: '700', color: appColors.text },
-});
+}));

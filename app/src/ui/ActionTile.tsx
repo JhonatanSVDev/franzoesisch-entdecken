@@ -1,11 +1,14 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { spokenLabel } from './accessibilityText';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Text } from './AppText';
-import { appColors, MINIMUM_TOUCH_SIZE } from './theme';
+import { MINIMUM_TOUCH_SIZE } from './theme';
+import { createThemedStyles, useAppColors } from './ThemeContext';
 
 /** Square-ish tile with a big icon over its label (home: Wiederholen, Mit KI üben, Einstellungen). */
 export function ActionTile({ tileLabel, iconName, onPress }: { tileLabel: string; iconName: AppIconName; onPress: () => void }) {
+  const tileStyles = useTileStyles();
+  const appColors = useAppColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +22,7 @@ export function ActionTile({ tileLabel, iconName, onPress }: { tileLabel: string
   );
 }
 
-const tileStyles = StyleSheet.create({
+const useTileStyles = createThemedStyles((appColors) => ({
   tile: {
     flexGrow: 1,
     flexBasis: 100,
@@ -35,5 +38,5 @@ const tileStyles = StyleSheet.create({
     borderColor: appColors.controlBorder,
   },
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
-  label: { fontSize: 16, fontWeight: '700', color: appColors.text, textAlign: 'center' },
-});
+  label: { fontSize: 18, fontWeight: '700', color: appColors.text, textAlign: 'center' },
+}));

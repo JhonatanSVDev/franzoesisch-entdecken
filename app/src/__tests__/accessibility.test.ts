@@ -3,10 +3,10 @@ import { join, relative, sep } from 'path';
 import { canDoListText, describeEpisodeCompletion, orderEpisodesFirst } from '../episode/episodeClosing';
 import { spokenLabel, spokenLabelIfDifferent } from '../ui/accessibilityText';
 import { contrastRatio, MINIMUM_CONTROL_CONTRAST, MINIMUM_TEXT_CONTRAST } from '../ui/contrast';
-import { appColors, MINIMUM_TOUCH_SIZE } from '../ui/theme';
+import { MINIMUM_LABEL_FONT_SIZE, MINIMUM_TOUCH_SIZE, PALETTES, READING_FONT_SIZE, type AppColors, type ThemeName } from '../ui/theme';
 
-type ColourName = keyof typeof appColors;
-const colour = (colourName: ColourName) => appColors[colourName];
+type ColourName = Exclude<keyof AppColors, 'heroGlow'>;
+const THEME_NAMES = Object.keys(PALETTES) as ThemeName[];
 
 /** Every text colour on every background it is shown on (PRD 9: also the grey of silent letters). */
 const TEXT_PAIRS: [ColourName, ColourName][] = [
@@ -46,6 +46,12 @@ const TEXT_PAIRS: [ColourName, ColourName][] = [
   ['silentLetters', 'cardBackground'],
   ['silentLetters', 'activeLineBackground'],
   ['silentLetters', 'background'],
+  ['chalkText', 'chalkboardBackground'],
+  ['messageBubbleText', 'messageBubbleBackground'],
+  ['paperText', 'paperBackground'],
+  ['masculine', 'paperBackground'],
+  ['feminine', 'paperBackground'],
+  ['silentLetters', 'paperBackground'],
 ];
 
 /** Outlines of buttons and choices and the liaison arc: non-text contrast (WCAG 1.4.11). */
@@ -59,13 +65,22 @@ const CONTROL_PAIRS: [ColourName, ColourName][] = [
   ['liaisonArc', 'activeLineBackground'],
 ];
 
-describe('contrast (PRD 9, WCAG AA)', () => {
-  it.each(TEXT_PAIRS)('text %s on %s is at least 4.5:1', (foreground, background) => {
-    expect(contrastRatio(colour(foreground), colour(background))).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
+const withThemes = (colourPairs: [ColourName, ColourName][]) =>
+  THEME_NAMES.flatMap((themeName) => colourPairs.map(([foreground, background]) => [themeName, foreground, background] as const));
+
+describe('contrast (PRD 9, WCAG AA) in the light and the dark theme', () => {
+  it.each(withThemes(TEXT_PAIRS))('%s: text %s on %s is at least 4.5:1', (themeName, foreground, background) => {
+    const palette = PALETTES[themeName];
+    expect(contrastRatio(palette[foreground], palette[background])).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
   });
 
-  it.each(CONTROL_PAIRS)('outline %s on %s is at least 3:1', (foreground, background) => {
-    expect(contrastRatio(colour(foreground), colour(background))).toBeGreaterThanOrEqual(MINIMUM_CONTROL_CONTRAST);
+  it.each(withThemes(CONTROL_PAIRS))('%s: outline %s on %s is at least 3:1', (themeName, foreground, background) => {
+    const palette = PALETTES[themeName];
+    expect(contrastRatio(palette[foreground], palette[background])).toBeGreaterThanOrEqual(MINIMUM_CONTROL_CONTRAST);
+  });
+
+  it('defines the same colours in both palettes', () => {
+    expect(Object.keys(PALETTES.dark).sort()).toEqual(Object.keys(PALETTES.light).sort());
   });
 
   it('computes the known extremes', () => {
@@ -95,6 +110,18 @@ describe('touch targets and TalkBack labels', () => {
       return entryPath.endsWith('.tsx') ? [entryPath] : [];
     });
   }
+
+  it('shows no informative text below the normal reading size (PRD 9)', () => {
+    const appRoot = join(__dirname, '..', '..');
+    const sourceFiles = [...sourceFilesIn(join(appRoot, 'app')), ...sourceFilesIn(join(appRoot, 'src'))].filter((sourceFile) => !sourceFile.includes(`${sep}debug${sep}`));
+    const tooSmallTexts = sourceFiles.flatMap((sourceFile) =>
+      [...readFileSync(sourceFile, 'utf8').matchAll(/fontSize: (\d+)/g)]
+        .filter(([, fontSize]) => Number(fontSize) < MINIMUM_LABEL_FONT_SIZE)
+        .map(([match]) => `${relative(appRoot, sourceFile)}: ${match}`),
+    );
+    expect(tooSmallTexts).toEqual([]);
+    expect(READING_FONT_SIZE).toBeGreaterThanOrEqual(18);
+  });
 
   it('gives every own touchable a role and a German label', () => {
     const appRoot = join(__dirname, '..', '..');

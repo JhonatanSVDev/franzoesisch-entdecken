@@ -12,8 +12,9 @@ import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
 import { ReminderSync } from '../src/reminder/ReminderSync';
-import { SettingsProvider } from '../src/settings/SettingsContext';
-import { appColors, appFonts } from '../src/ui/theme';
+import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
+import { appFonts } from '../src/ui/theme';
+import { ThemeProvider, useAppColors, useThemeName } from '../src/ui/ThemeContext';
 
 installGlobalErrorHandler();
 
@@ -30,38 +31,53 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
       <DebugLogProvider>
         <SettingsProvider>
-          <ReminderSync />
-          <AppConfigProvider>
-            <ContentProvider>
-              <LessonProgressProvider>
-                <ContentGate>
-                  <Stack
-                    screenOptions={{
-                      headerStyle: { backgroundColor: appColors.background },
-                      headerTintColor: appColors.text,
-                      headerTitleStyle: { fontFamily: fontLoadError ? undefined : appFonts.displaySemiBold, color: appColors.titleText },
-                      headerShadowVisible: false,
-                      headerBackButtonDisplayMode: 'minimal',
-                      contentStyle: { backgroundColor: appColors.background },
-                    }}
-                  >
-                    <Stack.Screen name="index" options={{ title: germanTexts.appTitle }} />
-                    <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
-                    <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
-                    <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
-                    <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
-                    <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
-                    <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />
-                  </Stack>
-                </ContentGate>
-              </LessonProgressProvider>
-            </ContentProvider>
-          </AppConfigProvider>
+          <ThemeProvider>
+            <ReminderSync />
+            <AppConfigProvider>
+              <ContentProvider>
+                <LessonProgressProvider>
+                  <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                </LessonProgressProvider>
+              </ContentProvider>
+            </AppConfigProvider>
+          </ThemeProvider>
         </SettingsProvider>
       </DebugLogProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Waits for the stored settings, so a learner with «Dunkles Design» never sees a light flash. */
+function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
+  const appColors = useAppColors();
+  const themeName = useThemeName();
+  const { areSettingsLoaded } = useSettings();
+  if (!areSettingsLoaded) return null;
+  return (
+    <>
+      <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
+      <ContentGate>
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: appColors.background },
+            headerTintColor: appColors.text,
+            headerTitleStyle: { fontFamily: hasDisplayFont ? appFonts.displaySemiBold : undefined, color: appColors.titleText },
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: appColors.background },
+          }}
+        >
+          <Stack.Screen name="index" options={{ title: germanTexts.appTitle }} />
+          <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
+          <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
+          <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
+          <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
+          <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
+          <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />
+        </Stack>
+      </ContentGate>
+    </>
   );
 }

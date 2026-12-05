@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { lessonSchema } from '@franzoesisch/content-schema';
 import { parseLightMarkdown } from '../lesson/lightMarkdown';
-import { buildLessonSteps, describeLessonStatus, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, nextResumeStepKey } from '../lesson/lessonSteps';
+import { buildLessonSteps, describeLessonStatus, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey } from '../lesson/lessonSteps';
 import { isMatchingComplete, isSentenceBuiltCorrectly, shuffleDifferently, tryMatchPair, EMPTY_MATCHING_STATE, type MatchingState } from '../miniGames/miniGameLogic';
 
 /** Output of `npm run content:build` (git-ignored); the test is skipped on a fresh checkout without it. */
@@ -107,5 +107,17 @@ describe('going back with «Zurück»', () => {
     expect(isFirstVisitOfStep(3, 3)).toBe(true);
     expect(isFirstVisitOfStep(4, 3)).toBe(true);
     expect(isFirstVisitOfStep(1, 3)).toBe(false);
+  });
+});
+
+describe('vocabulary cards: one way to move (PRD 9)', () => {
+  it('«Weiter» shows the next card and leaves the step after the last one', () => {
+    expect(moveThroughCards(0, 3, 'forward')).toEqual({ kind: 'showCard', cardIndex: 1 });
+    expect(moveThroughCards(2, 3, 'forward')).toEqual({ kind: 'leaveStep' });
+  });
+
+  it('«Zurück» shows the previous card and leaves the step before the first one', () => {
+    expect(moveThroughCards(2, 3, 'back')).toEqual({ kind: 'showCard', cardIndex: 1 });
+    expect(moveThroughCards(0, 3, 'back')).toEqual({ kind: 'leaveStep' });
   });
 });

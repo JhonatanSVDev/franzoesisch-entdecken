@@ -6,7 +6,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { AccessibilityInfo, Share, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Share, View } from 'react-native';
 import { useContentLibrary } from '../src/content/ContentContext';
 import type { LoadedEpisode } from '../src/content/contentLibrary';
 import { orderEpisodesFirst } from '../src/episode/episodeClosing';
@@ -15,11 +15,12 @@ import { recordAppError } from '../src/persistence/errorLogRepository';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Eyebrow, HeroCard, NoticeText, Screen, SectionHeader } from '../src/ui/Screen';
-import { appColors } from '../src/ui/theme';
+import { createThemedStyles } from '../src/ui/ThemeContext';
 
 const text = germanTexts.aiPractice;
 
 function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) {
+  const aiStyles = useAiStyles();
   const { episode } = loadedEpisode;
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const episodeTitle = `${episode.titleFrench} – ${episode.titleGerman}`;
@@ -64,6 +65,7 @@ function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) 
 }
 
 export default function AiPracticeScreen() {
+  const aiStyles = useAiStyles();
   const { episodeId } = useLocalSearchParams<{ episodeId?: string }>();
   const contentLibrary = useContentLibrary();
   const orderedEpisodes = useMemo(() => orderEpisodesFirst(contentLibrary.episodes, episodeId), [contentLibrary, episodeId]);
@@ -90,13 +92,13 @@ export default function AiPracticeScreen() {
   );
 }
 
-const aiStyles = StyleSheet.create({
+const useAiStyles = createThemedStyles((appColors) => ({
   steps: { gap: 4 },
   stepsTitle: { fontSize: 18, fontWeight: '700', color: appColors.text },
-  promptLabel: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
+  promptLabel: { fontSize: 18, fontWeight: '700', color: appColors.mutedText },
   prompt: {
-    fontSize: 17,
-    lineHeight: 25,
+    fontSize: 18,
+    lineHeight: 26,
     color: appColors.text,
     backgroundColor: appColors.noticeBackground,
     padding: 12,
@@ -104,5 +106,5 @@ const aiStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: appColors.controlBorder,
   },
-  tipTitle: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
-});
+  tipTitle: { fontSize: 18, fontWeight: '700', color: appColors.mutedText },
+}));
