@@ -16,8 +16,27 @@
 export type LeitnerBox = 1 | 2 | 3 | 4;
 export type ReviewOutcome = 'correct' | 'withHint' | 'incorrect';
 
-/** Recognition: choose an answer. Production: say the phrase. */
-export type ReviewExerciseType = 'chooseMeaning' | 'chooseFrench' | 'sayFromGerman' | 'listenAndRepeat';
+/**
+ * Recognition: choose an answer (also by ear, or the word for a gap). Production: say the phrase
+ * (needed for box 4) or write a word.
+ */
+export type ReviewExerciseType =
+  | 'chooseMeaning'
+  | 'chooseFrench'
+  | 'listenAndChoose'
+  | 'completeGap'
+  | 'typeWord'
+  | 'sayFromGerman'
+  | 'listenAndRepeat';
+export const REVIEW_EXERCISE_TYPES: readonly ReviewExerciseType[] = [
+  'chooseMeaning',
+  'chooseFrench',
+  'listenAndChoose',
+  'completeGap',
+  'typeWord',
+  'sayFromGerman',
+  'listenAndRepeat',
+];
 export const PRODUCTION_EXERCISE_TYPES: ReadonlySet<ReviewExerciseType> = new Set(['sayFromGerman', 'listenAndRepeat']);
 
 /** "YYYY-MM-DD" in the phone's time zone. */

@@ -38,6 +38,19 @@ export async function readAllLessonProgress(): Promise<Map<string, LessonProgres
   return new Map(progressRows.map((progressRow) => [progressRow.lesson_id, toRecord(progressRow)]));
 }
 
+/** Steps the learner has finished, per lesson («Meine Grammatik» / «Mein Wortschatz» show only what she has met). */
+export async function readCompletedStepKeys(): Promise<Map<string, Set<string>>> {
+  const database = await getDatabase();
+  const stepRows = await database.getAllAsync<{ lesson_id: string; step_key: string }>('SELECT lesson_id, step_key FROM lesson_step_completion');
+  const stepKeysByLessonId = new Map<string, Set<string>>();
+  for (const stepRow of stepRows) {
+    const stepKeys = stepKeysByLessonId.get(stepRow.lesson_id) ?? new Set<string>();
+    stepKeys.add(stepRow.step_key);
+    stepKeysByLessonId.set(stepRow.lesson_id, stepKeys);
+  }
+  return stepKeysByLessonId;
+}
+
 /** Called when a step is finished: the step counts as done and the lesson resumes at nextStepKey. */
 export async function saveResumeStep(lessonId: string, finishedStepKey: string, nextStepKey: string | null): Promise<void> {
   const database = await getDatabase();

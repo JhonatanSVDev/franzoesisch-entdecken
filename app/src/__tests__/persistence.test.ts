@@ -8,8 +8,8 @@ jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0', native
 
 import { getDatabase } from '../persistence/database';
 import { DATABASE_MIGRATIONS } from '../persistence/migrations';
-import { deleteAllLearningProgress, markLessonFinished, readAllLessonProgress, saveResumeStep } from '../persistence/lessonProgressRepository';
-import { countReviewsOnDay, readAllReviewItems, saveReviewResult } from '../persistence/reviewRepository';
+import { deleteAllLearningProgress, markLessonFinished, readAllLessonProgress, readCompletedStepKeys, saveResumeStep } from '../persistence/lessonProgressRepository';
+import { addMissingReviewItems, countReviewsOnDay, readAllReviewItems, saveReviewResult } from '../persistence/reviewRepository';
 import { readAppSettings, writeAppSetting, DEFAULT_APP_SETTINGS } from '../persistence/settingsRepository';
 import { MAXIMUM_ERROR_LOG_ENTRIES, readRecentErrors, recordAppError } from '../persistence/errorLogRepository';
 import { saveSpeakingAttempt, countSpeakingAttempts } from '../persistence/speakingAttemptRepository';
@@ -107,5 +107,28 @@ describe('error log', () => {
     const keptErrors = await readRecentErrors(10_000);
     expect(keptErrors).toHaveLength(MAXIMUM_ERROR_LOG_ENTRIES);
     expect(keptErrors[0]?.message).toBe('last problem');
+  });
+});
+
+describe('Hito D: library and mixed review storage', () => {
+  it('reads the finished steps per lesson', async () => {
+    await saveResumeStep('ep01-l9', 'hoerenZuerst', 'vocabulary');
+    await saveResumeStep('ep01-l9', 'vocabulary', 'dialogue');
+    expect([...((await readCompletedStepKeys()).get('ep01-l9') ?? [])].sort()).toEqual(['hoerenZuerst', 'vocabulary']);
+  });
+
+  it('adds missing items without touching existing ones, and keeps the new exercise types', async () => {
+    const newItem = createItemState('ep01-l9/gap-1', 'ep01-l9', 1, '2026-12-05');
+    await addMissingReviewItems([newItem]);
+    await addMissingReviewItems([{ ...newItem, box: 2 }]);
+    const storedItem = (await readAllReviewItems()).find((itemState) => itemState.itemId === 'ep01-l9/gap-1')!;
+    expect(storedItem.box).toBe(1);
+
+    for (const exerciseType of ['typeWord', 'completeGap', 'listenAndChoose'] as const) {
+      const before = (await readAllReviewItems()).find((itemState) => itemState.itemId === 'ep01-l9/gap-1')!;
+      const after = applyReviewOutcome(before, 'correct', exerciseType, '2026-12-06');
+      await saveReviewResult({ previousState: before, updatedState: after, outcome: 'correct', exerciseType, reviewedDay: '2026-12-06' });
+      expect((await readAllReviewItems()).find((itemState) => itemState.itemId === 'ep01-l9/gap-1')!.lastExerciseType).toBe(exerciseType);
+    }
   });
 });

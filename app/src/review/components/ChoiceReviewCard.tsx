@@ -1,6 +1,7 @@
 /**
- * Recognition cards: "Was bedeutet das?" (French → German) and "Wie sagt man das auf
- * Französisch?" (German → French). The first pick decides the Leitner result; afterwards the right
+ * Recognition cards: "Was bedeutet das?" (French → German), "Wie sagt man das auf
+ * Französisch?" (German → French) and "Hör zu und wähle" (audio only → French; the text appears
+ * after the answer). The first pick decides the Leitner result; afterwards the right
  * answer is always shown and can be heard.
  */
 import type { ReviewItem } from '@franzoesisch/content-schema';
@@ -13,7 +14,7 @@ import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { BodyText, Card, QuestionText } from '../../ui/Screen';
 import { Text } from '../../ui/AppText';
 import type { ReviewOutcome } from '../leitner';
-import { buildFrenchQuestion, buildMeaningQuestion, type ChoicePools } from '../reviewContent';
+import { buildFrenchQuestion, buildListeningQuestion, buildMeaningQuestion, type ChoicePools } from '../reviewContent';
 import { outcomeOfChoice } from '../reviewSession';
 import { createThemedStyles } from '../../ui/ThemeContext';
 
@@ -21,7 +22,7 @@ const text = germanTexts.review;
 
 interface ChoiceReviewCardProps {
   reviewItem: ReviewItem;
-  exerciseType: 'chooseMeaning' | 'chooseFrench';
+  exerciseType: 'chooseMeaning' | 'chooseFrench' | 'listenAndChoose';
   choicePools: ChoicePools;
   onAnswered: (outcome: ReviewOutcome) => void;
 }
@@ -30,7 +31,11 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
   const cardStyles = useCardStyles();
   // Options are drawn once per card, so a re-render never reshuffles them under the learner's finger.
   const [choiceQuestion] = useState(() =>
-    exerciseType === 'chooseMeaning' ? buildMeaningQuestion(reviewItem, choicePools, Math.random) : buildFrenchQuestion(reviewItem, choicePools, Math.random),
+    exerciseType === 'chooseMeaning'
+      ? buildMeaningQuestion(reviewItem, choicePools, Math.random)
+      : exerciseType === 'listenAndChoose'
+        ? buildListeningQuestion(reviewItem, choicePools, Math.random)
+        : buildFrenchQuestion(reviewItem, choicePools, Math.random),
   );
   const [firstPickIndex, setFirstPickIndex] = useState<number | null>(null);
   const correctOption = choiceQuestion.options[choiceQuestion.correctOptionIndex] ?? '';
@@ -66,6 +71,8 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
           <MarkedSentenceView sentence={reviewItem.french.sentence} />
           <ListenButtons spokenSentence={reviewItem.french} />
         </Card>
+      ) : exerciseType === 'listenAndChoose' ? (
+        <ListenButtons spokenSentence={reviewItem.french} />
       ) : (
         <QuestionText>{reviewItem.german ?? ''}</QuestionText>
       )}
@@ -73,7 +80,7 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
       {isAnswered ? (
         <Card>
           <BodyText>{isFirstPickCorrect ? text.correctChoice : `${text.wrongChoice} ${correctOption}`}</BodyText>
-          {exerciseType === 'chooseFrench' ? (
+          {exerciseType !== 'chooseMeaning' ? (
             <>
               <MarkedSentenceView sentence={reviewItem.french.sentence} />
               <ListenButtons spokenSentence={reviewItem.french} />

@@ -7,6 +7,8 @@ import {
   availableExerciseTypes,
   buildChoicePools,
   buildFrenchQuestion,
+  buildListeningQuestion,
+  isShortEnoughToType,
   buildMeaningQuestion,
   collectReviewItems,
   germanMeaningOf,
@@ -61,15 +63,36 @@ describe('review content', () => {
   it('never offers an instruction as a German meaning', () => {
     expect(germanMeaningOf(sentenceItems[1]!)).toBeNull();
     expect(choicePools.germanMeanings).not.toContain('Sag, dass du aus Deutschland kommst.');
-    expect(availableExerciseTypes(sentenceItems[1]!, choicePools)).toEqual(['chooseFrench', 'sayFromGerman', 'listenAndRepeat']);
+    expect(availableExerciseTypes(sentenceItems[1]!, choicePools)).toEqual(['chooseFrench', 'listenAndChoose', 'sayFromGerman', 'listenAndRepeat']);
   });
 
-  it('offers only listening and repeating when there is no German at all', () => {
-    expect(availableExerciseTypes(sentenceItems[2]!, choicePools)).toEqual(['listenAndRepeat']);
+  it('offers only listening exercises when there is no German at all', () => {
+    expect(availableExerciseTypes(sentenceItems[2]!, choicePools)).toEqual(['listenAndChoose', 'listenAndRepeat']);
   });
 
-  it('offers all four types for a word with a meaning', () => {
-    expect(availableExerciseTypes(vocabularyItems[0]!, choicePools)).toEqual(['chooseMeaning', 'chooseFrench', 'sayFromGerman', 'listenAndRepeat']);
+  it('offers every type, writing included, for a short word with a meaning', () => {
+    expect(availableExerciseTypes(vocabularyItems[0]!, choicePools)).toEqual(['chooseMeaning', 'chooseFrench', 'listenAndChoose', 'typeWord', 'sayFromGerman', 'listenAndRepeat']);
+  });
+
+  it('never asks to type a whole sentence', () => {
+    expect(availableExerciseTypes(sentenceItems[0]!, choicePools)).not.toContain('typeWord');
+    expect(isShortEnoughToType("Je m'appelle Katrin et je viens d'Allemagne.")).toBe(false);
+  });
+
+  it('completes the gap of a grammar item, listens and says it', () => {
+    const grammarItems = [
+      reviewItem('l1/gap-1', 'grammar', 'Je voudrais un café.', undefined, { gap: { sentenceWithGap: 'Je ___ un café.', options: ['voudrais', 'veux'], correctOptionIndex: 0 } }),
+      reviewItem('l1/gap-2', 'grammar', 'Vous êtes de Lyon ?'),
+      reviewItem('l1/gap-3', 'grammar', 'Elle a trente ans.'),
+    ];
+    const poolsWithGrammar = buildChoicePools([...allItems, ...grammarItems]);
+    expect(availableExerciseTypes(grammarItems[0]!, poolsWithGrammar)).toEqual(['listenAndChoose', 'completeGap', 'listenAndRepeat']);
+  });
+
+  it('builds a listening question with the heard sentence among French options', () => {
+    const listeningQuestion = buildListeningQuestion(vocabularyItems[2]!, choicePools, seededRandom);
+    expect(listeningQuestion.options[listeningQuestion.correctOptionIndex]).toBe('la voisine');
+    expect(listeningQuestion.options.length).toBeGreaterThanOrEqual(3);
   });
 
   it('builds choices with the right answer exactly once and no duplicates', () => {
@@ -145,5 +168,36 @@ const builtLessons = existsSync(builtLessonsFolder)
       expect(exerciseTypes).toContain('listenAndRepeat');
       if (exerciseTypes.includes('chooseMeaning')) expect(buildMeaningQuestion(builtItem, builtPools, Math.random).options.length).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe('mixed review selection', () => {
+  const grammarItem = reviewItem('l2/gap', 'grammar', "J'ai cinquante-cinq ans.", undefined, {
+    gap: { sentenceWithGap: "J'___ cinquante-cinq ans.", options: ['ai', 'suis'], correctOptionIndex: 0 },
+  });
+  const mixedItems = [...allItems, grammarItem];
+  const mixedPools = buildChoicePools(mixedItems);
+  const mixedById = new Map(mixedItems.map((item) => [item.id, { reviewItem: item, lessonId: 'l1' }]));
+
+  it('mixes vocabulary, sentences and grammar in one session, with several exercise types', () => {
+    const itemStates = mixedItems.map((item) => createItemState(item.id, 'l1', 1, '2026-12-03'));
+    const usedTypes = new Set<string>();
+    const usedKinds = new Set<string>();
+    for (let round = 0; round < 10; round++) {
+      const reviewCards = planReviewSession({ itemStates, reviewItemsById: mixedById, choicePools: mixedPools, today: '2026-12-04', reviewsDoneToday: 0, dailyLimit: 20, randomNumber: seededRandom });
+      for (const reviewCard of reviewCards) {
+        usedTypes.add(reviewCard.exerciseType);
+        usedKinds.add(reviewCard.reviewItem.kind);
+        expect(availableExerciseTypes(reviewCard.reviewItem, mixedPools)).toContain(reviewCard.exerciseType);
+      }
+    }
+    expect(usedKinds).toEqual(new Set(['vocabulary', 'sentence', 'grammar']));
+    for (const exerciseType of ['listenAndChoose', 'completeGap', 'typeWord', 'listenAndRepeat']) expect(usedTypes).toContain(exerciseType);
+  });
+
+  it('still asks to SAY an item in box 3, so box 4 always means it can be said', () => {
+    const boxThreeStates = mixedItems.map((item) => ({ ...createItemState(item.id, 'l1', 3, '2026-11-20'), box: 3 as const }));
+    const reviewCards = planReviewSession({ itemStates: boxThreeStates, reviewItemsById: mixedById, choicePools: mixedPools, today: '2026-12-04', reviewsDoneToday: 0, dailyLimit: 20, randomNumber: seededRandom });
+    expect(reviewCards.every((reviewCard) => reviewCard.exerciseType === 'sayFromGerman' || reviewCard.exerciseType === 'listenAndRepeat')).toBe(true);
   });
 });

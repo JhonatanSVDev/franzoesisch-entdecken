@@ -73,6 +73,8 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
           <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
           <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
           <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
+          <Stack.Screen name="vocabulary" options={{ title: germanTexts.library.vocabularyTitle }} />
+          <Stack.Screen name="grammar" options={{ title: germanTexts.library.grammarTitle }} />
           <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
           <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
           <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />

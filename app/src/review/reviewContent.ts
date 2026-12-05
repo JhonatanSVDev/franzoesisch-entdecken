@@ -75,13 +75,27 @@ function frenchPoolFor(reviewItem: ReviewItem, choicePools: ChoicePools): readon
   return wrongOptionsFrom(sameKind, reviewItem.french.sentence.cleanText).length >= MINIMUM_WRONG_OPTIONS ? sameKind : [...sameKind, ...otherKind];
 }
 
+/** «Schreib das Wort»: only short vocabulary (at most this many words), typing a sentence is too much. */
+const MAXIMUM_WORDS_TO_TYPE = 3;
+
+export function isShortEnoughToType(frenchText: string): boolean {
+  return frenchText.trim().split(/\s+/u).filter(Boolean).length <= MAXIMUM_WORDS_TO_TYPE;
+}
+
+/**
+ * Mixed review (PRD v6): every item kind gets several exercise types —
+ * listen and choose, complete (grammar gaps), say aloud, write a word (short vocabulary).
+ */
 export function availableExerciseTypes(reviewItem: ReviewItem, choicePools: ChoicePools): ReviewExerciseType[] {
   const availableTypes: ReviewExerciseType[] = [];
+  const frenchText = reviewItem.french.sentence.cleanText;
+  const hasEnoughFrenchOptions = wrongOptionsFrom(frenchPoolFor(reviewItem, choicePools), frenchText).length >= MINIMUM_WRONG_OPTIONS;
   const germanMeaning = germanMeaningOf(reviewItem);
   if (germanMeaning && wrongOptionsFrom(choicePools.germanMeanings, germanMeaning).length >= MINIMUM_WRONG_OPTIONS) availableTypes.push('chooseMeaning');
-  if (reviewItem.german && wrongOptionsFrom(frenchPoolFor(reviewItem, choicePools), reviewItem.french.sentence.cleanText).length >= MINIMUM_WRONG_OPTIONS) {
-    availableTypes.push('chooseFrench');
-  }
+  if (reviewItem.german && hasEnoughFrenchOptions) availableTypes.push('chooseFrench');
+  if (hasEnoughFrenchOptions) availableTypes.push('listenAndChoose');
+  if (reviewItem.gap) availableTypes.push('completeGap');
+  if (reviewItem.kind === 'vocabulary' && germanMeaning && isShortEnoughToType(frenchText)) availableTypes.push('typeWord');
   if (reviewItem.german) availableTypes.push('sayFromGerman');
   availableTypes.push('listenAndRepeat');
   return availableTypes;
@@ -103,6 +117,11 @@ export function buildMeaningQuestion(reviewItem: ReviewItem, choicePools: Choice
   const germanMeaning = germanMeaningOf(reviewItem);
   if (!germanMeaning) throw new Error(`${reviewItem.id} has no German meaning`);
   return buildChoiceQuestion(germanMeaning, choicePools.germanMeanings, randomNumber);
+}
+
+/** "Hör zu und wähle" — audio only, French options (the text appears after the answer). */
+export function buildListeningQuestion(reviewItem: ReviewItem, choicePools: ChoicePools, randomNumber: () => number): ChoiceQuestion {
+  return buildChoiceQuestion(reviewItem.french.sentence.cleanText, frenchPoolFor(reviewItem, choicePools), randomNumber);
 }
 
 /** "Wie sagt man das auf Französisch?" — German prompt, French options. */

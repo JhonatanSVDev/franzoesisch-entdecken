@@ -4,6 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { DebugTranslation } from '../../debug/DebugTranslation';
 import { germanTexts } from '../../i18n/de';
 import { useFontScale } from '../../settings/SettingsContext';
+import { AccentBar } from '../../ui/AccentBar';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { Text } from '../../ui/AppText';
 import { FeedbackPanel } from '../../ui/FeedbackPanel';
@@ -19,7 +20,6 @@ import {
   insertCharacterAtSelection,
   insertWordAtSelection,
   MAXIMUM_WRITING_CHARACTERS,
-  WRITING_ACCENT_CHARACTERS,
   type TextAfterInsertion,
   type TextSelection,
 } from '../writingInput';
@@ -100,19 +100,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
 
       {isEditable ? (
         <>
-          <View style={schreibenStyles.accentBar} accessibilityLabel={text.accentBarLabel}>
-            {WRITING_ACCENT_CHARACTERS.map((accentCharacter) => (
-              <Pressable
-                key={accentCharacter}
-                accessibilityRole="button"
-                accessibilityLabel={text.insertCharacter(accentCharacter)}
-                onPress={() => applyInsertion(insertCharacterAtSelection(writtenText, selection, accentCharacter))}
-                style={({ pressed }) => [schreibenStyles.accentKey, pressed && schreibenStyles.keyPressed]}
-              >
-                <Text style={schreibenStyles.accentKeyText}>{accentCharacter}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <AccentBar onCharacterPress={(accentCharacter) => applyInsertion(insertCharacterAtSelection(writtenText, selection, accentCharacter))} />
           {schreiben.helpBlocks.length > 0 ? (
             <>
               <Text style={schreibenStyles.label}>{text.helpBlocksTitle}</Text>
@@ -205,19 +193,7 @@ const useSchreibenStyles = createThemedStyles((appColors) => ({
   },
   lockedInput: { backgroundColor: appColors.feedbackBackground },
   characterCount: { fontSize: 16, color: appColors.mutedText, alignSelf: 'flex-end' },
-  accentBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  accentKey: {
-    minWidth: MINIMUM_TOUCH_SIZE,
-    minHeight: MINIMUM_TOUCH_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: appColors.controlBorder,
-    backgroundColor: appColors.feedbackBackground,
-  },
   keyPressed: { backgroundColor: appColors.selectedBackground },
-  accentKeyText: { fontSize: 22, fontWeight: '700', color: appColors.text },
   helpBlocks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   helpBlock: {
     minHeight: MINIMUM_TOUCH_SIZE,

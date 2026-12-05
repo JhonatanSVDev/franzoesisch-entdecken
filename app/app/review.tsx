@@ -11,14 +11,18 @@ import { ContentSnapshotProvider, useContentLibrary } from '../src/content/Conte
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { germanTexts } from '../src/i18n/de';
 import { recordAppError } from '../src/persistence/errorLogRepository';
-import { countReviewsOnDay, readAllReviewItems, saveReviewResult } from '../src/persistence/reviewRepository';
+import { countReviewsOnDay, saveReviewResult } from '../src/persistence/reviewRepository';
+import { useLessonProgress } from '../src/lesson/LessonProgressContext';
+import { loadReviewItemsWithBackfill } from '../src/review/loadReviewItems';
 import { DAILY_REVIEW_LIMIT_BY_PACE } from '../src/persistence/settingsRepository';
 import { PracticeContextProvider } from '../src/practice/PracticeContext';
+import { GapChoiceExercise } from '../src/lesson/components/GapChoiceExercise';
 import { ChoiceReviewCard } from '../src/review/components/ChoiceReviewCard';
+import { TypeWordReviewCard } from '../src/review/components/TypeWordReviewCard';
 import { SpeakingReviewCard } from '../src/review/components/SpeakingReviewCard';
 import { applyReviewOutcome, daysBetween, summarizeBoxes, type BoxOverview, type CalendarDay, type ReviewOutcome } from '../src/review/leitner';
-import { buildChoicePools, collectReviewItems } from '../src/review/reviewContent';
-import { planReviewSession, type ReviewCard } from '../src/review/reviewSession';
+import { buildChoicePools, collectReviewItems, type ChoicePools } from '../src/review/reviewContent';
+import { outcomeOfChoice, planReviewSession, type ReviewCard } from '../src/review/reviewSession';
 import { todayFor, useSettings } from '../src/settings/SettingsContext';
 import { ActionButton } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
@@ -60,6 +64,7 @@ function ReviewScreenContent() {
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { appSettings, areSettingsLoaded } = useSettings();
+  const { progressByLessonId } = useLessonProgress();
   const [screenState, setScreenState] = useState<ReviewScreenState>({ phase: 'loading' });
   const [currentOutcome, setCurrentOutcome] = useState<ReviewOutcome | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -79,7 +84,10 @@ function ReviewScreenContent() {
     const today = todayFor(appSettings);
     void (async () => {
       try {
-        const [itemStates, reviewsDoneToday] = await Promise.all([readAllReviewItems(), countReviewsOnDay(today)]);
+        const [itemStates, reviewsDoneToday] = await Promise.all([
+          loadReviewItemsWithBackfill(contentLibrary.episodes.flatMap((loadedEpisode) => loadedEpisode.lessons), progressByLessonId, today),
+          countReviewsOnDay(today),
+        ]);
         const reviewCards = planReviewSession({ itemStates, reviewItemsById, choicePools, today, reviewsDoneToday, dailyLimit, randomNumber: Math.random });
         const knownItemStates = itemStates.filter((itemState) => reviewItemsById.has(itemState.itemId));
         const plannedIds = new Set(reviewCards.map((reviewCard) => reviewCard.itemState.itemId));
@@ -102,6 +110,8 @@ function ReviewScreenContent() {
     return () => {
       isStillMounted = false;
     };
+    // progressByLessonId is read once with the plan; later changes do not re-plan a running session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appSettings, areSettingsLoaded, choicePools, dailyLimit, isPlanned, reviewItemsById]);
 
   const handleOutcomeChanged = useCallback((outcome: ReviewOutcome) => setCurrentOutcome(outcome), []);
@@ -208,11 +218,7 @@ function ReviewScreenContent() {
       >
         <Text style={reviewStyles.counter}>{text.counter(screenState.cardIndex + 1, screenState.reviewCards.length)}</Text>
         <View style={reviewStyles.cardArea} key={reviewCard.itemState.itemId}>
-          {reviewCard.exerciseType === 'chooseMeaning' || reviewCard.exerciseType === 'chooseFrench' ? (
-            <ChoiceReviewCard reviewItem={reviewCard.reviewItem} exerciseType={reviewCard.exerciseType} choicePools={choicePools} onAnswered={handleOutcomeChanged} />
-          ) : (
-            <SpeakingReviewCard reviewItem={reviewCard.reviewItem} exerciseType={reviewCard.exerciseType} onOutcomeChanged={handleOutcomeChanged} />
-          )}
+          <ReviewExercise reviewCard={reviewCard} choicePools={choicePools} onOutcomeChanged={handleOutcomeChanged} />
         </View>
         {saveFailed ? <NoticeText>{text.saveFailed}</NoticeText> : null}
         <DebugPanel
@@ -225,8 +231,36 @@ function ReviewScreenContent() {
   );
 }
 
+/** One card of the mixed review: the exercise type decides the component. */
+function ReviewExercise({ reviewCard, choicePools, onOutcomeChanged }: { reviewCard: ReviewCard; choicePools: ChoicePools; onOutcomeChanged: (outcome: ReviewOutcome) => void }) {
+  const reviewStyles = useReviewStyles();
+  const { reviewItem, exerciseType } = reviewCard;
+  switch (exerciseType) {
+    case 'chooseMeaning':
+    case 'chooseFrench':
+    case 'listenAndChoose':
+      return <ChoiceReviewCard reviewItem={reviewItem} exerciseType={exerciseType} choicePools={choicePools} onAnswered={onOutcomeChanged} />;
+    case 'typeWord':
+      return <TypeWordReviewCard reviewItem={reviewItem} onAnswered={onOutcomeChanged} />;
+    case 'completeGap':
+      return reviewItem.gap ? (
+        <>
+          <Text style={reviewStyles.exerciseType}>{text.exerciseTitles.completeGap}</Text>
+          <GapChoiceExercise
+            gapExercise={{ ...reviewItem.gap, instructionGerman: text.completeGapInstruction, solution: reviewItem.french }}
+            onAnswered={(solvedWithoutHelp) => onOutcomeChanged(outcomeOfChoice(solvedWithoutHelp))}
+          />
+        </>
+      ) : null;
+    case 'sayFromGerman':
+    case 'listenAndRepeat':
+      return <SpeakingReviewCard reviewItem={reviewItem} exerciseType={exerciseType} onOutcomeChanged={onOutcomeChanged} />;
+  }
+}
+
 const useReviewStyles = createThemedStyles((appColors) => ({
   counter: { fontSize: 18, color: appColors.mutedText },
+  exerciseType: { fontSize: 16, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
   cardArea: { gap: 16 },
   sectionTitle: { fontSize: 18, fontWeight: '700', color: appColors.text },
   boxLine: { fontSize: 18, color: appColors.text },

@@ -8,7 +8,8 @@ import {
   type LessonProgressRecord,
 } from '../persistence/lessonProgressRepository';
 import { recordAppError } from '../persistence/errorLogRepository';
-import { createItemState, type LeitnerBox } from '../review/leitner';
+import { createItemState } from '../review/leitner';
+import { ENTRY_BOX_BY_STATUS } from '../review/reviewBackfill';
 import { todayFor, useSettings } from '../settings/SettingsContext';
 
 interface LessonProgressContextValue {
@@ -18,9 +19,6 @@ interface LessonProgressContextValue {
   recordLessonFinished: (lesson: Lesson, finalStatus: 'completed' | 'skipped', lastStepKey: string | null) => Promise<void>;
   resetAllProgress: () => Promise<void>;
 }
-
-/** «Das kann ich schon» passed: the learner already knows the lesson, so its items start one box higher. */
-const ENTRY_BOX_BY_STATUS: Record<'completed' | 'skipped', LeitnerBox> = { completed: 1, skipped: 2 };
 
 const LessonProgressContext = createContext<LessonProgressContextValue | null>(null);
 

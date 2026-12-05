@@ -3,7 +3,7 @@
  * review/leitner.ts; this file only stores and reads.
  */
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { CalendarDay, LeitnerBox, LeitnerItemState, ReviewExerciseType, ReviewOutcome } from '../review/leitner';
+import { REVIEW_EXERCISE_TYPES, type CalendarDay, type LeitnerBox, type LeitnerItemState, type ReviewExerciseType, type ReviewOutcome } from '../review/leitner';
 import { getDatabase } from './database';
 
 interface ReviewItemRow {
@@ -15,8 +15,6 @@ interface ReviewItemRow {
   last_exercise_type: string | null;
   review_count: number;
 }
-
-const REVIEW_EXERCISE_TYPES: readonly ReviewExerciseType[] = ['chooseMeaning', 'chooseFrench', 'sayFromGerman', 'listenAndRepeat'];
 
 function toItemState(itemRow: ReviewItemRow): LeitnerItemState {
   const lastExerciseType = REVIEW_EXERCISE_TYPES.find((exerciseType) => exerciseType === itemRow.last_exercise_type) ?? null;
@@ -49,6 +47,12 @@ export async function insertNewReviewItems(database: SQLiteDatabase, newItemStat
       [itemState.itemId, itemState.lessonId, itemState.box, itemState.dueDay, addedAt],
     );
   }
+}
+
+export async function addMissingReviewItems(newItemStates: readonly LeitnerItemState[]): Promise<void> {
+  if (newItemStates.length === 0) return;
+  const database = await getDatabase();
+  await database.withExclusiveTransactionAsync((transaction) => insertNewReviewItems(transaction, newItemStates));
 }
 
 export interface ReviewResultToSave {

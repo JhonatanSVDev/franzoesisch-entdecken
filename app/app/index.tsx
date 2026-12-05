@@ -1,6 +1,6 @@
 /**
  * Home: the episode as an expedition (progress, lessons as numbered stations) and the tiles for
- * review, «Mit KI üben» and settings. Status is always text + symbol, never colour alone.
+ * review, «Mein Wortschatz», «Meine Grammatik», «Mit KI üben» and settings (one big button per row). Status is always text + symbol, never colour alone.
  */
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
@@ -142,6 +142,8 @@ export default function HomeScreen() {
       <Heading>{text.toolsTitle}</Heading>
       <View style={homeStyles.tiles}>
         <ActionTile tileLabel={germanTexts.review.homeButton(todayReviewCount)} iconName="repeat" onPress={() => router.push('/review')} />
+        <ActionTile tileLabel={germanTexts.library.homeVocabularyButton} iconName="book-outline" onPress={() => router.push('/vocabulary')} />
+        <ActionTile tileLabel={germanTexts.library.homeGrammarButton} iconName="school-outline" onPress={() => router.push('/grammar')} />
         <ActionTile tileLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push('/ai-practice')} />
         <ActionTile tileLabel={text.settingsButton} iconName="settings-outline" onPress={() => router.push('/settings')} />
       </View>
@@ -177,5 +179,5 @@ const useHomeStyles = createThemedStyles((appColors) => ({
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { fontSize: 18, color: appColors.mutedText, flexShrink: 1 },
   finishedStatus: { color: appColors.goodWordText, fontWeight: '600' },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tiles: { gap: 12 },
 }));
