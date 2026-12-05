@@ -14,7 +14,7 @@ import { germanTexts } from '../src/i18n/de';
 import { recordAppError } from '../src/persistence/errorLogRepository';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
-import { BodyText, Card, NoticeText, Screen } from '../src/ui/Screen';
+import { BodyText, Card, Eyebrow, HeroCard, NoticeText, Screen, SectionHeader } from '../src/ui/Screen';
 import { appColors } from '../src/ui/theme';
 
 const text = germanTexts.aiPractice;
@@ -45,16 +45,14 @@ function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) 
 
   return (
     <Card>
-      <Text accessibilityRole="header" style={aiStyles.episodeTitle}>
-        {text.episodeHeading(episode.order, episodeTitle)}
-      </Text>
+      <SectionHeader iconName="compass">{text.episodeHeading(episode.order, episodeTitle)}</SectionHeader>
       <Text style={aiStyles.promptLabel}>{text.promptLabel}</Text>
       <Text selectable style={aiStyles.prompt}>
         {episode.aiPractice.promptGerman}
       </Text>
       <ButtonRow>
-        <ActionButton buttonLabel={copyState === 'copied' ? text.copied : text.copyPrompt} isSelected={copyState === 'copied'} onPress={() => void copyPrompt()} />
-        <ActionButton buttonLabel={text.sharePrompt} onPress={() => void sharePrompt()} />
+        <ActionButton buttonLabel={copyState === 'copied' ? text.copied : text.copyPrompt} iconName="copy-outline" isSelected={copyState === 'copied'} onPress={() => void copyPrompt()} />
+        <ActionButton buttonLabel={text.sharePrompt} iconName="share-social" onPress={() => void sharePrompt()} />
       </ButtonRow>
       {copyState === 'failed' ? <NoticeText>{text.copyFailed}</NoticeText> : null}
       <Text accessibilityRole="header" style={aiStyles.tipTitle}>
@@ -72,15 +70,18 @@ export default function AiPracticeScreen() {
 
   return (
     <Screen>
-      <BodyText>{text.intro}</BodyText>
-      <View style={aiStyles.steps}>
-        <Text accessibilityRole="header" style={aiStyles.stepsTitle}>
-          {text.stepsTitle}
-        </Text>
-        {text.steps.map((stepText) => (
-          <BodyText key={stepText}>{stepText}</BodyText>
-        ))}
-      </View>
+      <HeroCard>
+        <Eyebrow iconName="sparkles">{text.title}</Eyebrow>
+        <BodyText>{text.intro}</BodyText>
+        <View style={aiStyles.steps}>
+          <Text accessibilityRole="header" style={aiStyles.stepsTitle}>
+            {text.stepsTitle}
+          </Text>
+          {text.steps.map((stepText) => (
+            <BodyText key={stepText}>{stepText}</BodyText>
+          ))}
+        </View>
+      </HeroCard>
       {orderedEpisodes.map((loadedEpisode) => (
         <EpisodePromptCard key={loadedEpisode.episode.id} loadedEpisode={loadedEpisode} />
       ))}
@@ -92,7 +93,6 @@ export default function AiPracticeScreen() {
 const aiStyles = StyleSheet.create({
   steps: { gap: 4 },
   stepsTitle: { fontSize: 18, fontWeight: '700', color: appColors.text },
-  episodeTitle: { fontSize: 19, fontWeight: '700', color: appColors.text },
   promptLabel: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
   prompt: {
     fontSize: 17,

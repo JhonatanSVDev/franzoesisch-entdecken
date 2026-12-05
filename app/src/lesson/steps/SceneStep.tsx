@@ -26,7 +26,7 @@ export function SceneStep({ lesson, onStartChallenge }: { lesson: Lesson; onStar
       {onStartChallenge ? (
         <View style={sceneStyles.challengeBox}>
           <BodyText isMuted>{text.challengeIntro}</BodyText>
-          <ActionButton buttonLabel={text.alreadyKnowButton} onPress={onStartChallenge} />
+          <ActionButton buttonLabel={text.alreadyKnowButton} iconName="flash" onPress={onStartChallenge} />
         </View>
       ) : null}
     </>

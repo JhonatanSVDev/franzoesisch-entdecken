@@ -28,8 +28,9 @@ export const germanTexts = {
     settingsButton: 'Einstellungen',
     lessonButtonAccessibility: (buttonLabel: string, lessonTitle: string) => `${buttonLabel}: ${lessonTitle}`,
     episodeProgress: (finishedCount: number, lessonCount: number) => `${finishedCount} von ${lessonCount} Lektionen geschafft`,
-    episodeCompleted: '✓ Episode geschafft!',
+    episodeCompleted: 'Episode geschafft!',
     showEpisodeClosing: 'Rückblick ansehen',
+    toolsTitle: 'Dein Reisegepäck',
   },
 
   episodeClosing: {
@@ -88,6 +89,8 @@ export const germanTexts = {
   lesson: {
     stepCounter: (stepNumber: number, stepCount: number) => `Schritt ${stepNumber} von ${stepCount}`,
     continueButton: 'Weiter',
+    backButton: 'Zurück',
+    backButtonHint: 'Zum vorherigen Schritt',
     finishLesson: 'Lektion abschließen',
     closeLesson: 'Lektion verlassen',
     goalLabel: 'Ziel dieser Lektion',

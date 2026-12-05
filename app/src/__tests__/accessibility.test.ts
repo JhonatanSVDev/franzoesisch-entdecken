@@ -6,11 +6,10 @@ import { contrastRatio, MINIMUM_CONTROL_CONTRAST, MINIMUM_TEXT_CONTRAST } from '
 import { appColors, MINIMUM_TOUCH_SIZE } from '../ui/theme';
 
 type ColourName = keyof typeof appColors;
-const WHITE = '#FFFFFF';
-const colour = (colourName: ColourName | 'white') => (colourName === 'white' ? WHITE : appColors[colourName]);
+const colour = (colourName: ColourName) => appColors[colourName];
 
 /** Every text colour on every background it is shown on (PRD 9: also the grey of silent letters). */
-const TEXT_PAIRS: [ColourName | 'white', ColourName | 'white'][] = [
+const TEXT_PAIRS: [ColourName, ColourName][] = [
   ['text', 'background'],
   ['text', 'cardBackground'],
   ['text', 'noticeBackground'],
@@ -22,8 +21,20 @@ const TEXT_PAIRS: [ColourName | 'white', ColourName | 'white'][] = [
   ['mutedText', 'activeLineBackground'],
   ['primary', 'feedbackBackground'],
   ['primary', 'background'],
-  ['white', 'primary'],
-  ['white', 'recording'],
+  ['text', 'heroBackground'],
+  ['text', 'feedbackBackground'],
+  ['text', 'selectedBackground'],
+  ['mutedText', 'heroBackground'],
+  ['titleText', 'background'],
+  ['titleText', 'heroBackground'],
+  ['titleText', 'cardBackground'],
+  ['primary', 'cardBackground'],
+  ['primary', 'heroBackground'],
+  ['primary', 'selectedBackground'],
+  ['onAccentText', 'accentStart'],
+  ['onAccentText', 'accentEnd'],
+  ['onAccentText', 'recording'],
+  ['onAccentText', 'primary'],
   ['goodWordText', 'goodWordBackground'],
   ['goodWordText', 'cardBackground'],
   ['improveWordText', 'improveWordBackground'],
@@ -38,11 +49,12 @@ const TEXT_PAIRS: [ColourName | 'white', ColourName | 'white'][] = [
 ];
 
 /** Outlines of buttons and choices and the liaison arc: non-text contrast (WCAG 1.4.11). */
-const CONTROL_PAIRS: [ColourName, ColourName | 'white'][] = [
+const CONTROL_PAIRS: [ColourName, ColourName][] = [
   ['controlBorder', 'cardBackground'],
   ['controlBorder', 'background'],
   ['controlBorder', 'feedbackBackground'],
   ['controlBorder', 'noticeBackground'],
+  ['controlBorder', 'heroBackground'],
   ['liaisonArc', 'cardBackground'],
   ['liaisonArc', 'activeLineBackground'],
 ];

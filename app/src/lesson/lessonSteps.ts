@@ -24,6 +24,14 @@ export function buildLessonSteps(lesson: Lesson): LessonStep[] {
   return lessonSteps;
 }
 
+/**
+ * «Weiter» after going back with «Zurück»: a step the learner already passed is not saved again,
+ * so the resume position never moves backwards.
+ */
+export function isFirstVisitOfStep(stepIndex: number, furthestReachedStepIndex: number): boolean {
+  return stepIndex >= furthestReachedStepIndex;
+}
+
 /** Index to open the lesson at: the saved step if it still exists, otherwise the start. */
 export function findResumeStepIndex(lessonSteps: readonly LessonStep[], resumeStepKey: string | null): number {
   if (!resumeStepKey) return 0;

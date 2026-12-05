@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { lessonSchema } from '@franzoesisch/content-schema';
 import { parseLightMarkdown } from '../lesson/lightMarkdown';
-import { buildLessonSteps, describeLessonStatus, findResumeStepIndex, isChallengePassed, nextResumeStepKey } from '../lesson/lessonSteps';
+import { buildLessonSteps, describeLessonStatus, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, nextResumeStepKey } from '../lesson/lessonSteps';
 import { isMatchingComplete, isSentenceBuiltCorrectly, shuffleDifferently, tryMatchPair, EMPTY_MATCHING_STATE, type MatchingState } from '../miniGames/miniGameLogic';
 
 /** Output of `npm run content:build` (git-ignored); the test is skipped on a fresh checkout without it. */
@@ -99,5 +99,13 @@ describe('mini games (PRD 4.6)', () => {
     matchingState = tryMatchPair({ ...matchingState, selectedLeftItem: 'la baguette' }, 'das Baguette', pairs).nextState;
     expect(isMatchingComplete(matchingState, pairs.length)).toBe(true);
     expect(tryMatchPair(EMPTY_MATCHING_STATE, 'das Brot', pairs).attempt).toBe('noLeftSelected');
+  });
+});
+
+describe('going back with «Zurück»', () => {
+  it('saves the resume position only the first time a step is passed', () => {
+    expect(isFirstVisitOfStep(3, 3)).toBe(true);
+    expect(isFirstVisitOfStep(4, 3)).toBe(true);
+    expect(isFirstVisitOfStep(1, 3)).toBe(false);
   });
 });

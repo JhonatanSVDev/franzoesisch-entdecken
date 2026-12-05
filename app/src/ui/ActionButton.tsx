@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { spokenLabel } from './accessibilityText';
+import { AppIcon, type AppIconName } from './AppIcon';
 import { Text } from './AppText';
+import { GradientFill } from './GradientFill';
 import { appColors, MINIMUM_TOUCH_SIZE } from './theme';
 
 interface ActionButtonProps {
   buttonLabel: string;
   onPress: () => void;
-  /** big = the main action of a screen («Weiter», «Sprechen»). */
+  /** big = the main action of a screen («Weiter», «Sprechen»): orange gradient. */
   buttonSize?: 'normal' | 'big';
+  /** Decorative icon before the label (the label always says what the button does). */
+  iconName?: AppIconName;
+  /** Icon after the label instead of before it (e.g. the arrow of «Weiter»). */
+  isIconAfterLabel?: boolean;
   isHighlighted?: boolean;
   /** One option out of several that is currently chosen (TalkBack says «ausgewählt»). */
   isSelected?: boolean;
@@ -23,6 +29,8 @@ export function ActionButton({
   buttonLabel,
   onPress,
   buttonSize = 'normal',
+  iconName,
+  isIconAfterLabel = false,
   isHighlighted = false,
   isSelected,
   isDisabled = false,
@@ -31,6 +39,9 @@ export function ActionButton({
   accessibilityLabel,
 }: ActionButtonProps) {
   const isBig = buttonSize === 'big';
+  const hasDarkLabel = isBig || isHighlighted;
+  const contentColor = hasDarkLabel ? appColors.onAccentText : appColors.primary;
+  const icon = iconName ? <AppIcon iconName={iconName} iconSize={isBig ? 26 : 20} iconColor={contentColor} /> : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -47,11 +58,11 @@ export function ActionButton({
         (isDisabled || isBusy) && buttonStyles.disabled,
       ]}
     >
+      {isBig && !isHighlighted ? <GradientFill startColor={appColors.accentStart} endColor={appColors.accentEnd} /> : null}
       <View style={buttonStyles.row}>
-        {isBusy ? <ActivityIndicator color={isBig ? '#FFFFFF' : appColors.primary} /> : null}
-        <Text style={[buttonStyles.label, isBig ? buttonStyles.bigLabel : buttonStyles.normalLabel, isHighlighted && buttonStyles.highlightedLabel]}>
-          {buttonLabel}
-        </Text>
+        {isBusy ? <ActivityIndicator color={contentColor} /> : isIconAfterLabel ? null : icon}
+        <Text style={[buttonStyles.label, isBig ? buttonStyles.bigLabel : buttonStyles.normalLabel, { color: contentColor }]}>{buttonLabel}</Text>
+        {isIconAfterLabel && !isBusy ? icon : null}
       </View>
     </Pressable>
   );
@@ -62,17 +73,29 @@ export function ButtonRow({ children }: { children: ReactNode }) {
 }
 
 const buttonStyles = StyleSheet.create({
-  button: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', minHeight: MINIMUM_TOUCH_SIZE, minWidth: MINIMUM_TOUCH_SIZE },
-  // The outline keeps a button recognisable as a button, not only by its pale background (≥ 3:1).
-  normalButton: { backgroundColor: appColors.feedbackBackground, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1.5, borderColor: appColors.controlBorder },
-  bigButton: { backgroundColor: appColors.primary, paddingVertical: 20, minHeight: 68 },
+  button: {
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: MINIMUM_TOUCH_SIZE,
+    minWidth: MINIMUM_TOUCH_SIZE,
+    overflow: 'hidden',
+  },
+  // The outline keeps a button recognisable as a button, not only by its background (≥ 3:1).
+  normalButton: {
+    backgroundColor: appColors.feedbackBackground,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
+    borderColor: appColors.controlBorder,
+  },
+  bigButton: { paddingVertical: 18, paddingHorizontal: 20, minHeight: 68, backgroundColor: appColors.accentEnd },
   highlighted: { backgroundColor: appColors.recording, borderColor: appColors.recording },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.5 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  label: { fontWeight: '600', textAlign: 'center' },
-  normalLabel: { color: appColors.primary, fontSize: 17 },
-  bigLabel: { color: '#FFFFFF', fontSize: 22 },
-  highlightedLabel: { color: '#FFFFFF' },
+  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+  disabled: { opacity: 0.45 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  label: { fontWeight: '700', textAlign: 'center', flexShrink: 1 },
+  normalLabel: { fontSize: 17 },
+  bigLabel: { fontSize: 21, letterSpacing: 0.3 },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 });

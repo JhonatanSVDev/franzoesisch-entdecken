@@ -5,7 +5,7 @@ import { DebugTranslation } from '../../debug/DebugTranslation';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
 import { FeedbackPanel } from '../../ui/FeedbackPanel';
-import { Heading, NoticeText } from '../../ui/Screen';
+import { Eyebrow, NoticeText, QuestionText } from '../../ui/Screen';
 import { appColors } from '../../ui/theme';
 import { WordHighlightRow } from '../../ui/WordHighlightRow';
 import type { GuidedSentenceResult } from '../scoring/resultMapping';
@@ -14,8 +14,8 @@ import type { useSpeechAttempt } from '../useSpeechAttempt';
 export function ExerciseHeader({ exerciseTitle, instructionGerman }: { exerciseTitle: string; instructionGerman: string }) {
   return (
     <View style={partStyles.header}>
-      <Text style={partStyles.exerciseType}>{exerciseTitle}</Text>
-      <Heading>{instructionGerman}</Heading>
+      <Eyebrow iconName="mic-outline">{exerciseTitle}</Eyebrow>
+      <QuestionText>{instructionGerman}</QuestionText>
     </View>
   );
 }
@@ -28,6 +28,7 @@ export function SpeakArea({ speechAttempt, buttonLabel }: { speechAttempt: Retur
       <ActionButton
         buttonSize="big"
         buttonLabel={isIdle && buttonLabel ? buttonLabel : speechAttempt.speakButtonLabel}
+        iconName={speechAttempt.isCapturing ? 'stop-circle' : 'mic'}
         isHighlighted={speechAttempt.isHighlighted}
         isBusy={speechAttempt.isEvaluating}
         onPress={() => void speechAttempt.handleSpeakButton()}
@@ -81,9 +82,8 @@ export function HintBox({ children }: { children: ReactNode }) {
 }
 
 const partStyles = StyleSheet.create({
-  header: { gap: 4 },
-  exerciseType: { fontSize: 15, fontWeight: '600', color: appColors.mutedText, textTransform: 'uppercase', letterSpacing: 0.5 },
+  header: { gap: 8 },
   transcriptLabel: { fontSize: 16, color: appColors.mutedText },
   transcript: { color: appColors.text, fontStyle: 'italic' },
-  hintBox: { gap: 8, backgroundColor: appColors.noticeBackground, borderRadius: 12, padding: 12 },
+  hintBox: { gap: 8, backgroundColor: appColors.noticeBackground, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: appColors.controlBorder },
 });

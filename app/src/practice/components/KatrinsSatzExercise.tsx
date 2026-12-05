@@ -34,7 +34,7 @@ function ModelHint({ exercise }: { exercise: KatrinsSatzContent }) {
   return (
     <>
       <ButtonRow>
-        <ActionButton buttonLabel={isHintVisible ? text.hideHint : text.showHint} onPress={() => setIsHintVisible((wasVisible) => !wasVisible)} />
+        <ActionButton buttonLabel={isHintVisible ? text.hideHint : text.showHint} iconName="bulb-outline" onPress={() => setIsHintVisible((wasVisible) => !wasVisible)} />
       </ButtonRow>
       {isHintVisible ? (
         <HintBox>
@@ -111,7 +111,7 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
       {shownFeedback ? <GuidedFeedbackView shownFeedback={shownFeedback} onContinue={onContinue} /> : null}
       {speechAttempt.lastRecordingUri && !speechAttempt.isCapturing ? (
         <ButtonRow>
-          <ActionButton buttonLabel={text.myRecording} onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
+          <ActionButton buttonLabel={text.myRecording} iconName="person-circle-outline" onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
         </ButtonRow>
       ) : null}
     </>
@@ -139,7 +139,7 @@ function OpenKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
       {shownFeedback ? <OpenFeedbackView shownFeedback={shownFeedback} suggestedAnswer={exercise.model.sentence.cleanText} onContinue={onContinue} /> : null}
       {speechAttempt.lastRecordingUri && !speechAttempt.isCapturing ? (
         <ButtonRow>
-          <ActionButton buttonLabel={text.myRecording} onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
+          <ActionButton buttonLabel={text.myRecording} iconName="person-circle-outline" onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
         </ButtonRow>
       ) : null}
     </>

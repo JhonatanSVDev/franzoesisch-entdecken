@@ -4,8 +4,7 @@
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { Text } from '../../src/ui/AppText';
+import { StyleSheet, View } from 'react-native';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
@@ -14,7 +13,7 @@ import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
-import { buildLessonSteps, findResumeStepIndex, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
+import { buildLessonSteps, findResumeStepIndex, isFirstVisitOfStep, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
 import { DialogueStep } from '../../src/lesson/steps/DialogueStep';
 import { ExplanationStep } from '../../src/lesson/steps/ExplanationStep';
 import { SceneStep } from '../../src/lesson/steps/SceneStep';
@@ -22,10 +21,19 @@ import { VocabularyStep } from '../../src/lesson/steps/VocabularyStep';
 import { MiniGameView } from '../../src/miniGames/MiniGameView';
 import { SpeakingStep } from '../../src/practice/components/SpeakingStep';
 import { ActionButton } from '../../src/ui/ActionButton';
-import { BodyText, Heading, Screen } from '../../src/ui/Screen';
-import { appColors } from '../../src/ui/theme';
+import type { AppIconName } from '../../src/ui/AppIcon';
+import { BodyText, Eyebrow, Heading, HeroCard, ProgressBar, Screen } from '../../src/ui/Screen';
 
 const text = germanTexts.lesson;
+
+const STEP_ICON: Record<LessonStep['kind'], AppIconName> = {
+  scene: 'image-outline',
+  vocabulary: 'albums-outline',
+  dialogue: 'chatbubbles-outline',
+  explanation: 'bulb-outline',
+  speaking: 'mic-outline',
+  miniGame: 'extension-puzzle-outline',
+};
 
 /** The content stays as it was when the screen opened (no changes mid-session after a background update). */
 export default function LessonScreen() {
@@ -46,6 +54,8 @@ function LessonScreenContent() {
 
   // The resume position is read once, when the lesson opens.
   const [stepIndex, setStepIndex] = useState(() => findResumeStepIndex(lessonSteps, progressByLessonId.get(lessonId ?? '')?.resumeStepKey ?? null));
+  /** The furthest step reached in this visit: «Zurück» never moves the saved resume position back. */
+  const [furthestStepIndex, setFurthestStepIndex] = useState(stepIndex);
   const [isLessonFinished, setIsLessonFinished] = useState(false);
   /** This lesson was the last open one of its episode: «Weiter» leads to the closing screen. */
   const [hasJustCompletedEpisode, setHasJustCompletedEpisode] = useState(false);
@@ -75,8 +85,11 @@ function LessonScreenContent() {
         setHasJustCompletedEpisode(!wasEpisodeComplete && describeEpisodeCompletion(episode.lessonIds, progressByLessonId, lesson.id).isComplete);
         setIsLessonFinished(true);
       } else {
-        await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
-        setStepIndex((currentIndex) => currentIndex + 1);
+        if (isFirstVisitOfStep(stepIndex, furthestStepIndex)) {
+          await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
+        }
+        setStepIndex(stepIndex + 1);
+        setFurthestStepIndex((previousFurthest) => Math.max(previousFurthest, stepIndex + 1));
       }
     } catch (saveError) {
       // The step stays on screen; «Weiter» can simply be pressed again.
@@ -93,17 +106,20 @@ function LessonScreenContent() {
           hasJustCompletedEpisode ? (
             <ActionButton
               buttonSize="big"
-              buttonLabel={germanTexts.episodeClosing.showClosingButton}
+              buttonLabel={germanTexts.episodeClosing.showClosingButton} iconName="trophy"
               onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: episode.id } })}
             />
           ) : (
-            <ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />
+            <ActionButton buttonSize="big" iconName="home" buttonLabel={text.backToHome} onPress={() => router.back()} />
           )
         }
       >
         <Stack.Screen options={{ title: lesson.titleGerman }} />
-        <Heading>{text.completedTitle}</Heading>
-        <BodyText>{text.completedMessage}</BodyText>
+        <HeroCard>
+          <Eyebrow iconName="trophy">{lesson.titleGerman}</Eyebrow>
+          <Heading>{text.completedTitle}</Heading>
+          <BodyText>{text.completedMessage}</BodyText>
+        </HeroCard>
       </Screen>
     );
   }
@@ -111,16 +127,34 @@ function LessonScreenContent() {
   return (
     <Screen
       footer={
-        <ActionButton
-          buttonSize="big"
-          buttonLabel={isLastStep ? text.finishLesson : text.continueButton}
-          isBusy={isSaving}
-          onPress={() => void finishCurrentStep()}
-        />
+        <View style={lessonStyles.footerRow}>
+          {stepIndex > 0 ? (
+            <ActionButton
+              buttonLabel={text.backButton}
+              iconName="arrow-back"
+              accessibilityHint={text.backButtonHint}
+              isDisabled={isSaving}
+              onPress={() => setStepIndex(stepIndex - 1)}
+            />
+          ) : null}
+          <View style={lessonStyles.continueButton}>
+            <ActionButton
+              buttonSize="big"
+              buttonLabel={isLastStep ? text.finishLesson : text.continueButton}
+              iconName={isLastStep ? 'flag' : 'arrow-forward'}
+              isIconAfterLabel={!isLastStep}
+              isBusy={isSaving}
+              onPress={() => void finishCurrentStep()}
+            />
+          </View>
+        </View>
       }
     >
       <Stack.Screen options={{ title: lesson.titleGerman }} />
-      <Text style={lessonStyles.stepCounter}>{text.stepCounter(stepIndex + 1, lessonSteps.length)}</Text>
+      <View style={lessonStyles.progressHeader}>
+        <Eyebrow iconName={currentStep ? STEP_ICON[currentStep.kind] : 'compass'}>{text.stepCounter(stepIndex + 1, lessonSteps.length)}</Eyebrow>
+        <ProgressBar progressFraction={(stepIndex + 1) / Math.max(1, lessonSteps.length)} />
+      </View>
       {currentStep?.kind === 'scene' ? (
         <SceneStep
           lesson={lesson}
@@ -134,7 +168,7 @@ function LessonScreenContent() {
       {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
       {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}
-      {currentStep?.kind === 'speaking' ? <SpeakingStep exercise={currentStep.exercise} episode={episode} onContinue={() => void finishCurrentStep()} /> : null}
+      {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} episode={episode} onContinue={() => void finishCurrentStep()} /> : null}
       {currentStep?.kind === 'miniGame' ? <MiniGameView key={currentStep.miniGame.id} game={currentStep.miniGame} onFinished={() => undefined} /> : null}
       <DebugPanel
         extraLines={[
@@ -147,5 +181,7 @@ function LessonScreenContent() {
 }
 
 const lessonStyles = StyleSheet.create({
-  stepCounter: { fontSize: 15, color: appColors.mutedText },
+  progressHeader: { gap: 10 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  continueButton: { flex: 1 },
 });

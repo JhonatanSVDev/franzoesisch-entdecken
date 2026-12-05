@@ -84,13 +84,13 @@ function ChallengeScreenContent() {
           isPassed && hasJustCompletedEpisode && foundLesson ? (
             <ActionButton
               buttonSize="big"
-              buttonLabel={germanTexts.episodeClosing.showClosingButton}
+              buttonLabel={germanTexts.episodeClosing.showClosingButton} iconName="trophy"
               onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: foundLesson.episode.id } })}
             />
           ) : isPassed ? (
-            <ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />
+            <ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />
           ) : (
-            <ActionButton buttonSize="big" buttonLabel={text.startLessonNow} onPress={openLesson} />
+            <ActionButton buttonSize="big" buttonLabel={text.startLessonNow} iconName="play" onPress={openLesson} />
           )
         }
       >
@@ -105,7 +105,7 @@ function ChallengeScreenContent() {
       footer={
         <ActionButton
           buttonSize="big"
-          buttonLabel={text.continueButton}
+          buttonLabel={text.continueButton} iconName="arrow-forward"
           isDisabled={!isCurrentItemAnswered}
           onPress={() => void goToNextItem()}
         />

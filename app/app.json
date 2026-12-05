@@ -6,7 +6,8 @@
     "scheme": "franzoesischentdecken",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0F16",
     "android": {
       "package": "com.franzoesischentdecken.app",
       "versionCode": 1,
@@ -54,7 +55,8 @@
       "expo-sharing",
       "expo-notifications",
       "./plugins/withAndroidBackupRules",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": false

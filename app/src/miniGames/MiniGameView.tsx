@@ -97,9 +97,9 @@ function SatzBauenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, 
         })}
       </View>
       <ButtonRow>
-        <ActionButton buttonLabel={text.resetBlocks} isDisabled={isCorrect === true} onPress={() => { setChosenBlockIndexes([]); setIsCorrect(null); }} />
-        <ActionButton buttonLabel={text.checkAnswer} isDisabled={chosenBlockIndexes.length !== game.blocks.length || isCorrect === true} onPress={checkSentence} />
-        <ActionButton buttonLabel={text.showSolution} onPress={() => setIsSolutionShown(true)} />
+        <ActionButton buttonLabel={text.resetBlocks} iconName="refresh" isDisabled={isCorrect === true} onPress={() => { setChosenBlockIndexes([]); setIsCorrect(null); }} />
+        <ActionButton buttonLabel={text.checkAnswer} iconName="checkmark-done" isDisabled={chosenBlockIndexes.length !== game.blocks.length || isCorrect === true} onPress={checkSentence} />
+        <ActionButton buttonLabel={text.showSolution} iconName="bulb-outline" onPress={() => setIsSolutionShown(true)} />
       </ButtonRow>
       <FeedbackLine isCorrect={isCorrect} />
       {isSolutionShown || isCorrect ? (
@@ -162,7 +162,7 @@ function ChoiceItemsGame({
       <FeedbackLine isCorrect={isItemSolved ? true : wrongOptionIndexes.length > 0 ? false : null} />
       {isItemSolved && itemIndex < itemCount - 1 ? (
         <ActionButton
-          buttonLabel={germanTexts.lesson.continueButton}
+          buttonLabel={germanTexts.lesson.continueButton} iconName="arrow-forward"
           onPress={() => {
             setItemIndex((currentIndex) => currentIndex + 1);
             setWrongOptionIndexes([]);
@@ -230,8 +230,8 @@ function HoerenUndWaehlenGame({ game, onFinished }: GameProps<Extract<MiniGameCo
         const choiceItem = game.items[itemIndex];
         return choiceItem ? (
           <ButtonRow>
-            <ActionButton buttonLabel={germanTexts.audio.listen} buttonSize="big" onPress={() => void playSpokenSentence(choiceItem.spoken, 'normal')} />
-            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} onPress={() => void playSpokenSentence(choiceItem.spoken, 'slow')} />
+            <ActionButton buttonLabel={germanTexts.audio.listen} iconName="volume-high" buttonSize="big" onPress={() => void playSpokenSentence(choiceItem.spoken, 'normal')} />
+            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playSpokenSentence(choiceItem.spoken, 'slow')} />
           </ButtonRow>
         ) : null;
       }}

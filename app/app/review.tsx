@@ -22,7 +22,7 @@ import { planReviewSession, type ReviewCard } from '../src/review/reviewSession'
 import { todayFor, useSettings } from '../src/settings/SettingsContext';
 import { ActionButton } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
-import { BodyText, Card, Heading, NoticeText, Screen } from '../src/ui/Screen';
+import { BodyText, Card, Heading, NoticeText, QuestionText, Screen } from '../src/ui/Screen';
 import { appColors } from '../src/ui/theme';
 
 const text = germanTexts.review;
@@ -142,7 +142,7 @@ function ReviewScreenContent() {
 
   if (screenState.phase === 'finished') {
     return (
-      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />}>
+      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />}>
         <Heading>{text.finishedTitle}</Heading>
         <BodyText>{text.finishedMessage(screenState.reviewedCount)}</BodyText>
       </Screen>
@@ -157,21 +157,21 @@ function ReviewScreenContent() {
           hasCards ? (
             <ActionButton
               buttonSize="big"
-              buttonLabel={text.start}
+              buttonLabel={text.start} iconName="play"
               onPress={() => setScreenState({ phase: 'session', today: screenState.today, reviewCards: screenState.reviewCards, cardIndex: 0 })}
             />
           ) : (
-            <ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.back()} />
+            <ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />
           )
         }
       >
         {screenState.totalItemCount === 0 ? (
           <BodyText>{text.nothingYet}</BodyText>
         ) : hasCards ? (
-          <Heading>{text.intro(screenState.reviewCards.length)}</Heading>
+          <QuestionText>{text.intro(screenState.reviewCards.length)}</QuestionText>
         ) : (
           <>
-            <Heading>{screenState.isDailyLimitReached ? text.dailyLimitReached : text.nothingDueToday}</Heading>
+            <QuestionText>{screenState.isDailyLimitReached ? text.dailyLimitReached : text.nothingDueToday}</QuestionText>
             {screenState.nextDueDay ? <BodyText>{text.nextReviewOn(describeDay(screenState.nextDueDay, screenState.today))}</BodyText> : null}
           </>
         )}
@@ -198,7 +198,7 @@ function ReviewScreenContent() {
         footer={
           <ActionButton
             buttonSize="big"
-            buttonLabel={text.continueButton}
+            buttonLabel={text.continueButton} iconName="arrow-forward"
             isDisabled={currentOutcome === null}
             isBusy={isSaving}
             onPress={() => void saveCurrentCardAndContinue()}

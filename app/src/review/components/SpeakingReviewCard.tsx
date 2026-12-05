@@ -23,7 +23,7 @@ import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { Text } from '../../ui/AppText';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
-import { BodyText, Card, Heading } from '../../ui/Screen';
+import { BodyText, Card, QuestionText } from '../../ui/Screen';
 import { appColors } from '../../ui/theme';
 import type { ReviewOutcome } from '../leitner';
 import { acceptedAnswersOf } from '../reviewContent';
@@ -127,7 +127,7 @@ export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged 
   return (
     <>
       <Text style={cardStyles.exerciseType}>{text.exerciseTitles[exerciseType]}</Text>
-      {exerciseType === 'sayFromGerman' ? <Heading>{reviewItem.german ?? ''}</Heading> : null}
+      {exerciseType === 'sayFromGerman' ? <QuestionText>{reviewItem.german ?? ''}</QuestionText> : null}
       {isSolutionVisible ? (
         <Card>
           {exerciseType === 'sayFromGerman' ? <BodyText isMuted>{text.solutionTitle}</BodyText> : null}
@@ -147,16 +147,16 @@ export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged 
         <Card>
           <BodyText>{text.selfCheckQuestion}</BodyText>
           <ButtonRow>
-            <ActionButton buttonLabel={text.selfCheckCorrect} onPress={() => rateMyself('correct')} />
-            <ActionButton buttonLabel={text.selfCheckWithHelp} onPress={() => rateMyself('withHint')} />
-            <ActionButton buttonLabel={text.selfCheckNotYet} onPress={() => rateMyself('incorrect')} />
+            <ActionButton buttonLabel={text.selfCheckCorrect} iconName="happy-outline" onPress={() => rateMyself('correct')} />
+            <ActionButton buttonLabel={text.selfCheckWithHelp} iconName="thumbs-up-outline" onPress={() => rateMyself('withHint')} />
+            <ActionButton buttonLabel={text.selfCheckNotYet} iconName="refresh" onPress={() => rateMyself('incorrect')} />
           </ButtonRow>
         </Card>
       ) : null}
       <ButtonRow>
         {exerciseType === 'sayFromGerman' && !isHintVisible && !isSolutionVisible ? (
           <ActionButton
-            buttonLabel={text.showHint}
+            buttonLabel={text.showHint} iconName="bulb-outline"
             onPress={() => {
               setIsHintVisible(true);
               updateProgress((previousProgress) => ({ ...previousProgress, usedHint: true }));
@@ -165,7 +165,7 @@ export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged 
         ) : null}
         {!isSolutionVisible ? (
           <ActionButton
-            buttonLabel={text.showSolution}
+            buttonLabel={text.showSolution} iconName="eye-outline"
             onPress={() => {
               setIsSolutionVisible(true);
               updateProgress((previousProgress) => ({ ...previousProgress, usedSolution: true }));
@@ -173,7 +173,7 @@ export function SpeakingReviewCard({ reviewItem, exerciseType, onOutcomeChanged 
           />
         ) : null}
         {speechAttempt.lastRecordingUri && !speechAttempt.isCapturing ? (
-          <ActionButton buttonLabel={speakingText.myRecording} onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
+          <ActionButton buttonLabel={speakingText.myRecording} iconName="person-circle-outline" onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
         ) : null}
       </ButtonRow>
     </>

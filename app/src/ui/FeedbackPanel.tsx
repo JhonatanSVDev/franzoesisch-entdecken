@@ -23,11 +23,11 @@ export function FeedbackPanel({ feedbackMessage, debugTranslation, correctionMes
       {debugTranslation ? <Text style={panelStyles.debugTranslation}>{debugTranslation}</Text> : null}
       {correctionMessage ? <Text style={panelStyles.correction}>{correctionMessage}</Text> : null}
       {correctedSentence ? <Text style={panelStyles.correctedSentence}>{`„${correctedSentence}“`}</Text> : null}
-      {showContinueButton && !continueOfferMessage && onContinue ? <ActionButton buttonLabel={continueButtonLabel} onPress={onContinue} /> : null}
+      {showContinueButton && !continueOfferMessage && onContinue ? <ActionButton buttonLabel={continueButtonLabel} iconName="arrow-forward" onPress={onContinue} /> : null}
       {continueOfferMessage && onContinue ? (
         <View style={panelStyles.continueBox}>
           <Text style={panelStyles.continueText}>{continueOfferMessage}</Text>
-          <ActionButton buttonLabel={continueButtonLabel} onPress={onContinue} />
+          <ActionButton buttonLabel={continueButtonLabel} iconName="arrow-forward" onPress={onContinue} />
         </View>
       ) : null}
     </View>
@@ -35,7 +35,14 @@ export function FeedbackPanel({ feedbackMessage, debugTranslation, correctionMes
 }
 
 const panelStyles = StyleSheet.create({
-  panel: { backgroundColor: appColors.feedbackBackground, borderRadius: 12, padding: 14, gap: 8 },
+  panel: {
+    backgroundColor: appColors.feedbackBackground,
+    borderRadius: 16,
+    padding: 16,
+    gap: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: appColors.primary,
+  },
   message: { fontSize: 18, color: appColors.text, lineHeight: 26 },
   debugTranslation: { fontSize: 14, color: appColors.mutedText, fontStyle: 'italic' },
   correction: { fontSize: 16, color: appColors.text, lineHeight: 23 },

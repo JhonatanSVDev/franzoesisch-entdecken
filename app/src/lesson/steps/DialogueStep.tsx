@@ -1,6 +1,7 @@
 import type { Episode, Lesson } from '@franzoesisch/content-schema';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { AppIcon } from '../../ui/AppIcon';
 import { Text } from '../../ui/AppText';
 import { stopAllPlayback } from '../../audio/audioPlayback';
 import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
@@ -61,15 +62,15 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
       <Heading>{text.dialogueTitle}</Heading>
       <ButtonRow>
         {isPlayingWholeDialogue ? (
-          <ActionButton buttonLabel={text.stopDialogue} isHighlighted onPress={stopDialogue} />
+          <ActionButton buttonLabel={text.stopDialogue} iconName="stop" isHighlighted onPress={stopDialogue} />
         ) : (
           <>
-            <ActionButton buttonLabel={text.playWholeDialogue} onPress={() => void playWholeDialogue('normal')} />
-            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} onPress={() => void playWholeDialogue('slow')} />
+            <ActionButton buttonLabel={text.playWholeDialogue} iconName="play" onPress={() => void playWholeDialogue('normal')} />
+            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playWholeDialogue('slow')} />
           </>
         )}
         <ActionButton
-          buttonLabel={isTranslationVisible ? text.hideTranslation : text.showTranslation}
+          buttonLabel={isTranslationVisible ? text.hideTranslation : text.showTranslation} iconName="language"
           onPress={() => setIsTranslationVisible((wasVisible) => !wasVisible)}
         />
       </ButtonRow>
@@ -91,6 +92,7 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
                 onPress={() => void playLine(lineIndex, 'normal')}
                 style={dialogueStyles.lineButton}
               >
+                <AppIcon iconName="volume-high" iconSize={18} iconColor={appColors.primary} />
                 <Text style={dialogueStyles.lineButtonText}>{germanTexts.audio.listen}</Text>
               </Pressable>
               <Pressable
@@ -99,6 +101,7 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
                 onPress={() => void playLine(lineIndex, 'slow')}
                 style={dialogueStyles.lineButton}
               >
+                <AppIcon iconName="hourglass-outline" iconSize={18} iconColor={appColors.primary} />
                 <Text style={dialogueStyles.lineButtonText}>{germanTexts.audio.listenSlowly}</Text>
               </Pressable>
             </View>
@@ -114,13 +117,17 @@ const dialogueStyles = StyleSheet.create({
   playingLine: { backgroundColor: appColors.activeLineBackground, borderColor: appColors.primary },
   speaker: { fontSize: 15, fontWeight: '700', color: appColors.mutedText },
   german: { fontSize: 17, color: appColors.mutedText, fontStyle: 'italic' },
-  lineButtons: { flexDirection: 'row', gap: 10 },
+  lineButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   lineButton: {
     minHeight: MINIMUM_TOUCH_SIZE,
     paddingHorizontal: 14,
-    justifyContent: 'center',
-    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 14,
     backgroundColor: appColors.feedbackBackground,
+    borderWidth: 1.5,
+    borderColor: appColors.controlBorder,
   },
   lineButtonText: { fontSize: 16, fontWeight: '600', color: appColors.primary },
 });

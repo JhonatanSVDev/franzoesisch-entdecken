@@ -10,7 +10,7 @@ import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
-import { BodyText, Card, Heading } from '../../ui/Screen';
+import { BodyText, Card, QuestionText } from '../../ui/Screen';
 import { Text } from '../../ui/AppText';
 import { appColors } from '../../ui/theme';
 import type { ReviewOutcome } from '../leitner';
@@ -66,7 +66,7 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
           <ListenButtons spokenSentence={reviewItem.french} />
         </Card>
       ) : (
-        <Heading>{reviewItem.german ?? ''}</Heading>
+        <QuestionText>{reviewItem.german ?? ''}</QuestionText>
       )}
       <View style={cardStyles.options}>{optionButtons}</View>
       {isAnswered ? (

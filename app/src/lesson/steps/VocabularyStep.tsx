@@ -32,9 +32,9 @@ export function VocabularyStep({ lesson }: { lesson: Lesson }) {
         </View>
       </Card>
       <ButtonRow>
-        <ActionButton buttonLabel={text.previousCard} isDisabled={cardIndex === 0} onPress={() => setCardIndex((currentIndex) => currentIndex - 1)} />
+        <ActionButton buttonLabel={text.previousCard} iconName="chevron-back" isDisabled={cardIndex === 0} onPress={() => setCardIndex((currentIndex) => currentIndex - 1)} />
         <ActionButton
-          buttonLabel={text.nextCard}
+          buttonLabel={text.nextCard} iconName="chevron-forward"
           isDisabled={cardIndex >= cardCount - 1}
           onPress={() => setCardIndex((currentIndex) => currentIndex + 1)}
         />

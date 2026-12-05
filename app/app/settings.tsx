@@ -20,20 +20,13 @@ import { formatReminderTime, shiftReminderMinutes } from '../src/reminder/remind
 import { useSettings } from '../src/settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
-import { BodyText, Card, Screen } from '../src/ui/Screen';
+import { BodyText, Card, Screen, SectionHeader } from '../src/ui/Screen';
 import { appColors, MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
 
 const text = germanTexts.settings;
 const TAPS_TO_TOGGLE_DEBUG_MODE = 7;
 const TAP_SERIES_TIMEOUT_MILLISECONDS = 3000;
 
-function SectionTitle({ children }: { children: string }) {
-  return (
-    <Text accessibilityRole="header" style={settingsStyles.sectionTitle}>
-      {children}
-    </Text>
-  );
-}
 
 /** One choice out of a few; the chosen one is marked with ✓ (never colour alone). */
 function OptionChoice<OptionValue extends string>({
@@ -82,7 +75,8 @@ function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: bool
     <View style={settingsStyles.row}>
       <Text style={settingsStyles.label}>{labelText}</Text>
       <ActionButton
-        buttonLabel={isOn ? `✓ ${text.on}` : text.off}
+        buttonLabel={isOn ? text.on : text.off}
+        iconName={isOn ? 'toggle' : 'toggle-outline'}
         accessibilityLabel={`${labelText}: ${isOn ? text.on : text.off}`}
         isHighlighted={isOn}
         isSelected={isOn}
@@ -186,14 +180,14 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <Card>
-        <SectionTitle>{text.sectionText}</SectionTitle>
+        <SectionHeader iconName="text">{text.sectionText}</SectionHeader>
         <Text style={settingsStyles.label}>{text.fontSize}</Text>
         <OptionChoice optionLabels={text.fontSizeLevels} chosenValue={appSettings.fontSizeLevel} onChoose={chooseSetting('fontSizeLevel')} />
         <BodyText isMuted>{text.fontSizeExample}</BodyText>
       </Card>
 
       <Card>
-        <SectionTitle>{text.sectionListening}</SectionTitle>
+        <SectionHeader iconName="headset">{text.sectionListening}</SectionHeader>
         <Text style={settingsStyles.label}>{text.listeningSpeed}</Text>
         <OptionChoice optionLabels={text.listeningSpeeds} chosenValue={appSettings.listeningSpeed} onChoose={chooseSetting('listeningSpeed')} />
         <BodyText isMuted>{text.listeningSpeedHint}</BodyText>
@@ -205,21 +199,21 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <SectionTitle>{text.sectionLearning}</SectionTitle>
+        <SectionHeader iconName="school">{text.sectionLearning}</SectionHeader>
         <Text style={settingsStyles.label}>{text.learningPace}</Text>
         <OptionChoice optionLabels={text.learningPaces} chosenValue={appSettings.learningPace} onChoose={chooseSetting('learningPace')} />
         <BodyText isMuted>{text.learningPaceHint}</BodyText>
       </Card>
 
       <Card>
-        <SectionTitle>{text.sectionReminder}</SectionTitle>
+        <SectionHeader iconName="notifications">{text.sectionReminder}</SectionHeader>
         <OnOffRow labelText={text.dailyReminder} isOn={appSettings.isDailyReminderEnabled} onToggle={handleReminderToggle} />
         {appSettings.isDailyReminderEnabled ? (
           <>
             <Text style={settingsStyles.label}>{text.reminderTime(formatReminderTime(appSettings.dailyReminderMinutes))}</Text>
             <ButtonRow>
-              <ActionButton buttonLabel={text.reminderEarlier} onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, -1))} />
-              <ActionButton buttonLabel={text.reminderLater} onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, 1))} />
+              <ActionButton buttonLabel={text.reminderEarlier} iconName="remove-circle-outline" onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, -1))} />
+              <ActionButton buttonLabel={text.reminderLater} iconName="add-circle-outline" onPress={() => updateSetting('dailyReminderMinutes', shiftReminderMinutes(appSettings.dailyReminderMinutes, 1))} />
             </ButtonRow>
           </>
         ) : null}
@@ -227,19 +221,20 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <SectionTitle>{text.sectionHelp}</SectionTitle>
-        <ActionButton buttonLabel={text.sendErrorReport} onPress={() => void handleSendErrorReport()} />
+        <SectionHeader iconName="help-buoy">{text.sectionHelp}</SectionHeader>
+        <ActionButton buttonLabel={text.sendErrorReport} iconName="mail" onPress={() => void handleSendErrorReport()} />
         <BodyText isMuted>{text.errorReportHint}</BodyText>
         {errorReportMessage ? <BodyText isMuted>{errorReportMessage}</BodyText> : null}
       </Card>
 
       <Card>
-        <SectionTitle>{text.sectionAbout}</SectionTitle>
-        <ActionButton buttonLabel={text.checkForContent} isBusy={isCheckingContent} onPress={() => void handleCheckForContent()} />
+        <SectionHeader iconName="information-circle">{text.sectionAbout}</SectionHeader>
+        <ActionButton buttonLabel={text.checkForContent} iconName="cloud-download" isBusy={isCheckingContent} onPress={() => void handleCheckForContent()} />
         {contentMessage ? <BodyText isMuted>{contentMessage}</BodyText> : null}
         {isWaitingForWifi && !isCheckingContent ? (
           <ActionButton
             buttonLabel={germanTexts.content.loadAnyway}
+            iconName="cellular"
             accessibilityHint={germanTexts.content.loadAnywayHint}
             onPress={() => void handleCheckForContent({ ignoreWifiOnly: true })}
           />
@@ -263,11 +258,11 @@ export default function SettingsScreen() {
           <Card>
             <Text style={settingsStyles.label}>{text.debugDayOffset(appSettings.debugDayOffset)}</Text>
             <ButtonRow>
-              <ActionButton buttonLabel={text.debugNextDay} onPress={() => updateSetting('debugDayOffset', Math.min(365, appSettings.debugDayOffset + 1))} />
-              <ActionButton buttonLabel={text.debugResetDay} onPress={() => updateSetting('debugDayOffset', 0)} />
+              <ActionButton buttonLabel={text.debugNextDay} iconName="calendar" onPress={() => updateSetting('debugDayOffset', Math.min(365, appSettings.debugDayOffset + 1))} />
+              <ActionButton buttonLabel={text.debugResetDay} iconName="today" onPress={() => updateSetting('debugDayOffset', 0)} />
             </ButtonRow>
           </Card>
-          <ActionButton buttonLabel={text.resetProgress} onPress={confirmResetProgress} />
+          <ActionButton buttonLabel={text.resetProgress} iconName="trash" onPress={confirmResetProgress} />
           <DebugPanel />
         </>
       ) : null}
@@ -276,7 +271,6 @@ export default function SettingsScreen() {
 }
 
 const settingsStyles = StyleSheet.create({
-  sectionTitle: { fontSize: 19, fontWeight: '700', color: appColors.text },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 17, color: appColors.text, flexShrink: 1 },
   versionRow: { minHeight: MINIMUM_TOUCH_SIZE, justifyContent: 'center' },

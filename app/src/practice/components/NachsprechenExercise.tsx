@@ -104,9 +104,9 @@ export function NachsprechenExercise({ exercise, voiceName, onContinue }: { exer
       {shownFeedback ? <GuidedFeedbackView shownFeedback={shownFeedback} onContinue={onContinue} /> : null}
       {speechAttempt.lastRecordingUri && !speechAttempt.isCapturing ? (
         <ButtonRow>
-          <ActionButton buttonLabel={text.myRecording} onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
-          <ActionButton buttonLabel={text.listenToModel} onPress={() => void playSpokenSentence(exercise.model, 'slow')} />
-          {wordToImprove ? <ActionButton buttonLabel={text.listenToWord(wordToImprove)} onPress={() => void speakFrench(wordToImprove, 'slow', voiceName)} /> : null}
+          <ActionButton buttonLabel={text.myRecording} iconName="person-circle-outline" onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
+          <ActionButton buttonLabel={text.listenToModel} iconName="volume-high" onPress={() => void playSpokenSentence(exercise.model, 'slow')} />
+          {wordToImprove ? <ActionButton buttonLabel={text.listenToWord(wordToImprove)} iconName="ear-outline" onPress={() => void speakFrench(wordToImprove, 'slow', voiceName)} /> : null}
         </ButtonRow>
       ) : null}
     </>

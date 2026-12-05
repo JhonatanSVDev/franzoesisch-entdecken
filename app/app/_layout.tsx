@@ -1,3 +1,4 @@
+import { Cinzel_600SemiBold, Cinzel_700Bold, useFonts } from '@expo-google-fonts/cinzel';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -12,19 +13,24 @@ import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
 import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider } from '../src/settings/SettingsContext';
-import { appColors } from '../src/ui/theme';
+import { appColors, appFonts } from '../src/ui/theme';
 
 installGlobalErrorHandler();
 
 export default function RootLayout() {
+  // Cinzel is bundled with the app (works offline). If it ever fails to load, the system font is used.
+  const [areFontsLoaded, fontLoadError] = useFonts({ Cinzel_700Bold, Cinzel_600SemiBold });
+
   // Builds before Milestone 4 kept recordings in the documents folder (included in backups): remove them once.
   useEffect(() => {
     removeLegacyRecordings();
   }, []);
 
+  if (!areFontsLoaded && !fontLoadError) return null;
+
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <DebugLogProvider>
         <SettingsProvider>
           <ReminderSync />
@@ -36,7 +42,8 @@ export default function RootLayout() {
                     screenOptions={{
                       headerStyle: { backgroundColor: appColors.background },
                       headerTintColor: appColors.text,
-                      headerTitleStyle: { fontWeight: '700' },
+                      headerTitleStyle: { fontFamily: fontLoadError ? undefined : appFonts.displaySemiBold, color: appColors.titleText },
+                      headerShadowVisible: false,
                       headerBackButtonDisplayMode: 'minimal',
                       contentStyle: { backgroundColor: appColors.background },
                     }}

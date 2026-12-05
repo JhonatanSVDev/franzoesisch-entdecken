@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { germanTexts } from '../i18n/de';
 import { ActionButton } from '../ui/ActionButton';
 import { Text } from '../ui/AppText';
-import { appColors } from '../ui/theme';
+import { AppIcon } from '../ui/AppIcon';
+import { appColors, appFonts } from '../ui/theme';
 import { formatMegabytes } from './appUpdate';
 import { AppUpdateNoticeCard } from './AppUpdateNoticeCard';
 import { useContent, type ContentLoadState } from './ContentContext';
@@ -34,9 +35,12 @@ export function ContentGate({ children }: { children: ReactNode }) {
   return (
     <SafeAreaView style={gateStyles.safeArea}>
       <ScrollView contentContainerStyle={gateStyles.container}>
-        <Text accessibilityRole="header" style={gateStyles.title}>
-          {germanTexts.appTitle}
-        </Text>
+        <View style={gateStyles.titleBox}>
+          <AppIcon iconName="compass" iconSize={56} iconColor={appColors.primary} />
+          <Text accessibilityRole="header" style={gateStyles.title}>
+            {germanTexts.appTitle}
+          </Text>
+        </View>
         {loadState.status === 'loading' || loadState.status === 'downloading' ? (
           <View style={gateStyles.box} accessibilityLiveRegion="polite">
             <ActivityIndicator size="large" color={appColors.primary} accessibilityLabel={text.loadingTitle} />
@@ -52,14 +56,14 @@ export function ContentGate({ children }: { children: ReactNode }) {
             {loadState.reason === 'waitingForWifi' ? (
               <ActionButton
                 buttonSize="big"
-                buttonLabel={text.loadAnyway}
+                buttonLabel={text.loadAnyway} iconName="cellular"
                 accessibilityHint={text.loadAnywayHint}
                 onPress={() => void checkForNewContent({ ignoreWifiOnly: true })}
               />
             ) : null}
             <ActionButton
               buttonSize={loadState.reason === 'waitingForWifi' ? 'normal' : 'big'}
-              buttonLabel={text.tryAgain}
+              buttonLabel={text.tryAgain} iconName="refresh"
               onPress={() => void checkForNewContent()}
             />
           </View>
@@ -72,7 +76,8 @@ export function ContentGate({ children }: { children: ReactNode }) {
 const gateStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: appColors.background },
   container: { flexGrow: 1, padding: 24, justifyContent: 'center', gap: 32 },
-  title: { fontSize: 30, fontWeight: '700', color: appColors.text, textAlign: 'center' },
+  titleBox: { alignItems: 'center', gap: 12 },
+  title: { fontFamily: appFonts.display, fontSize: 30, lineHeight: 40, color: appColors.titleText, textAlign: 'center' },
   box: { gap: 18, alignItems: 'stretch' },
   message: { fontSize: 19, lineHeight: 27, color: appColors.text, textAlign: 'center' },
   progress: { fontSize: 16, color: appColors.mutedText, textAlign: 'center' },

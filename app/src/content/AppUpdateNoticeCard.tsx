@@ -49,8 +49,8 @@ export function AppUpdateNoticeCard({ appUpdateNotice }: { appUpdateNotice: AppU
       )}
       {hasOpenFailed ? <BodyText>{text.openFailed}</BodyText> : null}
       <ButtonRow>
-        {downloadUrl ? <ActionButton buttonLabel={text.download} isHighlighted onPress={openDownload} /> : null}
-        {!isRequired ? <ActionButton buttonLabel={text.later} onPress={() => updateSetting('dismissedAppVersion', newVersion)} /> : null}
+        {downloadUrl ? <ActionButton buttonLabel={text.download} iconName="download" isHighlighted onPress={openDownload} /> : null}
+        {!isRequired ? <ActionButton buttonLabel={text.later} iconName="time-outline" onPress={() => updateSetting('dismissedAppVersion', newVersion)} /> : null}
       </ButtonRow>
     </View>
   );

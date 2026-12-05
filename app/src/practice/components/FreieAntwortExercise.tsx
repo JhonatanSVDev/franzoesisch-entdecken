@@ -35,7 +35,7 @@ export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { ex
         <ListenButtons spokenSentence={exercise.question} normalLabel={text.listenToQuestion} />
       </Card>
       <ButtonRow>
-        <ActionButton buttonLabel={isExampleVisible ? text.hideExample : text.showExample} onPress={() => setIsExampleVisible((wasVisible) => !wasVisible)} />
+        <ActionButton buttonLabel={isExampleVisible ? text.hideExample : text.showExample} iconName="eye-outline" onPress={() => setIsExampleVisible((wasVisible) => !wasVisible)} />
       </ButtonRow>
       {isExampleVisible ? (
         <HintBox>
@@ -47,7 +47,7 @@ export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { ex
       {shownFeedback ? <OpenFeedbackView shownFeedback={shownFeedback} suggestedAnswer={exercise.suggestedAnswer.sentence.cleanText} onContinue={onContinue} /> : null}
       {speechAttempt.lastRecordingUri && !speechAttempt.isCapturing ? (
         <ButtonRow>
-          <ActionButton buttonLabel={text.myRecording} onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
+          <ActionButton buttonLabel={text.myRecording} iconName="person-circle-outline" onPress={() => void playAudioFile(speechAttempt.lastRecordingUri ?? '')} />
         </ButtonRow>
       ) : null}
     </>

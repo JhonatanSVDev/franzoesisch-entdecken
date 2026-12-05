@@ -8,8 +8,8 @@ export function ListenButtons({ spokenSentence, normalLabel = germanTexts.audio.
   const playSpokenSentence = useSpokenSentencePlayer();
   return (
     <ButtonRow>
-      <ActionButton buttonLabel={normalLabel} onPress={() => void playSpokenSentence(spokenSentence, 'normal')} />
-      <ActionButton buttonLabel={germanTexts.audio.listenSlowly} onPress={() => void playSpokenSentence(spokenSentence, 'slow')} />
+      <ActionButton buttonLabel={normalLabel} iconName="volume-high" onPress={() => void playSpokenSentence(spokenSentence, 'normal')} />
+      <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playSpokenSentence(spokenSentence, 'slow')} />
     </ButtonRow>
   );
 }

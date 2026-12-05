@@ -11,7 +11,8 @@ import { canDoListText, describeEpisodeCompletion } from '../../src/episode/epis
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import { ActionButton } from '../../src/ui/ActionButton';
 import { Text } from '../../src/ui/AppText';
-import { BodyText, Card, Heading, Screen } from '../../src/ui/Screen';
+import { AppIcon } from '../../src/ui/AppIcon';
+import { BodyText, Card, Eyebrow, Heading, HeroCard, Screen, SectionHeader } from '../../src/ui/Screen';
 import { appColors } from '../../src/ui/theme';
 
 const text = germanTexts.episodeClosing;
@@ -34,7 +35,7 @@ export default function EpisodeClosingScreen() {
 
   if (!completion.isComplete) {
     return (
-      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.dismissTo('/')} />}>
+      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.dismissTo('/')} />}>
         <Stack.Screen options={{ title: text.screenTitle }} />
         <BodyText>{text.notCompleteYet(completion.finishedLessonCount, completion.lessonCount)}</BodyText>
       </Screen>
@@ -42,43 +43,34 @@ export default function EpisodeClosingScreen() {
   }
 
   return (
-    <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} onPress={() => router.dismissTo('/')} />}>
+    <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.dismissTo('/')} />}>
       <Stack.Screen options={{ title: text.screenTitle }} />
-      <View style={closingStyles.header} accessible accessibilityRole="header">
-        <Text style={closingStyles.symbol} importantForAccessibility="no">
-          ★
-        </Text>
-        <Heading>{text.title(episode.order)}</Heading>
-        <Text style={closingStyles.episodeTitle} accessibilityLanguage="fr-FR">
-          {episode.titleFrench}
-        </Text>
-      </View>
-      <BodyText>{text.congratulation}</BodyText>
+      <HeroCard>
+        <View style={closingStyles.header}>
+          <AppIcon iconName="trophy" iconSize={64} iconColor={appColors.primary} />
+          <Eyebrow iconName="flag">{episode.titleFrench}</Eyebrow>
+          <Heading>{text.title(episode.order)}</Heading>
+        </View>
+        <BodyText>{text.congratulation}</BodyText>
+      </HeroCard>
 
       <Card>
-        <Text accessibilityRole="header" style={closingStyles.cardTitle}>
-          {text.canDoTitle}
-        </Text>
+        <SectionHeader iconName="ribbon">{text.canDoTitle}</SectionHeader>
         <Text style={closingStyles.canDo}>{canDoListText(episode.closingCanDoGerman)}</Text>
       </Card>
 
       <Card>
-        <Text accessibilityRole="header" style={closingStyles.cardTitle}>
-          {text.nextStepsTitle}
-        </Text>
+        <SectionHeader iconName="map">{text.nextStepsTitle}</SectionHeader>
         <BodyText>{text.nextStepsReview}</BodyText>
-        <ActionButton buttonLabel={text.reviewButton} onPress={() => router.push('/review')} />
+        <ActionButton buttonLabel={text.reviewButton} iconName="repeat" onPress={() => router.push('/review')} />
         <BodyText>{text.nextStepsAiPractice}</BodyText>
-        <ActionButton buttonLabel={text.aiPracticeButton} onPress={() => router.push({ pathname: '/ai-practice', params: { episodeId: episode.id } })} />
+        <ActionButton buttonLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push({ pathname: '/ai-practice', params: { episodeId: episode.id } })} />
       </Card>
     </Screen>
   );
 }
 
 const closingStyles = StyleSheet.create({
-  header: { alignItems: 'center', gap: 6, paddingVertical: 8 },
-  symbol: { fontSize: 44, color: appColors.primary },
-  episodeTitle: { fontSize: 20, color: appColors.mutedText, textAlign: 'center' },
-  cardTitle: { fontSize: 20, fontWeight: '700', color: appColors.text },
+  header: { alignItems: 'center', gap: 10, paddingVertical: 6 },
   canDo: { fontSize: 20, lineHeight: 30, color: appColors.text },
 });
