@@ -37,7 +37,7 @@ export interface ChoicePools {
 
 export function buildChoicePools(reviewItems: Iterable<ReviewItem>): ChoicePools {
   const germanMeanings = new Set<string>();
-  const frenchTextsByKind: Record<ReviewItem['kind'], Set<string>> = { vocabulary: new Set(), sentence: new Set() };
+  const frenchTextsByKind: Record<ReviewItem['kind'], Set<string>> = { vocabulary: new Set(), sentence: new Set(), grammar: new Set() };
   for (const reviewItem of reviewItems) {
     const germanMeaning = germanMeaningOf(reviewItem);
     if (germanMeaning) germanMeanings.add(germanMeaning);
@@ -45,7 +45,7 @@ export function buildChoicePools(reviewItems: Iterable<ReviewItem>): ChoicePools
   }
   return {
     germanMeanings: [...germanMeanings],
-    frenchTextsByKind: { vocabulary: [...frenchTextsByKind.vocabulary], sentence: [...frenchTextsByKind.sentence] },
+    frenchTextsByKind: { vocabulary: [...frenchTextsByKind.vocabulary], sentence: [...frenchTextsByKind.sentence], grammar: [...frenchTextsByKind.grammar] },
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentManifestSchema, lessonSchema, markedSentenceSchema } from '../src/index';
+import { CONTENT_SCHEMA_VERSION, contentManifestSchema, lessonSchema, markedSentenceSchema } from '../src/index';
 
 describe('content schema', () => {
   it('accepts a marked sentence and rejects an empty one', () => {
@@ -15,12 +15,12 @@ describe('content schema', () => {
   });
 
   it('rejects a lesson from a newer schema version (the app keeps its current content)', () => {
-    expect(lessonSchema.safeParse({ schemaVersion: 2 }).success).toBe(false);
+    expect(lessonSchema.safeParse({ schemaVersion: CONTENT_SCHEMA_VERSION + 1 }).success).toBe(false);
   });
 
   it('requires lowercase hex SHA-256 hashes in the manifest', () => {
     const manifest = {
-      schemaVersion: 1,
+      schemaVersion: CONTENT_SCHEMA_VERSION,
       contentVersion: '2026-12-04.1',
       generatedAt: '2026-12-04T12:00:00.000Z',
       latestAppVersion: '1.0.0',

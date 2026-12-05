@@ -13,11 +13,14 @@ import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
-import { buildLessonSteps, findResumeStepIndex, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
+import { buildLessonSteps, describeStepPosition, findResumeStepIndex, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
 import { DialogueStep } from '../../src/lesson/steps/DialogueStep';
 import { ExplanationStep } from '../../src/lesson/steps/ExplanationStep';
 import { SceneStep } from '../../src/lesson/steps/SceneStep';
 import { VocabularyStep } from '../../src/lesson/steps/VocabularyStep';
+import { HoerenZuerstStep } from '../../src/lesson/steps/HoerenZuerstStep';
+import { LesenStep } from '../../src/lesson/steps/LesenStep';
+import { SchreibenStep } from '../../src/lesson/steps/SchreibenStep';
 import { MiniGameView } from '../../src/miniGames/MiniGameView';
 import { SpeakingStep } from '../../src/practice/components/SpeakingStep';
 import { ActionButton } from '../../src/ui/ActionButton';
@@ -28,10 +31,13 @@ const text = germanTexts.lesson;
 
 const STEP_ICON: Record<LessonStep['kind'], AppIconName> = {
   scene: 'image-outline',
+  hoerenZuerst: 'ear-outline',
   vocabulary: 'albums-outline',
   dialogue: 'chatbubbles-outline',
   explanation: 'bulb-outline',
   speaking: 'mic-outline',
+  lesen: 'reader-outline',
+  schreiben: 'create-outline',
   miniGame: 'extension-puzzle-outline',
 };
 
@@ -76,6 +82,14 @@ function LessonScreenContent() {
   const { lesson, episode } = foundLesson;
   const currentStep: LessonStep | undefined = lessonSteps[stepIndex];
   const isLastStep = stepIndex === lessonSteps.length - 1;
+  const stepPosition = describeStepPosition(lessonSteps, stepIndex);
+  const stepEyebrowText = [
+    text.stepCounter(stepPosition.stepNumber, stepPosition.stepCount),
+    text.stepNames[stepPosition.stepKind],
+    ...(stepPosition.exerciseNumber && stepPosition.exerciseCount ? [text.exerciseCounter(stepPosition.exerciseNumber, stepPosition.exerciseCount)] : []),
+  ].join(' · ');
+  const challengeStarter =
+    lesson.skippableWithChallenge && lesson.canDoChallenge.length > 0 ? () => router.replace({ pathname: '/challenge/[lessonId]', params: { lessonId: lesson.id } }) : null;
 
   function handleContinuePress() {
     if (currentStep?.kind === 'vocabulary') {
@@ -173,28 +187,22 @@ function LessonScreenContent() {
     >
       <Stack.Screen options={{ title: lesson.titleGerman }} />
       <View style={lessonStyles.progressHeader}>
-        <Eyebrow iconName={currentStep ? STEP_ICON[currentStep.kind] : 'compass'}>{text.stepCounter(stepIndex + 1, lessonSteps.length)}</Eyebrow>
+        <Eyebrow iconName={currentStep ? STEP_ICON[currentStep.kind] : 'compass'}>{stepEyebrowText}</Eyebrow>
         <ProgressBar progressFraction={(stepIndex + 1) / Math.max(1, lessonSteps.length)} />
       </View>
-      {currentStep?.kind === 'scene' ? (
-        <SceneStep
-          lesson={lesson}
-          onStartChallenge={
-            lesson.skippableWithChallenge && lesson.canDoChallenge.length > 0
-              ? () => router.replace({ pathname: '/challenge/[lessonId]', params: { lessonId: lesson.id } })
-              : null
-          }
-        />
-      ) : null}
+      {currentStep?.kind === 'scene' ? <SceneStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
+      {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
       {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} cardIndex={vocabularyCardIndex} onCardIndexChange={setVocabularyCardIndex} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
       {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}
       {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} episode={episode} onContinue={() => void finishCurrentStep()} /> : null}
+      {currentStep?.kind === 'lesen' ? <LesenStep lesson={lesson} /> : null}
+      {currentStep?.kind === 'schreiben' ? <SchreibenStep lesson={lesson} /> : null}
       {currentStep?.kind === 'miniGame' ? <MiniGameView key={currentStep.miniGame.id} game={currentStep.miniGame} onFinished={() => undefined} /> : null}
       <DebugPanel
         extraLines={[
           `step ${currentStep?.stepKey ?? '-'} · lesson ${lesson.id} · content ${contentLibrary.contentVersion}`,
-          ...(currentStep?.kind === 'scene' ? [`${spanishDebugLabels.sceneDescription}: ${lesson.scene.description}`] : []),
+          ...(currentStep?.kind === 'scene' || currentStep?.kind === 'hoerenZuerst' ? [`${spanishDebugLabels.sceneDescription}: ${lesson.scene.description}`] : []),
         ]}
       />
     </Screen>

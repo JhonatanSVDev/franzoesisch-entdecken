@@ -9,6 +9,19 @@ scene:
   illustration: l1-scene
   description: "Tarde de primavera. Katrin, con una maleta, abre la puerta de un edificio antiguo de la Croix-Rousse. En la escalera aparece Claire con una bolsa de la compra."
 
+# Paso 1. En el guion la respuesta correcta va primero; la app baraja las opciones.
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-woher
+      questionGerman: "Woher kommt Katrin?"
+      options: ["Aus Deutschland", "Aus Lyon", "Aus Paris"]
+    - id: hz-wo-wohnt-claire
+      questionGerman: "Wo wohnt Claire?"
+      options: ["Gleich nebenan", "Im fünften Stock", "In München"]
+
+vocabularySituationGerman: "Nachbarn"   # REVISAR: situación para «Mein Wortschatz»
+
 vocabulary:
   - id: bonjour
     french: "Bonjour !"
@@ -62,11 +75,20 @@ dialogue:
     german: "Vielen Dank! Das ist sehr nett."
 
 microExplanation:
+  situationGerman: "Sich vorstellen"   # REVISAR: situación para «Meine Grammatik»
   titleGerman: "Warum klingt „vous êtes“ wie „vu-zet“?"
   bodyGerman: |-
     Das **s** am Ende von *vous* spricht man normalerweise nicht. Kommt danach aber ein Vokal, „wandert“ es zum nächsten Wort und klingt wie ein weiches **[z]**: *vous‿êtes* → [vu-zɛt]. Das nennt man *Liaison*.
 
     Im Deutschen machen wir vor einem Vokal einen kleinen Stopp (*Spiegel-ei*). Im Französischen fließen die Wörter dagegen ineinander. Tipp: Sprich *vous êtes* wie ein einziges Wort.
+
+kurzGeuebt:
+  - id: kg-vous-etes
+    sentence: "Vous ___ de Lyon ?"
+    options: ["êtes", "avez"]
+  - id: kg-je-viens
+    sentence: "Je ___ d'Allemagne."
+    options: ["viens", "vient"]
 
 speaking:
   - type: nachsprechen
@@ -96,6 +118,31 @@ speaking:
       - "Je m'appelle Anne."
       - "Moi, c'est Anne."
     noteForModel: "Any first name is a correct answer: the learner may say her own name."
+
+lesen:
+  titleGerman: "Ein Aushang im Treppenhaus"
+  introGerman: "Katrin sieht diesen Zettel neben der Eingangstür:"
+  documentType: notice
+  document: |
+    AVIS AUX RÉSIDENTS
+
+    L'ascenseur est en panne jusqu'à vendredi.
+    Merci de votre compréhension.
+
+    Le syndic
+  glossary:
+    - { id: gl-ascenseur, french: "ascenseur", german: "der Aufzug" }
+    - { id: gl-en-panne, french: "en panne", german: "kaputt" }
+    - { id: gl-jusqu-a, french: "jusqu'à", german: "bis" }
+    - { id: gl-syndic, french: "syndic", german: "die Hausverwaltung" }   # REVISAR: el guion lo trae como nota cultural
+  questions:
+    - id: le-was-kaputt
+      questionGerman: "Was ist kaputt?"
+      options: ["Der Aufzug", "Die Haustür", "Das Licht"]
+    - id: le-bis-wann
+      questionGerman: "Bis wann?"
+      options: ["Bis Freitag", "Bis morgen", "Bis Montag"]
+  noteGerman: "«Le syndic» ist die Hausverwaltung des Gebäudes."   # REVISAR: nota cultural redactada a partir del guion
 
 miniGame:
   type: satzBauen

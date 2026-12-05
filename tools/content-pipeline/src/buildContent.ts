@@ -64,6 +64,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
   if (compileResult.diagnostics.length > 0) {
     throw new ContentBuildError(`El contenido tiene errores:\n${compileResult.diagnostics.map(formatDiagnostic).join('\n')}`);
   }
+  for (const warning of compileResult.warnings) log(`⚠ ${formatDiagnostic(warning)}`);
   const releaseInfo = JSON.parse(readFileSync(join(options.contentRoot, 'release.json'), 'utf8')) as ReleaseInfo;
   const voiceNameBySpeaker = new Map(compileResult.characters.map((character) => [character.id, character.voiceName]));
 

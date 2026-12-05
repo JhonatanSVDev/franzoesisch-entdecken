@@ -127,8 +127,8 @@ describe('review session', () => {
   });
 });
 
-/** The built Episode 1 content (skipped on a fresh checkout without `npm run content:build`). */
-const builtLessonsFolder = join(__dirname, '../../../content/build/publish/episodes/ep01/lessons');
+/** The compiled Episode 1 content (skipped on a fresh checkout without `npm run content:compile`). */
+const builtLessonsFolder = join(__dirname, '../../../content/build/compiled/episodes/ep01/lessons');
 const builtLessons = existsSync(builtLessonsFolder)
   ? readdirSync(builtLessonsFolder)
       .filter((fileName) => fileName.endsWith('.json'))

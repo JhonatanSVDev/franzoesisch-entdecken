@@ -9,6 +9,18 @@ scene:
   illustration: l3-scene
   description: "A la mañana siguiente, en la panadería del barrio. Mostrador con baguettes, croissants y pains au chocolat; Monsieur Laurent, con delantal y bigote, sonríe detrás de la caja."
 
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-kauft
+      questionGerman: "Was kauft Katrin?"
+      options: ["Ein Baguette und zwei Croissants", "Zwei Baguettes", "Ein Pain au chocolat"]
+    - id: hz-wie-viel
+      questionGerman: "Wie viel bezahlt sie?"
+      options: ["3,80 €", "4,80 €", "3,20 €"]
+
+vocabularySituationGerman: "Bäckerei"   # REVISAR: situación para «Mein Wortschatz»
+
 vocabulary:
   - id: la-boulangerie
     french: "{f:la boulangeri[e]}"
@@ -70,11 +82,22 @@ dialogue:
     german: "Danke, einen schönen Tag!"
 
 microExplanation:
+  situationGerman: "Bestellen"   # REVISAR: situación para «Meine Grammatik»
   titleGerman: "Je voudrais – die höfliche Bestellung"
   bodyGerman: |-
     *Je voudrais* heißt „ich hätte gern“ oder „ich möchte“. *Je veux* („ich will“) klingt beim Bestellen genauso unhöflich wie im Deutschen. Mit *je voudrais* + *s'il vous plaît* bist du in jeder Bäckerei Frankreichs willkommen.
 
     Tipp: Das **s** in *voudrais* ist stumm: [vudʁɛ].
+
+kurzGeuebt:
+  - id: kg-voudrais
+    instructionGerman: "Höflich bestellen:"
+    sentence: "Je ___ une baguette, s'il vous plaît."
+    options: ["voudrais", "veux"]
+  - id: kg-une-baguette
+    instructionGerman: "un oder une?"
+    sentence: "___ baguette"
+    options: ["une", "un"]
 
 speaking:
   - type: nachsprechen
@@ -100,6 +123,32 @@ speaking:
       - "Un pain au chocolat, s'il vous plaît."
       - "Je voudrais une baguette et un croissant."
     noteForModel: "Role play in a bakery: any order of bakery products (bread, pastries, any quantity) is a correct answer."
+
+lesen:
+  titleGerman: "Die Preistafel"
+  introGerman: "An der Wand der Bäckerei hängt diese Tafel:"
+  documentType: chalkboard
+  document: |
+    BOULANGERIE LAURENT
+
+    Baguette ............ 1,10 €
+    Tradition ........... 1,40 €
+    Croissant ........... 1,20 €
+    Pain au chocolat .... 1,30 €
+
+    Fermé le lundi
+  # REVISAR: el guion no trae glosario para la pizarra; palabras añadidas.
+  glossary:
+    - { id: gl-tradition, french: "Tradition", german: "Traditionsbaguette" }
+    - { id: gl-ferme, french: "Fermé", german: "geschlossen" }
+    - { id: gl-le-lundi, french: "le lundi", german: "montags" }
+  questions:
+    - id: le-pain-au-chocolat
+      questionGerman: "Was kostet ein Pain au chocolat?"
+      options: ["1,30 €", "1,10 €", "1,40 €"]
+    - id: le-geschlossen
+      questionGerman: "Wann ist die Bäckerei geschlossen?"
+      options: ["Montags", "Sonntags", "Samstags"]
 
 miniGame:
   type: hoerenUndWaehlen

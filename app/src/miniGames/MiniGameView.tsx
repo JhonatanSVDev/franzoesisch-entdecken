@@ -10,7 +10,9 @@ import { useSpokenSentencePlayer } from '../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../i18n/de';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { ListenButtons } from '../ui/ListenButtons';
+import { ChoiceButton } from '../ui/ChoiceButton';
 import { MarkedSentenceView } from '../ui/MarkedSentenceView';
+import { shuffleChoice } from '../practice/choiceShuffle';
 import { BodyText, Heading, NoticeText } from '../ui/Screen';
 import { MINIMUM_TOUCH_SIZE } from '../ui/theme';
 import {
@@ -30,24 +32,6 @@ type MiniGameContent = MiniGame | Exclude<ChallengeItem, { type: 'sprechen' }>;
 interface GameProps<GameContent> {
   game: GameContent;
   onFinished: (solvedWithoutHelp: boolean) => void;
-}
-
-function ChoiceButton({ label, state, onPress }: { label: string; state: 'idle' | 'correct' | 'wrong'; onPress: () => void }) {
-  const gameStyles = useGameStyles();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={state === 'correct' ? `${label}: ${text.correctMark}` : state === 'wrong' ? `${label}: ${text.wrongMark}` : label}
-      accessibilityState={{ selected: state === 'correct' }}
-      onPress={onPress}
-      style={[gameStyles.choice, state === 'correct' && gameStyles.correctChoice, state === 'wrong' && gameStyles.wrongChoice]}
-    >
-      <Text style={gameStyles.choiceText}>
-        {state === 'correct' ? '✓ ' : state === 'wrong' ? '✗ ' : ''}
-        {label}
-      </Text>
-    </Pressable>
-  );
 }
 
 function FeedbackLine({ isCorrect }: { isCorrect: boolean | null }) {
@@ -133,13 +117,17 @@ function ChoiceItemsGame({
 }) {
   const gameStyles = useGameStyles();
   const [itemIndex, setItemIndex] = useState(0);
+  // Shuffled once per game: the correct answer is never always in the same place.
+  const [shuffledItems] = useState(() => Array.from({ length: itemCount }, (_item, shuffledItemIndex) => shuffleChoice(optionsFor(shuffledItemIndex), correctIndexFor(shuffledItemIndex))));
+  const shownOptions = shuffledItems[itemIndex]?.options ?? [];
+  const shownCorrectIndex = shuffledItems[itemIndex]?.correctOptionIndex ?? -1;
   const [wrongOptionIndexes, setWrongOptionIndexes] = useState<number[]>([]);
   const [isItemSolved, setIsItemSolved] = useState(false);
   const hadWrongTryRef = useRef(false);
 
   function chooseOption(optionIndex: number) {
     if (isItemSolved) return;
-    if (optionIndex === correctIndexFor(itemIndex)) {
+    if (optionIndex === shownCorrectIndex) {
       setIsItemSolved(true);
       if (itemIndex === itemCount - 1) onFinished(!hadWrongTryRef.current);
     } else {
@@ -154,11 +142,11 @@ function ChoiceItemsGame({
       {itemCount > 1 ? <Text style={gameStyles.counter}>{text.itemCounter(itemIndex + 1, itemCount)}</Text> : null}
       {renderPrompt(itemIndex)}
       <View style={gameStyles.choiceList}>
-        {optionsFor(itemIndex).map((optionText, optionIndex) => (
+        {shownOptions.map((optionText, optionIndex) => (
           <ChoiceButton
             key={`${itemIndex}-${optionIndex}`}
             label={optionText}
-            state={isItemSolved && optionIndex === correctIndexFor(itemIndex) ? 'correct' : wrongOptionIndexes.includes(optionIndex) ? 'wrong' : 'idle'}
+            state={isItemSolved && optionIndex === shownCorrectIndex ? 'correct' : wrongOptionIndexes.includes(optionIndex) ? 'wrong' : 'idle'}
             onPress={() => chooseOption(optionIndex)}
           />
         ))}
@@ -297,10 +285,6 @@ const useGameStyles = createThemedStyles((appColors) => ({
   usedBlock: { opacity: 0.3 },
   blockText: { fontSize: 20, color: appColors.primary, fontWeight: '600' },
   choiceList: { gap: 10 },
-  choice: { minHeight: MINIMUM_TOUCH_SIZE + 8, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center', backgroundColor: appColors.cardBackground, borderWidth: 2, borderColor: appColors.controlBorder },
-  correctChoice: { borderColor: appColors.goodWordText, backgroundColor: appColors.goodWordBackground },
-  wrongChoice: { borderColor: appColors.controlBorder, borderStyle: 'dashed', backgroundColor: appColors.noticeBackground },
-  choiceText: { fontSize: 18, color: appColors.text },
   matchColumns: { flexDirection: 'row', gap: 10 },
   matchColumn: { flex: 1, gap: 10 },
 }));

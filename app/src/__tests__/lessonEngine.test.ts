@@ -2,11 +2,12 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { lessonSchema } from '@franzoesisch/content-schema';
 import { parseLightMarkdown } from '../lesson/lightMarkdown';
-import { buildLessonSteps, describeLessonStatus, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey } from '../lesson/lessonSteps';
+import { buildLessonSteps, describeLessonStatus, describeStepPosition, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey } from '../lesson/lessonSteps';
+import { shuffleChoice } from '../practice/choiceShuffle';
 import { isMatchingComplete, isSentenceBuiltCorrectly, shuffleDifferently, tryMatchPair, EMPTY_MATCHING_STATE, type MatchingState } from '../miniGames/miniGameLogic';
 
-/** Output of `npm run content:build` (git-ignored); the test is skipped on a fresh checkout without it. */
-const builtLessonsFolder = join(__dirname, '../../../content/build/publish/episodes/ep01/lessons');
+/** Output of `npm run content:compile` (git-ignored); the test is skipped on a fresh checkout without it. */
+const builtLessonsFolder = join(__dirname, '../../../content/build/compiled/episodes/ep01/lessons');
 
 function loadBuiltLessons() {
   if (!existsSync(builtLessonsFolder)) return [];
@@ -18,15 +19,31 @@ function loadBuiltLessons() {
 describe('lesson steps (PRD 4)', () => {
   const builtLessons = loadBuiltLessons();
 
-  (builtLessons.length > 0 ? it : it.skip)('builds the five components in a stable order for every Episode 1 lesson', () => {
+  (builtLessons.length > 0 ? it : it.skip)('builds the seven steps of PRD 4.1 in a stable order for every Episode 1 lesson', () => {
     expect(builtLessons).toHaveLength(4);
     for (const lesson of builtLessons) {
-      const stepKinds = buildLessonSteps(lesson).map((lessonStep) => lessonStep.kind);
-      expect(stepKinds[0]).toBe('scene');
-      expect(stepKinds.at(-1)).toBe('miniGame');
-      expect(stepKinds.filter((stepKind) => stepKind === 'speaking').length).toBeGreaterThanOrEqual(3);
-      expect(stepKinds.indexOf('explanation')).toBeLessThan(stepKinds.indexOf('speaking'));
+      const lessonSteps = buildLessonSteps(lesson);
+      const namedSteps = lessonSteps.map((lessonStep) => lessonStep.kind).filter((stepKind, index, stepKinds) => stepKind !== stepKinds[index - 1]);
+      const readingOrWriting = lesson.lesen ? 'lesen' : 'schreiben';
+      expect(namedSteps).toEqual(['hoerenZuerst', 'vocabulary', 'dialogue', 'explanation', 'speaking', readingOrWriting, 'miniGame']);
+      expect(lessonSteps.filter((lessonStep) => lessonStep.kind === 'speaking').length).toBeGreaterThanOrEqual(3);
+      expect(describeStepPosition(lessonSteps, lessonSteps.length - 1)).toMatchObject({ stepNumber: 7, stepCount: 7 });
     }
+  });
+
+  it('counts the speaking exercises as one step with their own numbers', () => {
+    const speakingStep = (exerciseId: string) => ({ stepKey: `speaking:${exerciseId}`, kind: 'speaking' as const, exercise: {} as never });
+    const lessonSteps = [
+      { stepKey: 'hoerenZuerst', kind: 'hoerenZuerst' as const },
+      { stepKey: 'explanation', kind: 'explanation' as const },
+      speakingStep('a'),
+      speakingStep('b'),
+      speakingStep('c'),
+      { stepKey: 'lesen', kind: 'lesen' as const },
+    ];
+    expect(describeStepPosition(lessonSteps, 0)).toEqual({ stepNumber: 1, stepCount: 4, stepKind: 'hoerenZuerst' });
+    expect(describeStepPosition(lessonSteps, 3)).toEqual({ stepNumber: 3, stepCount: 4, stepKind: 'speaking', exerciseNumber: 2, exerciseCount: 3 });
+    expect(describeStepPosition(lessonSteps, 5)).toEqual({ stepNumber: 4, stepCount: 4, stepKind: 'lesen' });
   });
 
   it('resumes at the saved step and starts over when the step no longer exists', () => {
@@ -119,5 +136,22 @@ describe('vocabulary cards: one way to move (PRD 9)', () => {
   it('«Zurück» shows the previous card and leaves the step before the first one', () => {
     expect(moveThroughCards(2, 3, 'back')).toEqual({ kind: 'showCard', cardIndex: 1 });
     expect(moveThroughCards(0, 3, 'back')).toEqual({ kind: 'leaveStep' });
+  });
+});
+
+describe('shuffled options (the correct answer is first in the script)', () => {
+  it('keeps the correct answer findable wherever it lands', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let state = seed;
+      const seededRandom = () => ((state = (state * 9301 + 49297) % 233280) / 233280);
+      const shuffled = shuffleChoice(['Aus Deutschland', 'Aus Lyon', 'Aus Paris'], 0, seededRandom);
+      expect([...shuffled.options].sort()).toEqual(['Aus Deutschland', 'Aus Lyon', 'Aus Paris']);
+      expect(shuffled.options[shuffled.correctOptionIndex]).toBe('Aus Deutschland');
+    }
+  });
+
+  it('does not leave the options in the script order', () => {
+    const shuffled = shuffleChoice(['êtes', 'avez'], 0, () => 0);
+    expect(shuffled).toEqual({ options: ['avez', 'êtes'], correctOptionIndex: 1 });
   });
 });

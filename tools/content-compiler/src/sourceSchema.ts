@@ -86,6 +86,50 @@ const speakingSourceSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** PRD v6: the correct answer is written first; the app shuffles the options. */
+const correctFirstOptionsSchema = z.array(z.string().min(1)).min(2, 'hacen falta al menos 2 opciones (la correcta primero)');
+
+const comprehensionQuestionSourceSchema = z.strictObject({
+  id: localIdSchema,
+  questionGerman: germanTextSchema,
+  options: correctFirstOptionsSchema,
+});
+
+const hoerenZuerstSourceSchema = z.strictObject({
+  instructionGerman: germanTextSchema.default('Hör dir das Gespräch an. Noch ohne Text!'),
+  questions: z.array(comprehensionQuestionSourceSchema).min(1, 'hoerenZuerst necesita al menos una pregunta'),
+});
+
+const gapExerciseSourceSchema = z.strictObject({
+  id: localIdSchema,
+  instructionGerman: germanTextSchema.default('Ergänze den Satz.'),
+  sentence: z.string().includes('___', { message: 'la frase necesita el hueco "___"' }),
+  options: correctFirstOptionsSchema,
+});
+
+const lesenSourceSchema = z.strictObject({
+  titleGerman: germanTextSchema,
+  introGerman: germanTextSchema,
+  documentType: z.enum(['notice', 'chalkboard', 'message'], { message: 'documentType: notice (aviso), chalkboard (pizarra) o message (SMS)' }),
+  senderName: z.string().min(1).optional(),
+  /** The document exactly as written, line by line (block scalar "|"). */
+  document: z.string().min(1),
+  glossary: z.array(z.strictObject({ id: localIdSchema, french: z.string().min(1), german: germanTextSchema })).default([]),
+  questions: z.array(comprehensionQuestionSourceSchema).min(1, 'lesen necesita al menos una pregunta'),
+  noteGerman: germanTextSchema.optional(),
+});
+
+const schreibenSourceSchema = z.strictObject({
+  id: localIdSchema,
+  titleGerman: germanTextSchema,
+  introGerman: germanTextSchema.optional(),
+  receivedMessage: z.strictObject({ from: z.string().min(1), text: markedFrenchSchema }).optional(),
+  taskGerman: germanTextSchema,
+  modelAnswers: z.array(z.string().min(1)).min(1, 'schreiben necesita al menos una respuesta modelo'),
+  helpBlocks: z.array(z.string().min(1)).default([]),
+  noteForModel: z.string().min(1).optional(),
+});
+
 export const lessonSourceSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   order: z.number().int().min(1),
@@ -93,14 +137,20 @@ export const lessonSourceSchema = z.strictObject({
   goalGerman: germanTextSchema,
   skippableWithChallenge: z.boolean().default(false),
   scene: z.strictObject({ illustration: localIdSchema, description: z.string().min(1) }),
+  hoerenZuerst: hoerenZuerstSourceSchema.optional(),
+  vocabularySituationGerman: germanTextSchema,
   vocabulary: z.array(z.strictObject({ id: localIdSchema, french: markedFrenchSchema, german: germanTextSchema, example: markedFrenchSchema })),
   dialogue: z.array(z.strictObject({ line: z.string().min(1), german: germanTextSchema })),
-  microExplanation: z.strictObject({ titleGerman: germanTextSchema, bodyGerman: germanTextSchema }),
+  microExplanation: z.strictObject({ titleGerman: germanTextSchema, situationGerman: germanTextSchema, bodyGerman: germanTextSchema }),
+  kurzGeuebt: z.array(gapExerciseSourceSchema).default([]),
   speaking: z.array(speakingSourceSchema).min(1, 'cada lección necesita al menos un ejercicio de habla'),
+  lesen: lesenSourceSchema.optional(),
+  schreiben: schreibenSourceSchema.optional(),
   miniGame: miniGameSourceSchema,
   canDoChallenge: z.array(challengeItemSourceSchema).default([]),
 });
 export type LessonSource = z.infer<typeof lessonSourceSchema>;
+export type LesenSource = z.infer<typeof lesenSourceSchema>;
 export type MiniGameSource = z.infer<typeof miniGameSourceSchema>;
 export type ChallengeItemSource = z.infer<typeof challengeItemSourceSchema>;
 

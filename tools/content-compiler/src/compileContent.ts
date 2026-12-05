@@ -28,6 +28,8 @@ export interface ContentCompileResult {
   characters: Character[];
   audioJobs: AudioJob[];
   diagnostics: ContentDiagnostic[];
+  /** Printed but do not stop the build. */
+  warnings: ContentDiagnostic[];
 }
 
 function loadCharacters(contentRoot: string, diagnostics: ContentDiagnostic[]): Character[] {
@@ -67,6 +69,7 @@ function collectSpokenSentences(lesson: Lesson): SpokenSentence[] {
 
 export function compileContent(contentRoot: string): ContentCompileResult {
   const diagnostics: ContentDiagnostic[] = [];
+  const warnings: ContentDiagnostic[] = [];
   const characters = loadCharacters(contentRoot, diagnostics);
   const charactersById = new Map(characters.map((character) => [character.id, character]));
   const episodesRoot = join(contentRoot, 'episodes');
@@ -99,6 +102,7 @@ export function compileContent(contentRoot: string): ContentCompileResult {
       }
       const lessonResult = compileLessonSource(readFileSync(lessonFilePath, 'utf8'), { filePath: lessonDisplayPath, episodeId: episodeSource.id, charactersById });
       diagnostics.push(...lessonResult.diagnostics);
+      warnings.push(...lessonResult.warnings);
       if (!lessonResult.lesson) return;
       if (lessonResult.lesson.order !== lessonIndex + 1) {
         diagnostics.push({ filePath: lessonDisplayPath, line: 1, column: 1, message: `order ${lessonResult.lesson.order} no coincide con su posición ${lessonIndex + 1} en episode.yaml` });
@@ -139,5 +143,5 @@ export function compileContent(contentRoot: string): ContentCompileResult {
     }
   }
 
-  return { episodes: compiledEpisodes, characters, audioJobs: [...audioJobsByPath.values()], diagnostics };
+  return { episodes: compiledEpisodes, characters, audioJobs: [...audioJobsByPath.values()], diagnostics, warnings };
 }

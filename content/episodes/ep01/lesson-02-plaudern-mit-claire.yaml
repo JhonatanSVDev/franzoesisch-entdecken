@@ -9,6 +9,18 @@ scene:
   illustration: l2-scene
   description: "En el rellano. Claire se ha quedado charlando; Katrin sigue con la llave en la mano y la maleta a su lado."
 
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-wie-lange
+      questionGerman: "Wie lange bleibt Katrin in Lyon?"
+      options: ["Einen Monat", "Eine Woche", "Ein Jahr"]
+    - id: hz-soehne
+      questionGerman: "Wo wohnen Claires Söhne?"
+      options: ["In Paris", "In Lyon", "In München"]
+
+vocabularySituationGerman: "Von sich erzählen"   # REVISAR: situación para «Mein Wortschatz»
+
 vocabulary:
   - id: combien-de-temps
     french: "combien d[e] temp[s]"
@@ -65,11 +77,20 @@ dialogue:
     german: "Ich habe zwei Söhne. Sie wohnen in Paris."
 
 microExplanation:
+  situationGerman: "Von sich erzählen"   # REVISAR: situación para «Meine Grammatik»
   titleGerman: "Warum „j'ai 55 ans“ und nicht „je suis 55“?"
   bodyGerman: |-
     Im Deutschen sagen wir *ich **bin** 55 (Jahre alt)*. Im Französischen **hat** man sein Alter: *j'**ai** cinquante-cinq ans* – wörtlich „ich habe 55 Jahre“. Das Wort *ans* (Jahre) darf nie fehlen.
 
     Genauso: *ich habe Hunger* → *j'ai faim* (wie im Deutschen), aber *ich bin 30* → *j'ai trente ans*.
+
+kurzGeuebt:
+  - id: kg-parce-que
+    sentence: "Pourquoi Lyon ? — ___ j'adore la cuisine française."
+    options: ["Parce que", "Pourquoi"]
+  - id: kg-trente-ans
+    sentence: "Elle a trente ___."
+    options: ["ans", "an"]
 
 speaking:
   - type: nachsprechen
@@ -102,6 +123,20 @@ speaking:
       - "Non, je n'ai pas d'enfants."
       - "Oui, un fils et une fille."
     noteForModel: "Any true answer about having children or not is correct."
+
+schreiben:
+  id: sms-an-claire
+  titleGerman: "Eine SMS von Claire"
+  introGerman: "Am Abend bekommt Katrin diese Nachricht:"
+  receivedMessage:
+    from: claire
+    text: "Bonsoir Katrin ! Vous voulez prendre un café chez moi demain à 10 h ? Claire"
+  taskGerman: "Antworte Claire kurz. Sag Ja oder Nein und bedank dich."
+  modelAnswers:
+    - "Oui, avec plaisir ! Merci, Claire. À demain !"
+    - "Merci beaucoup, mais demain je ne peux pas. Samedi ?"
+  helpBlocks: ["Oui", "Non", "avec plaisir", "Merci", "à demain", "je ne peux pas"]
+  noteForModel: "A short SMS reply to an invitation for coffee tomorrow at 10. Saying yes or no are both correct; thanking is nice but not required."
 
 miniGame:
   type: multipleChoice

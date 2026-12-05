@@ -11,6 +11,8 @@ export class YamlSource {
   private readonly lineCounter = new LineCounter();
   readonly document: Document;
   readonly diagnostics: ContentDiagnostic[] = [];
+  /** Problems that do not stop the build (e.g. a lesson without «Hören zuerst»). */
+  readonly warnings: ContentDiagnostic[] = [];
 
   constructor(
     sourceText: string,
@@ -55,5 +57,9 @@ export class YamlSource {
 
   report(path: SourcePath, message: string, columnInText?: number): void {
     this.diagnostics.push({ filePath: this.filePath, ...this.locate(path, columnInText), message });
+  }
+
+  warn(path: SourcePath, message: string): void {
+    this.warnings.push({ filePath: this.filePath, ...this.locate(path), message });
   }
 }

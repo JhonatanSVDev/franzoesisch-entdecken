@@ -13,6 +13,10 @@ const contentRoot = resolve(process.argv[2] ?? join(repositoryRoot, 'content'));
 const buildRoot = join(contentRoot, 'build');
 
 const compileResult = compileContent(contentRoot);
+if (compileResult.warnings.length > 0) {
+  console.warn(`⚠ ${compileResult.warnings.length} aviso(s) (no detienen la compilación):`);
+  for (const warning of compileResult.warnings) console.warn(`  ${formatDiagnostic(warning)}`);
+}
 if (compileResult.diagnostics.length > 0) {
   console.error(`✗ ${compileResult.diagnostics.length} error(es):`);
   for (const diagnostic of compileResult.diagnostics) console.error(`  ${formatDiagnostic(diagnostic)}`);

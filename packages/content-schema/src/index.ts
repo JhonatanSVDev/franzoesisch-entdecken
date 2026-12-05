@@ -5,7 +5,8 @@
  */
 import { z } from 'zod';
 
-export const CONTENT_SCHEMA_VERSION = 1;
+/** 2: seven-step lesson (PRD v6 4.1) with Hören zuerst, Kurz geübt, Lesen and Schreiben. */
+export const CONTENT_SCHEMA_VERSION = 2;
 
 export const genderSchema = z.enum(['m', 'f']);
 export type Gender = z.infer<typeof genderSchema>;
@@ -70,6 +71,8 @@ export type DialogueLine = z.infer<typeof dialogueLineSchema>;
 
 export const microExplanationSchema = z.object({
   titleGerman: z.string().min(1),
+  /** «Meine Grammatik» groups explanations by situation («Bestellen»), never by grammar terms (PRD 4.11). */
+  situationGerman: z.string().min(1),
   /** Light markdown: paragraphs, **bold**, *italic*. */
   bodyGerman: z.string().min(1),
 });
@@ -179,10 +182,86 @@ export const challengeItemSchema = z.discriminatedUnion('type', [
 ]);
 export type ChallengeItem = z.infer<typeof challengeItemSchema>;
 
-/** Spaced-repetition item (PRD 5.1): words, expressions and whole sentences. */
+/**
+ * A question with options (Hören zuerst, Lesen). The source lists the correct answer first; the
+ * app shuffles the options before showing them.
+ */
+export const comprehensionQuestionSchema = z.object({
+  id: z.string().min(1),
+  questionGerman: z.string().min(1),
+  options: z.array(z.string().min(1)).min(2),
+  correctOptionIndex: z.number().int().min(0),
+});
+export type ComprehensionQuestion = z.infer<typeof comprehensionQuestionSchema>;
+
+/** Hören zuerst (PRD 4.8): the whole dialogue without text, then 1–2 questions in German. */
+export const hoerenZuerstSchema = z.object({
+  instructionGerman: z.string().min(1),
+  questions: z.array(comprehensionQuestionSchema).min(1),
+});
+export type HoerenZuerst = z.infer<typeof hoerenZuerstSchema>;
+
+/** The gap in a Kurz geübt sentence, e.g. "Vous ___ de Lyon ?". */
+export const GAP_MARKER = '___';
+
+/** Kurz geübt (PRD 4.1 step 4): a sentence with a gap and options; also a grammar review item. */
+export const gapExerciseSchema = z.object({
+  id: z.string().min(1),
+  instructionGerman: z.string().min(1),
+  sentenceWithGap: z.string().includes(GAP_MARKER),
+  options: z.array(z.string().min(1)).min(2),
+  correctOptionIndex: z.number().int().min(0),
+  /** The complete sentence, with audio: played after answering. */
+  solution: spokenSentenceSchema,
+});
+export type GapExercise = z.infer<typeof gapExerciseSchema>;
+
+export const readingDocumentTypeSchema = z.enum(['notice', 'chalkboard', 'message']);
+export type ReadingDocumentType = z.infer<typeof readingDocumentTypeSchema>;
+
+/** A piece of a document line; glossaryId marks a word the learner can tap. */
+export const documentSegmentSchema = z.object({ text: z.string().min(1), glossaryId: z.string().min(1).optional() });
+export type DocumentSegment = z.infer<typeof documentSegmentSchema>;
+
+export const glossaryEntrySchema = z.object({ id: z.string().min(1), french: spokenSentenceSchema, german: z.string().min(1) });
+export type GlossaryEntry = z.infer<typeof glossaryEntrySchema>;
+
+/** Lesen (PRD 4.9): a short real document, tappable words with audio and translation, questions. */
+export const lesenSchema = z.object({
+  titleGerman: z.string().min(1),
+  introGerman: z.string().min(1),
+  documentType: readingDocumentTypeSchema,
+  /** Who sent the message (documentType "message"). */
+  senderName: z.string().min(1).optional(),
+  /** One entry per line; an empty array is an empty line. */
+  documentLines: z.array(z.array(documentSegmentSchema)),
+  glossary: z.array(glossaryEntrySchema),
+  questions: z.array(comprehensionQuestionSchema).min(1),
+  /** Short cultural note in German (e.g. «le syndic»). */
+  noteGerman: z.string().min(1).optional(),
+});
+export type Lesen = z.infer<typeof lesenSchema>;
+
+/** Schreiben (PRD 4.10): 1–3 sentences the learner would really write. */
+export const schreibenSchema = z.object({
+  id: z.string().min(1),
+  titleGerman: z.string().min(1),
+  introGerman: z.string().min(1).optional(),
+  /** The message she answers (e.g. Claire's SMS), with audio. */
+  receivedMessage: z.object({ senderName: z.string().min(1), spoken: spokenSentenceSchema }).optional(),
+  taskGerman: z.string().min(1),
+  /** Shown offline to compare, and sent to the language model as reference. */
+  modelAnswers: z.array(z.string().min(1)).min(1),
+  /** Optional word blocks that insert themselves into the text. */
+  helpBlocks: z.array(z.string().min(1)),
+  noteForModel: z.string().min(1).optional(),
+});
+export type Schreiben = z.infer<typeof schreibenSchema>;
+
+/** Spaced-repetition item (PRD 5.1, 4.11): words, expressions, whole sentences and Kurz geübt gaps. */
 export const reviewItemSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(['vocabulary', 'sentence']),
+  kind: z.enum(['vocabulary', 'sentence', 'grammar']),
   french: spokenSentenceSchema,
   /** German meaning or prompt; absent when the source has no German text. */
   german: z.string().optional(),
@@ -191,6 +270,8 @@ export const reviewItemSchema = z.object({
   germanIsInstruction: z.boolean().optional(),
   /** Other French answers that count as correct (Katrins Satz). */
   alternativeAnswers: z.array(z.string()),
+  /** Grammar items: the Kurz geübt gap (french is the complete sentence). */
+  gap: z.object({ sentenceWithGap: z.string().includes(GAP_MARKER), options: z.array(z.string().min(1)).min(2), correctOptionIndex: z.number().int().min(0) }).optional(),
 });
 export type ReviewItem = z.infer<typeof reviewItemSchema>;
 
@@ -204,10 +285,17 @@ export const lessonSchema = z.object({
   skippableWithChallenge: z.boolean(),
   /** imagePath (e.g. "images/ep01-l1-scene.png") is set by content:build: placeholder or final illustration. */
   scene: z.object({ illustration: z.string().min(1), description: z.string().min(1), imagePath: z.string().min(1).optional() }),
+  hoerenZuerst: hoerenZuerstSchema.optional(),
   vocabulary: z.array(vocabularyCardSchema),
+  /** «Mein Wortschatz» groups the words by situation («Bäckerei», «Nachbarn»). */
+  vocabularySituationGerman: z.string().min(1),
   dialogue: z.array(dialogueLineSchema),
   microExplanation: microExplanationSchema,
+  kurzGeuebt: z.array(gapExerciseSchema),
   speaking: z.array(speakingExerciseSchema).min(1),
+  /** Exactly one of lesen / schreiben (alternating by lesson). */
+  lesen: lesenSchema.optional(),
+  schreiben: schreibenSchema.optional(),
   miniGame: miniGameSchema,
   canDoChallenge: z.array(challengeItemSchema),
   reviewItems: z.array(reviewItemSchema),

@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import type { ContentManifest } from '@franzoesisch/content-schema';
+import { CONTENT_SCHEMA_VERSION, type ContentManifest } from '@franzoesisch/content-schema';
 import { loadContentLibrary } from '../content/contentLibrary';
 import {
   selectMissingAssets,
@@ -23,7 +23,7 @@ const spoken = (cleanText: string) => ({
 
 function buildLessonJson(titleGerman: string) {
   return JSON.stringify({
-    schemaVersion: 1,
+    schemaVersion: CONTENT_SCHEMA_VERSION,
     id: 'ep01-l1',
     episodeId: 'ep01',
     order: 1,
@@ -32,8 +32,10 @@ function buildLessonJson(titleGerman: string) {
     skippableWithChallenge: false,
     scene: { illustration: 'ep01-l1-scene', description: 'x' },
     vocabulary: [],
+    vocabularySituationGerman: 'Nachbarn',
     dialogue: [],
-    microExplanation: { titleGerman: 'T', bodyGerman: 'B' },
+    microExplanation: { titleGerman: 'T', situationGerman: 'Sich vorstellen', bodyGerman: 'B' },
+    kurzGeuebt: [],
     speaking: [{ type: 'nachsprechen', id: 'n1', instructionGerman: 'Sprich nach.', model: spoken('Bonjour !'), referenceUnreliableWords: [], referenceWordScores: [] }],
     miniGame: { type: 'zuordnen', id: 'g1', instructionGerman: 'Ordne zu.', pairs: [{ left: 'a', right: 'b' }, { left: 'c', right: 'd' }] },
     canDoChallenge: [],
@@ -42,7 +44,7 @@ function buildLessonJson(titleGerman: string) {
 }
 
 const EPISODE_JSON = JSON.stringify({
-  schemaVersion: 1,
+  schemaVersion: CONTENT_SCHEMA_VERSION,
   id: 'ep01',
   order: 1,
   titleFrench: 'Bonjour, Lyon !',
@@ -58,7 +60,7 @@ async function buildPublishedContent(contentVersion: string, files: Record<strin
     Object.entries(files).map(async ([path, fileText]) => ({ path, sha256: await sha256(encode(fileText)), bytes: encode(fileText).length })),
   );
   const manifest: ContentManifest = {
-    schemaVersion: 1,
+    schemaVersion: CONTENT_SCHEMA_VERSION,
     contentVersion,
     generatedAt: '2026-12-04T10:00:00.000Z',
     ...releaseInfo,
@@ -169,7 +171,7 @@ describe('content sync (PRD 6.8)', () => {
   it('keeps the previous version when a lesson does not match the schema', async () => {
     const fileStore = new InMemoryFileStore();
     await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v1', BASE_FILES)), computeSha256: sha256, appVersion: APP_VERSION });
-    const brokenFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': '{"schemaVersion":1}' };
+    const brokenFiles = { ...BASE_FILES, 'episodes/ep01/lessons/ep01-l1.json': `{"schemaVersion":${CONTENT_SCHEMA_VERSION}}` };
     const syncResult = await synchronizeContent({ fileStore, contentSource: buildSource(await buildPublishedContent('v2', brokenFiles)), computeSha256: sha256, appVersion: APP_VERSION });
     expect(syncResult.outcome).toBe('failed');
     expect(JSON.parse(fileStore.activeManifestText ?? '{}').contentVersion).toBe('v1');

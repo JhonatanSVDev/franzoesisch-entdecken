@@ -4,11 +4,19 @@
  */
 import {
   CONTENT_SCHEMA_VERSION,
+  GAP_MARKER,
   lessonSchema,
   type ChallengeItem,
   type Character,
+  type ComprehensionQuestion,
   type DialogueLine,
+  type DocumentSegment,
+  type GapExercise,
+  type GlossaryEntry,
+  type HoerenZuerst,
+  type Lesen,
   type Lesson,
+  type Schreiben,
   type MarkedSentence,
   type MiniGame,
   type ReviewItem,
@@ -20,7 +28,7 @@ import type { z } from 'zod';
 import { sentenceAudioFor } from './audioNaming';
 import type { ContentDiagnostic } from './diagnostics';
 import { MarkupError, parseMarkup } from './markup/parseMarkup';
-import { lessonSourceSchema, type ChallengeItemSource, type LessonSource, type MiniGameSource } from './sourceSchema';
+import { lessonSourceSchema, type ChallengeItemSource, type LesenSource, type LessonSource, type MiniGameSource } from './sourceSchema';
 import { YamlSource, type SourcePath } from './yamlSource';
 
 export const NARRATOR_CHARACTER_ID = 'narrator';
@@ -35,6 +43,50 @@ export interface LessonCompileContext {
 export interface LessonCompileResult {
   lesson: Lesson | null;
   diagnostics: ContentDiagnostic[];
+  /** Do not stop the build: missing recommended steps (PRD 4.1). */
+  warnings: ContentDiagnostic[];
+}
+
+/** PRD 4.1: at least three speaking moments and two quick grammar items per lesson. */
+const RECOMMENDED_SPEAKING_COUNT = 3;
+const RECOMMENDED_GAP_EXERCISE_COUNT = 2;
+
+const LETTER = String.raw`\p{L}`;
+
+/**
+ * Splits a document line into plain text and tappable glossary words. Terms are matched
+ * case-insensitively as whole words; longer terms win where they overlap ("en panne" before "panne").
+ */
+export function segmentDocumentLine(lineText: string, glossaryTerms: readonly { id: string; french: string }[]): DocumentSegment[] {
+  const glossaryIdByPosition: (string | undefined)[] = new Array<string | undefined>(lineText.length).fill(undefined);
+  const termsLongestFirst = [...glossaryTerms].sort((first, second) => second.french.length - first.french.length);
+  for (const glossaryTerm of termsLongestFirst) {
+    const escapedTerm = glossaryTerm.french.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const termPattern = new RegExp(`(?<!${LETTER})${escapedTerm}(?!${LETTER})`, 'giu');
+    for (const termMatch of lineText.matchAll(termPattern)) {
+      const matchStart = termMatch.index;
+      const matchEnd = matchStart + termMatch[0].length;
+      if (glossaryIdByPosition.slice(matchStart, matchEnd).some((takenId) => takenId !== undefined)) continue;
+      glossaryIdByPosition.fill(glossaryTerm.id, matchStart, matchEnd);
+    }
+  }
+  const segments: DocumentSegment[] = [];
+  let segmentStart = 0;
+  for (let position = 1; position <= lineText.length; position += 1) {
+    if (position < lineText.length && glossaryIdByPosition[position] === glossaryIdByPosition[segmentStart]) continue;
+    const glossaryId = glossaryIdByPosition[segmentStart];
+    segments.push({ text: lineText.slice(segmentStart, position), ...(glossaryId ? { glossaryId } : {}) });
+    segmentStart = position;
+  }
+  return segments;
+}
+
+/** The document as lines without the empty lines around it (inner empty lines stay: they are layout). */
+function documentLinesOf(documentText: string): string[] {
+  const lines = documentText.split(/\r?\n/).map((lineText) => lineText.trimEnd());
+  while (lines.length > 0 && lines[0] === '') lines.shift();
+  while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  return lines;
 }
 
 export function reportZodIssues(yamlSource: YamlSource, zodError: z.ZodError): void {
@@ -225,8 +277,105 @@ class LessonCompiler {
     }
   }
 
+  private compileQuestions(questions: readonly { id: string; questionGerman: string; options: string[] }[], path: SourcePath): ComprehensionQuestion[] {
+    return questions.map((question, questionIndex) => {
+      const questionPath = [...path, questionIndex];
+      this.checkChoice(questionPath, question.options, 0);
+      return { id: this.globalId(question.id, [...questionPath, 'id']), questionGerman: question.questionGerman, options: question.options, correctOptionIndex: 0 };
+    });
+  }
+
+  private compileHoerenZuerst(): HoerenZuerst | undefined {
+    const source = this.lessonSource.hoerenZuerst;
+    if (!source) return undefined;
+    if (this.lessonSource.dialogue.length === 0) this.yamlSource.report(['hoerenZuerst'], 'hoerenZuerst reproduce el diálogo, pero la lección no tiene diálogo');
+    return { instructionGerman: source.instructionGerman, questions: this.compileQuestions(source.questions, ['hoerenZuerst', 'questions']) };
+  }
+
+  private compileGapExercises(): (GapExercise | null)[] {
+    return this.lessonSource.kurzGeuebt.map((gapSource, gapIndex) => {
+      const gapPath = ['kurzGeuebt', gapIndex];
+      if (gapSource.sentence.split(GAP_MARKER).length !== 2) this.yamlSource.report([...gapPath, 'sentence'], `la frase necesita exactamente un hueco "${GAP_MARKER}"`);
+      this.checkChoice(gapPath, gapSource.options, 0);
+      const id = this.globalId(gapSource.id, [...gapPath, 'id']);
+      const solutionText = gapSource.sentence.replace(GAP_MARKER, gapSource.options[0] ?? '');
+      const solution = this.spoken([...gapPath, 'sentence'], solutionText, NARRATOR_CHARACTER_ID);
+      if (!solution) return null;
+      return { id, instructionGerman: gapSource.instructionGerman, sentenceWithGap: gapSource.sentence, options: gapSource.options, correctOptionIndex: 0, solution };
+    });
+  }
+
+  private compileLesen(lesenSource: LesenSource): Lesen | null {
+    const path = ['lesen'];
+    if (lesenSource.documentType === 'message' && !lesenSource.senderName) this.yamlSource.report([...path, 'senderName'], 'un documento "message" (SMS) necesita "senderName"');
+    const documentLines = documentLinesOf(lesenSource.document);
+    const glossary = lesenSource.glossary.map((glossarySource, entryIndex): GlossaryEntry | null => {
+      const entryPath = [...path, 'glossary', entryIndex];
+      const id = this.globalId(glossarySource.id, [...entryPath, 'id']);
+      const french = this.spoken([...entryPath, 'french'], glossarySource.french, NARRATOR_CHARACTER_ID);
+      return french ? { id, french, german: glossarySource.german } : null;
+    });
+    if (glossary.includes(null)) return null;
+    const compiledGlossary = glossary as GlossaryEntry[];
+    const glossaryTerms = compiledGlossary.map((glossaryEntry) => ({ id: glossaryEntry.id, french: glossaryEntry.french.sentence.cleanText }));
+    const segmentedLines = documentLines.map((lineText) => (lineText === '' ? [] : segmentDocumentLine(lineText, glossaryTerms)));
+    const tappedIds = new Set(segmentedLines.flat().map((segment) => segment.glossaryId));
+    compiledGlossary.forEach((glossaryEntry, entryIndex) => {
+      if (!tappedIds.has(glossaryEntry.id)) this.yamlSource.report([...path, 'glossary', entryIndex, 'french'], `«${glossaryEntry.french.sentence.cleanText}» no aparece en el documento`);
+    });
+    return {
+      titleGerman: lesenSource.titleGerman,
+      introGerman: lesenSource.introGerman,
+      documentType: lesenSource.documentType,
+      ...(lesenSource.senderName ? { senderName: lesenSource.senderName } : {}),
+      documentLines: segmentedLines,
+      glossary: compiledGlossary,
+      questions: this.compileQuestions(lesenSource.questions, [...path, 'questions']),
+      ...(lesenSource.noteGerman ? { noteGerman: lesenSource.noteGerman } : {}),
+    };
+  }
+
+  private compileSchreiben(schreibenSource: NonNullable<LessonSource['schreiben']>): Schreiben | null {
+    const path = ['schreiben'];
+    const id = this.globalId(schreibenSource.id, [...path, 'id']);
+    let receivedMessage: Schreiben['receivedMessage'];
+    if (schreibenSource.receivedMessage) {
+      const { from, text } = schreibenSource.receivedMessage;
+      const spoken = this.spoken([...path, 'receivedMessage', 'text'], text, from, [...path, 'receivedMessage', 'from']);
+      const sender = this.context.charactersById.get(from);
+      if (!spoken || !sender) return null;
+      receivedMessage = { senderName: sender.displayName, spoken };
+    }
+    return {
+      id,
+      titleGerman: schreibenSource.titleGerman,
+      ...(schreibenSource.introGerman ? { introGerman: schreibenSource.introGerman } : {}),
+      ...(receivedMessage ? { receivedMessage } : {}),
+      taskGerman: schreibenSource.taskGerman,
+      modelAnswers: schreibenSource.modelAnswers,
+      helpBlocks: schreibenSource.helpBlocks,
+      ...(schreibenSource.noteForModel ? { noteForModel: schreibenSource.noteForModel } : {}),
+    };
+  }
+
+  /** PRD 4.1: the seven steps. Missing recommended parts are warnings; lesen/schreiben is required. */
+  private checkLessonSteps(): void {
+    const source = this.lessonSource;
+    if (Boolean(source.lesen) === Boolean(source.schreiben)) {
+      this.yamlSource.report([source.lesen ? 'schreiben' : 'id'], 'cada lección necesita exactamente uno de "lesen" o "schreiben" (paso 6)');
+    }
+    if (!source.hoerenZuerst) this.yamlSource.warn(['id'], 'falta "hoerenZuerst" (paso 1: escucha previa sin texto)');
+    if (source.kurzGeuebt.length !== RECOMMENDED_GAP_EXERCISE_COUNT) {
+      this.yamlSource.warn(source.kurzGeuebt.length > 0 ? ['kurzGeuebt'] : ['microExplanation'], `"kurzGeuebt" tiene ${source.kurzGeuebt.length} ejercicios; se recomiendan ${RECOMMENDED_GAP_EXERCISE_COUNT} (paso 4)`);
+    }
+    if (source.speaking.length < RECOMMENDED_SPEAKING_COUNT) {
+      this.yamlSource.warn(['speaking'], `solo ${source.speaking.length} ejercicios de habla; se recomiendan al menos ${RECOMMENDED_SPEAKING_COUNT} (paso 5)`);
+    }
+  }
+
   compile(): Lesson | null {
     const source = this.lessonSource;
+    this.checkLessonSteps();
 
     const vocabulary = source.vocabulary.map((card, cardIndex): VocabularyCard | null => {
       const cardPath = ['vocabulary', cardIndex];
@@ -257,7 +406,11 @@ class LessonCompiler {
       return { id: `${this.lessonId}/d${lineIndex + 1}`, spoken: { sentence, speakerId, audio: sentenceAudioFor(sentence.cleanText, voiceName) }, german: dialogueEntry.german };
     });
 
+    const hoerenZuerst = this.compileHoerenZuerst();
+    const kurzGeuebt = this.compileGapExercises();
     const speaking = source.speaking.map((exercise, exerciseIndex) => this.compileSpeaking(exercise, ['speaking', exerciseIndex]));
+    const lesen = source.lesen ? this.compileLesen(source.lesen) : undefined;
+    const schreiben = source.schreiben ? this.compileSchreiben(source.schreiben) : undefined;
     const miniGame = this.compileGame(source.miniGame, ['miniGame']) as MiniGame | null;
     const canDoChallenge = source.canDoChallenge.map((item, itemIndex) => this.compileGame(item, ['canDoChallenge', itemIndex]) as ChallengeItem | null);
     if (source.skippableWithChallenge && source.canDoChallenge.length === 0) {
@@ -268,6 +421,9 @@ class LessonCompiler {
       vocabulary.includes(null) ||
       dialogue.includes(null) ||
       speaking.includes(null) ||
+      kurzGeuebt.includes(null) ||
+      lesen === null ||
+      schreiben === null ||
       !miniGame ||
       canDoChallenge.includes(null) ||
       this.yamlSource.diagnostics.length > 0
@@ -277,6 +433,7 @@ class LessonCompiler {
 
     const compiledVocabulary = vocabulary as VocabularyCard[];
     const compiledSpeaking = speaking as SpeakingExercise[];
+    const compiledGapExercises = kurzGeuebt as GapExercise[];
     const lesson: Lesson = {
       schemaVersion: CONTENT_SCHEMA_VERSION,
       id: this.lessonId,
@@ -286,20 +443,25 @@ class LessonCompiler {
       goalGerman: source.goalGerman,
       skippableWithChallenge: source.skippableWithChallenge,
       scene: { illustration: `${this.context.episodeId}-${source.scene.illustration}`, description: source.scene.description },
+      ...(hoerenZuerst ? { hoerenZuerst } : {}),
       vocabulary: compiledVocabulary,
+      vocabularySituationGerman: source.vocabularySituationGerman,
       dialogue: dialogue as DialogueLine[],
       microExplanation: source.microExplanation,
+      kurzGeuebt: compiledGapExercises,
       speaking: compiledSpeaking,
+      ...(lesen ? { lesen } : {}),
+      ...(schreiben ? { schreiben } : {}),
       miniGame,
       canDoChallenge: canDoChallenge as ChallengeItem[],
-      reviewItems: buildReviewItems(compiledVocabulary, compiledSpeaking),
+      reviewItems: buildReviewItems(compiledVocabulary, compiledSpeaking, compiledGapExercises),
     };
     return lessonSchema.parse(lesson);
   }
 }
 
 /** PRD 5.1: words, expressions and whole sentences enter spaced repetition when the lesson is finished. */
-export function buildReviewItems(vocabulary: readonly VocabularyCard[], speaking: readonly SpeakingExercise[]): ReviewItem[] {
+export function buildReviewItems(vocabulary: readonly VocabularyCard[], speaking: readonly SpeakingExercise[], gapExercises: readonly GapExercise[] = []): ReviewItem[] {
   const vocabularyItems: ReviewItem[] = vocabulary.map((card) => ({ id: card.id, kind: 'vocabulary', french: card.term, german: card.german, alternativeAnswers: [] }));
   const sentenceItems: ReviewItem[] = [];
   for (const exercise of speaking) {
@@ -309,17 +471,25 @@ export function buildReviewItems(vocabulary: readonly VocabularyCard[], speaking
       sentenceItems.push({ id: exercise.id, kind: 'sentence', french: exercise.model, german: exercise.instructionGerman, germanIsInstruction: true, alternativeAnswers: exercise.acceptedAnswers.slice(1) });
     }
   }
-  return [...vocabularyItems, ...sentenceItems];
+  // PRD 4.11: the Kurz geübt items enter the review as grammar items (the complete sentence + its gap).
+  const grammarItems: ReviewItem[] = gapExercises.map((gapExercise) => ({
+    id: gapExercise.id,
+    kind: 'grammar',
+    french: gapExercise.solution,
+    alternativeAnswers: [],
+    gap: { sentenceWithGap: gapExercise.sentenceWithGap, options: gapExercise.options, correctOptionIndex: gapExercise.correctOptionIndex },
+  }));
+  return [...vocabularyItems, ...sentenceItems, ...grammarItems];
 }
 
 export function compileLessonSource(sourceText: string, context: LessonCompileContext): LessonCompileResult {
   const yamlSource = new YamlSource(sourceText, context.filePath);
-  if (yamlSource.hasSyntaxErrors) return { lesson: null, diagnostics: yamlSource.diagnostics };
+  if (yamlSource.hasSyntaxErrors) return { lesson: null, diagnostics: yamlSource.diagnostics, warnings: [] };
   const parsedSource = lessonSourceSchema.safeParse(yamlSource.toPlainObject());
   if (!parsedSource.success) {
     reportZodIssues(yamlSource, parsedSource.error);
-    return { lesson: null, diagnostics: yamlSource.diagnostics };
+    return { lesson: null, diagnostics: yamlSource.diagnostics, warnings: [] };
   }
   const lesson = new LessonCompiler(yamlSource, parsedSource.data, context).compile();
-  return { lesson, diagnostics: yamlSource.diagnostics };
+  return { lesson, diagnostics: yamlSource.diagnostics, warnings: yamlSource.warnings };
 }

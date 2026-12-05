@@ -1,10 +1,9 @@
 import type { Episode, Lesson } from '@franzoesisch/content-schema';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppIcon } from '../../ui/AppIcon';
 import { Text } from '../../ui/AppText';
-import { stopAllPlayback } from '../../audio/audioPlayback';
-import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
+import { useDialoguePlayer } from '../../audio/useDialoguePlayer';
 import { germanTexts } from '../../i18n/de';
 import { useSettings } from '../../settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
@@ -23,42 +22,11 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
   const dialogueStyles = useDialogueStyles();
   const appColors = useAppColors();
   const { appSettings } = useSettings();
-  const playSpokenSentence = useSpokenSentencePlayer();
+  const { playingLineIndex, isPlayingWholeDialogue, playLine, playWholeDialogue, stopDialogue } = useDialoguePlayer(lesson.dialogue);
   const [isTranslationVisible, setIsTranslationVisible] = useState(appSettings.showTranslationByDefault);
-  const [playingLineIndex, setPlayingLineIndex] = useState<number | null>(null);
-  const [isPlayingWholeDialogue, setIsPlayingWholeDialogue] = useState(false);
-  const wholeDialogueRunRef = useRef(0);
-
-  useEffect(() => () => stopAllPlayback(), []);
 
   const speakerName = (speakerId: string) =>
     episode.characters.find((character) => character.id === speakerId)?.displayName ?? speakerId;
-
-  async function playLine(lineIndex: number, speechSpeed: 'normal' | 'slow') {
-    const dialogueLine = lesson.dialogue[lineIndex];
-    if (!dialogueLine) return 'interrupted' as const;
-    setPlayingLineIndex(lineIndex);
-    const playbackReport = await playSpokenSentence(dialogueLine.spoken, speechSpeed);
-    setPlayingLineIndex((currentIndex) => (currentIndex === lineIndex ? null : currentIndex));
-    return playbackReport.playbackEnd;
-  }
-
-  async function playWholeDialogue(speechSpeed: 'normal' | 'slow') {
-    const thisRun = ++wholeDialogueRunRef.current;
-    setIsPlayingWholeDialogue(true);
-    for (let lineIndex = 0; lineIndex < lesson.dialogue.length; lineIndex++) {
-      const playbackEnd = await playLine(lineIndex, speechSpeed);
-      if (playbackEnd === 'interrupted' || thisRun !== wholeDialogueRunRef.current) break;
-    }
-    if (thisRun === wholeDialogueRunRef.current) setIsPlayingWholeDialogue(false);
-  }
-
-  function stopDialogue() {
-    wholeDialogueRunRef.current++;
-    stopAllPlayback();
-    setIsPlayingWholeDialogue(false);
-    setPlayingLineIndex(null);
-  }
 
   return (
     <>

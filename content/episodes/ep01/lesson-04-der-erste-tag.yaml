@@ -9,6 +9,18 @@ scene:
   illustration: l4-scene
   description: "Al atardecer, en la escalera. Katrin vuelve con una bolsa de papel y se cruza con Claire, que riega las plantas del rellano. Por la ventana se ven los tejados de Lyon."
 
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-wo-gegessen
+      questionGerman: "Wo hat Katrin gegessen?"
+      options: ["In einem Bouchon", "Bei Claire", "In der Bäckerei"]
+    - id: hz-wie-fuehlt
+      questionGerman: "Wie fühlt sich Katrin am Abend?"
+      options: ["Müde", "Hungrig", "Traurig"]
+
+vocabularySituationGerman: "Unterwegs in Lyon"   # REVISAR: situación para «Mein Wortschatz»
+
 vocabulary:
   - id: ce-matin
     french: "ce matin"
@@ -66,11 +78,21 @@ dialogue:
     german: "Gute Nacht, Claire!"
 
 microExplanation:
+  situationGerman: "Erzählen, was du gemacht hast"   # REVISAR: situación para «Meine Grammatik»
   titleGerman: "Was hast du gemacht? – Das Passé composé"
   bodyGerman: |-
     Das *passé composé* funktioniert fast wie unser Perfekt: *ich **habe** gekauft* → *j'**ai** acheté*.
 
     Und wie im Deutschen nehmen Bewegungsverben oft „sein“: *ich **bin** gegangen* → *je **suis** allée*. Als Frau hängst du bei *être* ein **-e** an: *allé**e***. Man hört es nicht, aber man schreibt es.
+
+kurzGeuebt:
+  - id: kg-j-ai-achete
+    sentence: "Ce matin, j'___ acheté du pain."
+    options: ["ai", "suis"]
+  - id: kg-allee
+    instructionGerman: "Als Frau:"
+    sentence: "Je suis ___ à la boulangerie."
+    options: ["allée", "allé"]
 
 speaking:
   - type: nachsprechen
@@ -97,6 +119,15 @@ speaking:
       - "Je suis allée au supermarché."
       - "J'ai fait du sport."
     noteForModel: "Any answer about the learner's real day is correct. If she answers in the present tense and the answer makes sense, accept it and suggest the passé composé form as the one correction."
+
+schreiben:
+  id: postkarte
+  titleGerman: "Eine Postkarte an die Tochter"
+  taskGerman: "Schreib deiner Tochter eine kurze Karte auf Französisch (2–3 Sätze). Erzähl, was du heute gemacht hast."
+  modelAnswers:
+    - "Coucou ! Je suis à Lyon. Ce matin, j'ai acheté des croissants et j'ai visité le Vieux Lyon. Bisous, Maman"
+  helpBlocks: ["Coucou !", "Je suis à Lyon.", "j'ai acheté", "j'ai visité", "j'ai mangé", "Bisous"]
+  noteForModel: "A short postcard to her daughter about her day. Any meaningful content is correct. If she uses the present tense instead of the passé composé, accept it and suggest the past form as the one correction."
 
 miniGame:
   type: zuordnen

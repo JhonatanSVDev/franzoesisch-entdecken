@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Character } from '@franzoesisch/content-schema';
 import { audioPathFor } from '../src/audioNaming';
 import { compileContent } from '../src/compileContent';
-import { compileLessonSource } from '../src/compileLesson';
+import { compileLessonSource, segmentDocumentLine } from '../src/compileLesson';
 
 const TEST_CHARACTERS: Character[] = [
   { id: 'katrin', displayName: 'Katrin', voiceName: 'fr-FR-BrigitteNeural' },
@@ -13,7 +13,7 @@ const TEST_CHARACTERS: Character[] = [
 const TEST_CONTEXT = { filePath: 'test.yaml', episodeId: 'ep99', charactersById: new Map(TEST_CHARACTERS.map((character) => [character.id, character])) };
 
 /** A valid minimal lesson; each test breaks one line. */
-function lessonYaml(overrides: { dialogueLine?: string; speakingBlock?: string; miniGameBlock?: string } = {}): string {
+function lessonYaml(overrides: { dialogueLine?: string; speakingBlock?: string; miniGameBlock?: string; extraBlocks?: string } = {}): string {
   return [
     'id: ep99-l1',
     'order: 1',
@@ -25,7 +25,7 @@ function lessonYaml(overrides: { dialogueLine?: string; speakingBlock?: string; 
     'dialogue:',
     `  - line: "${overrides.dialogueLine ?? '@claire: Bonjour ! Vous‿êt[es] {f:la nouvell[e] voisin[e]} ?'}"`,
     '    german: "Hallo!"',
-    'microExplanation: { titleGerman: "Titel", bodyGerman: "Text" }',
+    'microExplanation: { titleGerman: "Titel", situationGerman: "Sich vorstellen", bodyGerman: "Text" }',
     'speaking:',
     overrides.speakingBlock ??
       [
@@ -37,8 +37,45 @@ function lessonYaml(overrides: { dialogueLine?: string; speakingBlock?: string; 
     'miniGame:',
     overrides.miniGameBlock ??
       ['  type: satzBauen', '  id: woher', '  instructionGerman: "Bau den Satz."', '  blocks: ["Et", "vous,", "vous", "venez", "d\'où", "?"]', '  solution: "Et vous, vous venez d\'où ?"'].join('\n'),
+    // Added at the end, so the line numbers above stay the same.
+    'vocabularySituationGerman: "Nachbarn"',
+    overrides.extraBlocks ?? SCHREIBEN_BLOCK,
   ].join('\n');
 }
+
+const SCHREIBEN_BLOCK = [
+  'schreiben:',
+  '  id: sms',
+  '  titleGerman: "Eine SMS"',
+  '  receivedMessage: { from: claire, text: "Vous voulez prendre un café ?" }',
+  '  taskGerman: "Antworte kurz."',
+  '  modelAnswers: ["Oui, avec plaisir !"]',
+].join('\n');
+
+const LESEN_BLOCK = [
+  'lesen:',
+  '  titleGerman: "Ein Aushang"',
+  '  introGerman: "Katrin liest:"',
+  '  documentType: notice',
+  '  document: |',
+  '    AVIS AUX RÉSIDENTS',
+  '',
+  "    L'ascenseur est en panne jusqu'à vendredi.",
+  '  glossary:',
+  '    - { id: gl-ascenseur, french: "ascenseur", german: "der Aufzug" }',
+  '    - { id: gl-en-panne, french: "en panne", german: "kaputt" }',
+  '  questions:',
+  '    - { id: was-kaputt, questionGerman: "Was ist kaputt?", options: ["Der Aufzug", "Die Haustür"] }',
+].join('\n');
+
+const HOEREN_UND_KURZ_GEUEBT_BLOCKS = [
+  'hoerenZuerst:',
+  '  questions:',
+  '    - { id: hz-woher, questionGerman: "Woher kommt Katrin?", options: ["Aus Deutschland", "Aus Lyon", "Aus Paris"] }',
+  'kurzGeuebt:',
+  '  - { id: kg-vous-etes, sentence: "Vous ___ de Lyon ?", options: ["êtes", "avez"] }',
+  '  - { id: kg-je-viens, instructionGerman: "Ergänze.", sentence: "Je ___ d\'Allemagne.", options: ["viens", "vient"] }',
+].join('\n');
 
 describe('compileLessonSource', () => {
   it('compiles a valid lesson with prefixed ids, audio paths and review items', () => {
@@ -117,12 +154,96 @@ describe('compileLessonSource', () => {
   });
 });
 
+describe('the seven-step lesson blocks (PRD v6 4.1, 4.8–4.10)', () => {
+  it('compiles Hören zuerst and Kurz geübt with the correct option first, and Kurz geübt as grammar review items', () => {
+    const { lesson, diagnostics, warnings } = compileLessonSource(lessonYaml({ extraBlocks: `${HOEREN_UND_KURZ_GEUEBT_BLOCKS}\n${SCHREIBEN_BLOCK}` }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.hoerenZuerst).toEqual({
+      instructionGerman: 'Hör dir das Gespräch an. Noch ohne Text!',
+      questions: [{ id: 'ep99-l1/hz-woher', questionGerman: 'Woher kommt Katrin?', options: ['Aus Deutschland', 'Aus Lyon', 'Aus Paris'], correctOptionIndex: 0 }],
+    });
+    expect(lesson?.kurzGeuebt.map((gapExercise) => [gapExercise.instructionGerman, gapExercise.correctOptionIndex, gapExercise.solution.sentence.cleanText])).toEqual([
+      ['Ergänze den Satz.', 0, 'Vous êtes de Lyon ?'],
+      ['Ergänze.', 0, "Je viens d'Allemagne."],
+    ]);
+    const grammarItems = lesson?.reviewItems.filter((reviewItem) => reviewItem.kind === 'grammar');
+    expect(grammarItems?.map((reviewItem) => reviewItem.gap?.sentenceWithGap)).toEqual(['Vous ___ de Lyon ?', "Je ___ d'Allemagne."]);
+    // Only one speaking exercise in the test lesson: a warning, not an error.
+    expect(warnings.map((warning) => warning.message)).toEqual([expect.stringContaining('ejercicios de habla')]);
+  });
+
+  it('compiles Schreiben with the received message in the sender voice', () => {
+    const { lesson } = compileLessonSource(lessonYaml(), TEST_CONTEXT);
+    expect(lesson?.schreiben?.receivedMessage?.senderName).toBe('Claire');
+    expect(lesson?.schreiben?.receivedMessage?.spoken.audio.normal).toBe(audioPathFor('Vous voulez prendre un café ?', 'fr-FR-DeniseNeural', 'normal'));
+    expect(lesson?.schreiben?.helpBlocks).toEqual([]);
+  });
+
+  it('compiles a Lesen document into lines with tappable glossary words that have audio', () => {
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ extraBlocks: LESEN_BLOCK }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.lesen?.documentLines).toEqual([
+      [{ text: 'AVIS AUX RÉSIDENTS' }],
+      [],
+      [{ text: "L'" }, { text: 'ascenseur', glossaryId: 'ep99-l1/gl-ascenseur' }, { text: ' est ' }, { text: 'en panne', glossaryId: 'ep99-l1/gl-en-panne' }, { text: " jusqu'à vendredi." }],
+    ]);
+    expect(lesson?.lesen?.glossary[0]?.french.audio.normal).toBe(audioPathFor('ascenseur', 'fr-FR-YvesNeural', 'normal'));
+  });
+
+  it('reports a glossary word that is not in the document', () => {
+    const brokenLesen = LESEN_BLOCK.replace('french: "en panne"', 'french: "en retard"');
+    const { diagnostics } = compileLessonSource(lessonYaml({ extraBlocks: brokenLesen }), TEST_CONTEXT);
+    expect(diagnostics.map((diagnostic) => diagnostic.message)).toEqual([expect.stringContaining('«en retard» no aparece en el documento')]);
+  });
+
+  it('requires exactly one of lesen or schreiben', () => {
+    expect(compileLessonSource(lessonYaml({ extraBlocks: '' }), TEST_CONTEXT).diagnostics.map((diagnostic) => diagnostic.message)).toEqual([
+      expect.stringContaining('exactamente uno de "lesen" o "schreiben"'),
+    ]);
+    const bothBlocks = compileLessonSource(lessonYaml({ extraBlocks: `${LESEN_BLOCK}\n${SCHREIBEN_BLOCK}` }), TEST_CONTEXT);
+    expect(bothBlocks.lesson).toBeNull();
+    expect(bothBlocks.diagnostics[0]?.message).toContain('exactamente uno');
+  });
+
+  it('warns about missing recommended steps without failing', () => {
+    const { lesson, warnings } = compileLessonSource(lessonYaml(), TEST_CONTEXT);
+    expect(lesson).not.toBeNull();
+    expect(warnings.map((warning) => warning.message)).toEqual([
+      expect.stringContaining('falta "hoerenZuerst"'),
+      expect.stringContaining('"kurzGeuebt" tiene 0 ejercicios'),
+      expect.stringContaining('ejercicios de habla'),
+    ]);
+  });
+
+  it('reports a gap sentence without exactly one gap', () => {
+    const blocks = `kurzGeuebt:\n  - { id: kg-zwei, sentence: "Je ___ de ___.", options: ["viens", "suis"] }\n${SCHREIBEN_BLOCK}`;
+    expect(compileLessonSource(lessonYaml({ extraBlocks: blocks }), TEST_CONTEXT).diagnostics[0]?.message).toContain('exactamente un hueco');
+  });
+});
+
+describe('segmentDocumentLine', () => {
+  it('matches whole words case-insensitively, longer terms first', () => {
+    const glossaryTerms = [
+      { id: 'panne', french: 'panne' },
+      { id: 'en-panne', french: 'en panne' },
+      { id: 'lundi', french: 'Lundi' },
+    ];
+    expect(segmentDocumentLine('En panne le lundi, lundis non.', glossaryTerms)).toEqual([
+      { text: 'En panne', glossaryId: 'en-panne' },
+      { text: ' le ' },
+      { text: 'lundi', glossaryId: 'lundi' },
+      { text: ', lundis non.' },
+    ]);
+  });
+});
+
 describe('Episode 1 content (content/episodes/ep01)', () => {
   const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
   const [firstEpisode] = compileResult.episodes;
 
-  it('compiles without errors', () => {
+  it('compiles without errors or warnings', () => {
     expect(compileResult.diagnostics).toEqual([]);
+    expect(compileResult.warnings).toEqual([]);
     expect(firstEpisode?.lessons.map((lesson) => lesson.id)).toEqual(['ep01-l1', 'ep01-l2', 'ep01-l3', 'ep01-l4']);
   });
 
@@ -145,6 +266,15 @@ describe('Episode 1 content (content/episodes/ep01)', () => {
     }
     expect(firstEpisode?.lessons.map((lesson) => lesson.miniGame.type)).toEqual(['satzBauen', 'multipleChoice', 'hoerenUndWaehlen', 'zuordnen']);
     expect(firstEpisode?.lessons[0]?.canDoChallenge).toHaveLength(3);
+  });
+
+  it('has the seven steps: Hören zuerst, two Kurz geübt items, Lesen in lessons 1 and 3, Schreiben in 2 and 4', () => {
+    for (const lesson of firstEpisode?.lessons ?? []) {
+      expect(lesson.hoerenZuerst?.questions.length).toBeGreaterThanOrEqual(1);
+      expect(lesson.kurzGeuebt).toHaveLength(2);
+    }
+    expect(firstEpisode?.lessons.map((lesson) => (lesson.lesen ? 'lesen' : 'schreiben'))).toEqual(['lesen', 'schreiben', 'lesen', 'schreiben']);
+    expect(firstEpisode?.lessons.map((lesson) => lesson.lesen?.documentType ?? null)).toEqual(['notice', null, 'chalkboard', null]);
   });
 
   it('lists each audio file once, in both speeds', () => {
