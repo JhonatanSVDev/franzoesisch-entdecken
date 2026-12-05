@@ -8,12 +8,12 @@ import {
   isRetryableHttpStatus,
   LanguageModelError,
   type FeedbackLanguageModel,
-  type OpenAnswerFeedbackRequest,
+  type FeedbackPrompt,
   type ProviderFeedbackResult,
   type TokenUsage,
 } from './feedbackLanguageModel';
 import { parseJsonFromModelText } from './modelJsonParsing';
-import { buildOpenAnswerSystemInstruction, buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
+import { OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
 
 export const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAXIMUM_OUTPUT_TOKENS = 300;
@@ -79,11 +79,11 @@ export class WorkersAiFeedbackModel implements FeedbackLanguageModel {
     readonly workersAiModelName: string,
   ) {}
 
-  async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
+  async generateFeedback(feedbackPrompt: FeedbackPrompt): Promise<ProviderFeedbackResult> {
     const modelInput = {
       messages: [
-        { role: 'system', content: buildOpenAnswerSystemInstruction() },
-        { role: 'user', content: buildOpenAnswerUserMessage(feedbackRequest) },
+        { role: 'system', content: feedbackPrompt.systemInstruction },
+        { role: 'user', content: feedbackPrompt.userMessage },
       ],
       max_tokens: outputTokenBudgetForModel(this.workersAiModelName),
       temperature: 0.2,

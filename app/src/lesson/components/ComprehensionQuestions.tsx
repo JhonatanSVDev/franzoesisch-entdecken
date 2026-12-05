@@ -1,5 +1,5 @@
 import type { ComprehensionQuestion } from '@franzoesisch/content-schema';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { germanTexts } from '../../i18n/de';
 import { shuffleChoice } from '../../practice/choiceShuffle';
@@ -11,17 +11,36 @@ import { createThemedStyles } from '../../ui/ThemeContext';
  * German questions with options (Hören zuerst, Lesen). No penalty: a wrong option is only marked,
  * a friendly hint invites to listen or read again, and the learner can choose again.
  */
-export function ComprehensionQuestions({ questions, wrongAnswerHint }: { questions: readonly ComprehensionQuestion[]; wrongAnswerHint: string }) {
+export function ComprehensionQuestions({
+  questions,
+  wrongAnswerHint,
+  onAllSolved,
+}: {
+  questions: readonly ComprehensionQuestion[];
+  wrongAnswerHint: string;
+  /** Called once every question is answered correctly (e.g. to reveal the transcript). */
+  onAllSolved?: () => void;
+}) {
+  const [solvedQuestionIds, setSolvedQuestionIds] = useState<ReadonlySet<string>>(new Set());
+  const areAllSolved = questions.length > 0 && questions.every((question) => solvedQuestionIds.has(question.id));
+  useEffect(() => {
+    if (areAllSolved) onAllSolved?.();
+  }, [areAllSolved, onAllSolved]);
   return (
     <>
       {questions.map((question) => (
-        <QuestionCard key={question.id} question={question} wrongAnswerHint={wrongAnswerHint} />
+        <QuestionCard
+          key={question.id}
+          question={question}
+          wrongAnswerHint={wrongAnswerHint}
+          onSolved={() => setSolvedQuestionIds((previousIds) => new Set([...previousIds, question.id]))}
+        />
       ))}
     </>
   );
 }
 
-function QuestionCard({ question, wrongAnswerHint }: { question: ComprehensionQuestion; wrongAnswerHint: string }) {
+function QuestionCard({ question, wrongAnswerHint, onSolved }: { question: ComprehensionQuestion; wrongAnswerHint: string; onSolved: () => void }) {
   const questionStyles = useQuestionStyles();
   const [shuffledChoice] = useState(() => shuffleChoice(question.options, question.correctOptionIndex));
   const [wrongOptionIndexes, setWrongOptionIndexes] = useState<number[]>([]);
@@ -31,6 +50,7 @@ function QuestionCard({ question, wrongAnswerHint }: { question: ComprehensionQu
     if (isSolved) return;
     if (optionIndex === shuffledChoice.correctOptionIndex) {
       setIsSolved(true);
+      onSolved();
       AccessibilityInfo.announceForAccessibility(germanTexts.miniGame.correct);
     } else {
       setWrongOptionIndexes((previousIndexes) => [...previousIndexes, optionIndex]);

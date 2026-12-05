@@ -191,7 +191,7 @@ function LessonScreenContent() {
         <ProgressBar progressFraction={(stepIndex + 1) / Math.max(1, lessonSteps.length)} />
       </View>
       {currentStep?.kind === 'scene' ? <SceneStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
-      {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
+      {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} episode={episode} onStartChallenge={challengeStarter} /> : null}
       {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} cardIndex={vocabularyCardIndex} onCardIndexChange={setVocabularyCardIndex} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
       {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}

@@ -85,7 +85,7 @@ describe('repeated question', () => {
     const outcome = await assessOpenAnswerWithSafetyRules([{ languageModel, dailyRequestLimit: null }], buildEvaluationRequest(evaluationCase), {
       usageStore: new InMemoryUsageStore(),
     });
-    expect(languageModel.receivedRequests).toHaveLength(0);
+    expect(languageModel.receivedPrompts).toHaveLength(0);
     expect(outcome.languageModelProvider).toBe('rules');
     expect(findExpectationProblems(outcome.feedback, evaluationCase.expectation)).toEqual([]);
   });

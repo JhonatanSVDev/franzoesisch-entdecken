@@ -16,6 +16,10 @@ const FIXED_APP_MESSAGE_TRANSLATIONS: Readonly<Record<string, string>> = {
   [germanTexts.speaking.onlineCheckUnavailable]: 'La comprobación detallada no está disponible; uso el reconocimiento del móvil: habla otra vez.',
   [germanTexts.speaking.switchedToOffline]: 'Sin conexión. Uso el reconocimiento del móvil: habla otra vez.',
   [germanTexts.speaking.recordingCouldNotStart]: 'La grabación no ha podido empezar. Inténtalo otra vez.',
+  [germanTexts.lesson.offlineWritingIntro]: 'Sin internet no puedo revisar tu texto en detalle. Compáralo con el ejemplo:',
+  [germanTexts.lesson.writingCheckUnavailable]: 'La revisión detallada no funciona ahora. Compara tu texto con el ejemplo:',
+  [germanTexts.lesson.offlineWritingConfirmed]: '¡Genial! Escribir no es fácil, y lo has hecho.',
+  'Gut gelesen! Schreib jetzt deine eigene Antwort.': '¡Bien leído! Ahora escribe tu propia respuesta.',
 };
 
 /** Spanish line for a German message shown to the learner (fixed texts only; free model text is marked as such). */

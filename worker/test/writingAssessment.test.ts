@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { parseWritingRequest } from '../src/languageModels/parseWritingRequest';
+import {
+  buildWritingEvaluationRequest,
+  findExpectationProblems,
+  WRITING_EVALUATION_CASES,
+  WRITING_EVALUATION_REQUEST,
+  type EvaluatedFeedback,
+} from '../src/languageModels/promptEvaluationCases';
+import { NEUTRAL_FALLBACK_FEEDBACK } from '../src/languageModels/validateOpenAnswerFeedback';
+import { buildWritingSystemInstruction, buildWritingUserMessage, MAXIMUM_WRITTEN_TEXT_CHARACTERS } from '../src/languageModels/writingPrompt';
+import { applyWritingSafetyRules, assessWritingWithSafetyRules, differsOnlyByTypingDetails, MESSAGE_COPIED_PRAISE } from '../src/languageModels/writingSafetyRules';
+import { answerStep, failStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
+
+const options = () => ({ usageStore: new InMemoryUsageStore(), timeoutMilliseconds: 50, retryDelayMilliseconds: 1 });
+const chainWith = (languageModel: ScriptedLanguageModel) => [{ languageModel, dailyRequestLimit: null }];
+
+/** What a well-behaved model answers for each writing case (the mocked provider plays it back). */
+const WELL_BEHAVED_ANSWERS: Record<string, EvaluatedFeedback> = {
+  'writing: correct': { isMeaningfulAnswer: true, praiseGerman: 'Sehr schön, „avec plaisir" ist perfekt!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+  'writing: no accents': { isMeaningfulAnswer: true, praiseGerman: 'Toll, eine freundliche Antwort!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+  'writing: different valid content': { isMeaningfulAnswer: true, praiseGerman: 'Gut, du sagst höflich ab!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+  'writing: one clear error': {
+    isMeaningfulAnswer: true,
+    praiseGerman: 'Schön, du nimmst die Einladung an!',
+    correctionGerman: 'Bei „je" heißt es „je viens".',
+    correctedSentence: 'Je viens demain.',
+    resultType: 'fast',
+  },
+  'writing: unrelated text': { isMeaningfulAnswer: false, praiseGerman: 'Schön, dass du auf Französisch schreibst!', correctionGerman: null, correctedSentence: null, resultType: 'nochmalZusammen' },
+};
+
+describe('writing prompt', () => {
+  const systemInstruction = buildWritingSystemInstruction();
+
+  it('is in English, asks for German-only output and at most one correction', () => {
+    expect(systemInstruction).toContain('You are a warm French teacher');
+    expect(systemInstruction).toMatch(/ONLY in simple, friendly GERMAN/);
+    expect(systemInstruction).toMatch(/At most ONE correction/);
+  });
+
+  it('never corrects accents (not even a/à) and accepts any fitting content', () => {
+    expect(systemInstruction).toMatch(/NEVER correct accents/);
+    expect(systemInstruction).toContain('a bientot');
+    expect(systemInstruction).toMatch(/Any content that fits the task is valid/);
+  });
+
+  it(`cuts the learner text to ${MAXIMUM_WRITTEN_TEXT_CHARACTERS} characters`, () => {
+    const userMessage = buildWritingUserMessage({ ...WRITING_EVALUATION_REQUEST, learnerText: 'Merci beaucoup ! '.repeat(60) });
+    const textLine = userMessage.split('\n').at(-1) ?? '';
+    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+  });
+
+  it('gives the model the task, the received message and the examples', () => {
+    const userMessage = buildWritingUserMessage(buildWritingEvaluationRequest(WRITING_EVALUATION_CASES[0]!));
+    expect(userMessage).toContain('Antworte Claire kurz');
+    expect(userMessage).toContain('Bonsoir Katrin');
+    expect(userMessage).toContain('Example answers (only ideas)');
+  });
+});
+
+describe('typing details are not errors', () => {
+  it('ignores accents, case and punctuation', () => {
+    expect(differsOnlyByTypingDetails('oui avec plaisir merci claire je prends un cafe', 'Je prends un café.')).toBe(true);
+    expect(differsOnlyByTypingDetails("j'ai visite le vieux lyon", "J'ai visité le Vieux Lyon.")).toBe(true);
+  });
+
+  it('treats a/à like any other accent (merci, a bientot) but keeps real errors', () => {
+    expect(differsOnlyByTypingDetails('merci, a bientot', 'Merci, à bientôt !')).toBe(true);
+    expect(differsOnlyByTypingDetails('ou est la boulangerie', 'Où est la boulangerie ?')).toBe(true);
+    expect(differsOnlyByTypingDetails('je venir demain', 'Je viens demain.')).toBe(false);
+    expect(differsOnlyByTypingDetails('je mange un pomme', 'Je mange une pomme.')).toBe(false);
+  });
+
+  it('drops an accent-only correction from the model', () => {
+    const feedback = applyWritingSafetyRules(
+      { isMeaningfulAnswer: true, praiseGerman: 'Gut!', correctionGerman: 'Man schreibt „café".', correctedSentence: 'Je prends un café.', resultType: 'fast', exampleSuggestion: null },
+      { ...WRITING_EVALUATION_REQUEST, learnerText: 'oui je prends un cafe' },
+    );
+    expect(feedback).toMatchObject({ resultType: 'perfekt', correctionGerman: null, correctedSentence: null });
+  });
+});
+
+describe.each(WRITING_EVALUATION_CASES.map((writingCase) => [writingCase.caseName, writingCase] as const))('%s (mocked provider)', (caseName, writingCase) => {
+  it('sends the text to the provider and accepts a well-behaved answer', async () => {
+    const mockedProvider = new ScriptedLanguageModel('workersAi', [answerStep(WELL_BEHAVED_ANSWERS[caseName])]);
+    const chainOutcome = await assessWritingWithSafetyRules(chainWith(mockedProvider), buildWritingEvaluationRequest(writingCase), options());
+    expect(mockedProvider.receivedPrompts[0]?.userMessage).toContain(writingCase.learnerText);
+    expect(findExpectationProblems(chainOutcome.feedback, writingCase.expectation)).toEqual([]);
+  });
+});
+
+describe('assessWritingWithSafetyRules', () => {
+  it('offers the first model answer as an idea for an unrelated text', async () => {
+    const mockedProvider = new ScriptedLanguageModel('workersAi', [answerStep(WELL_BEHAVED_ANSWERS['writing: unrelated text'])]);
+    const chainOutcome = await assessWritingWithSafetyRules(chainWith(mockedProvider), { ...WRITING_EVALUATION_REQUEST, learnerText: "J'aime le football." }, options());
+    expect(chainOutcome.feedback.exampleSuggestion).toBe(WRITING_EVALUATION_REQUEST.modelAnswers[0]);
+  });
+
+  it('answers a copied message without calling a model', async () => {
+    const mockedProvider = new ScriptedLanguageModel('workersAi', []);
+    const chainOutcome = await assessWritingWithSafetyRules(
+      chainWith(mockedProvider),
+      { ...WRITING_EVALUATION_REQUEST, learnerText: 'Vous voulez prendre un café chez moi demain à 10 h ?' },
+      options(),
+    );
+    expect(mockedProvider.callCount).toBe(0);
+    expect(chainOutcome.languageModelProvider).toBe('rules');
+    expect(chainOutcome.feedback).toMatchObject({ isMeaningfulAnswer: false, praiseGerman: MESSAGE_COPIED_PRAISE });
+  });
+
+  it('never sends more than 300 characters of learner text', async () => {
+    const mockedProvider = new ScriptedLanguageModel('workersAi', [answerStep(WELL_BEHAVED_ANSWERS['writing: correct'])]);
+    await assessWritingWithSafetyRules(chainWith(mockedProvider), { ...WRITING_EVALUATION_REQUEST, learnerText: `Oui ! ${'x'.repeat(1000)}` }, options());
+    const textLine = mockedProvider.receivedPrompts[0]?.userMessage.split('\n').at(-1) ?? '';
+    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+  });
+
+  it('falls back to neutral praise when every provider fails', async () => {
+    const mockedProvider = new ScriptedLanguageModel('workersAi', [failStep('Workers AI: 4006 daily free allocation used up')]);
+    const chainOutcome = await assessWritingWithSafetyRules(chainWith(mockedProvider), buildWritingEvaluationRequest(WRITING_EVALUATION_CASES[0]!), options());
+    expect(chainOutcome.usedFallbackFeedback).toBe(true);
+    expect(chainOutcome.feedback).toEqual(NEUTRAL_FALLBACK_FEEDBACK);
+  });
+});
+
+describe('POST /assess-writing body', () => {
+  it('accepts a valid body and trims the text', () => {
+    expect(parseWritingRequest({ taskGerman: 'Antworte.', modelAnswers: ['Oui.'], learnerText: '  Oui merci  ', receivedMessage: '' })).toEqual({
+      taskGerman: 'Antworte.',
+      modelAnswers: ['Oui.'],
+      learnerText: 'Oui merci',
+    });
+  });
+
+  it('rejects empty texts and wrong types', () => {
+    expect(() => parseWritingRequest({ taskGerman: 'Antworte.', modelAnswers: [], learnerText: '   ' })).toThrow(/empty/);
+    expect(() => parseWritingRequest({ taskGerman: 'Antworte.', modelAnswers: 'Oui', learnerText: 'Oui' })).toThrow();
+    expect(() => parseWritingRequest({ modelAnswers: [], learnerText: 'Oui' })).toThrow(/taskGerman/);
+    expect(() => parseWritingRequest(['Oui'])).toThrow();
+  });
+});

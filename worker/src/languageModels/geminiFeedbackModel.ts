@@ -9,11 +9,11 @@ import {
   isRetryableHttpStatus,
   LanguageModelError,
   type FeedbackLanguageModel,
-  type OpenAnswerFeedbackRequest,
+  type FeedbackPrompt,
   type ProviderFeedbackResult,
 } from './feedbackLanguageModel';
 import { parseJsonFromModelText } from './modelJsonParsing';
-import { buildOpenAnswerSystemInstruction, buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
+import { OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
 
 const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAXIMUM_OUTPUT_TOKENS = 300;
@@ -42,10 +42,10 @@ export class GeminiFeedbackModel implements FeedbackLanguageModel {
     private readonly geminiModelName: string,
   ) {}
 
-  async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
+  async generateFeedback(feedbackPrompt: FeedbackPrompt): Promise<ProviderFeedbackResult> {
     const geminiRequestBody = {
-      systemInstruction: { parts: [{ text: buildOpenAnswerSystemInstruction() }] },
-      contents: [{ role: 'user', parts: [{ text: buildOpenAnswerUserMessage(feedbackRequest) }] }],
+      systemInstruction: { parts: [{ text: feedbackPrompt.systemInstruction }] },
+      contents: [{ role: 'user', parts: [{ text: feedbackPrompt.userMessage }] }],
       generationConfig: {
         responseMimeType: 'application/json',
         responseJsonSchema: OPEN_ANSWER_JSON_SCHEMA,

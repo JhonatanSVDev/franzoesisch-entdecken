@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseLanguageModelChain } from '../src/languageModels/createLanguageModelChain';
 import type { OpenAnswerFeedbackRequest } from '../src/languageModels/feedbackLanguageModel';
 import { runLanguageModelChain } from '../src/languageModels/languageModelChain';
+import { buildOpenAnswerPrompt } from '../src/languageModels/openAnswerPrompt';
 import { readProviderDailyUsage, recordProviderCall, todayAsIsoDate } from '../src/languageModels/providerUsage';
 import { answerStep, failStep, hangStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
 
@@ -10,6 +11,7 @@ const feedbackRequest: OpenAnswerFeedbackRequest = {
   suggestedAnswer: 'Ce soir, je mange du riz avec un œuf.',
   learnerTranscript: 'des pâtes',
 };
+const feedbackPrompt = buildOpenAnswerPrompt(feedbackRequest);
 
 const goodFeedback = {
   isMeaningfulAnswer: true,
@@ -27,7 +29,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [answerStep(goodFeedback)]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: workersAi, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 100 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(),
     );
     expect(chainOutcome.languageModelProvider).toBe('workersAi');
@@ -40,7 +42,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [answerStep(goodFeedback)]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: workersAi, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 100 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(),
     );
     expect(chainOutcome.languageModelProvider).toBe('claude');
@@ -50,14 +52,14 @@ describe('runLanguageModelChain', () => {
 
   it('retries exactly once on a retryable error (429/503)', async () => {
     const workersAi = new ScriptedLanguageModel('workersAi', [failStep('HTTP 503', true), answerStep(goodFeedback)]);
-    const chainOutcome = await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackRequest, fastOptions());
+    const chainOutcome = await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackPrompt, fastOptions());
     expect(workersAi.callCount).toBe(2);
     expect(chainOutcome.languageModelProvider).toBe('workersAi');
   });
 
   it('does not retry a second time', async () => {
     const workersAi = new ScriptedLanguageModel('workersAi', [failStep('HTTP 429', true), failStep('HTTP 429', true), answerStep(goodFeedback)]);
-    const chainOutcome = await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackRequest, fastOptions());
+    const chainOutcome = await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackPrompt, fastOptions());
     expect(workersAi.callCount).toBe(2);
     expect(chainOutcome.usedFallbackFeedback).toBe(true);
   });
@@ -67,7 +69,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [answerStep(goodFeedback)]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: slowProvider, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 100 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(),
     );
     expect(chainOutcome.providerFailures[0]?.reason).toMatch(/timeout/);
@@ -79,7 +81,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [answerStep(goodFeedback)]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: workersAi, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 100 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(),
     );
     expect(chainOutcome.providerFailures[0]?.reason).toMatch(/invalid JSON/);
@@ -91,7 +93,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [failStep('HTTP 401')]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: workersAi, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 100 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(),
     );
     expect(chainOutcome.usedFallbackFeedback).toBe(true);
@@ -101,7 +103,7 @@ describe('runLanguageModelChain', () => {
   });
 
   it('returns the neutral fallback when the chain is empty (no provider configured)', async () => {
-    const chainOutcome = await runLanguageModelChain([], feedbackRequest, fastOptions());
+    const chainOutcome = await runLanguageModelChain([], feedbackPrompt, fastOptions());
     expect(chainOutcome.feedback.resultType).toBe('neutral');
   });
 
@@ -114,7 +116,7 @@ describe('runLanguageModelChain', () => {
     const claude = new ScriptedLanguageModel('claude', [answerStep(goodFeedback)]);
     const chainOutcome = await runLanguageModelChain(
       [{ languageModel: workersAi, dailyRequestLimit: null }, { languageModel: claude, dailyRequestLimit: 3 }],
-      feedbackRequest,
+      feedbackPrompt,
       fastOptions(usageStore),
     );
     expect(claude.callCount).toBe(0);
@@ -125,7 +127,7 @@ describe('runLanguageModelChain', () => {
   it('logs requests and input/output tokens per provider and day', async () => {
     const usageStore = new InMemoryUsageStore();
     const workersAi = new ScriptedLanguageModel('workersAi', [answerStep(goodFeedback)]);
-    await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackRequest, fastOptions(usageStore));
+    await runLanguageModelChain([{ languageModel: workersAi, dailyRequestLimit: null }], feedbackPrompt, fastOptions(usageStore));
     expect(await readProviderDailyUsage(usageStore, 'workersAi', todayAsIsoDate())).toEqual({
       requests: 1,
       failures: 0,

@@ -9,8 +9,8 @@
 import {
   LanguageModelError,
   type FeedbackLanguageModel,
+  type FeedbackPrompt,
   type OpenAnswerFeedback,
-  type OpenAnswerFeedbackRequest,
   type ProviderFeedbackResult,
   type TokenUsage,
 } from './feedbackLanguageModel';
@@ -72,7 +72,7 @@ function describeError(caughtError: unknown): string {
 
 export async function runLanguageModelChain(
   chainLinks: readonly LanguageModelChainLink[],
-  feedbackRequest: OpenAnswerFeedbackRequest,
+  feedbackPrompt: FeedbackPrompt,
   chainOptions: LanguageModelChainOptions,
 ): Promise<LanguageModelChainOutcome> {
   const timeoutMilliseconds = chainOptions.timeoutMilliseconds ?? DEFAULT_PROVIDER_TIMEOUT_MILLISECONDS;
@@ -96,7 +96,7 @@ export async function runLanguageModelChain(
       attemptCount += 1;
       let providerResult: ProviderFeedbackResult;
       try {
-        providerResult = await withTimeout(languageModel.generateOpenAnswerFeedback(feedbackRequest), timeoutMilliseconds, providerName);
+        providerResult = await withTimeout(languageModel.generateFeedback(feedbackPrompt), timeoutMilliseconds, providerName);
       } catch (providerError) {
         lastProblem = describeError(providerError);
         await recordProviderCall(chainOptions.usageStore, providerName, { succeeded: false, tokenUsage: null });

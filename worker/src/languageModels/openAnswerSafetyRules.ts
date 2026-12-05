@@ -8,6 +8,7 @@
  * In addition, a not-meaningful answer always carries the suggested answer as an idea (exampleSuggestion).
  */
 import type { OpenAnswerFeedback, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import { buildOpenAnswerPrompt } from './openAnswerPrompt';
 import { runLanguageModelChain, type LanguageModelChainLink, type LanguageModelChainOptions, type LanguageModelChainOutcome } from './languageModelChain';
 
 /** Lower case, no accents, apostrophes/hyphens/punctuation → spaces. */
@@ -132,7 +133,7 @@ export async function assessOpenAnswerWithSafetyRules(
       totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
     };
   }
-  const chainOutcome = await runLanguageModelChain(chainLinks, feedbackRequest, chainOptions);
+  const chainOutcome = await runLanguageModelChain(chainLinks, buildOpenAnswerPrompt(feedbackRequest), chainOptions);
   if (chainOutcome.usedFallbackFeedback) return chainOutcome;
   return { ...chainOutcome, feedback: applyOpenAnswerSafetyRules(chainOutcome.feedback, feedbackRequest) };
 }

@@ -11,6 +11,7 @@ import { germanTexts } from '../i18n/de';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { ListenButtons } from '../ui/ListenButtons';
 import { ChoiceButton } from '../ui/ChoiceButton';
+import { TranscriptToggle } from '../ui/TranscriptToggle';
 import { MarkedSentenceView } from '../ui/MarkedSentenceView';
 import { shuffleChoice } from '../practice/choiceShuffle';
 import { BodyText, Heading, NoticeText } from '../ui/Screen';
@@ -109,7 +110,7 @@ function ChoiceItemsGame({
   hint,
 }: {
   itemCount: number;
-  renderPrompt: (itemIndex: number) => ReactNode;
+  renderPrompt: (itemIndex: number, isItemSolved: boolean) => ReactNode;
   optionsFor: (itemIndex: number) => readonly string[];
   correctIndexFor: (itemIndex: number) => number;
   onFinished: (solvedWithoutHelp: boolean) => void;
@@ -140,7 +141,7 @@ function ChoiceItemsGame({
     <>
       {hint ? <BodyText isMuted>{hint}</BodyText> : null}
       {itemCount > 1 ? <Text style={gameStyles.counter}>{text.itemCounter(itemIndex + 1, itemCount)}</Text> : null}
-      {renderPrompt(itemIndex)}
+      {renderPrompt(itemIndex, isItemSolved)}
       <View style={gameStyles.choiceList}>
         {shownOptions.map((optionText, optionIndex) => (
           <ChoiceButton
@@ -219,13 +220,18 @@ function HoerenUndWaehlenGame({ game, onFinished }: GameProps<Extract<MiniGameCo
     <ChoiceItemsGame
       itemCount={game.items.length}
       hint={text.listenAndChooseHint}
-      renderPrompt={(itemIndex) => {
+      renderPrompt={(itemIndex, isItemSolved) => {
         const choiceItem = game.items[itemIndex];
         return choiceItem ? (
-          <ButtonRow>
-            <ActionButton buttonLabel={germanTexts.audio.listen} iconName="volume-high" buttonSize="big" onPress={() => void playSpokenSentence(choiceItem.spoken, 'normal')} />
-            <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playSpokenSentence(choiceItem.spoken, 'slow')} />
-          </ButtonRow>
+          <>
+            <ButtonRow>
+              <ActionButton buttonLabel={germanTexts.audio.listen} iconName="volume-high" buttonSize="big" onPress={() => void playSpokenSentence(choiceItem.spoken, 'normal')} />
+              <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playSpokenSentence(choiceItem.spoken, 'slow')} />
+            </ButtonRow>
+            <TranscriptToggle key={itemIndex} isRevealedAutomatically={isItemSolved}>
+              <MarkedSentenceView sentence={choiceItem.spoken.sentence} />
+            </TranscriptToggle>
+          </>
         ) : null;
       }}
       optionsFor={(itemIndex) => game.items[itemIndex]?.options ?? []}

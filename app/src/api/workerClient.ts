@@ -240,6 +240,61 @@ export function assessOpenAnswer(wavFileUri: string, openAnswerRequest: OpenAnsw
   return postAudioToWorker('/assess-open', wavFileUri, textFields, isOpenAnswerAssessmentResponse);
 }
 
+export interface WritingAssessmentRequest {
+  taskGerman: string;
+  receivedMessage?: string;
+  modelAnswers: string[];
+  learnerText: string;
+  noteForModel?: string;
+}
+
+/** Same feedback fields as the open spoken answer, without a transcript (the text is the learner's own). */
+export type WritingAssessmentResponse = Omit<OpenAnswerAssessmentResponse, 'transcript'>;
+
+function isWritingAssessmentResponse(candidateBody: unknown): candidateBody is WritingAssessmentResponse {
+  const responseFields = candidateBody as Partial<WritingAssessmentResponse> | null;
+  return typeof responseFields?.praiseGerman === 'string' && typeof responseFields.resultType === 'string';
+}
+
+/** POST /assess-writing (Schreiben, PRD v6): the Worker cuts the text to 300 characters; nothing is stored. */
+export async function assessWriting(writingRequest: WritingAssessmentRequest): Promise<WorkerCallOutcome<WritingAssessmentResponse>> {
+  const requestStartTime = Date.now();
+  const elapsedMilliseconds = () => Date.now() - requestStartTime;
+  if (!isWorkerConfigured()) {
+    return { succeeded: false, failureKind: 'notConfigured', failureDetails: 'EXPO_PUBLIC_WORKER_URL / EXPO_PUBLIC_APP_SHARED_TOKEN missing in app/.env', rawResponseBody: null, latencyMilliseconds: 0 };
+  }
+  let httpResponse: Response;
+  try {
+    httpResponse = await fetchWithTimeout(
+      '/assess-writing',
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(writingRequest) },
+      REQUEST_TIMEOUT_MILLISECONDS,
+    );
+  } catch (networkError) {
+    const isTimeout = networkError instanceof Error && networkError.name === 'AbortError';
+    return {
+      succeeded: false,
+      failureKind: isTimeout ? 'timeout' : 'network',
+      failureDetails: networkError instanceof Error ? networkError.message : String(networkError),
+      rawResponseBody: null,
+      latencyMilliseconds: elapsedMilliseconds(),
+    };
+  }
+  let rawResponseBody: unknown = null;
+  try {
+    rawResponseBody = await httpResponse.json();
+  } catch {
+    rawResponseBody = null;
+  }
+  if (!httpResponse.ok) {
+    return { succeeded: false, failureKind: 'httpError', failureDetails: `HTTP ${httpResponse.status}`, rawResponseBody, latencyMilliseconds: elapsedMilliseconds() };
+  }
+  if (!isWritingAssessmentResponse(rawResponseBody)) {
+    return { succeeded: false, failureKind: 'invalidResponse', failureDetails: 'Unexpected response shape', rawResponseBody, latencyMilliseconds: elapsedMilliseconds() };
+  }
+  return { succeeded: true, responseBody: rawResponseBody, rawResponseBody, latencyMilliseconds: elapsedMilliseconds() };
+}
+
 /** GET /content/manifest.json — null when the Worker is unreachable or not configured. */
 export async function fetchContentManifestText(): Promise<string | null> {
   if (!isWorkerConfigured()) return null;

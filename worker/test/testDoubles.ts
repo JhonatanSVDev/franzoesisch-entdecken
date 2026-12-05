@@ -1,7 +1,7 @@
 import {
   LanguageModelError,
   type FeedbackLanguageModel,
-  type OpenAnswerFeedbackRequest,
+  type FeedbackPrompt,
   type ProviderFeedbackResult,
 } from '../src/languageModels/feedbackLanguageModel';
 import type { UsageKeyValueStore } from '../src/languageModels/providerUsage';
@@ -22,15 +22,15 @@ type ScriptedStep = { kind: 'answer'; rawFeedback: unknown } | { kind: 'fail'; e
 
 /** A fake provider that plays a script of answers/failures, one step per call, and records requests. */
 export class ScriptedLanguageModel implements FeedbackLanguageModel {
-  readonly receivedRequests: OpenAnswerFeedbackRequest[] = [];
+  readonly receivedPrompts: FeedbackPrompt[] = [];
 
   constructor(
     readonly providerName: string,
     private readonly scriptedSteps: ScriptedStep[],
   ) {}
 
-  async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
-    this.receivedRequests.push(feedbackRequest);
+  async generateFeedback(feedbackPrompt: FeedbackPrompt): Promise<ProviderFeedbackResult> {
+    this.receivedPrompts.push(feedbackPrompt);
     const nextStep = this.scriptedSteps.shift() ?? { kind: 'fail', error: new LanguageModelError('script exhausted') };
     if (nextStep.kind === 'fail') throw nextStep.error;
     if (nextStep.kind === 'hang') return new Promise<never>(() => undefined);
@@ -38,7 +38,7 @@ export class ScriptedLanguageModel implements FeedbackLanguageModel {
   }
 
   get callCount(): number {
-    return this.receivedRequests.length;
+    return this.receivedPrompts.length;
   }
 }
 

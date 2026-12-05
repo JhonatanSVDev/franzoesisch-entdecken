@@ -1,0 +1,83 @@
+/**
+ * Deterministic rules around the model for written texts (PRD v6 «Schreiben»):
+ * 1. The learner only copied the received message → fixed friendly answer, no model call.
+ * 2. The model "corrected" only accents, capital letters or punctuation (typing on a phone) → the
+ *    correction is dropped — a/à and ou/où included («a bientot» is understood; tested on the phone).
+ * 3. A text that does not fit the task always carries the first model answer as an idea.
+ */
+import type { OpenAnswerFeedback } from './feedbackLanguageModel';
+import { runLanguageModelChain, type LanguageModelChainLink, type LanguageModelChainOptions, type LanguageModelChainOutcome } from './languageModelChain';
+import { isRepetitionOfQuestion } from './openAnswerSafetyRules';
+import { buildWritingPrompt, trimWrittenTextForModel, type WritingFeedbackRequest } from './writingPrompt';
+
+function removeAccents(frenchWord: string): string {
+  return frenchWord.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+}
+
+/** Lower case, punctuation and apostrophes as separators, no accents. */
+export function toTypingKey(frenchText: string): string {
+  return frenchText
+    .toLowerCase()
+    .normalize('NFC')
+    .split(/[^\p{L}0-9]+/u)
+    .filter(Boolean)
+    .map(removeAccents)
+    .join(' ');
+}
+
+/**
+ * True if the corrected sentence is (part of) the learner's text once accents, case and punctuation
+ * are ignored: then the "correction" was only a typing detail.
+ */
+export function differsOnlyByTypingDetails(learnerText: string, correctedSentence: string): boolean {
+  const correctedKey = toTypingKey(correctedSentence);
+  return correctedKey !== '' && ` ${toTypingKey(learnerText)} `.includes(` ${correctedKey} `);
+}
+
+/** Fixed German text (translated for the Spanish debug view by the app). */
+export const MESSAGE_COPIED_PRAISE = 'Gut gelesen! Schreib jetzt deine eigene Antwort.';
+
+function buildMessageCopiedFeedback(exampleAnswer: string | null): OpenAnswerFeedback {
+  return {
+    isMeaningfulAnswer: false,
+    praiseGerman: MESSAGE_COPIED_PRAISE,
+    correctionGerman: null,
+    correctedSentence: null,
+    resultType: 'nochmalZusammen',
+    exampleSuggestion: exampleAnswer,
+  };
+}
+
+function firstModelAnswer(writingRequest: WritingFeedbackRequest): string | null {
+  return writingRequest.modelAnswers.find((modelAnswer) => modelAnswer.trim() !== '')?.trim() ?? null;
+}
+
+export function applyWritingSafetyRules(feedback: OpenAnswerFeedback, writingRequest: WritingFeedbackRequest): OpenAnswerFeedback {
+  if (feedback.isMeaningfulAnswer === false) return { ...feedback, exampleSuggestion: firstModelAnswer(writingRequest) };
+  if (feedback.isMeaningfulAnswer && feedback.correctedSentence && differsOnlyByTypingDetails(writingRequest.learnerText, feedback.correctedSentence)) {
+    return { ...feedback, correctionGerman: null, correctedSentence: null, resultType: 'perfekt' };
+  }
+  return feedback;
+}
+
+/** Rule 1 before the chain, rules 2–3 after it. languageModelProvider "rules" = answered without a model. */
+export async function assessWritingWithSafetyRules(
+  chainLinks: readonly LanguageModelChainLink[],
+  writingRequest: WritingFeedbackRequest,
+  chainOptions: LanguageModelChainOptions,
+): Promise<LanguageModelChainOutcome> {
+  const trimmedRequest = { ...writingRequest, learnerText: trimWrittenTextForModel(writingRequest.learnerText) };
+  if (trimmedRequest.receivedMessage && isRepetitionOfQuestion(trimmedRequest.receivedMessage, trimmedRequest.learnerText)) {
+    return {
+      feedback: buildMessageCopiedFeedback(firstModelAnswer(trimmedRequest)),
+      languageModelProvider: 'rules',
+      languageModelMs: 0,
+      providerFailures: [],
+      usedFallbackFeedback: false,
+      totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
+    };
+  }
+  const chainOutcome = await runLanguageModelChain(chainLinks, buildWritingPrompt(trimmedRequest), chainOptions);
+  if (chainOutcome.usedFallbackFeedback) return chainOutcome;
+  return { ...chainOutcome, feedback: applyWritingSafetyRules(chainOutcome.feedback, trimmedRequest) };
+}

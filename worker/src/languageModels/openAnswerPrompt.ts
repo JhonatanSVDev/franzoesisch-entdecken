@@ -1,4 +1,4 @@
-import type { OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import type { FeedbackPrompt, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
 export const MAXIMUM_TRANSCRIPT_CHARACTERS = 500;
@@ -45,6 +45,10 @@ export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRe
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
     `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
   ].join('\n');
+}
+
+export function buildOpenAnswerPrompt(feedbackRequest: OpenAnswerFeedbackRequest): FeedbackPrompt {
+  return { systemInstruction: buildOpenAnswerSystemInstruction(), userMessage: buildOpenAnswerUserMessage(feedbackRequest) };
 }
 
 /**

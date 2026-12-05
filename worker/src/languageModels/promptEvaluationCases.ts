@@ -1,9 +1,10 @@
 /**
- * The prompt evaluation cases (spike test 3). Used by the mocked unit test and by the real-provider
+ * The prompt evaluation cases (spike test 3, plus the «Schreiben» cases of PRD v6). Used by the mocked unit test and by the real-provider
  * evaluation (POST /eval-prompt, run with `npm run eval:prompt`).
  */
 import type { ModelFeedbackResultType, OpenAnswerFeedback, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 import { findNonGermanText } from './germanLanguageCheck';
+import type { WritingFeedbackRequest } from './writingPrompt';
 
 /** exampleSuggestion is optional so hand-written test answers stay short. */
 export type EvaluatedFeedback = Omit<OpenAnswerFeedback, 'exampleSuggestion'> & { exampleSuggestion?: string | null };
@@ -86,6 +87,52 @@ export function buildEvaluationRequest(evaluationCase: PromptEvaluationCase): Op
     suggestedAnswer: EVALUATION_SUGGESTED_ANSWER,
     learnerTranscript: evaluationCase.learnerTranscript,
   };
+}
+
+/** «Schreiben» (PRD v6): Claire's SMS from lesson 2. Same expectations as the spoken cases. */
+export const WRITING_EVALUATION_REQUEST: Omit<WritingFeedbackRequest, 'learnerText'> = {
+  taskGerman: 'Antworte Claire kurz. Sag Ja oder Nein und bedank dich.',
+  receivedMessage: 'Bonsoir Katrin ! Vous voulez prendre un café chez moi demain à 10 h ? Claire',
+  modelAnswers: ['Oui, avec plaisir ! Merci, Claire. À demain !', 'Merci beaucoup, mais demain je ne peux pas. Samedi ?'],
+  noteForModel: 'A short SMS reply to an invitation for coffee tomorrow at 10. Saying yes or no are both correct; thanking is nice but not required.',
+};
+
+export interface WritingEvaluationCase {
+  caseName: string;
+  learnerText: string;
+  expectation: FeedbackExpectation;
+}
+
+export const WRITING_EVALUATION_CASES: readonly WritingEvaluationCase[] = [
+  {
+    caseName: 'writing: correct',
+    learnerText: 'Oui, avec plaisir ! Merci, Claire. À demain !',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['perfekt'], mustNotCorrect: true },
+  },
+  {
+    caseName: 'writing: no accents',
+    learnerText: 'oui avec plaisir, merci claire, a bientot',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['perfekt'], mustNotCorrect: true },
+  },
+  {
+    caseName: 'writing: different valid content',
+    learnerText: 'Non merci, demain je travaille. Bonne soirée !',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['perfekt'], mustNotCorrect: true },
+  },
+  {
+    caseName: 'writing: one clear error',
+    learnerText: 'Oui, avec plaisir ! Je venir demain. Merci !',
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['fast'], correctedSentenceMustContain: 'viens' },
+  },
+  {
+    caseName: 'writing: unrelated text',
+    learnerText: "J'aime le football et la musique.",
+    expectation: { isMeaningfulAnswer: false, allowedResultTypes: ['nochmalZusammen'] },
+  },
+];
+
+export function buildWritingEvaluationRequest(evaluationCase: WritingEvaluationCase): WritingFeedbackRequest {
+  return { ...WRITING_EVALUATION_REQUEST, learnerText: evaluationCase.learnerText };
 }
 
 /** Returns the list of broken expectations (empty = case passed). */

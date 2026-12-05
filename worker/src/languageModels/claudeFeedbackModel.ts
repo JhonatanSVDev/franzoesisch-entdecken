@@ -12,11 +12,11 @@ import {
   isRetryableHttpStatus,
   LanguageModelError,
   type FeedbackLanguageModel,
-  type OpenAnswerFeedbackRequest,
+  type FeedbackPrompt,
   type ProviderFeedbackResult,
 } from './feedbackLanguageModel';
 import { parseJsonFromModelText } from './modelJsonParsing';
-import { buildOpenAnswerSystemInstruction, buildOpenAnswerUserMessage, OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
+import { OPEN_ANSWER_JSON_SCHEMA } from './openAnswerPrompt';
 
 export const DEFAULT_CLAUDE_MODEL = 'claude-haiku-5-5';
 export const CLAUDE_MAXIMUM_OUTPUT_TOKENS = 300;
@@ -34,7 +34,7 @@ export class ClaudeFeedbackModel implements FeedbackLanguageModel {
     this.anthropicClient = new Anthropic({ apiKey: anthropicApiKey, maxRetries: 0, timeout: CLAUDE_REQUEST_TIMEOUT_MILLISECONDS });
   }
 
-  async generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult> {
+  async generateFeedback(feedbackPrompt: FeedbackPrompt): Promise<ProviderFeedbackResult> {
     let claudeResponse: Anthropic.Message;
     try {
       claudeResponse = await this.anthropicClient.messages.create({
@@ -42,8 +42,8 @@ export class ClaudeFeedbackModel implements FeedbackLanguageModel {
         max_tokens: CLAUDE_MAXIMUM_OUTPUT_TOKENS,
         thinking: { type: 'disabled' },
         output_config: { effort: 'low', format: { type: 'json_schema', schema: OPEN_ANSWER_JSON_SCHEMA } },
-        system: buildOpenAnswerSystemInstruction(),
-        messages: [{ role: 'user', content: buildOpenAnswerUserMessage(feedbackRequest) }],
+        system: feedbackPrompt.systemInstruction,
+        messages: [{ role: 'user', content: feedbackPrompt.userMessage }],
       });
     } catch (claudeError) {
       if (claudeError instanceof Anthropic.APIError) {

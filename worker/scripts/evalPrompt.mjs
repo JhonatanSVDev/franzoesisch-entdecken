@@ -1,5 +1,5 @@
 // npm run eval:prompt [-- workersAi|claude|gemini]
-// Runs the 6 prompt cases against the REAL provider through the deployed Worker (POST /eval-prompt).
+// Runs the spoken (9) and written (5, «Schreiben») prompt cases against the REAL provider through the deployed Worker (POST /eval-prompt).
 // Reads WORKER_URL and APP_SHARED_TOKEN from the environment, tools/.env.local or spike/app/.env.
 // Each case = 1 model call.
 import { existsSync, readFileSync } from 'node:fs';

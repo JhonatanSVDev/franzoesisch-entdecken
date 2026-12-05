@@ -14,9 +14,17 @@ import { readIncomingAudioRequest } from './incomingAudioRequest';
 import { createLanguageModelChain, parseLanguageModelChain } from './languageModels/createLanguageModelChain';
 import { type LanguageModelChainOutcome } from './languageModels/languageModelChain';
 import { assessOpenAnswerWithSafetyRules } from './languageModels/openAnswerSafetyRules';
-import { buildEvaluationRequest, findExpectationProblems, PROMPT_EVALUATION_CASES } from './languageModels/promptEvaluationCases';
+import {
+  buildEvaluationRequest,
+  buildWritingEvaluationRequest,
+  findExpectationProblems,
+  PROMPT_EVALUATION_CASES,
+  WRITING_EVALUATION_CASES,
+} from './languageModels/promptEvaluationCases';
 import { readProviderDailyUsage, todayAsIsoDate } from './languageModels/providerUsage';
 import { NOTHING_HEARD_FEEDBACK } from './languageModels/validateOpenAnswerFeedback';
+import { parseWritingRequest } from './languageModels/parseWritingRequest';
+import { assessWritingWithSafetyRules } from './languageModels/writingSafetyRules';
 import { buildRemoteAppConfig } from './remoteAppConfig';
 import type { WorkerEnvironment } from './workerEnvironment';
 
@@ -115,6 +123,32 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
 }
 
 /**
+ * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?}.
+ * Same chain, JSON shape and neutral fallback as /assess-open; the text is cut to 300 characters.
+ * Nothing is stored.
+ */
+async function handleWritingAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
+  let requestBody: unknown;
+  try {
+    requestBody = await request.json();
+  } catch {
+    throw new ClientRequestError(400, 'invalid_body', 'JSON body expected');
+  }
+  const writingRequest = parseWritingRequest(requestBody);
+  await requireDailyBudget(environment);
+  const handlerStartTime = Date.now();
+  const chainOutcome = await assessWritingWithSafetyRules(createLanguageModelChain(environment), writingRequest, { usageStore: environment.RATE_LIMIT_KV });
+  return createJsonResponse({
+    ...chainOutcome.feedback,
+    usedFallbackFeedback: chainOutcome.usedFallbackFeedback,
+    languageModelProvider: chainOutcome.languageModelProvider,
+    languageModelMs: chainOutcome.languageModelMs,
+    providerFailures: chainOutcome.providerFailures,
+    serverTimings: { languageModelMs: chainOutcome.languageModelMs, totalMs: Date.now() - handlerStartTime },
+  });
+}
+
+/**
  * POST /tts — JSON {text, voice: "claire"|"narrator"|"fr-FR-…Neural", speed: "normal"|"slow", format: "mp3"|"wav"}.
  * Served from the R2 cache when possible; only a cache miss counts against the daily limit.
  */
@@ -195,7 +229,7 @@ async function handleVoiceList(_request: Request, environment: WorkerEnvironment
 }
 
 /**
- * POST /eval-prompt?provider=workersAi — runs the 6 prompt cases against the REAL configured provider(s)
+ * POST /eval-prompt?provider=workersAi — runs the spoken and the written prompt cases against the REAL configured provider(s)
  * (npm run eval:prompt). Each case is one model call and counts against the daily limits.
  */
 async function handlePromptEvaluation(request: Request, environment: WorkerEnvironment): Promise<Response> {
@@ -227,6 +261,22 @@ async function handlePromptEvaluation(request: Request, environment: WorkerEnvir
       feedback: chainOutcome.feedback,
     });
   }
+  for (const writingCase of WRITING_EVALUATION_CASES) {
+    await requireDailyBudget(environment);
+    const chainOutcome = await assessWritingWithSafetyRules(chainLinks, buildWritingEvaluationRequest(writingCase), { usageStore: environment.RATE_LIMIT_KV });
+    const problems = chainOutcome.usedFallbackFeedback ? ['no provider answered (neutral fallback)'] : findExpectationProblems(chainOutcome.feedback, writingCase.expectation);
+    caseResults.push({
+      caseName: writingCase.caseName,
+      learnerTranscript: writingCase.learnerText,
+      passed: problems.length === 0,
+      problems,
+      languageModelProvider: chainOutcome.languageModelProvider,
+      languageModelMs: chainOutcome.languageModelMs,
+      providerFailures: chainOutcome.providerFailures,
+      tokenUsage: chainOutcome.totalTokenUsage,
+      feedback: chainOutcome.feedback,
+    });
+  }
   return createJsonResponse({
     workersAiModel: evaluationEnvironment.WORKERS_AI_MODEL ?? null,
     passedCases: caseResults.filter((caseResult) => caseResult.passed).length,
@@ -238,6 +288,7 @@ async function handlePromptEvaluation(request: Request, environment: WorkerEnvir
 const ROUTE_HANDLERS: Record<string, { method: 'GET' | 'POST'; handler: RouteHandler }> = {
   '/assess-scripted': { method: 'POST', handler: handleScriptedAssessment },
   '/assess-open': { method: 'POST', handler: handleOpenAnswerAssessment },
+  '/assess-writing': { method: 'POST', handler: handleWritingAssessment },
   '/tts': { method: 'POST', handler: handleTextToSpeech },
   '/config': { method: 'GET', handler: handleRemoteConfig },
   '/usage': { method: 'GET', handler: handleUsageReport },

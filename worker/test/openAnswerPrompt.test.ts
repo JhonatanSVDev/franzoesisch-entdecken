@@ -88,7 +88,7 @@ describe.each(PROMPT_EVALUATION_CASES.map((evaluationCase) => [evaluationCase.ca
         usageStore: new InMemoryUsageStore(),
       });
       if (chainOutcome.languageModelProvider !== 'rules') {
-        expect(mockedProvider.receivedRequests[0]?.learnerTranscript).toBe(evaluationCase.learnerTranscript);
+        expect(mockedProvider.receivedPrompts[0]?.userMessage).toContain(evaluationCase.learnerTranscript);
       }
       expect(findExpectationProblems(chainOutcome.feedback, evaluationCase.expectation)).toEqual([]);
     });

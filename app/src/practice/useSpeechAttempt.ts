@@ -22,7 +22,7 @@ export type CapturedAttempt =
   | { captureMode: 'online' | 'recordOnly'; recording: FinishedWavRecording }
   | { captureMode: 'offline'; transcript: string; recognitionOutcome: DeviceRecognitionOutcome };
 
-async function hasInternetConnection(): Promise<boolean> {
+export async function hasInternetConnection(): Promise<boolean> {
   try {
     const networkState = await Network.getNetworkStateAsync();
     return networkState.isConnected === true && networkState.isInternetReachable !== false;

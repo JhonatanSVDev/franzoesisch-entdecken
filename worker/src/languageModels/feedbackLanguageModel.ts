@@ -42,12 +42,21 @@ export interface ProviderFeedbackResult {
 }
 
 /**
+ * The finished prompt (open spoken answer or written text): providers only send it, so the same
+ * chain, JSON schema and validation serve /assess-open and /assess-writing.
+ */
+export interface FeedbackPrompt {
+  systemInstruction: string;
+  userMessage: string;
+}
+
+/**
  * Any LLM provider (Workers AI, Claude, Gemini…) implements this. Validation, retries, timeouts,
  * daily caps and the friendly fallback live outside the provider (languageModelChain.ts).
  */
 export interface FeedbackLanguageModel {
   readonly providerName: string;
-  generateOpenAnswerFeedback(feedbackRequest: OpenAnswerFeedbackRequest): Promise<ProviderFeedbackResult>;
+  generateFeedback(feedbackPrompt: FeedbackPrompt): Promise<ProviderFeedbackResult>;
 }
 
 /**
