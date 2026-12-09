@@ -5,3 +5,12 @@ export { compilePlacementSource, type PlacementCompileResult } from './compilePl
 export { ContentCompileError, formatDiagnostic, type ContentDiagnostic } from './diagnostics';
 export { MarkupError, parseMarkup, stripMarkup } from './markup/parseMarkup';
 export { charactersSourceSchema, type CharacterSource } from './sourceSchema';
+export {
+  buildMarkupReport,
+  comparableWordParts,
+  findUnbalancedBracket,
+  renderMarkedWord,
+  renderMarkupReportMarkdown,
+  type MarkupReport,
+  type MarkupSourceFile,
+} from './markupReport';

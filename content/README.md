@@ -35,6 +35,21 @@ Compara `characters.json` con la lista de voces del recurso de Azure (gratis: no
 
 Para cambiar de voz tras escucharla, pon la alternativa en `voiceName`: el audio de ese personaje se regenera solo en el siguiente `content:build`.
 
+## Informe de marcado para el revisor nativo
+
+```powershell
+npm run content:markup-report
+```
+
+Lee los YAML de todos los episodios (sin cambiar nada) y genera `content/markup-report.md`:
+
+1. Cada forma marcada una sola vez (letras mudas, liaisons como pares de palabras, grupos con género), con apariciones y episodios.
+2. Inconsistencias: la misma palabra marcada de formas distintas (`c'es[t]` frente a `n'e[st]`). Se listan, no se corrigen.
+3. Avisos heurísticos: corchetes sin cerrar, `‿` delante de consonante, `[r]` final en palabras en -ir y `‿` después de «et».
+4. Hablantes que no están en `characters.json`.
+
+Los campos en alemán (`…German`, `german`) se ignoran. Vuelve a generarlo después de cada corrección.
+
 ## Compilar
 
 ```powershell
