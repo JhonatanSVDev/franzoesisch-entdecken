@@ -125,6 +125,40 @@ describe('draft episodes (PRD v7.1 7.2)', () => {
     expect(publishedManifest.assets.some((asset) => draftAudioPaths.includes(asset.path))).toBe(false);
   });
 
+  it('calibrates a Katrins Satz with evaluation "reference" (spelling) like a Nachsprechen sentence', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithDraftEpisode(temporaryRoot);
+    const draftLessonPath = join(contentRoot, 'episodes', 'ep03', readdirSync(join(contentRoot, 'episodes', 'ep03')).find((fileName) => fileName.startsWith('lesson-01')) as string);
+    const spellingExercise = [
+      'speaking:',
+      '  - type: katrinsSatz',
+      '    id: weber-buchstabieren',
+      '    instructionGerman: "Buchstabier den Namen Weber auf Französisch."',
+      '    evaluation: reference',
+      '    acceptedAnswers:',
+      '      - "Double V, E, B, E, R."',
+    ].join('\n');
+    writeFileSync(draftLessonPath, readFileSync(draftLessonPath, 'utf8').replace(/^speaking:/m, spellingExercise));
+    const speechService = new FakeSpeechService();
+    await buildContent({
+      contentRoot,
+      cacheRoot,
+      outputRoot,
+      draftOutputRoot,
+      allowDraftAudio: true,
+      onlyDraftSentencesContaining: 'Double V',
+      speechService,
+      renderPng: () => FAKE_PNG,
+    });
+
+    expect(speechService.synthesizeCalls.filter((call) => call.cleanText === 'Double V, E, B, E, R.' && call.audioFormat === 'mp3')).toHaveLength(3);
+    expect(speechService.assessedReferences).toContain('Double V, E, B, E, R.');
+    const draftLesson = lessonSchema.parse(JSON.parse(readFileSync(join(draftOutputRoot, 'episodes/ep03/lessons/ep03-l1.json'), 'utf8')));
+    const spelling = draftLesson.speaking.find((exercise) => exercise.id.endsWith('weber-buchstabieren'));
+    expect(spelling?.type === 'katrinsSatz' && spelling.evaluation).toBe('reference');
+    expect(spelling?.type === 'katrinsSatz' && spelling.referenceWordScores?.map((wordScore) => wordScore.word)).toEqual(['Double', 'V', 'E', 'B', 'E', 'R']);
+  });
+
   it('refuses --allow-draft without a draft folder and --only without --allow-draft', async () => {
     const { cacheRoot, outputRoot, draftOutputRoot } = createTemporaryFolders();
     await expect(

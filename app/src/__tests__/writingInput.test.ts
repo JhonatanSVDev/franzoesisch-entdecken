@@ -2,8 +2,11 @@ import {
   hasWrittenSomething,
   insertCharacterAtSelection,
   insertWordAtSelection,
+  MAXIMUM_FORMAL_EMAIL_CHARACTERS,
   MAXIMUM_WRITING_CHARACTERS,
+  maximumWritingCharactersFor,
 } from '../lesson/writingInput';
+import { buildWritingAssessmentRequest } from '../lesson/writingCheck';
 
 const at = (position: number) => ({ start: position, end: position });
 
@@ -45,4 +48,45 @@ it('needs at least one letter before «Prüfen»', () => {
   expect(hasWrittenSomething('   ')).toBe(false);
   expect(hasWrittenSomething('!?')).toBe(false);
   expect(hasWrittenSomething('ça')).toBe(true);
+});
+
+describe('formal e-mail (Ep. 6 L4)', () => {
+  const FORMAL_EMAIL_MODEL_ANSWER =
+    "Monsieur,\n\nJe vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?\n\nJe vous remercie par avance.\n\nCordialement,\nKatrin Weber";
+  /** A learner who writes more than the model answer (a reason, a polite extra sentence). */
+  const LONGER_FORMAL_EMAIL = FORMAL_EMAIL_MODEL_ANSWER.replace(
+    'Je vous remercie',
+    "Je me plais beaucoup à Lyon et mon cours de français continue en janvier. Bien sûr, je paie le loyer de janvier comme d'habitude. Je vous remercie",
+  );
+
+  it('leaves room for a whole formal e-mail; other texts keep 300 characters', () => {
+    expect(LONGER_FORMAL_EMAIL.length).toBeGreaterThan(MAXIMUM_WRITING_CHARACTERS);
+    expect(maximumWritingCharactersFor('formalEmail')).toBe(MAXIMUM_FORMAL_EMAIL_CHARACTERS);
+    expect(MAXIMUM_FORMAL_EMAIL_CHARACTERS).toBeGreaterThanOrEqual(LONGER_FORMAL_EMAIL.length);
+    expect(maximumWritingCharactersFor(undefined)).toBe(MAXIMUM_WRITING_CHARACTERS);
+    expect(maximumWritingCharactersFor('review')).toBe(MAXIMUM_WRITING_CHARACTERS);
+    const nearlyFullEmail = 'a'.repeat(MAXIMUM_FORMAL_EMAIL_CHARACTERS - 1);
+    expect(insertWordAtSelection(nearlyFullEmail, at(nearlyFullEmail.length), 'Cordialement,', MAXIMUM_FORMAL_EMAIL_CHARACTERS).text).toHaveLength(MAXIMUM_FORMAL_EMAIL_CHARACTERS);
+    expect(insertCharacterAtSelection('a'.repeat(400), at(400), 'é', MAXIMUM_FORMAL_EMAIL_CHARACTERS).text).toHaveLength(401);
+  });
+
+  it('sends the writing criteria of the lesson to /assess-writing, and nothing when the lesson has none', () => {
+    const schreiben = {
+      id: 'ep06-l4/mail',
+      titleGerman: 'E-Mail',
+      taskGerman: 'Schreib Monsieur Garnier.',
+      modelAnswers: [FORMAL_EMAIL_MODEL_ANSWER],
+      helpBlocks: [],
+      writingCriteria: 'Formal register: «vous», «Monsieur», «Cordialement»; no «Salut», no «Bisous».',
+    };
+    expect(buildWritingAssessmentRequest(schreiben, 'Monsieur, …', 'challenging')).toEqual({
+      taskGerman: 'Schreib Monsieur Garnier.',
+      modelAnswers: [FORMAL_EMAIL_MODEL_ANSWER],
+      learnerText: 'Monsieur, …',
+      writingCriteria: schreiben.writingCriteria,
+      difficultyMode: 'challenging',
+    });
+    const { writingCriteria: _unusedCriteria, ...withoutCriteria } = schreiben;
+    expect(buildWritingAssessmentRequest(withoutCriteria, 'Salut', null)).not.toHaveProperty('writingCriteria');
+  });
 });

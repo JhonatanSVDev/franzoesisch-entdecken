@@ -4,8 +4,27 @@
  * - no internet, or the check failed: the model answers for comparison and two buttons,
  *   «Hab ich ungefähr so» (self-check, no penalty) and «Nochmal versuchen».
  */
-import type { WorkerCallOutcome, WritingAssessmentResponse } from '../api/workerClient';
+import type { Lesson } from '@franzoesisch/content-schema';
+import type { WorkerCallOutcome, WritingAssessmentRequest, WritingAssessmentResponse } from '../api/workerClient';
 import { germanTexts } from '../i18n/de';
+import type { DifficultyMode } from '../persistence/settingsRepository';
+
+/** Body of POST /assess-writing: the task, the examples and the lesson's own hints for the model. */
+export function buildWritingAssessmentRequest(
+  schreiben: NonNullable<Lesson['schreiben']>,
+  writtenText: string,
+  difficultyMode: DifficultyMode | null | undefined,
+): WritingAssessmentRequest {
+  return {
+    taskGerman: schreiben.taskGerman,
+    modelAnswers: schreiben.modelAnswers,
+    learnerText: writtenText,
+    ...(schreiben.receivedMessage ? { receivedMessage: schreiben.receivedMessage.spoken.sentence.cleanText } : {}),
+    ...(schreiben.noteForModel ? { noteForModel: schreiben.noteForModel } : {}),
+    ...(schreiben.writingCriteria ? { writingCriteria: schreiben.writingCriteria } : {}),
+    ...(difficultyMode ? { difficultyMode } : {}),
+  };
+}
 
 export type WritingCheckState =
   | { phase: 'writing' }

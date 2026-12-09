@@ -4,7 +4,7 @@ import { assessWriting } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
 import { useLessonDifficultyMode } from '../difficulty/LessonDifficultyContext';
 import { hasInternetConnection } from '../practice/useSpeechAttempt';
-import { comparisonState, writingCheckStateFromOutcome, type WritingCheckState } from './writingCheck';
+import { buildWritingAssessmentRequest, comparisonState, writingCheckStateFromOutcome, type WritingCheckState } from './writingCheck';
 
 type Schreiben = NonNullable<Lesson['schreiben']>;
 
@@ -21,14 +21,7 @@ export function useWritingCheck(schreiben: Schreiben) {
         setCheckState(comparisonState(true));
         return;
       }
-      const assessmentOutcome = await assessWriting({
-        taskGerman: schreiben.taskGerman,
-        modelAnswers: schreiben.modelAnswers,
-        learnerText: writtenText,
-        ...(schreiben.receivedMessage ? { receivedMessage: schreiben.receivedMessage.spoken.sentence.cleanText } : {}),
-        ...(schreiben.noteForModel ? { noteForModel: schreiben.noteForModel } : {}),
-        ...(difficultyMode ? { difficultyMode } : {}),
-      });
+      const assessmentOutcome = await assessWriting(buildWritingAssessmentRequest(schreiben, writtenText, difficultyMode));
       addDebugLogEntry({
         cardName: `Schreiben ${schreiben.id} · online`,
         usedMode: 'online',

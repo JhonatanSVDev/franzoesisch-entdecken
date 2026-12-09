@@ -20,7 +20,18 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { compileContent, formatDiagnostic, type AudioJob, type CompiledEpisode } from '@franzoesisch/content-compiler';
-import { contentManifestSchema, lessonSchema, placementTestSchema, type Lesson, type NachsprechenExercise, type PlacementItem, type PlacementTest } from '@franzoesisch/content-schema';
+import {
+  contentManifestSchema,
+  lessonSchema,
+  placementTestSchema,
+  type KatrinsSatzExercise,
+  type Lesson,
+  type NachsprechenExercise,
+  type PlacementItem,
+  type PlacementTest,
+  type SpeakingExercise,
+  type SpokenSentence,
+} from '@franzoesisch/content-schema';
 import { TTS_RENDERING_VERSION } from '@franzoesisch/speech-shared';
 import { AzureRequestError, type SpeechService } from './azureSpeechClient';
 import { renderPhoneEffectWithFfmpeg, type PhoneEffectRenderer } from './phoneEffect';
@@ -97,6 +108,11 @@ function requireSpeechService(speechService: SpeechService | null, whatIsMissing
 
 const jsonBytes = (value: unknown): Uint8Array => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 
+/** Exercises judged against one reference sentence, whose own audio is assessed at build time (PRD 4.5). */
+export function isCalibratedReference(exercise: SpeakingExercise): exercise is NachsprechenExercise | KatrinsSatzExercise {
+  return exercise.type === 'nachsprechen' || (exercise.type === 'katrinsSatz' && exercise.evaluation === 'reference');
+}
+
 /** True for a draft sentence that --only selects (no filter = every draft sentence). */
 export function isSelectedDraftAudioJob(audioJob: AudioJob, onlyDraftSentencesContaining: string | undefined): boolean {
   if (!onlyDraftSentencesContaining) return true;
@@ -171,8 +187,8 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
     if (report.synthesizedAudioCount % 10 === 0) log(`  … ${report.synthesizedAudioCount}/${missingAudioJobs.length} audios generados`);
   }
 
-  // 2. calibration of Nachsprechen references (lessons and the level test)
-  const calibrateNachsprechen = async (exercise: NachsprechenExercise): Promise<NachsprechenExercise> => {
+  // 2. calibration of the reference sentences: Nachsprechen (lessons and level test) and Katrins Satz with evaluation "reference"
+  const calibrateReferenceSentence = async <ReferenceExercise extends { model: SpokenSentence }>(exercise: ReferenceExercise): Promise<ReferenceExercise> => {
     const referenceText = exercise.model.sentence.cleanText;
     const voiceName = voiceNameBySpeaker.get(exercise.model.speakerId) as string;
     const calibrationCachePath = join(
@@ -200,14 +216,17 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
   };
 
   /** shouldCalibrate(exercise) false = keep the uncalibrated exercise (drafts without --allow-draft). */
-  const calibrateEpisodes = async (compiledEpisodes: readonly CompiledEpisode[], shouldCalibrate: (exercise: NachsprechenExercise) => boolean): Promise<CompiledEpisode[]> => {
+  const calibrateEpisodes = async (
+    compiledEpisodes: readonly CompiledEpisode[],
+    shouldCalibrate: (exercise: { model: SpokenSentence }) => boolean,
+  ): Promise<CompiledEpisode[]> => {
     const calibratedEpisodes: CompiledEpisode[] = [];
     for (const compiledEpisode of compiledEpisodes) {
       const calibratedLessons: Lesson[] = [];
       for (const lesson of compiledEpisode.lessons) {
         const calibratedSpeaking: Lesson['speaking'] = [];
         for (const exercise of lesson.speaking) {
-          calibratedSpeaking.push(exercise.type === 'nachsprechen' && shouldCalibrate(exercise) ? await calibrateNachsprechen(exercise) : exercise);
+          calibratedSpeaking.push(isCalibratedReference(exercise) && shouldCalibrate(exercise) ? await calibrateReferenceSentence(exercise) : exercise);
         }
         calibratedLessons.push({ ...lesson, speaking: calibratedSpeaking });
       }
@@ -226,7 +245,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
   if (compileResult.placementTest) {
     const calibratedItems: PlacementItem[] = [];
     for (const item of compileResult.placementTest.items) {
-      calibratedItems.push(item.type === 'sprechen' && item.exercise.type === 'nachsprechen' ? { ...item, exercise: await calibrateNachsprechen(item.exercise) } : item);
+      calibratedItems.push(item.type === 'sprechen' && item.exercise.type === 'nachsprechen' ? { ...item, exercise: await calibrateReferenceSentence(item.exercise) } : item);
     }
     calibratedPlacementTest = placementTestSchema.parse({ ...compileResult.placementTest, items: calibratedItems });
   }

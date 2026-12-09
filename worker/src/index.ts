@@ -126,8 +126,9 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
 }
 
 /**
- * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?, difficultyMode?}.
- * Same chain, JSON shape and neutral fallback as /assess-open; the text is cut to 300 characters.
+ * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?, writingCriteria?, difficultyMode?}.
+ * Same chain, JSON shape and neutral fallback as /assess-open; the model sees at most 300 characters
+ * of the text (the first 200 and the last 100).
  * Nothing is stored.
  */
 async function handleWritingAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {

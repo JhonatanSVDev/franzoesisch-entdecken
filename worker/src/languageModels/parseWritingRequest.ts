@@ -2,7 +2,7 @@ import { ClientRequestError } from '../httpResponses';
 import { parseDifficultyMode } from './difficultyMode';
 import type { WritingFeedbackRequest } from './writingPrompt';
 
-/** Generous caps on the lesson context (it comes from our own lesson files); the learner text itself is trimmed to 300 later. */
+/** Generous caps on the lesson context (it comes from our own lesson files; the prompt keeps 400 characters of each); the learner text itself is trimmed to 300 later. */
 const MAXIMUM_FIELD_CHARACTERS = 2000;
 const MAXIMUM_MODEL_ANSWERS = 5;
 
@@ -38,6 +38,7 @@ export function parseWritingRequest(requestBody: unknown): WritingFeedbackReques
 
   const receivedMessage = readText(requestFields, 'receivedMessage', false)?.trim();
   const noteForModel = readText(requestFields, 'noteForModel', false)?.trim();
+  const writingCriteria = readText(requestFields, 'writingCriteria', false)?.trim();
   const difficultyMode = parseDifficultyMode(requestFields.difficultyMode);
   return {
     taskGerman: readText(requestFields, 'taskGerman', true) ?? '',
@@ -45,6 +46,7 @@ export function parseWritingRequest(requestBody: unknown): WritingFeedbackReques
     learnerText,
     ...(receivedMessage ? { receivedMessage } : {}),
     ...(noteForModel ? { noteForModel } : {}),
+    ...(writingCriteria ? { writingCriteria } : {}),
     ...(difficultyMode ? { difficultyMode } : {}),
   };
 }

@@ -31,6 +31,7 @@ export function translateMessageForDebug(germanMessage: string, templateNumber?:
 export const spanishDebugLabels = {
   panelTitle: 'Debug (solo pruebas)',
   noEntries: 'Sin entradas todavía.',
+  shareFullJson: 'Compartir JSON completo',
   mode: 'modo',
   latency: 'latencia',
   failed: 'ERROR',

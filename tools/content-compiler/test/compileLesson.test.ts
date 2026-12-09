@@ -126,6 +126,48 @@ describe('compileLessonSource', () => {
     ]);
   });
 
+  it('compiles a spelling Katrins Satz with evaluation "reference" (empty calibration until content:build) and reports wrong combinations', () => {
+    const validBlock = [
+      '  - type: katrinsSatz',
+      '    id: weber',
+      '    instructionGerman: "Buchstabier Weber."',
+      '    evaluation: reference',
+      '    acceptedAnswers: ["Double V, E, B, E, R."]',
+    ].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ speakingBlock: validBlock }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.speaking[0]).toMatchObject({ type: 'katrinsSatz', evaluation: 'reference', referenceUnreliableWords: [], referenceWordScores: [], openEvaluation: false });
+
+    const { lesson: closedLesson } = compileLessonSource(lessonYaml(), TEST_CONTEXT);
+    expect(closedLesson?.speaking[0]).not.toHaveProperty('evaluation');
+    expect(closedLesson?.speaking[0]).not.toHaveProperty('referenceWordScores');
+
+    const invalidBlock = [
+      '  - type: katrinsSatz',
+      '    id: weber',
+      '    instructionGerman: "Buchstabier Weber."',
+      '    evaluation: reference',
+      '    openEvaluation: true',
+      '    acceptedAnswers: ["Double V, E, B, E, R.", "W, E, B, E, R."]',
+    ].join('\n');
+    const { diagnostics: invalidDiagnostics } = compileLessonSource(lessonYaml({ speakingBlock: invalidBlock }), TEST_CONTEXT);
+    expect(invalidDiagnostics.map((diagnostic) => diagnostic.message)).toEqual([
+      expect.stringContaining('no se combina con openEvaluation'),
+      expect.stringContaining('exactamente una respuesta'),
+    ]);
+  });
+
+  it('passes writingCriteria through to the Schreiben step and limits it to 400 characters', () => {
+    const criteria = 'Formal register: «vous», «Monsieur», «Cordialement»; no «Salut», no «Bisous».';
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ extraBlocks: `${SCHREIBEN_BLOCK}\n  writingCriteria: "${criteria}"` }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.schreiben?.writingCriteria).toBe(criteria);
+    expect(compileLessonSource(lessonYaml(), TEST_CONTEXT).lesson?.schreiben).not.toHaveProperty('writingCriteria');
+
+    const { diagnostics: tooLong } = compileLessonSource(lessonYaml({ extraBlocks: `${SCHREIBEN_BLOCK}\n  writingCriteria: "${'x'.repeat(401)}"` }), TEST_CONTEXT);
+    expect(tooLong).toEqual([expect.objectContaining({ message: expect.stringContaining('máximo 400') })]);
+  });
+
   it('detects the satzBauen blocks from the script that cannot form the solution', () => {
     const miniGameBlock = ['  type: satzBauen', '  id: woher', '  instructionGerman: "Bau den Satz."', '  blocks: ["vous", "d\'où", "venez", "Et", "?"]', '  solution: "Et vous, vous venez d\'où ?"'].join('\n');
     const { diagnostics } = compileLessonSource(lessonYaml({ miniGameBlock }), TEST_CONTEXT);

@@ -119,6 +119,8 @@ export const katrinsSatzSourceSchema = z.strictObject({
   acceptedAnswers: z.array(z.string().min(1)).min(1, 'katrinsSatz necesita al menos una respuesta en "acceptedAnswers"'),
   requiredWords: z.array(z.string().min(1)).default([]),
   openEvaluation: z.boolean().default(false),
+  /** "reference": judged like Nachsprechen against the single accepted answer (spelling). */
+  evaluation: z.literal('reference').optional(),
 });
 export const freieAntwortSourceSchema = z.strictObject({
   type: z.literal('freieAntwort'),
@@ -223,6 +225,8 @@ const schreibenSourceSchema = z.strictObject({
   modelAnswers: z.array(z.string().min(1)).min(1, 'schreiben necesita al menos una respuesta modelo'),
   helpBlocks: z.array(z.string().min(1)).default([]),
   noteForModel: z.string().min(1).optional(),
+  /** Sent to /assess-writing: what the model must check (formal register…). */
+  writingCriteria: z.string().min(1).max(400, 'writingCriteria: máximo 400 caracteres (el Worker no lee más)').optional(),
 });
 
 export const lessonSourceSchema = z.strictObject({

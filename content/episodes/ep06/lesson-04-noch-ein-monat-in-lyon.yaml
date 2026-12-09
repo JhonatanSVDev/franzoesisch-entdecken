@@ -150,9 +150,9 @@ schreiben:
       Cordialement,
       Katrin Weber
   helpBlocks: ["Monsieur,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 31 janvier", "Je vous remercie par avance.", "Cordialement,"]
-  # Hito 4 (writingCriteria): «valorar además el registro (uso de vous, sin «Salut» ni «Bisous»). Si falta el
-  # saludo o la despedida, esa es la única corrección.»
-  noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct; it must use «vous», without «Salut» or «Bisous»."   # REVISAR: nota redactada a partir de la tarea
+  noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  # El Worker se lo pasa al modelo: si falta el saludo o la despedida formal, esa es la única corrección.
+  writingCriteria: "Formal register: «vous», a formal greeting such as «Monsieur» or «Bonjour Monsieur», a formal closing such as «Cordialement» or «Bien cordialement»; no «Salut», no «Bisous», no «tu»."
 
 miniGame:
   type: kategorisieren

@@ -2,6 +2,8 @@
  * Katrins Satz (PRD 4.5): say Katrin's line from a German hint. Closed exercises compare the
  * transcript with every accepted answer (content, not pronunciation — online Azure transcribes,
  * offline the phone). Open exercises (openEvaluation) are judged like a free answer.
+ * evaluation "reference" (spelling «Double V, E, B, E, R.»): online like Nachsprechen — Azure scores
+ * every word of the reference sentence; offline the letters of the transcript are compared.
  */
 import type { KatrinsSatzExercise as KatrinsSatzContent } from '@franzoesisch/content-schema';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -16,6 +18,10 @@ import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
 import { useAppConfig } from '../AppConfigContext';
 import { chooseGuidedFeedback } from '../feedback/guidedFeedback';
 import { buildNoteForOpenKatrinsSatz, evaluateAgainstAcceptedAnswers } from '../katrinsSatzEvaluation';
+import { toReferenceCalibration } from '../referenceScores';
+import { toAttemptWordRecords } from '../scoring/attemptHistory';
+import { mapPronunciationToResult } from '../scoring/resultMapping';
+import { spelledLettersOf } from '../scoring/spelledLetters';
 import { EMPTY_EXERCISE_PRACTICE_STATE, recordPracticeAttempt, type ExercisePracticeState } from '../practiceState';
 import { useSpeakingAttemptRecorder } from '../PracticeContext';
 import { useOpenAnswerAttempt } from '../useOpenAnswerAttempt';
@@ -24,6 +30,7 @@ import { ExerciseHeader, GuidedFeedbackView, HintBox, SpeakArea, type ShownGuide
 import { OpenFeedbackView } from './OpenFeedbackView';
 
 const text = germanTexts.speaking;
+const NO_FUNCTION_WORDS: ReadonlySet<string> = new Set();
 
 interface KatrinsSatzProps {
   exercise: KatrinsSatzContent;
@@ -56,6 +63,8 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
   const practiceStateRef = useRef<ExercisePracticeState>(EMPTY_EXERCISE_PRACTICE_STATE);
   const [shownFeedback, setShownFeedback] = useState<ShownGuidedFeedback | null>(null);
   const recordSpeakingAttempt = useSpeakingAttemptRecorder(exercise.id, 'katrinsSatz');
+  const isReferenceEvaluation = exercise.evaluation === 'reference';
+  const isSpelling = spelledLettersOf(exercise.model.sentence.cleanText) !== null;
 
   const showContentResult = useCallback(
     (transcript: string, captureMode: 'online' | 'offline') => {
@@ -82,7 +91,8 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
         showContentResult(capturedAttempt.transcript, 'offline');
         return;
       }
-      const assessmentOutcome = await assessScriptedPronunciation(capturedAttempt.recording.fileUri, exercise.acceptedAnswers[0] ?? '');
+      const referenceText = isReferenceEvaluation ? exercise.model.sentence.cleanText : (exercise.acceptedAnswers[0] ?? '');
+      const assessmentOutcome = await assessScriptedPronunciation(capturedAttempt.recording.fileUri, referenceText);
       addDebugLogEntry({
         cardName: `Katrins Satz ${exercise.id}`,
         usedMode: 'online',
@@ -90,10 +100,39 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
         succeeded: assessmentOutcome.succeeded,
         rawResponseBody: assessmentOutcome.rawResponseBody,
         errorText: assessmentOutcome.succeeded ? null : `${assessmentOutcome.failureKind}: ${assessmentOutcome.failureDetails}`,
+        ...(isReferenceEvaluation
+          ? {
+              additionalInfo: {
+                evaluation: 'reference',
+                recordedMs: capturedAttempt.recording.durationMilliseconds,
+                calibratedWords: exercise.referenceUnreliableWords ?? [],
+              },
+            }
+          : {}),
       });
       if (!assessmentOutcome.succeeded) {
         const isConnectionProblem = assessmentOutcome.failureKind === 'network' || assessmentOutcome.failureKind === 'timeout';
         attemptControls.switchToOffline(isConnectionProblem ? text.switchedToOffline : text.onlineCheckUnavailable);
+        return;
+      }
+      if (isReferenceEvaluation) {
+        const { responseBody } = assessmentOutcome;
+        if (responseBody.recognitionStatus !== 'Success' || responseBody.words.length === 0) {
+          attemptControls.showNotice(text.nothingHeard);
+          return; // not counted as an attempt
+        }
+        const practiceState = practiceStateRef.current;
+        const guidedResult = mapPronunciationToResult(responseBody.words, {
+          thresholds: appConfig.thresholds,
+          // A spelling: every letter counts, none is a function word ("a", "y").
+          functionWordSet: isSpelling ? NO_FUNCTION_WORDS : functionWordSet,
+          previousAttempts: practiceState.onlineAttemptHistory,
+          referenceCalibration: toReferenceCalibration(exercise),
+        });
+        const selectedFeedback = chooseGuidedFeedback(guidedResult, 'detailedOnline', practiceState.attemptCount + 1, practiceState.lastTemplateNumber);
+        practiceStateRef.current = recordPracticeAttempt(practiceState, selectedFeedback.templateNumber, toAttemptWordRecords(responseBody.words));
+        setShownFeedback({ guidedResult, ...selectedFeedback, transcript: null });
+        recordSpeakingAttempt('online', guidedResult.resultType);
         return;
       }
       const transcript = assessmentOutcome.responseBody.transcript.trim();
@@ -103,7 +142,7 @@ function ClosedKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
       }
       showContentResult(transcript, 'online');
     },
-    [addDebugLogEntry, exercise, showContentResult],
+    [addDebugLogEntry, appConfig.thresholds, exercise, functionWordSet, isReferenceEvaluation, isSpelling, recordSpeakingAttempt, showContentResult],
   );
   const speechAttempt = useSpeechAttempt(`Katrins Satz ${exercise.id}`, evaluateAttempt);
 
@@ -127,7 +166,7 @@ function OpenKatrinsSatz({ exercise, onContinue }: KatrinsSatzProps) {
     () => ({
       question: exercise.instructionGerman,
       suggestedAnswer: exercise.model.sentence.cleanText,
-      noteForModel: buildNoteForOpenKatrinsSatz(exercise.instructionGerman, exercise.requiredWords),
+      noteForModel: buildNoteForOpenKatrinsSatz(exercise.instructionGerman, exercise.requiredWords, exercise.acceptedAnswers),
     }),
     [exercise],
   );

@@ -389,6 +389,13 @@ export class SourceCompiler {
         const model = this.spoken([...path, 'acceptedAnswers', 0], firstAnswer, 'katrin');
         const cleanAnswers = acceptedAnswers.filter((answer): answer is string => answer !== null);
         this.checkRequiredWords([...path, 'requiredWords'], exercise.requiredWords, cleanAnswers);
+        const isReferenceEvaluation = exercise.evaluation === 'reference';
+        if (isReferenceEvaluation && exercise.openEvaluation) {
+          this.yamlSource.report([...path, 'evaluation'], 'evaluation "reference" no se combina con openEvaluation: se compara con una sola frase de referencia');
+        }
+        if (isReferenceEvaluation && exercise.acceptedAnswers.length !== 1) {
+          this.yamlSource.report([...path, 'acceptedAnswers'], 'con evaluation "reference" hace falta exactamente una respuesta (la frase de referencia)');
+        }
         if (!model || cleanAnswers.length !== acceptedAnswers.length) return null;
         return {
           type: 'katrinsSatz',
@@ -398,6 +405,7 @@ export class SourceCompiler {
           model,
           requiredWords: exercise.requiredWords,
           openEvaluation: exercise.openEvaluation,
+          ...(isReferenceEvaluation ? { evaluation: 'reference' as const, referenceUnreliableWords: [], referenceWordScores: [] } : {}),
         };
       }
       case 'freieAntwort': {
@@ -557,6 +565,7 @@ class LessonCompiler extends SourceCompiler {
       modelAnswers: schreibenSource.modelAnswers,
       helpBlocks: schreibenSource.helpBlocks,
       ...(schreibenSource.noteForModel ? { noteForModel: schreibenSource.noteForModel } : {}),
+      ...(schreibenSource.writingCriteria ? { writingCriteria: schreibenSource.writingCriteria } : {}),
     };
   }
 

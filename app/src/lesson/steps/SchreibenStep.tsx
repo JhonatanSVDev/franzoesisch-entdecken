@@ -23,7 +23,7 @@ import {
   hasWrittenSomething,
   insertCharacterAtSelection,
   insertWordAtSelection,
-  MAXIMUM_WRITING_CHARACTERS,
+  maximumWritingCharactersFor,
   type TextAfterInsertion,
   type TextSelection,
 } from '../writingInput';
@@ -51,6 +51,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
   // Review title or e-mail subject (form "review" / "formalEmail").
   const [headingText, setHeadingText] = useState('');
   const form = schreiben.form;
+  const maximumWritingCharacters = maximumWritingCharactersFor(form?.kind);
   const headingFieldLabel = form?.kind === 'review' ? form.titleFieldLabel : form?.kind === 'formalEmail' ? form.subjectFieldLabel : null;
   const textFieldLabel = form?.kind === 'webForm' || form?.kind === 'review' ? form.textFieldLabel : text.writingInputLabel;
   const [selection, setSelection] = useState<TextSelection>({
@@ -113,7 +114,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
         onSelectionChange={(selectionEvent) => setSelection(selectionEvent.nativeEvent.selection)}
         editable={isEditable}
         multiline
-        maxLength={MAXIMUM_WRITING_CHARACTERS}
+        maxLength={maximumWritingCharacters}
         placeholder={text.writingPlaceholder}
         placeholderTextColor={appColors.mutedText}
         autoCapitalize="sentences"
@@ -154,11 +155,13 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
       ) : (
         textField
       )}
-      <Text style={schreibenStyles.characterCount}>{text.writingCharacterCount(writtenText.length, MAXIMUM_WRITING_CHARACTERS)}</Text>
+      <Text style={schreibenStyles.characterCount}>{text.writingCharacterCount(writtenText.length, maximumWritingCharacters)}</Text>
 
       {isEditable ? (
         <>
-          <AccentBar onCharacterPress={(accentCharacter) => applyInsertion(insertCharacterAtSelection(writtenText, selection, accentCharacter))} />
+          <AccentBar
+            onCharacterPress={(accentCharacter) => applyInsertion(insertCharacterAtSelection(writtenText, selection, accentCharacter, maximumWritingCharacters))}
+          />
           {schreiben.helpBlocks.length > 0 && !areSuggestedAnswersHidden ? (
             <>
               <Text style={schreibenStyles.label}>{text.helpBlocksTitle}</Text>
@@ -168,7 +171,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
                     key={helpBlock}
                     accessibilityRole="button"
                     accessibilityLabel={text.insertHelpBlock(helpBlock)}
-                    onPress={() => applyInsertion(insertWordAtSelection(writtenText, selection, helpBlock))}
+                    onPress={() => applyInsertion(insertWordAtSelection(writtenText, selection, helpBlock, maximumWritingCharacters))}
                     style={({ pressed }) => [schreibenStyles.helpBlock, pressed && schreibenStyles.keyPressed]}
                   >
                     <Text style={schreibenStyles.helpBlockText} accessibilityLanguage="fr-FR">

@@ -112,6 +112,9 @@ export const microExplanationSchema = z.object({
 });
 export type MicroExplanation = z.infer<typeof microExplanationSchema>;
 
+/** Azure score of one word of a reference audio (build-time calibration, PRD 4.5). */
+export const referenceWordScoreSchema = z.object({ word: z.string().min(1), accuracyScore: z.number().min(0).max(100) });
+
 export const nachsprechenExerciseSchema = z.object({
   type: z.literal('nachsprechen'),
   id: z.string().min(1),
@@ -121,7 +124,7 @@ export const nachsprechenExerciseSchema = z.object({
   /** Calibration (PRD 4.5): words the reference audio itself scored below 85 — never flagged. Filled by content:build. */
   referenceUnreliableWords: z.array(z.string()),
   /** Azure score of every word of the reference audio, in order (Omission = 0). Empty until content:build ran. */
-  referenceWordScores: z.array(z.object({ word: z.string().min(1), accuracyScore: z.number().min(0).max(100) })),
+  referenceWordScores: z.array(referenceWordScoreSchema),
 });
 
 export const katrinsSatzExerciseSchema = z.object({
@@ -135,6 +138,15 @@ export const katrinsSatzExerciseSchema = z.object({
   requiredWords: z.array(z.string().min(1)),
   /** True when any meaningful sentence with the required words is valid (judged by the language model online). */
   openEvaluation: z.boolean(),
+  /**
+   * "reference": judged like Nachsprechen against the model sentence (Azure pronunciation online, the
+   * same sentence offline) — for spelling («Double V, E, B, E, R.»), whose single letters recognisers
+   * transcribe unreliably. Absent = the transcript is compared with every accepted answer.
+   */
+  evaluation: z.literal('reference').optional(),
+  /** Only with evaluation "reference": build-time calibration, as in Nachsprechen. */
+  referenceUnreliableWords: z.array(z.string()).optional(),
+  referenceWordScores: z.array(referenceWordScoreSchema).optional(),
 });
 
 export const freieAntwortExerciseSchema = z.object({
@@ -388,6 +400,11 @@ export const schreibenSchema = z.object({
   /** Optional word blocks that insert themselves into the text. */
   helpBlocks: z.array(z.string().min(1)),
   noteForModel: z.string().min(1).optional(),
+  /**
+   * What the language model must check besides grammar, e.g. «Formal register: vous, Monsieur,
+   * Cordialement; no Salut, no Bisous». A missing formal greeting or closing is then the only correction.
+   */
+  writingCriteria: z.string().min(1).optional(),
 });
 export type Schreiben = z.infer<typeof schreibenSchema>;
 

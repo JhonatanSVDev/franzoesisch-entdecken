@@ -120,11 +120,12 @@ speaking:
     instructionGerman: "Hör zu und sprich nach."
     sentence: "Je voudrai[s] prendr[e] rende[z]-vou[s] pour un[e] coup[e]."
     german: "Ich möchte einen Termin für einen Haarschnitt."   # REVISAR: traducción añadida
-  # Hito 4: evaluation «reference» (como Nachsprechen, con texto de referencia): el reconocedor transcribe
-  # las letras sueltas de forma irregular.
+  # Se evalúa como Nachsprechen con texto de referencia: el reconocedor transcribe las letras sueltas de
+  # forma irregular (online, Azure con esta frase; offline, las letras normalizadas).
   - type: katrinsSatz
     id: weber-buchstabieren
     instructionGerman: "Buchstabier den Namen Weber auf Französisch."
+    evaluation: reference
     acceptedAnswers:
       - "Double V, E, B, E, R."
   - type: freieAntwort

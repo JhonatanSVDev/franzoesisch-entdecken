@@ -1,8 +1,15 @@
 import { describeDifficultyForModel, type LearnerDifficultyMode } from './difficultyMode';
 import type { FeedbackPrompt } from './feedbackLanguageModel';
 
-/** Spend protection (PRD v6 «Schreiben»): the learner's text is cut to this many characters before any model sees it. */
+/** Spend protection (PRD v6 «Schreiben»): at most this many characters of the learner's text reach any model. */
 export const MAXIMUM_WRITTEN_TEXT_CHARACTERS = 300;
+/**
+ * A longer text keeps its beginning and its end (a formal e-mail: greeting and request first, closing
+ * last); the middle is replaced by the marker, which the model is told to ignore.
+ */
+export const WRITTEN_TEXT_HEAD_CHARACTERS = 200;
+export const WRITTEN_TEXT_TAIL_CHARACTERS = MAXIMUM_WRITTEN_TEXT_CHARACTERS - WRITTEN_TEXT_HEAD_CHARACTERS;
+export const OMITTED_MIDDLE_MARKER = ' […] ';
 const MAXIMUM_CONTEXT_CHARACTERS = 400;
 
 export interface WritingFeedbackRequest {
@@ -14,12 +21,35 @@ export interface WritingFeedbackRequest {
   modelAnswers: string[];
   learnerText: string;
   noteForModel?: string;
+  /** What to check besides grammar (Ep. 6 L4: formal register); a missing formal greeting or closing is then the only correction. */
+  writingCriteria?: string;
   /** Lesson difficulty chosen by the learner (PRD v7 §3.3); absent = normal. */
   difficultyMode?: LearnerDifficultyMode;
 }
 
+/**
+ * The first 200 and the last 100 characters (code points, so no emoji is cut in half). Idempotent:
+ * a text that was already shortened stays the same.
+ */
 export function trimWrittenTextForModel(learnerText: string): string {
-  return learnerText.trim().slice(0, MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+  const characters = Array.from(learnerText.trim());
+  if (characters.length <= MAXIMUM_WRITTEN_TEXT_CHARACTERS) return characters.join('');
+  if (characters.length === MAXIMUM_WRITTEN_TEXT_CHARACTERS + Array.from(OMITTED_MIDDLE_MARKER).length) {
+    const possibleMarker = characters.slice(WRITTEN_TEXT_HEAD_CHARACTERS, WRITTEN_TEXT_HEAD_CHARACTERS + Array.from(OMITTED_MIDDLE_MARKER).length).join('');
+    if (possibleMarker === OMITTED_MIDDLE_MARKER) return characters.join('');
+  }
+  const head = characters.slice(0, WRITTEN_TEXT_HEAD_CHARACTERS).join('');
+  const tail = characters.slice(-WRITTEN_TEXT_TAIL_CHARACTERS).join('');
+  return `${head}${OMITTED_MIDDLE_MARKER}${tail}`;
+}
+
+/** Only when the lesson gives criteria (Ep. 6 L4): they decide the one correction if greeting or closing is missing. */
+export function buildWritingCriteriaLine(writingCriteria: string): string {
+  return (
+    `Writing criteria from the lesson author (check them too): ${writingCriteria} ` +
+    'If the text lacks the formal greeting or the formal closing these criteria ask for, that is your ONE correction (resultType "fast"), even if there are other errors: ' +
+    'correctionGerman says in one friendly sentence what is missing, correctedSentence is only the missing greeting or closing in French (e.g. "Monsieur," or "Cordialement,").'
+  );
 }
 
 /**
@@ -35,6 +65,7 @@ Decide between exactly three cases:
 2. FITS THE TASK WITH ONE CLEAR ERROR: grammar or vocabulary (verb form, person, article, gender, wrong word, missing word). → isMeaningfulAnswer=true, resultType="fast", correct exactly that one error.
 3. FITS THE TASK AND IS CORRECT → isMeaningfulAnswer=true, resultType="perfekt", no correction.
 If you hesitate between case 1 and case 2, choose case 2.
+If the text contains "${OMITTED_MIDDLE_MARKER.trim()}", the middle of a long text was left out on purpose: never mention or correct that.
 
 Rules:
 - The example answers are only ideas. Any content that fits the task is valid (yes or no, other details, very short texts).
@@ -48,6 +79,7 @@ Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "c
 export function buildWritingUserMessage(writingRequest: WritingFeedbackRequest): string {
   const shorten = (contextText: string) => contextText.trim().slice(0, MAXIMUM_CONTEXT_CHARACTERS);
   const noteForModel = writingRequest.noteForModel ? shorten(writingRequest.noteForModel) : '';
+  const writingCriteria = writingRequest.writingCriteria ? shorten(writingRequest.writingCriteria) : '';
   const difficultyLine = describeDifficultyForModel(writingRequest.difficultyMode);
   const modelAnswers = writingRequest.modelAnswers.slice(0, 3).map(shorten).filter(Boolean);
   return [
@@ -55,6 +87,7 @@ export function buildWritingUserMessage(writingRequest: WritingFeedbackRequest):
     ...(writingRequest.receivedMessage ? [`Message she answers: ${shorten(writingRequest.receivedMessage)}`] : []),
     ...(modelAnswers.length > 0 ? [`Example answers (only ideas): ${modelAnswers.join(' | ')}`] : []),
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
+    ...(writingCriteria ? [buildWritingCriteriaLine(writingCriteria)] : []),
     ...(difficultyLine ? [difficultyLine] : []),
     `Learner's text: ${trimWrittenTextForModel(writingRequest.learnerText)}`,
   ].join('\n');

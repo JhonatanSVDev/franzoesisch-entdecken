@@ -57,6 +57,21 @@ describe('Episodes 3–6 drafts (content/episodes/ep03–ep06)', () => {
     expect(hoerUndTipp.items.find((item) => item.answerKind === 'phoneNumber')).toMatchObject({ answer: '04 78 12 34 56', challengeOnly: true });
   });
 
+  it('loads every accepted Katrins Satz variant of the script; the spelling of «Weber» is judged against its reference', () => {
+    const acceptedAnswerCounts = allLessons.map((lesson) =>
+      lesson.speaking.flatMap((exercise) => (exercise.type === 'katrinsSatz' ? [exercise.acceptedAnswers.length] : [])).join(','),
+    );
+    expect(acceptedAnswerCounts).toEqual(['3', '3', '4', '2', '2', '2', '3', '3', '3', '3', '3', '3', '1', '3', '3', '3']);
+    const katrinsSatzExercises = allLessons.flatMap((lesson) => lesson.speaking.filter((exercise) => exercise.type === 'katrinsSatz'));
+    const referenceExercises = katrinsSatzExercises.filter((exercise) => exercise.evaluation === 'reference');
+    expect(referenceExercises.map((exercise) => [exercise.id, exercise.acceptedAnswers])).toEqual([['ep06-l1/weber-buchstabieren', ['Double V, E, B, E, R.']]]);
+  });
+
+  it('the formal e-mail of episode 6 lesson 4 sends writing criteria (greeting and closing) to /assess-writing', () => {
+    const writingCriteria = allLessons.flatMap((lesson) => (lesson.schreiben?.writingCriteria ? [[lesson.id, lesson.schreiben.writingCriteria]] : []));
+    expect(writingCriteria).toEqual([['ep06-l4', expect.stringMatching(/Monsieur.*Cordialement.*Salut.*Bisous/)]]);
+  });
+
   it('plays the voicemails of episode 6 lesson 2 through the phone, but not Katrin', () => {
     const dialogue = lessonsOf('ep06')[1]?.dialogue ?? [];
     const phoneSpeakers = dialogue.filter((dialogueLine) => dialogueLine.spoken.audioEffect === 'phone').map((dialogueLine) => dialogueLine.spoken.speakerId);

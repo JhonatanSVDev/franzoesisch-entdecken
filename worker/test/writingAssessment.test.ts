@@ -8,7 +8,15 @@ import {
   type EvaluatedFeedback,
 } from '../src/languageModels/promptEvaluationCases';
 import { NEUTRAL_FALLBACK_FEEDBACK } from '../src/languageModels/validateOpenAnswerFeedback';
-import { buildWritingSystemInstruction, buildWritingUserMessage, MAXIMUM_WRITTEN_TEXT_CHARACTERS } from '../src/languageModels/writingPrompt';
+import {
+  buildWritingSystemInstruction,
+  buildWritingUserMessage,
+  MAXIMUM_WRITTEN_TEXT_CHARACTERS,
+  OMITTED_MIDDLE_MARKER,
+  trimWrittenTextForModel,
+  WRITTEN_TEXT_HEAD_CHARACTERS,
+  WRITTEN_TEXT_TAIL_CHARACTERS,
+} from '../src/languageModels/writingPrompt';
 import { applyWritingSafetyRules, assessWritingWithSafetyRules, differsOnlyByTypingDetails, MESSAGE_COPIED_PRAISE } from '../src/languageModels/writingSafetyRules';
 import { answerStep, failStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
 
@@ -28,6 +36,21 @@ const WELL_BEHAVED_ANSWERS: Record<string, EvaluatedFeedback> = {
     resultType: 'fast',
   },
   'writing: unrelated text': { isMeaningfulAnswer: false, praiseGerman: 'Schön, dass du auf Französisch schreibst!', correctionGerman: null, correctedSentence: null, resultType: 'nochmalZusammen' },
+  'writing: formal e-mail, complete': { isMeaningfulAnswer: true, praiseGerman: 'Sehr höflich, mit Anrede und Gruß!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+  'writing: formal e-mail without greeting': {
+    isMeaningfulAnswer: true,
+    praiseGerman: 'Deine Bitte ist klar und höflich!',
+    correctionGerman: 'Eine formelle E-Mail beginnt mit einer Anrede.',
+    correctedSentence: 'Monsieur,',
+    resultType: 'fast',
+  },
+  'writing: formal e-mail without closing': {
+    isMeaningfulAnswer: true,
+    praiseGerman: 'Schöne Anrede und klare Bitte!',
+    correctionGerman: 'Am Ende fehlt noch ein formeller Gruß.',
+    correctedSentence: 'Cordialement,',
+    resultType: 'fast',
+  },
 };
 
 describe('writing prompt', () => {
@@ -48,7 +71,32 @@ describe('writing prompt', () => {
   it(`cuts the learner text to ${MAXIMUM_WRITTEN_TEXT_CHARACTERS} characters`, () => {
     const userMessage = buildWritingUserMessage({ ...WRITING_EVALUATION_REQUEST, learnerText: 'Merci beaucoup ! '.repeat(60) });
     const textLine = userMessage.split('\n').at(-1) ?? '';
-    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS + OMITTED_MIDDLE_MARKER.length);
+  });
+
+  it('keeps the first 200 and the last 100 characters, so greeting and closing of a long e-mail reach the model', () => {
+    expect(WRITTEN_TEXT_HEAD_CHARACTERS + WRITTEN_TEXT_TAIL_CHARACTERS).toBe(MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+    const longEmail = `Monsieur, ${'je vous écris pour ma location. '.repeat(20)}Je vous remercie par avance. Cordialement, Katrin Weber`;
+    const shortened = trimWrittenTextForModel(longEmail);
+    expect(shortened.startsWith('Monsieur, je vous écris')).toBe(true);
+    expect(shortened.endsWith('Cordialement, Katrin Weber')).toBe(true);
+    expect(shortened).toBe(`${longEmail.slice(0, 200)}${OMITTED_MIDDLE_MARKER}${longEmail.slice(-100)}`);
+    expect(trimWrittenTextForModel(shortened)).toBe(shortened);
+    expect(trimWrittenTextForModel('  Avec plaisir !  ')).toBe('Avec plaisir !');
+    expect(trimWrittenTextForModel('a'.repeat(300))).toBe('a'.repeat(300));
+    const withEmoji = trimWrittenTextForModel(`${'😀'.repeat(250)}${'b'.repeat(100)}`);
+    expect(Array.from(withEmoji).slice(0, 200).every((character) => character === '😀')).toBe(true);
+    expect(buildWritingSystemInstruction()).toContain('[…]');
+  });
+
+  it('passes the writing criteria to the model: a missing formal greeting or closing is the one correction', () => {
+    const writingCriteria = 'Formal register: «vous», «Monsieur», «Cordialement»; no «Salut», no «Bisous».';
+    const userMessage = buildWritingUserMessage({ ...WRITING_EVALUATION_REQUEST, learnerText: 'Bonjour Monsieur, je reste.', writingCriteria });
+    expect(userMessage).toContain(`Writing criteria from the lesson author (check them too): ${writingCriteria}`);
+    expect(userMessage).toMatch(/lacks the formal greeting or the formal closing.*ONE correction/);
+    expect(userMessage.indexOf('Writing criteria')).toBeLessThan(userMessage.indexOf("Learner's text"));
+    expect(buildWritingUserMessage({ ...WRITING_EVALUATION_REQUEST, learnerText: 'Oui' })).not.toContain('Writing criteria');
+    expect(buildWritingUserMessage({ ...WRITING_EVALUATION_REQUEST, learnerText: 'Oui', writingCriteria: 'x'.repeat(1500) })).not.toContain('x'.repeat(401));
   });
 
   it('gives the model the task, the received message and the examples', () => {
@@ -113,7 +161,7 @@ describe('assessWritingWithSafetyRules', () => {
     const mockedProvider = new ScriptedLanguageModel('workersAi', [answerStep(WELL_BEHAVED_ANSWERS['writing: correct'])]);
     await assessWritingWithSafetyRules(chainWith(mockedProvider), { ...WRITING_EVALUATION_REQUEST, learnerText: `Oui ! ${'x'.repeat(1000)}` }, options());
     const textLine = mockedProvider.receivedPrompts[0]?.userMessage.split('\n').at(-1) ?? '';
-    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS);
+    expect(textLine.length).toBeLessThanOrEqual("Learner's text: ".length + MAXIMUM_WRITTEN_TEXT_CHARACTERS + OMITTED_MIDDLE_MARKER.length);
   });
 
   it('falls back to neutral praise when every provider fails', async () => {
@@ -131,6 +179,15 @@ describe('POST /assess-writing body', () => {
       modelAnswers: ['Oui.'],
       learnerText: 'Oui merci',
     });
+  });
+
+  it('reads optional writing criteria, within the same limits as the other lesson fields', () => {
+    const body = { taskGerman: 'Schreib eine E-Mail.', modelAnswers: [], learnerText: 'Monsieur, …' };
+    expect(parseWritingRequest({ ...body, writingCriteria: ' Formal register. ' }).writingCriteria).toBe('Formal register.');
+    expect(parseWritingRequest({ ...body, writingCriteria: '' })).not.toHaveProperty('writingCriteria');
+    expect(parseWritingRequest(body)).not.toHaveProperty('writingCriteria');
+    expect(() => parseWritingRequest({ ...body, writingCriteria: 'x'.repeat(2001) })).toThrow(/writingCriteria/);
+    expect(() => parseWritingRequest({ ...body, writingCriteria: 42 })).toThrow(/writingCriteria/);
   });
 
   it('rejects empty texts and wrong types', () => {

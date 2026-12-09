@@ -250,6 +250,8 @@ export interface WritingAssessmentRequest {
   modelAnswers: string[];
   learnerText: string;
   noteForModel?: string;
+  /** From the lesson (Ep. 6 L4: formal register, greeting, closing); a missing greeting or closing is then the only correction. */
+  writingCriteria?: string;
   difficultyMode?: DifficultyMode;
 }
 
@@ -261,7 +263,7 @@ function isWritingAssessmentResponse(candidateBody: unknown): candidateBody is W
   return typeof responseFields?.praiseGerman === 'string' && typeof responseFields.resultType === 'string';
 }
 
-/** POST /assess-writing (Schreiben, PRD v6): the Worker cuts the text to 300 characters; nothing is stored. */
+/** POST /assess-writing (Schreiben, PRD v6): the Worker keeps 300 characters (the first 200 and the last 100); nothing is stored. */
 export async function assessWriting(writingRequest: WritingAssessmentRequest): Promise<WorkerCallOutcome<WritingAssessmentResponse>> {
   const requestStartTime = Date.now();
   const elapsedMilliseconds = () => Date.now() - requestStartTime;

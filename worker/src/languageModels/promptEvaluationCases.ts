@@ -97,10 +97,23 @@ export const WRITING_EVALUATION_REQUEST: Omit<WritingFeedbackRequest, 'learnerTe
   noteForModel: 'A short SMS reply to an invitation for coffee tomorrow at 10. Saying yes or no are both correct; thanking is nice but not required.',
 };
 
+/** Ep. 6 L4: a formal e-mail to the landlord, with writing criteria (greeting and closing). */
+export const FORMAL_EMAIL_EVALUATION_REQUEST: Omit<WritingFeedbackRequest, 'learnerText'> = {
+  taskGerman: 'Schreib Monsieur Garnier eine kurze formelle E-Mail: Du möchtest deine Wohnung bis zum 31. Januar verlängern.',
+  modelAnswers: [
+    "Objet : Prolongation de ma location\n\nMonsieur,\n\nJe vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?\n\nJe vous remercie par avance.\n\nCordialement,\nKatrin Weber",
+  ],
+  noteForModel: 'A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct.',
+  writingCriteria:
+    'Formal register: «vous», a formal greeting such as «Monsieur» or «Bonjour Monsieur», a formal closing such as «Cordialement» or «Bien cordialement»; no «Salut», no «Bisous», no «tu».',
+};
+
 export interface WritingEvaluationCase {
   caseName: string;
   learnerText: string;
   expectation: FeedbackExpectation;
+  /** Absent = the SMS to Claire (WRITING_EVALUATION_REQUEST). */
+  writingRequest?: Omit<WritingFeedbackRequest, 'learnerText'>;
 }
 
 export const WRITING_EVALUATION_CASES: readonly WritingEvaluationCase[] = [
@@ -129,10 +142,28 @@ export const WRITING_EVALUATION_CASES: readonly WritingEvaluationCase[] = [
     learnerText: "J'aime le football et la musique.",
     expectation: { isMeaningfulAnswer: false, allowedResultTypes: ['nochmalZusammen'] },
   },
+  {
+    caseName: 'writing: formal e-mail, complete',
+    learnerText: "Monsieur,\n\nSerait-il possible de prolonger ma location jusqu'au 31 janvier ? Je vous remercie par avance.\n\nCordialement,\nKatrin Weber",
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['perfekt'], mustNotCorrect: true },
+    writingRequest: FORMAL_EMAIL_EVALUATION_REQUEST,
+  },
+  {
+    caseName: 'writing: formal e-mail without greeting',
+    learnerText: "Je voudrais rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?\n\nCordialement,\nKatrin Weber",
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['fast'], correctedSentenceMustContain: 'Monsieur' },
+    writingRequest: FORMAL_EMAIL_EVALUATION_REQUEST,
+  },
+  {
+    caseName: 'writing: formal e-mail without closing',
+    learnerText: "Monsieur,\n\nSerait-il possible de prolonger ma location jusqu'au 31 janvier ? Merci beaucoup.\n\nKatrin Weber",
+    expectation: { isMeaningfulAnswer: true, allowedResultTypes: ['fast'], correctedSentenceMustContain: 'ordialement' },
+    writingRequest: FORMAL_EMAIL_EVALUATION_REQUEST,
+  },
 ];
 
 export function buildWritingEvaluationRequest(evaluationCase: WritingEvaluationCase): WritingFeedbackRequest {
-  return { ...WRITING_EVALUATION_REQUEST, learnerText: evaluationCase.learnerText };
+  return { ...(evaluationCase.writingRequest ?? WRITING_EVALUATION_REQUEST), learnerText: evaluationCase.learnerText };
 }
 
 /** Returns the list of broken expectations (empty = case passed). */

@@ -6,8 +6,21 @@
 /** Characters a German keyboard makes hard to type (accent bar above the keyboard). */
 export const WRITING_ACCENT_CHARACTERS = ['é', 'è', 'ê', 'à', 'ç', 'ù', '«', '»'] as const;
 
-/** The Worker reads at most this many characters; the input stops there too. */
+/** The Worker gives the model at most 300 characters; for short texts the input stops there too. */
 export const MAXIMUM_WRITING_CHARACTERS = 300;
+/**
+ * A formal e-mail needs room for greeting, request and closing (the model answer of Ep. 6 L4 has
+ * about 330 characters). The Worker keeps its beginning and its end (200 + 100 characters), so the
+ * greeting and the closing always reach the model.
+ */
+export const MAXIMUM_FORMAL_EMAIL_CHARACTERS = 500;
+
+/** Where she writes (Schreiben «form»): only review and formal e-mail have a second field. */
+export type WritingFormKind = 'webForm' | 'review' | 'formalEmail';
+
+export function maximumWritingCharactersFor(formKind: WritingFormKind | undefined): number {
+  return formKind === 'formalEmail' ? MAXIMUM_FORMAL_EMAIL_CHARACTERS : MAXIMUM_WRITING_CHARACTERS;
+}
 
 export interface TextSelection {
   start: number;
@@ -26,15 +39,23 @@ function clampSelection(currentText: string, selection: TextSelection): TextSele
   return { start, end };
 }
 
-function limitLength(textAfter: TextAfterInsertion): TextAfterInsertion {
-  if (textAfter.text.length <= MAXIMUM_WRITING_CHARACTERS) return textAfter;
-  return { text: textAfter.text.slice(0, MAXIMUM_WRITING_CHARACTERS), cursorPosition: Math.min(textAfter.cursorPosition, MAXIMUM_WRITING_CHARACTERS) };
+function limitLength(textAfter: TextAfterInsertion, maximumCharacters: number): TextAfterInsertion {
+  if (textAfter.text.length <= maximumCharacters) return textAfter;
+  return { text: textAfter.text.slice(0, maximumCharacters), cursorPosition: Math.min(textAfter.cursorPosition, maximumCharacters) };
 }
 
 /** Accent bar: the character replaces the selection, nothing else changes. */
-export function insertCharacterAtSelection(currentText: string, selection: TextSelection, insertedCharacter: string): TextAfterInsertion {
+export function insertCharacterAtSelection(
+  currentText: string,
+  selection: TextSelection,
+  insertedCharacter: string,
+  maximumCharacters: number = MAXIMUM_WRITING_CHARACTERS,
+): TextAfterInsertion {
   const { start, end } = clampSelection(currentText, selection);
-  return limitLength({ text: `${currentText.slice(0, start)}${insertedCharacter}${currentText.slice(end)}`, cursorPosition: start + insertedCharacter.length });
+  return limitLength(
+    { text: `${currentText.slice(0, start)}${insertedCharacter}${currentText.slice(end)}`, cursorPosition: start + insertedCharacter.length },
+    maximumCharacters,
+  );
 }
 
 const NEEDS_NO_SPACE_BEFORE = /[\s'’(«-]$/u;
@@ -44,7 +65,12 @@ const NEEDS_NO_SPACE_AFTER = /^[\s.,!?;:)»]/u;
  * Help block («avec plaisir»): inserted as a word, with a space before it unless the cursor is at
  * the start or after a space/apostrophe, and a space after it unless punctuation or a space follows.
  */
-export function insertWordAtSelection(currentText: string, selection: TextSelection, insertedWord: string): TextAfterInsertion {
+export function insertWordAtSelection(
+  currentText: string,
+  selection: TextSelection,
+  insertedWord: string,
+  maximumCharacters: number = MAXIMUM_WRITING_CHARACTERS,
+): TextAfterInsertion {
   const { start, end } = clampSelection(currentText, selection);
   const textBefore = currentText.slice(0, start);
   const textAfter = currentText.slice(end);
@@ -52,16 +78,13 @@ export function insertWordAtSelection(currentText: string, selection: TextSelect
   const spaceBefore = textBefore === '' || NEEDS_NO_SPACE_BEFORE.test(textBefore) ? '' : ' ';
   const spaceAfter = NEEDS_NO_SPACE_AFTER.test(textAfter) || /[’']$/u.test(trimmedWord) ? '' : ' ';
   const insertedText = `${spaceBefore}${trimmedWord}${spaceAfter}`;
-  return limitLength({ text: `${textBefore}${insertedText}${textAfter}`, cursorPosition: start + insertedText.length });
+  return limitLength({ text: `${textBefore}${insertedText}${textAfter}`, cursorPosition: start + insertedText.length }, maximumCharacters);
 }
 
 /** «Prüfen» needs at least one letter. */
 export function hasWrittenSomething(writtenText: string): boolean {
   return /\p{L}/u.test(writtenText);
 }
-
-/** Where she writes (Schreiben «form»): only review and formal e-mail have a second field. */
-export type WritingFormKind = 'webForm' | 'review' | 'formalEmail';
 
 /**
  * The text sent to the check: a review title or an e-mail subject goes first, labelled as in the form
