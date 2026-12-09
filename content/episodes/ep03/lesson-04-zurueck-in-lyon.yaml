@@ -1,0 +1,155 @@
+# Lección 4 — Zurück in Lyon. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «mon train a été supprimé» y «tu t'es débrouillée» funcionan como bloques fijos; la
+# pasiva y los verbos reflexivos en pasado no se explican aquí. El estornudo final enlaza con el Episodio 4.
+# Desde ahora Claire y Katrin se tutean.
+id: ep03-l4
+order: 4
+titleGerman: "Zurück in Lyon"
+goalGerman: "Einen Tag mit Pannen im passé composé erzählen, die Ereignisse ordnen (d'abord, ensuite, après, enfin) und eine kurze Reklamation schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "De noche, en la cocina de Claire. Katrin, con el pelo mojado y una taza de té entre las manos; sobre la mesa, un folleto del lago de Annecy."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-wie-viel-verspaetung
+      questionGerman: "Wie viel Verspätung hatte Katrin?"
+      options: ["Eine Stunde", "Zehn Minuten", "Drei Stunden"]
+    - id: hz-was-vergessen
+      questionGerman: "Was hat Katrin vergessen?"
+      options: ["Ihren Regenschirm", "Ihre Fahrkarte", "Ihr Handy"]
+    - id: hz-was-gemacht
+      questionGerman: "Was hat Katrin in Annecy gemacht?"
+      options: ["Eine Schiffsrundfahrt und die Altstadt", "Eine Wanderung", "Nichts, sie war krank"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Erzählen"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: raconte
+    french: "Racont[e] !"
+    german: "Erzähl!"
+    example: "Alor[s], racont[e] !"
+  - id: c-etait-comment
+    french: "C'étai[t] commen[t] ?"
+    german: "Wie war es?"
+    example: "C'étai[t] commen[t], Annecy ?"
+  - id: une-heure-de-retard
+    french: "avec un[e] heur[e] de retar[d]"
+    german: "mit einer Stunde Verspätung"
+    example: "Je sui[s] arrivé[e] avec un[e] heur[e] de retar[d]."
+  - id: tu-t-es-debrouillee
+    french: "Tu t'e[s] bien débrouillé[e] !"
+    german: "Du hast dich gut geschlagen!"
+    example: "Bravo, tu t'e[s] bien débrouillé[e] !"
+  - id: il-a-plu
+    french: "Il a plu."
+    german: "Es hat geregnet."
+    example: "L'aprè[s]-midi, il a plu."
+  - id: oublie
+    french: "oublié"
+    german: "vergessen"
+    example: "J'ai oublié mon parapluie."
+  - id: d-abord-ensuite-enfin
+    french: "d'abor[d] / ensuit[e] / enfin"
+    german: "zuerst / dann / schließlich"
+    example: "D'abor[d], j'ai pri[s] le car."
+  - id: un-the-chaud
+    french: "{m:un thé chau[d]}"
+    german: "ein heißer Tee"
+    example: "Tu veu[x] un thé chau[d] ?"
+
+dialogue:
+  - line: "@claire: Alors, Katrin, raconte ! C'était comment, Annecy ?"
+    german: "Na, Katrin, erzähl! Wie war Annecy?"
+  - line: "@katrin: Magnifique ! Mais quelle aventure… Mon train a été supprimé !"
+    german: "Wunderschön! Aber was für ein Abenteuer … Mein Zug ist ausgefallen!"
+  - line: "@claire: Oh non ! Et qu'est-ce que tu as fait ?"
+    german: "Oh nein! Und was hast du gemacht?"
+  - line: "@katrin: D'abord, j'ai demandé à un‿employé. Ensuite, j'ai pris un car de remplacement. Je suis arrivée avec une heure de retard."
+    german: "Zuerst habe ich einen Mitarbeiter gefragt. Dann habe ich einen Ersatzbus genommen. Ich bin mit einer Stunde Verspätung angekommen."
+  - line: "@claire: Bravo, tu t'es bien débrouillée ! Et après ?"
+    german: "Bravo, du hast dich gut geschlagen! Und danach?"
+  - line: "@katrin: Après, j'ai fait le tour du lac en bateau et j'ai visité la vieille ville."
+    german: "Danach habe ich eine Schiffsrundfahrt gemacht und die Altstadt besichtigt."
+  - line: "@claire: Il a fait beau ?"
+    german: "War das Wetter schön?"
+  - line: "@katrin: Le matin, oui. Mais l'après-midi, il a plu… et j'ai oublié mon parapluie !"
+    german: "Am Morgen ja. Aber am Nachmittag hat es geregnet … und ich habe meinen Regenschirm vergessen!"
+  - line: "@claire: Ah, c'est la montagne ! Tu veux‿un thé chaud ?"
+    german: "Tja, das sind die Berge! Willst du einen heißen Tee?"
+  - line: "@katrin: Oh oui, avec plaisir… Atchoum !"
+    german: "Oh ja, gern … Hatschi!"
+
+microExplanation:
+  situationGerman: "Erzählen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Eine Geschichte erzählen"
+  bodyGerman: |-
+    Für eine Reihe von Ereignissen benutzt man das *passé composé* – wie unser Perfekt beim Erzählen. Kleine Wörter geben die Reihenfolge an:
+
+    - *d'abord* (zuerst) → *ensuite* / *après* (dann, danach) → *enfin* (schließlich)
+
+    Erinnerung: *aller*, *arriver*, *partir* nehmen *être*: *je suis arrivée* (als Frau mit -e). Fast alle anderen nehmen *avoir*: *j'ai pris*, *j'ai visité*.
+
+kurzGeuebt:
+  - id: kg-suis-arrivee
+    sentence: "Je ___ arrivée en retard."
+    options: ["suis", "ai"]
+  - id: kg-ensuite
+    sentence: "D'abord, j'ai pris le car. ___, j'ai visité la vieille ville."
+    options: ["Ensuite", "Demain"]
+
+speaking:
+  - type: nachsprechen
+    id: arrivee-en-retard
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je sui[s] arrivé[e] avec un[e] heur[e] de retar[d]."
+    german: "Ich bin mit einer Stunde Verspätung angekommen."
+  - type: katrinsSatz
+    id: zwei-dinge-in-annecy
+    instructionGerman: "Erzähl Claire zwei Dinge, die du in Annecy gemacht hast."
+    acceptedAnswers:
+      - "J'ai fait le tour du lac et j'ai visité la vieille ville."
+      - "J'ai pris le bateau et j'ai mangé une glace."
+    requiredWords: []
+    openEvaluation: true   # el guion acepta «cualquier combinación en passé composé»
+  - type: freieAntwort
+    id: problem-auf-reisen
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion dice «Claire fragt: …»
+    speaker: claire
+    question: "Et toi, tu as déjà eu un problème en voyage ?"
+    suggestedAnswer: "Oui, une fois, j'ai raté mon train."
+    validExamples:   # REVISAR: el guion dice «vale cualquier experiencia real»; ejemplo añadido
+      - "Non, jamais. J'ai de la chance !"
+    noteForModel: "Any real travel experience is correct. If she answers in the present tense and it makes sense, accept it and suggest the passé composé as the one correction."
+
+schreiben:
+  id: reklamation-bahn
+  titleGerman: "Eine Reklamation an die Bahn"
+  introGerman: "Katrin füllt online ein Formular aus:"
+  form:
+    kind: webForm
+    formTitle: "TER Auvergne-Rhône-Alpes — Réclamation"
+    fixedFields:
+      - { label: "Trajet", value: "Lyon Part-Dieu → Annecy" }
+      - { label: "Train de", value: "9 h 34" }
+    textFieldLabel: "Votre message"
+  taskGerman: "Beschreib das Problem in 1–2 Sätzen (was ist passiert, wie bist du gefahren, wie viel Verspätung)."
+  modelAnswers:
+    - "Mon train de 9 h 34 a été supprimé. J'ai pris le car de remplacement et je suis arrivée à Annecy avec une heure de retard."
+  helpBlocks: ["Mon train de 9 h 34", "a été supprimé", "J'ai pris le car", "je suis arrivée", "avec une heure de retard"]
+  noteForModel: "A short complaint in an online form of the regional railway: her train was cancelled, she took the replacement bus and arrived one hour late. Any meaningful text with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: reihenfolge
+  id: was-zuerst
+  instructionGerman: "Was ist zuerst passiert? Bring Katrins Tag in die richtige Reihenfolge."   # REVISAR: el guion solo dice «Was ist zuerst passiert?»
+  sentencesInOrder:
+    - "J'ai acheté un billet."
+    - "Mon train a été supprimé."
+    - "J'ai pris un car."
+    - "J'ai fait le tour du lac."
+    - "Il a plu."
+    - "J'ai bu un thé chez Claire."

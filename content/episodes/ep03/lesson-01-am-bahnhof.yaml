@@ -1,0 +1,161 @@
+# Lección 1 — Am Bahnhof. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: el TTS lee «9 h 34» como «neuf heures trente-quatre»; comprobarlo al generar el audio.
+id: ep03-l1
+order: 1
+titleGerman: "Am Bahnhof"
+goalGerman: "Eine Hin- und Rückfahrkarte kaufen, Uhrzeiten und Gleise verstehen, nach dem Weg fragen und y („dorthin“) benutzen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Domingo temprano en la estación Lyon Part-Dieu. Taquilla con Thomas detrás del cristal; al fondo, el panel de salidas."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-welche-fahrkarte
+      questionGerman: "Welche Fahrkarte kauft Katrin?"
+      options: ["Hin und zurück", "Nur hin", "Eine Monatskarte"]
+    - id: hz-wie-lange
+      questionGerman: "Wie lange dauert die Fahrt?"
+      options: ["Etwa zwei Stunden", "Eine halbe Stunde", "Fünf Stunden"]
+    - id: hz-rueckfahrt
+      questionGerman: "Um wie viel Uhr fährt Katrin zurück?"
+      options: ["18:26", "11:34", "9:34"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Bahnhof"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: un-aller-retour
+    french: "{m:un‿alle[r]-retour}"
+    german: "eine Hin- und Rückfahrkarte"
+    example: "Je voudrai[s] un‿alle[r]-retour."
+  - id: un-aller-simple
+    french: "{m:un‿alle[r] simpl[e]}"
+    german: "eine einfache Fahrt"
+    example: "Un‿alle[r] simpl[e], s'il vou[s] plaî[t]."
+  - id: la-voie
+    french: "{f:la voi[e]}"
+    german: "das Gleis"
+    example: "Le trai[n] par[t] de la voi[e] G."
+  - id: le-depart
+    french: "{m:le dépar[t]}"
+    german: "die Abfahrt"
+    example: "vingt minut[es] avan[t] le dépar[t]"
+  - id: il-met-combien
+    french: "Il me[t] combien de tem[ps] ?"
+    german: "Wie lange braucht er?"
+    example: "Le trai[n] me[t] deu[x]‿heur[es]."
+  - id: ca-vous-va
+    french: "Ça vou[s] va ?"
+    german: "Passt Ihnen das?"
+    example: "Le retour à 18 h 26, ça vou[s] va ?"
+  - id: j-y-vais
+    french: "J'y vai[s]."
+    german: "Ich gehe dorthin."
+    example: "La voi[e] G ? J'y vai[s]."
+  - id: tout-droit-a-gauche
+    french: "tou[t] droi[t] / à gauch[e]"
+    german: "geradeaus / links"
+    example: "Tou[t] droi[t], pui[s] à gauch[e]."
+
+dialogue:
+  - line: "@thomas: Bonjour, madame. Je peux vous‿aider ?"
+    german: "Guten Morgen. Kann ich Ihnen helfen?"
+  - line: "@katrin: Bonjour ! Je voudrais un billet pour Annecy, s'il vous plaît."
+    german: "Guten Morgen! Ich hätte gern eine Fahrkarte nach Annecy, bitte."
+  - line: "@thomas: Un‿aller simple ou un‿aller-retour ?"
+    german: "Einfach oder hin und zurück?"
+  - line: "@katrin: Un‿aller-retour. Je pars aujourd'hui et je reviens ce soir."
+    german: "Hin und zurück. Ich fahre heute und komme heute Abend zurück."
+  - line: "@thomas: Très bien. Il y a un train direct à 9 h 34 et un autre à 11 h 34."
+    german: "Sehr gut. Es gibt einen direkten Zug um 9:34 und einen um 11:34."
+  - line: "@katrin: Le train de 9 h 34, s'il vous plaît. Il met combien de temps ?"
+    german: "Den Zug um 9:34, bitte. Wie lange braucht er?"
+  - line: "@thomas: Deux‿heures environ. Le retour est à 18 h 26, ça vous va ?"
+    german: "Etwa zwei Stunden. Die Rückfahrt ist um 18:26, passt Ihnen das?"
+  - line: "@katrin: Parfait. Ça fait combien ?"
+    german: "Perfekt. Was macht das?"
+  - line: "@thomas: Cinquante-quatre euros. La voie s'affiche vingt minutes avant le départ."
+    german: "54 Euro. Das Gleis wird zwanzig Minuten vor der Abfahrt angezeigt."
+  - line: "@katrin: D'accord. Et les quais, j'y vais par où ?"
+    german: "In Ordnung. Und zu den Bahnsteigen, wie komme ich dorthin?"
+  - line: "@thomas: Tout droit, puis à gauche, après la boulangerie. Bon voyage !"
+    german: "Geradeaus, dann links, nach der Bäckerei. Gute Reise!"
+
+microExplanation:
+  situationGerman: "Wohin?"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "„y“ – das kleine Wort für „dort/dorthin“"
+  bodyGerman: |-
+    *Y* ersetzt einen Ort, der schon genannt wurde: *Tu vas à Annecy ? — Oui, j'**y** vais.* (Ja, ich fahre dorthin.)
+
+    Im Deutschen lassen wir „dorthin“ oft weg („Ja, ich fahre“). Im Französischen steht *y* fast immer, und zwar vor dem Verb, wie *en* aus Episode 2.
+
+kurzGeuebt:
+  - id: kg-y
+    sentence: "Tu vas à la gare ? — Oui, j'___ vais."
+    options: ["y", "en"]
+  - id: kg-aller-retour
+    sentence: "Je voudrais un ___-retour."
+    options: ["aller", "allé"]
+
+speaking:
+  - type: nachsprechen
+    id: aller-retour-annecy
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] un‿alle[r]-retour pour Annecy."
+    german: "Ich hätte gern eine Hin- und Rückfahrkarte nach Annecy."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: wie-lange-braucht-der-zug
+    instructionGerman: "Frag, wie lange der Zug braucht."
+    acceptedAnswers:
+      - "Il met combien de temps ?"
+      - "Le trajet dure combien de temps ?"
+      - "Ça dure combien de temps ?"
+    requiredWords: ["combien de temps"]
+  - type: freieAntwort
+    id: oft-mit-dem-zug
+    instructionGerman: "Antworte Thomas."   # REVISAR: el guion dice «Thomas fragt: …»
+    speaker: thomas
+    question: "Vous voyagez souvent en train ?"
+    suggestedAnswer: "Oui, en Allemagne, je prends souvent le train."
+    validExamples:
+      - "Non, je prends plutôt la voiture."
+    noteForModel: "Any meaningful answer about how often she travels by train is correct."
+
+lesen:
+  titleGerman: "Die Abfahrtstafel"
+  introGerman: "Katrin schaut auf die Tafel in der Bahnhofshalle:"   # REVISAR: introducción añadida
+  documentType: departureBoard
+  document: |
+    DÉPARTS — LYON PART-DIEU
+
+    09:34   ANNECY               TER   Voie G   à l'heure
+    09:41   PARIS GARE DE LYON   TGV   Voie K   retard 10 min
+    09:52   GRENOBLE             TER   Voie —   supprimé
+  glossary:
+    - { id: gl-a-l-heure, french: "à l'heure", german: "pünktlich" }
+    - { id: gl-retard, french: "retard", german: "die Verspätung" }
+    - { id: gl-supprime, french: "supprimé", german: "fällt aus" }
+  questions:
+    - id: le-welches-gleis
+      questionGerman: "Von welchem Gleis fährt der Zug nach Annecy?"
+      options: ["Gleis G", "Gleis K", "Noch keins"]
+    - id: le-faellt-aus
+      questionGerman: "Welcher Zug fällt aus?"
+      options: ["Der Zug nach Grenoble", "Der Zug nach Paris", "Der Zug nach Annecy"]
+
+miniGame:
+  type: hoerenUndWaehlen
+  id: wie-spaet-ist-es
+  instructionGerman: "Wie spät ist es? Hör zu und wähle."
+  items:
+    - audioText: "neuf heures trente-quatre"
+      options: ["9:34", "9:44", "4:39"]
+      correctOption: 0
+    - audioText: "dix-huit heures vingt-six"
+      options: ["18:26", "8:26", "18:36"]
+      correctOption: 0
+    - audioText: "onze heures moins le quart"
+      options: ["10:45", "11:15", "11:45"]
+      correctOption: 0

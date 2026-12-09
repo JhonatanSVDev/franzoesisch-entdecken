@@ -1,18 +1,28 @@
 /**
  * npm run content:publish
- * Uploads content/build/publish/ to the app's own R2 bucket, under content/v1/. Only files whose
+ * Uploads content/build/publish/ to the app's own R2 bucket, under content/v3/. Only files whose
  * SHA-256 differs from the published manifest are uploaded; manifest.json goes last, so the app
  * never sees a manifest that points to files that are not there yet. Old files are not deleted
  * (a phone still on the previous manifest can finish its download).
+ *
+ * content/v3/ holds schema v4 (episode status, PRD v7.1). Older APKs read older folders: 1.0.x
+ * content/v1/ (schema v2) and 1.1.x content/v2/ (schema v3). Those manifests are kept as they are and
+ * only their release info is refreshed, so the old APKs show «neue Version».
+ *
+ * Drafts (PRD v7.1 7.2) are never published: a manifest marked isDraftPreview (content/build/drafts)
+ * or an episode with status "draft" stops the publication before anything is uploaded.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
-import { contentManifestSchema, type ContentManifest } from '@franzoesisch/content-schema';
+import { contentManifestSchema, episodeSchema, type ContentManifest } from '@franzoesisch/content-schema';
 
 /** The ONLY bucket this script may write to. */
 export const CONTENT_BUCKET_NAME = 'francais-entdecken-content';
-export const CONTENT_KEY_PREFIX = 'content/v1/';
+export const CONTENT_KEY_PREFIX = 'content/v3/';
+/** Content for older APKs (1.0.x: schema v2, 1.1.x: schema v3). Never rewritten again, except its release info. */
+export const LEGACY_CONTENT_KEY_PREFIXES = ['content/v1/', 'content/v2/'] as const;
 const FORBIDDEN_BUCKET_PATTERN = /bodyli/i;
 
 export function assertAllowedBucket(bucketName: string): void {
@@ -55,6 +65,8 @@ export interface PublishReport {
   unchangedCount: number;
   previousContentVersion: string | null;
   contentVersion: string;
+  /** True when an old manifest (content/v1/, content/v2/) got the new release info (update notice for old APKs). */
+  legacyNoticeUpdated: boolean;
 }
 
 export function selectChangedAssets(localManifest: ContentManifest, remoteManifest: ContentManifest | null): ContentManifest['assets'] {
@@ -68,6 +80,7 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
   const localManifestPath = join(options.publishRoot, 'manifest.json');
   if (!existsSync(localManifestPath)) throw new Error('No hay nada que publicar: ejecuta antes npm run content:build.');
   const localManifest = contentManifestSchema.parse(JSON.parse(readFileSync(localManifestPath, 'utf8')));
+  assertContainsNoDrafts(localManifest, options.publishRoot);
 
   const remoteManifestText = await options.store.readText(`${CONTENT_KEY_PREFIX}manifest.json`);
   const parsedRemoteManifest = remoteManifestText ? contentManifestSchema.safeParse(JSON.parse(remoteManifestText)) : null;
@@ -79,7 +92,11 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
     unchangedCount: localManifest.assets.length - changedAssets.length,
     previousContentVersion: remoteManifest?.contentVersion ?? null,
     contentVersion: localManifest.contentVersion,
+    legacyNoticeUpdated: false,
   };
+  for (const legacyContentKeyPrefix of LEGACY_CONTENT_KEY_PREFIXES) {
+    if (await refreshLegacyReleaseInfo(options, localManifest, legacyContentKeyPrefix, log)) report.legacyNoticeUpdated = true;
+  }
   // contentVersion ignores the release info (content/release.json): a new APK alone must still publish the manifest.
   const isReleaseInfoUnchanged =
     remoteManifest !== null &&
@@ -109,6 +126,62 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
   await Promise.all(uploadWorkers);
   await options.store.uploadFile(`${CONTENT_KEY_PREFIX}manifest.json`, localManifestPath, contentTypeFor(localManifestPath));
   return report;
+}
+
+/**
+ * PRD v7.1 7.2: draft episodes and their audio never reach R2. Refuses the draft preview manifest
+ * (content/build/drafts) and any episode file whose status is not "published".
+ */
+export function assertContainsNoDrafts(localManifest: ContentManifest, publishRoot: string): void {
+  if (localManifest.isDraftPreview) {
+    throw new Error('Este manifiesto es de borradores (content/build/drafts): los borradores nunca se publican en R2.');
+  }
+  for (const manifestEpisode of localManifest.episodes) {
+    const episode = episodeSchema.parse(JSON.parse(readFileSync(join(publishRoot, manifestEpisode.file), 'utf8')));
+    if (episode.status !== 'published') {
+      throw new Error(`El episodio ${episode.id} tiene status "${episode.status}": los borradores nunca se publican en R2.`);
+    }
+  }
+}
+
+/**
+ * Copies latestAppVersion/minAppVersion/apkDownloadUrl into an old manifest (content/v1/, content/v2/),
+ * leaving everything else untouched, so the APKs that read it tell her to update.
+ */
+async function refreshLegacyReleaseInfo(
+  options: PublishOptions,
+  localManifest: ContentManifest,
+  legacyContentKeyPrefix: string,
+  log: (message: string) => void,
+): Promise<boolean> {
+  const legacyManifestKey = `${legacyContentKeyPrefix}manifest.json`;
+  const legacyManifestText = await options.store.readText(legacyManifestKey);
+  if (!legacyManifestText) return false;
+  const legacyManifest: unknown = JSON.parse(legacyManifestText);
+  if (!legacyManifest || typeof legacyManifest !== 'object') return false;
+  const legacyReleaseInfo = legacyManifest as Record<string, unknown>;
+  const isAlreadyCurrent =
+    legacyReleaseInfo.latestAppVersion === localManifest.latestAppVersion &&
+    legacyReleaseInfo.minAppVersion === localManifest.minAppVersion &&
+    legacyReleaseInfo.apkDownloadUrl === localManifest.apkDownloadUrl;
+  if (isAlreadyCurrent) return false;
+  log(`Aviso para APKs antiguos: ${legacyManifestKey} → latestAppVersion ${localManifest.latestAppVersion}`);
+  if (options.dryRun) return true;
+  const updatedLegacyManifest = {
+    ...legacyReleaseInfo,
+    latestAppVersion: localManifest.latestAppVersion,
+    minAppVersion: localManifest.minAppVersion,
+    apkDownloadUrl: localManifest.apkDownloadUrl,
+  };
+  const temporaryFolder = mkdtempSync(join(tmpdir(), 'legacy-manifest-'));
+  try {
+    const temporaryManifestPath = join(temporaryFolder, 'manifest.json');
+    writeFileSync(temporaryManifestPath, `${JSON.stringify(updatedLegacyManifest, null, 2)}\n`);
+    await options.store.uploadFile(legacyManifestKey, temporaryManifestPath, contentTypeFor(temporaryManifestPath));
+  } finally {
+    rmSync(temporaryFolder, { recursive: true, force: true });
+  }
+  return true;
 }
 
 /** Runs wrangler (from worker/node_modules) directly with node: no shell, so paths are never re-parsed. */

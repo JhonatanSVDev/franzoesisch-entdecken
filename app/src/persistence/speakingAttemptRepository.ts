@@ -4,7 +4,7 @@
  */
 import { getDatabase } from './database';
 
-export type PracticeContextName = 'lesson' | 'challenge' | 'review';
+export type PracticeContextName = 'lesson' | 'challenge' | 'review' | 'placement';
 
 export interface SpeakingAttemptToSave {
   practiceContext: PracticeContextName;

@@ -1,0 +1,175 @@
+# Lección 1 — Ein Termin beim Friseur. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción: los días de la semana coinciden con diciembre de 2026 (jueves 3, viernes 4, sábado 5).
+# Los números de teléfono son ficticios. En el deletreo, el TTS debe leer letra por letra; revisar el audio.
+# Escena: el mensaje de la hija dice en alemán «Mama, ich komme am 5. Dezember zur Fête des Lumières! 😊».
+id: ep06-l1
+order: 1
+titleGerman: "Ein Termin beim Friseur"
+goalGerman: "Am Telefon einen Termin vereinbaren, den Namen buchstabieren, eine Telefonnummer angeben und eine Bestätigungs-SMS lesen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Katrin recibe un mensaje de su hija en alemán: «Mama, ich komme am 5. Dezember zur Fête des Lumières! 😊». Katrin se mira en el espejo, se toca el pelo y llama al «Salon Rose»."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-warum-schnell
+      questionGerman: "Warum möchte Katrin schnell einen Termin?"
+      options: ["Ihre Tochter kommt bald", "Sie hat eine Party", "Sie fliegt nach Deutschland"]
+    - id: hz-wann-termin
+      questionGerman: "Wann ist der Termin?"
+      options: ["Donnerstag, 10 Uhr", "Freitag, 10 Uhr", "Donnerstag, 12 Uhr"]
+    - id: hz-telefonnummer
+      questionGerman: "Welche Telefonnummer gibt Katrin?"
+      options: ["06 12 34 56 78", "06 21 43 65 87", "04 78 12 34 56"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Termine"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: prendre-rendez-vous
+    french: "prendr[e] rende[z]-vou[s]"
+    german: "einen Termin vereinbaren"
+    example: "Je voudrai[s] prendr[e] rende[z]-vou[s]."
+  - id: une-coupe
+    french: "{f:un[e] coup[e]}"
+    german: "ein Haarschnitt"
+    example: "Un[e] coup[e], s'il vou[s] plaî[t]."
+  - id: le-plus-tot-possible
+    french: "le plu[s] tô[t] possibl[e]"
+    german: "so bald wie möglich"
+    example: "Le plu[s] tô[t] possibl[e], s'il vou[s] plaî[t]."
+  - id: ca-vous-va
+    french: "Ça vou[s] va ?"
+    german: "Passt Ihnen das?"
+    example: "Jeudi à di[x]‿heur[es], ça vou[s] va ?"
+  - id: vous-pouvez-epeler
+    french: "Vou[s] pouve[z] épele[r] ?"
+    german: "Können Sie das buchstabieren?"
+    example: "Pardon, vou[s] pouve[z] épele[r] ?"
+  - id: double-v
+    french: "doubl[e] V"
+    german: "W"
+    example: "Weber : doubl[e] V, E, B, E, R."
+  - id: une-confirmation
+    french: "{f:un[e] confirmation}"
+    german: "eine Bestätigung"
+    example: "Je vou[s]‿envoi[e] un[e] confirmation."
+  - id: a-jeudi
+    french: "À jeudi !"
+    german: "Bis Donnerstag!"
+    example: "Merci, madam[e]. À jeudi !"
+
+dialogue:
+  - line: "@nadia: Salon Rose, bonjour !"
+    german: "Salon Rose, guten Tag!"
+  - line: "@katrin: Bonjour, madame. Je voudrais prendre rendez-vous pour une coupe, s'il vous plaît."
+    german: "Guten Tag. Ich möchte bitte einen Termin für einen Haarschnitt."
+  - line: "@nadia: Oui, bien sûr. Pour quand ?"
+    german: "Ja, gern. Für wann?"
+  - line: "@katrin: Le plus tôt possible. Ma fille arrive le cinq décembre."
+    german: "So bald wie möglich. Meine Tochter kommt am 5. Dezember."
+  - line: "@nadia: Alors… jeudi trois, à dix‿heures, ça vous va ?"
+    german: "Also … Donnerstag, den 3., um 10 Uhr, passt Ihnen das?"
+  - line: "@katrin: Jeudi, c'est parfait."
+    german: "Donnerstag ist perfekt."
+  - line: "@nadia: C'est‿à quel nom ?"
+    german: "Auf welchen Namen?"
+  - line: "@katrin: Weber."
+    german: "Weber."
+  - line: "@nadia: Pardon ? Vous pouvez épeler, s'il vous plaît ?"
+    german: "Wie bitte? Können Sie das buchstabieren?"
+  - line: "@katrin: Double V, E, B, E, R."
+    german: "W, E, B, E, R."
+  - line: "@nadia: Merci. Et votre numéro de téléphone ? Je vous‿envoie une confirmation par SMS."
+    german: "Danke. Und Ihre Telefonnummer? Ich schicke Ihnen eine Bestätigung per SMS."
+  - line: "@katrin: Zéro six, douze, trente-quatre, cinquante-six, soixante-dix-huit."
+    german: "06 12 34 56 78."
+  - line: "@nadia: Merci, madame Weber. À jeudi !"
+    german: "Danke, Frau Weber. Bis Donnerstag!"
+
+microExplanation:
+  situationGerman: "Am Telefon"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Buchstabieren und Telefonnummern"
+  bodyGerman: |-
+    Einige französische Buchstaben klingen anders, als man denkt:
+
+    - **E** klingt wie „ö“ (wie in *le*), **I** wie „i“
+    - **G** klingt wie „sche“, **J** wie „schi“
+    - **U** klingt wie „ü“, **H** wie „asch“
+    - **W** heißt *double vé*, **Y** heißt *i grec*
+
+    Telefonnummern liest man in Zweiergruppen: *06 12 34 56 78* → *zéro six, douze, trente-quatre, cinquante-six, soixante-dix-huit*.
+
+# REVISAR: el guion trae dos preguntas, no frases con hueco; la pregunta va como instrucción y la frase
+# con hueco es un añadido (la solución se oye entera).
+kurzGeuebt:
+  - id: kg-double-ve
+    instructionGerman: "Wie heißt W auf Französisch?"
+    sentence: "W, en français, c'est « ___ »."
+    options: ["double vé", "vé"]
+  - id: kg-trente-quatre
+    instructionGerman: "Wie liest man „34“ in einer Telefonnummer?"
+    sentence: "Dans un numéro de téléphone, 34, c'est « ___ »."
+    options: ["trente-quatre", "trois, quatre"]
+
+speaking:
+  - type: nachsprechen
+    id: rendez-vous-coupe
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] prendr[e] rende[z]-vou[s] pour un[e] coup[e]."
+    german: "Ich möchte einen Termin für einen Haarschnitt."   # REVISAR: traducción añadida
+  # Hito 4: evaluation «reference» (como Nachsprechen, con texto de referencia): el reconocedor transcribe
+  # las letras sueltas de forma irregular.
+  - type: katrinsSatz
+    id: weber-buchstabieren
+    instructionGerman: "Buchstabier den Namen Weber auf Französisch."
+    acceptedAnswers:
+      - "Double V, E, B, E, R."
+  - type: freieAntwort
+    id: welche-frisur
+    instructionGerman: "Antworte Nadia."   # REVISAR: el guion dice «Nadia fragt: …»
+    speaker: nadia
+    question: "Qu'est-ce que vous voulez comme coupe ?"
+    suggestedAnswer: "Juste couper un peu, s'il vous plaît."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
+      - "Une coupe courte, s'il vous plaît."
+    noteForModel: "Any meaningful answer about the haircut she wants is correct."
+
+lesen:
+  titleGerman: "Die Bestätigung"
+  introGerman: "Kurz danach bekommt Katrin eine SMS:"   # REVISAR: introducción añadida
+  documentType: message
+  senderName: "Salon Rose"
+  document: |
+    SALON ROSE : Bonjour Mme WEBER, votre RDV est confirmé le jeu. 03/12 à 10h00 (coupe + brushing, 45 min). En cas d'empêchement, merci de prévenir 24h à l'avance au 04 78 12 34 56. À bientôt !
+  # REVISAR: el guion no trae palabras tocables para el SMS; propuestas.
+  glossary:
+    - { id: gl-empechement, french: "empêchement", german: "die Verhinderung" }
+    - { id: gl-prevenir, french: "prévenir", german: "Bescheid geben" }
+    - { id: gl-a-l-avance, french: "à l'avance", german: "im Voraus" }
+  questions:
+    - id: le-wie-lange-termin
+      questionGerman: "Wie lange dauert der Termin?"
+      options: ["45 Minuten", "24 Minuten", "10 Minuten"]
+    - id: le-nicht-kommen
+      questionGerman: "Was soll Katrin tun, wenn sie nicht kommen kann?"
+      options: ["24 Stunden vorher anrufen", "Nichts", "Eine E-Mail schreiben"]
+  culturalNoteGerman: "*RDV* = rendez-vous. In SMS kürzt man gern ab: *jeu.* = jeudi, *Mme* = Madame."
+
+miniGame:
+  type: hoerUndTipp
+  id: hoer-und-tipp
+  instructionGerman: "Hör und tipp! Ein Name wird buchstabiert. Schreib ihn."   # REVISAR: instrucción redactada a partir del guion
+  items:
+    - answer: "Lyon"
+    - answer: "Claire"
+    - answer: "Weber"
+    - answer: "Genève"
+    # Solo en «Herausfordernd»: un número de teléfono dictado en pares. REVISAR: el guion no dice cuál;
+    # es el número del salón que aparece en el SMS.
+    - kind: phoneNumber
+      answer: "04 78 12 34 56"
+      audioText: "zéro quatre, soixante-dix-huit, douze, trente-quatre, cinquante-six"
+      challengeOnly: true

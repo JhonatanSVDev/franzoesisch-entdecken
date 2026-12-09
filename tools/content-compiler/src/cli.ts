@@ -25,12 +25,16 @@ if (compileResult.diagnostics.length > 0) {
 
 const compiledContentRoot = join(buildRoot, 'compiled');
 rmSync(compiledContentRoot, { recursive: true, force: true });
-for (const { episode, lessons } of compileResult.episodes) {
+for (const { episode, lessons } of [...compileResult.episodes, ...compileResult.draftEpisodes]) {
   const episodeFolder = join(compiledContentRoot, 'episodes', episode.id);
   mkdirSync(join(episodeFolder, 'lessons'), { recursive: true });
   writeFileSync(join(episodeFolder, 'episode.json'), `${JSON.stringify(episode, null, 2)}\n`);
   for (const lesson of lessons) writeFileSync(join(episodeFolder, 'lessons', `${lesson.id}.json`), `${JSON.stringify(lesson, null, 2)}\n`);
-  console.log(`✓ ${episode.id}: ${lessons.length} lecciones`);
+  console.log(`✓ ${episode.id}: ${lessons.length} lecciones${episode.status === 'draft' ? ' (borrador: sin audio publicable)' : ''}`);
+}
+if (compileResult.placementTest) {
+  writeFileSync(join(compiledContentRoot, 'placement.json'), `${JSON.stringify(compileResult.placementTest, null, 2)}\n`);
+  console.log(`✓ test de nivel: ${compileResult.placementTest.items.length} ítems`);
 }
 writeFileSync(join(buildRoot, 'audio-jobs.json'), `${JSON.stringify(compileResult.audioJobs, null, 2)}\n`);
-console.log(`✓ ${compileResult.audioJobs.length} audios referenciados (normal + lento) → content/build/audio-jobs.json`);
+console.log(`✓ ${compileResult.audioJobs.length} audios referenciados (normal, lento y natural) → content/build/audio-jobs.json`);

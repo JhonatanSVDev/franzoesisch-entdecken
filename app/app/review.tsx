@@ -2,8 +2,10 @@
  * Daily review (PRD 5.1): a few cards from the finished lessons, varied exercise types, at most the
  * daily limit of the chosen pace. Every answer is saved at once, so leaving in the middle loses
  * nothing; the rest simply stays due.
+ * «Noch eine Runde» (PRD v7 §4.12, ?extraRoundLessonId=…): a few quick cards right after a lesson,
+ * starting at once; they do not change the Leitner plan.
  */
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { stopAllPlayback } from '../src/audio/audioPlayback';
@@ -22,8 +24,9 @@ import { TypeWordReviewCard } from '../src/review/components/TypeWordReviewCard'
 import { SpeakingReviewCard } from '../src/review/components/SpeakingReviewCard';
 import { applyReviewOutcome, daysBetween, summarizeBoxes, type BoxOverview, type CalendarDay, type ReviewOutcome } from '../src/review/leitner';
 import { buildChoicePools, collectReviewItems, type ChoicePools } from '../src/review/reviewContent';
-import { outcomeOfChoice, planReviewSession, type ReviewCard } from '../src/review/reviewSession';
+import { EXTRA_ROUND_CARD_COUNT, outcomeOfChoice, planExtraRound, planReviewSession, type ReviewCard } from '../src/review/reviewSession';
 import { todayFor, useSettings } from '../src/settings/SettingsContext';
+import { usePracticeStreak } from '../src/streak/PracticeStreakContext';
 import { ActionButton } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Heading, NoticeText, QuestionText, Screen } from '../src/ui/Screen';
@@ -62,6 +65,8 @@ export default function ReviewScreen() {
 function ReviewScreenContent() {
   const reviewStyles = useReviewStyles();
   const router = useRouter();
+  const { extraRoundLessonId, closingEpisodeId } = useLocalSearchParams<{ extraRoundLessonId?: string; closingEpisodeId?: string }>();
+  const isExtraRound = Boolean(extraRoundLessonId);
   const contentLibrary = useContentLibrary();
   const { appSettings, areSettingsLoaded } = useSettings();
   const { progressByLessonId } = useLessonProgress();
@@ -88,6 +93,19 @@ function ReviewScreenContent() {
           loadReviewItemsWithBackfill(contentLibrary.episodes.flatMap((loadedEpisode) => loadedEpisode.lessons), progressByLessonId, today),
           countReviewsOnDay(today),
         ]);
+        if (extraRoundLessonId) {
+          const extraCards = planExtraRound({
+            itemStates,
+            reviewItemsById,
+            choicePools,
+            lessonId: extraRoundLessonId,
+            cardCount: EXTRA_ROUND_CARD_COUNT,
+            randomNumber: Math.random,
+          });
+          if (!isStillMounted) return;
+          setScreenState(extraCards.length > 0 ? { phase: 'session', today, reviewCards: extraCards, cardIndex: 0 } : { phase: 'finished', reviewedCount: 0 });
+          return;
+        }
         const reviewCards = planReviewSession({ itemStates, reviewItemsById, choicePools, today, reviewsDoneToday, dailyLimit, randomNumber: Math.random });
         const knownItemStates = itemStates.filter((itemState) => reviewItemsById.has(itemState.itemId));
         const plannedIds = new Set(reviewCards.map((reviewCard) => reviewCard.itemState.itemId));
@@ -112,8 +130,9 @@ function ReviewScreenContent() {
     };
     // progressByLessonId is read once with the plan; later changes do not re-plan a running session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appSettings, areSettingsLoaded, choicePools, dailyLimit, isPlanned, reviewItemsById]);
+  }, [appSettings, areSettingsLoaded, choicePools, dailyLimit, extraRoundLessonId, isPlanned, reviewItemsById]);
 
+  const { recordPracticeToday } = usePracticeStreak();
   const handleOutcomeChanged = useCallback((outcome: ReviewOutcome) => setCurrentOutcome(outcome), []);
 
   async function saveCurrentCardAndContinue() {
@@ -123,14 +142,18 @@ function ReviewScreenContent() {
     setIsSaving(true);
     setSaveFailed(false);
     try {
-      const updatedState = applyReviewOutcome(reviewCard.itemState, currentOutcome, reviewCard.exerciseType, screenState.today);
-      await saveReviewResult({
-        previousState: reviewCard.itemState,
-        updatedState,
-        outcome: currentOutcome,
-        exerciseType: reviewCard.exerciseType,
-        reviewedDay: screenState.today,
-      });
+      // The extra round is practice on top: the Leitner plan (boxes, due days, daily count) stays as it is.
+      if (!isExtraRound) {
+        const updatedState = applyReviewOutcome(reviewCard.itemState, currentOutcome, reviewCard.exerciseType, screenState.today);
+        await saveReviewResult({
+          previousState: reviewCard.itemState,
+          updatedState,
+          outcome: currentOutcome,
+          exerciseType: reviewCard.exerciseType,
+          reviewedDay: screenState.today,
+        });
+      }
+      recordPracticeToday();
       stopAllPlayback();
       setCurrentOutcome(null);
       const nextIndex = screenState.cardIndex + 1;
@@ -152,10 +175,24 @@ function ReviewScreenContent() {
   }
 
   if (screenState.phase === 'finished') {
+    const extraRoundMessage = screenState.reviewedCount > 0 ? text.extraRoundFinishedMessage(screenState.reviewedCount) : text.extraRoundNothing;
     return (
-      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />}>
-        <Heading>{text.finishedTitle}</Heading>
-        <BodyText>{text.finishedMessage(screenState.reviewedCount)}</BodyText>
+      <Screen
+        footer={
+          closingEpisodeId ? (
+            <ActionButton
+              buttonSize="big"
+              buttonLabel={germanTexts.episodeClosing.showClosingButton}
+              iconName="trophy"
+              onPress={() => router.replace({ pathname: '/episode-closing/[episodeId]', params: { episodeId: closingEpisodeId } })}
+            />
+          ) : (
+            <ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />
+          )
+        }
+      >
+        <Heading>{isExtraRound ? text.extraRoundFinishedTitle : text.finishedTitle}</Heading>
+        <BodyText>{isExtraRound ? extraRoundMessage : text.finishedMessage(screenState.reviewedCount)}</BodyText>
       </Screen>
     );
   }

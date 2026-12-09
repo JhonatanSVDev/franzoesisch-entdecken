@@ -75,4 +75,56 @@ export const DATABASE_MIGRATIONS: readonly DatabaseMigration[] = [
       );
     `,
   },
+  {
+    // PRD v7: practice days for the soft streak (backfilled from what she already did), speaking attempts
+    // of the level test (practice_context 'placement'), how a step was
+    // finished («Das kann ich schon» = skipped), one row per lesson run with its difficulty and score
+    // (auto-adjust, Hito 3), and the level test result (Hito 2).
+    version: 3,
+    sql: `
+      ALTER TABLE lesson_step_completion ADD COLUMN completion_kind TEXT NOT NULL DEFAULT 'done' CHECK (completion_kind IN ('done', 'skipped'));
+      CREATE TABLE practice_day (
+        practice_day TEXT PRIMARY KEY NOT NULL,
+        first_practiced_at TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO practice_day (practice_day, first_practiced_at)
+        SELECT reviewed_day, MIN(reviewed_at) FROM review_log GROUP BY reviewed_day;
+      INSERT OR IGNORE INTO practice_day (practice_day, first_practiced_at)
+        SELECT date(completed_at, 'localtime'), MIN(completed_at) FROM lesson_step_completion GROUP BY date(completed_at, 'localtime');
+      INSERT OR IGNORE INTO practice_day (practice_day, first_practiced_at)
+        SELECT date(created_at, 'localtime'), MIN(created_at) FROM speaking_attempt GROUP BY date(created_at, 'localtime');
+      CREATE TABLE speaking_attempt_with_placement (
+        attempt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        practice_context TEXT NOT NULL CHECK (practice_context IN ('lesson', 'challenge', 'review', 'placement')),
+        exercise_id TEXT NOT NULL,
+        exercise_type TEXT NOT NULL,
+        capture_mode TEXT NOT NULL,
+        result_type TEXT,
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO speaking_attempt_with_placement (attempt_id, practice_context, exercise_id, exercise_type, capture_mode, result_type, created_at)
+        SELECT attempt_id, practice_context, exercise_id, exercise_type, capture_mode, result_type, created_at FROM speaking_attempt;
+      DROP TABLE speaking_attempt;
+      ALTER TABLE speaking_attempt_with_placement RENAME TO speaking_attempt;
+      CREATE INDEX speaking_attempt_exercise ON speaking_attempt (exercise_id);
+      CREATE TABLE lesson_run (
+        run_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lesson_id TEXT NOT NULL,
+        difficulty_mode TEXT NOT NULL CHECK (difficulty_mode IN ('relaxed', 'normal', 'challenging')),
+        started_at TEXT NOT NULL,
+        finished_at TEXT,
+        scored_item_count INTEGER NOT NULL DEFAULT 0,
+        first_try_correct_count INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX lesson_run_finished_at ON lesson_run (finished_at);
+      CREATE TABLE placement_result (
+        result_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        taken_at TEXT NOT NULL,
+        answers_json TEXT NOT NULL,
+        recommended_episode_id TEXT NOT NULL,
+        recommended_difficulty TEXT NOT NULL CHECK (recommended_difficulty IN ('relaxed', 'normal', 'challenging')),
+        estimated_level TEXT NOT NULL
+      );
+    `,
+  },
 ];

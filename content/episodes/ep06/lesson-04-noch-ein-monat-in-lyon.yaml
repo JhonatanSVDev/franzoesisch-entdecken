@@ -1,0 +1,168 @@
+# Lección 4 — Noch ein Monat in Lyon. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción: en «un mois de plus» la s de «plus» se pronuncia (significa «más»); no se marca.
+# Liaisons opcionales sin marcar («Tu as écrit», «Pas encore»).
+id: ep06-l4
+order: 4
+titleGerman: "Noch ein Monat in Lyon"
+goalGerman: "Eine formelle E-Mail mit festen Formeln schreiben (Je vous écris pour …, Serait-il possible de … ?, Cordialement) und von einer Entscheidung erzählen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "El jueves después de la visita. La hija ya se ha ido. Katrin, en la mesa de la cocina con el portátil; Claire a su lado con dos cafés."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-entschieden
+      questionGerman: "Was hat Katrin entschieden?"
+      options: ["Sie bleibt einen Monat länger", "Sie fährt nach Hause", "Sie sucht eine neue Wohnung"]
+    - id: hz-wie-beginnt-email
+      questionGerman: "Wie beginnt man eine formelle E-Mail?"
+      options: ["Mit „Monsieur,“", "Mit „Salut !“", "Mit „Coucou !“"]
+    - id: hz-bis-wann-bleiben
+      questionGerman: "Bis wann möchte Katrin in Lyon bleiben?"
+      options: ["Bis zum 31. Januar", "Bis zum 31. Dezember", "Bis Ende Februar"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Formelle E-Mail"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: j-ai-decide
+    french: "J'ai décidé."
+    german: "Ich habe mich entschieden."
+    example: "J'ai décidé : je rest[e] un moi[s] de plus !"
+  - id: un-mois-de-plus
+    french: "un moi[s] de plus"
+    german: "einen Monat länger"
+    example: "Je rest[e] un moi[s] de plus à Lyon."
+  - id: je-vous-ecris-pour
+    french: "Je vou[s]‿écri[s] pour…"
+    german: "Ich schreibe Ihnen, um …"
+    example: "Je vou[s]‿écri[s] pour vou[s] demande[r]…"
+  - id: serait-il-possible
+    french: "Serait-il possibl[e] de… ?"
+    german: "Wäre es möglich, … ?"
+    example: "Serait-il possibl[e] de reste[r] ?"
+  - id: prolonger-ma-location
+    french: "prolonge[r] ma location"
+    german: "meinen Mietvertrag verlängern"
+    example: "Serait-il possibl[e] de prolonge[r] ma location ?"
+  - id: jusqu-au-31-janvier
+    french: "jusqu'au trent[e] et un janvie[r]"
+    german: "bis zum 31. Januar"
+    example: "Je voudrai[s] reste[r] jusqu'au trent[e] et un janvie[r]."
+  - id: je-vous-remercie
+    french: "Je vou[s] remerci[e] par avanc[e]."
+    german: "Vielen Dank im Voraus."
+    example: "Je vou[s] remerci[e] par avanc[e]."
+  - id: cordialement
+    french: "Cordialemen[t]"
+    german: "Mit freundlichen Grüßen"
+    example: "Cordialemen[t], Katrin Weber"
+
+dialogue:
+  - line: "@katrin: Claire, j'ai décidé : je reste un mois de plus !"
+    german: "Claire, ich habe mich entschieden: Ich bleibe einen Monat länger!"
+  - line: "@claire: C'est génial ! Tu as écrit à monsieur Garnier ?"
+    german: "Das ist genial! Hast du Monsieur Garnier geschrieben?"
+  - line: "@katrin: Pas encore. Un e-mail formel en français… tu m'aides ?"
+    german: "Noch nicht. Eine formelle E-Mail auf Französisch … hilfst du mir?"
+  - line: "@claire: Bien sûr. On commence par « Monsieur », pas par « Salut » !"
+    german: "Klar. Man fängt mit „Monsieur“ an, nicht mit „Salut“!"
+  - line: "@katrin: D'accord. « Monsieur, je vous‿écris pour vous demander si je peux rester jusqu'au trente et un janvier. »"
+    german: "Okay. „Sehr geehrter Herr Garnier, ich schreibe Ihnen, um Sie zu fragen, ob ich bis zum 31. Januar bleiben kann.“"
+  - line: "@claire: Très bien. Et pour être plus polie : « Serait-il possible de… ? »"
+    german: "Sehr gut. Und um höflicher zu sein: „Wäre es möglich, … ?“"
+  - line: "@katrin: « Serait-il possible de prolonger ma location d'un mois ? »"
+    german: "„Wäre es möglich, meinen Mietvertrag um einen Monat zu verlängern?“"
+  - line: "@claire: Bravo ! Et à la fin : « Je vous remercie par avance. Cordialement. »"
+    german: "Bravo! Und am Ende: „Vielen Dank im Voraus. Mit freundlichen Grüßen.“"
+  - line: "@katrin: Et voilà… Envoyé !"
+    german: "Und fertig … Gesendet!"
+  - line: "@claire: Alors… bienvenue chez toi, Katrin !"
+    german: "Na dann … willkommen zu Hause, Katrin!"
+
+microExplanation:
+  situationGerman: "Formelle E-Mail"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Eine formelle E-Mail: die festen Bausteine"
+  bodyGerman: |-
+    | Deutsch | Français |
+    | --- | --- |
+    | Sehr geehrter Herr Garnier, | Monsieur, |
+    | ich schreibe Ihnen, weil … | Je vous écris pour … |
+    | Wäre es möglich, … ? | Serait-il possible de … ? |
+    | Vielen Dank im Voraus. | Je vous remercie par avance. |
+    | Mit freundlichen Grüßen | Cordialement, |
+
+    Tipp: Nach *Monsieur,* geht es im Französischen mit einem **Großbuchstaben** weiter, im Deutschen nach der Anrede klein.
+
+kurzGeuebt:
+  - id: kg-monsieur
+    instructionGerman: "Ergänze den Satz (formell)."   # el guion: «Formell: ___, je vous écris pour…»
+    sentence: "___, je vous écris pour…"
+    options: ["Monsieur", "Salut"]
+  - id: kg-serait
+    sentence: "___-il possible de prolonger ma location ?"
+    options: ["Serait", "Est"]
+
+speaking:
+  - type: nachsprechen
+    id: serait-il-possible-prolonger
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Serait-il possibl[e] de prolonge[r] ma location ?"
+    german: "Wäre es möglich, meinen Mietvertrag zu verlängern?"   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: deine-entscheidung
+    instructionGerman: "Erzähl Claire von deiner Entscheidung."
+    acceptedAnswers:
+      - "J'ai décidé : je reste un mois de plus !"
+      - "Je reste un mois de plus !"
+      - "J'ai décidé de rester un mois de plus."
+    requiredWords: ["un mois de plus"]
+  - type: freieAntwort
+    id: im-januar
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion dice «Claire fragt: …»
+    speaker: claire
+    question: "Et qu'est-ce que tu veux faire en janvier ?"
+    suggestedAnswer: "Je voudrais suivre un cours de cuisine lyonnaise."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
+      - "Je veux visiter Paris avec Claire."
+    noteForModel: "Any meaningful answer about her plans for January is correct, in the present, future or conditional."
+
+schreiben:
+  id: email-an-garnier
+  titleGerman: "E-Mail an Monsieur Garnier"
+  form:
+    kind: formalEmail
+    recipientName: "Pierre Garnier"
+    subjectFieldLabel: "Objet"
+  taskGerman: "Schreib eine kurze, formelle E-Mail. Bitte Monsieur Garnier, deinen Mietvertrag bis zum 31. Januar zu verlängern."
+  modelAnswers:
+    - |-
+      Objet : Prolongation de ma location
+
+      Monsieur,
+
+      Je vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?
+
+      Je vous remercie par avance.
+
+      Cordialement,
+      Katrin Weber
+  helpBlocks: ["Monsieur,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 31 janvier", "Je vous remercie par avance.", "Cordialement,"]
+  # Hito 4 (writingCriteria): «valorar además el registro (uso de vous, sin «Salut» ni «Bisous»). Si falta el
+  # saludo o la despedida, esa es la única corrección.»
+  noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct; it must use «vous», without «Salut» or «Bisous»."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: kategorisieren
+  id: formell-oder-locker
+  instructionGerman: "Formell oder locker?"
+  categories: ["formell", "locker"]
+  items:
+    - { text: "Monsieur,", category: "formell" }
+    - { text: "Coucou !", category: "locker" }
+    - { text: "Cordialement", category: "formell" }
+    - { text: "Bisous !", category: "locker" }
+    - { text: "Je vous remercie", category: "formell" }
+    - { text: "Merci, à plus !", category: "locker" }

@@ -1,0 +1,146 @@
+# Lección 4 — Wir kochen. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep02-l4
+order: 4
+titleGerman: "Wir kochen"
+goalGerman: "Mit aller + Infinitiv von Plänen erzählen, Aufgaben in der Küche verteilen und anstoßen."   # REVISAR
+
+scene:
+  illustration: l4-scene
+  description: "La cocina de Claire al atardecer. Verduras en la tabla, una olla en el fuego, dos copas de vino; por la ventana, los tejados de la Croix-Rousse."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-morgen
+      questionGerman: "Was macht Katrin morgen?"
+      options: ["Sie fährt mit dem Zug nach Annecy", "Sie geht wieder auf den Markt", "Sie bleibt zu Hause"]
+    - id: hz-rat
+      questionGerman: "Welchen Rat gibt Claire?"
+      options: ["Früh losfahren", "Ein Taxi nehmen", "Online kaufen"]
+    - id: hz-wie-lange-garen
+      questionGerman: "Wie lange muss die Ratatouille garen?"
+      options: ["Eine Stunde", "Zehn Minuten", "Drei Stunden"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Kochen und Pläne"   # REVISAR
+
+vocabulary:
+  - id: couper
+    french: "coupe[r]"
+    german: "schneiden"
+    example: "Vou[s]‿alle[z] coupe[r] le[s] courgett[es]."
+  - id: preparer
+    french: "prépare[r]"
+    german: "vorbereiten"
+    example: "Je vai[s] prépare[r] le[s] tomat[es]."
+  - id: faire-cuire
+    french: "fair[e] cuir[e]"
+    german: "kochen lassen, garen"
+    example: "On va tou[t] fair[e] cuir[e]."
+  - id: doucement
+    french: "doucemen[t]"
+    german: "langsam, auf kleiner Flamme"
+    example: "pendan[t] un[e] heur[e], doucemen[t]"
+  - id: le-train
+    french: "{m:le trai[n]}"
+    german: "der Zug"
+    example: "Je vai[s] prendr[e] le trai[n]."
+  - id: le-billet
+    # El guion trae «{m:le bille`\[t\]}» (escape de Markdown); corregido a {m:le bille[t]}.
+    french: "{m:le bille[t]}"
+    german: "die Fahrkarte"
+    example: "J'achèt[e] mon bille[t] à la gar[e]."
+  - id: le-lac
+    french: "{m:le lac}"
+    german: "der See"
+    example: "Le lac es[t] magnifiqu[e]."
+  - id: sante
+    french: "Santé !"
+    german: "Prost! / Zum Wohl!"
+    example: "À notr[e] santé !"
+
+dialogue:
+  - line: "@claire: Bon, on commence ! Vous‿allez couper les courgettes, et moi, je vais préparer les tomates."
+    german: "So, wir fangen an! Sie schneiden die Zucchini und ich bereite die Tomaten vor."
+  - line: "@katrin: D'accord, chef ! Et après, qu'est-ce qu'on va faire ?"
+    german: "In Ordnung, Chefin! Und danach, was machen wir?"
+  - line: "@claire: On va tout faire cuire doucement pendant une heure."
+    german: "Wir lassen alles eine Stunde lang langsam garen."
+  - line: "@katrin: Une heure ? Alors on‿a le temps de boire un verre !"
+    german: "Eine Stunde? Dann haben wir Zeit für ein Glas!"
+  - line: "@claire: Bonne idée ! Et demain, qu'est-ce que vous‿allez faire ?"
+    german: "Gute Idee! Und was machen Sie morgen?"
+  - line: "@katrin: Je vais prendre le train pour Annecy. On m'a dit que le lac est magnifique."
+    german: "Ich fahre mit dem Zug nach Annecy. Man hat mir gesagt, der See ist wunderschön."
+  - line: "@claire: Oh oui, vous‿allez adorer ! Vous‿avez déjà votre billet ?"
+    german: "Oh ja, das wird Ihnen gefallen! Haben Sie schon eine Fahrkarte?"
+  - line: "@katrin: Non, je vais l'acheter demain matin à la gare."
+    german: "Nein, ich kaufe sie morgen früh am Bahnhof."
+  - line: "@claire: Attention, le dimanche, il y a souvent du monde. Partez tôt !"
+    german: "Vorsicht, sonntags ist oft viel los. Fahren Sie früh los!"
+  - line: "@katrin: Merci pour le conseil. À votre santé, Claire !"
+    german: "Danke für den Tipp. Zum Wohl, Claire!"
+  - line: "@claire: À la vôtre ! Et à votre première ratatouille lyonnaise !"
+    german: "Auf Ihr Wohl! Und auf Ihre erste Lyoner Ratatouille!"
+
+microExplanation:
+  situationGerman: "Pläne machen"   # REVISAR
+  titleGerman: "Was hast du vor? – aller + Infinitiv"
+  bodyGerman: |-
+    Für Pläne benutzt man im gesprochenen Französisch meistens *aller* + Infinitiv:
+
+    - *Je **vais** prendre le train.* = Ich werde den Zug nehmen / Ich nehme den Zug.
+    - *Vous **allez** adorer !* = Das wird Ihnen gefallen!
+
+    Im Deutschen sagen wir oft einfach Präsens („Morgen fahre ich nach Annecy“). Im Französischen klingt *je vais + Infinitiv* für Pläne am natürlichsten.
+
+kurzGeuebt:
+  - id: kg-vais
+    sentence: "Demain, je ___ prendre le train."
+    options: ["vais", "suis"]
+  - id: kg-allez
+    sentence: "Vous ___ adorer Annecy !"
+    options: ["allez", "êtes"]
+
+speaking:
+  - type: nachsprechen
+    id: demain-le-train
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Demain, je vai[s] prendr[e] le trai[n] pour Annecy."
+    german: "Morgen fahre ich mit dem Zug nach Annecy."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: was-machst-du-morgen
+    instructionGerman: "Sag, was du morgen machen wirst (je vais …)."
+    acceptedAnswers:
+      - "Demain, je vais visiter Annecy."
+      - "Je vais acheter mon billet."
+    requiredWords: ["je vais"]
+    openEvaluation: true   # el guion acepta «cualquier plan con je vais + infinitivo»
+  - type: freieAntwort
+    id: wochenende
+    instructionGerman: "Erzähl von deinen echten Plänen."
+    speaker: claire
+    question: "Et ce week-end, qu'est-ce que vous‿allez faire ?"
+    suggestedAnswer: "Je vais me promener au bord du lac."
+    validExamples:   # REVISAR: el guion dice «vale cualquier plan real»; ejemplos añadidos
+      - "Je vais voir ma fille."
+      - "Je vais faire du sport."
+    noteForModel: "Any real plan for the weekend is correct. If she uses the present tense and the answer makes sense, accept it and suggest the form with je vais + infinitive as the one correction."
+
+schreiben:
+  id: nachricht-an-die-tochter
+  titleGerman: "Nachricht an die Tochter"
+  taskGerman: "Schreib deiner Tochter auf Französisch, was du heute Abend und morgen machst (2–3 Sätze, mit je vais …)."
+  modelAnswers:
+    - "Coucou ! Ce soir, je vais manger une ratatouille chez Claire. Demain, je vais prendre le train pour Annecy. Bisous !"
+  helpBlocks: ["Ce soir,", "Demain,", "je vais", "manger", "prendre le train", "visiter", "Bisous !"]
+  noteForModel: "A short message to her daughter about her plans for tonight and tomorrow. Any meaningful content is correct. If she uses the present tense instead of je vais + infinitive, accept it and suggest the aller + infinitive form as the one correction."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: satzBauen
+  id: mein-billet
+  instructionGerman: "Bau den Satz."   # REVISAR: el guion solo dice «Satz bauen»
+  # REVISAR: el guion lista «demain» y «.» como bloques separados; en francés el punto va pegado,
+  # así que se unen en «demain.» (igual que «vous,» en el Episodio 1).
+  blocks: ["vais", "Je", "acheter", "mon billet", "demain."]
+  solution: "Je vais acheter mon billet demain."

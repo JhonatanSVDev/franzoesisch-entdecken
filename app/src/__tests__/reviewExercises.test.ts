@@ -18,6 +18,7 @@ import {
   firstWordsHint,
   outcomeOfChoice,
   outcomeOfSpeaking,
+  planExtraRound,
   planReviewSession,
   recordSpeakingReviewAttempt,
 } from '../review/reviewSession';
@@ -29,7 +30,7 @@ function reviewItem(id: string, kind: ReviewItem['kind'], french: string, german
     french: {
       sentence: { cleanText: french, words: [{ leadingText: '', segments: [{ text: french, isSilent: false }], trailingText: '', liaisonToNext: false }] },
       speakerId: 'katrin',
-      audio: { normal: `audio/${id}.mp3`, slow: `audio/${id}-slow.mp3` },
+      audio: { normal: `audio/${id}.mp3`, slow: `audio/${id}-slow.mp3`, natural: `audio/${id}-natural.mp3` },
     },
     ...(german !== undefined ? { german } : {}),
     alternativeAnswers: [],
@@ -201,3 +202,40 @@ describe('mixed review selection', () => {
     expect(reviewCards.every((reviewCard) => reviewCard.exerciseType === 'sayFromGerman' || reviewCard.exerciseType === 'listenAndRepeat')).toBe(true);
   });
 });
+
+describe('«Noch eine Runde» (PRD v7 §4.12)', () => {
+  const otherLessonItems = [reviewItem('l2/pain', 'vocabulary', 'le pain', 'das Brot'), reviewItem('l2/fromage', 'vocabulary', 'le fromage', 'der Käse')];
+  const extraItems = [...allItems, ...otherLessonItems];
+  const extraPools = buildChoicePools(extraItems);
+  const extraById = new Map(extraItems.map((item) => [item.id, { reviewItem: item, lessonId: item.id.split('/')[0]! }]));
+  const itemStates = [
+    ...allItems.map((item) => createItemState(item.id, 'l1', 1, '2026-12-10')),
+    { ...createItemState('l2/pain', 'l2', 3, '2026-12-20'), box: 3 as const },
+    createItemState('l2/fromage', 'l2', 1, '2026-12-20'),
+  ];
+  const planFor = (lessonId: string, cardCount: number) =>
+    planExtraRound({ itemStates, reviewItemsById: extraById, choicePools: extraPools, lessonId, cardCount, randomNumber: seededRandom });
+
+  it('starts with the items of the lesson just finished, even when they are not due', () => {
+    const reviewCards = planFor('l1', 4);
+    expect(reviewCards).toHaveLength(4);
+    expect(reviewCards.every((reviewCard) => reviewCard.itemState.lessonId === 'l1')).toBe(true);
+  });
+
+  it('never asks to speak, and skips items that can only be spoken', () => {
+    for (let round = 0; round < 10; round++) {
+      for (const reviewCard of planFor('l1', 20)) {
+        expect(['sayFromGerman', 'listenAndRepeat']).not.toContain(reviewCard.exerciseType);
+        expect(availableExerciseTypes(reviewCard.reviewItem, extraPools)).toContain(reviewCard.exerciseType);
+      }
+    }
+  });
+
+  it('fills up with the weakest items of other lessons', () => {
+    const reviewCards = planFor('l9', 1);
+    expect(reviewCards.map((reviewCard) => reviewCard.itemState.box)).toEqual([1]);
+    const allCards = planFor('l2', 20);
+    expect(allCards.slice(0, 2).map((reviewCard) => reviewCard.itemState.lessonId)).toEqual(['l2', 'l2']);
+  });
+});
+

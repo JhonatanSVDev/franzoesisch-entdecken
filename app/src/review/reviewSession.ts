@@ -37,6 +37,56 @@ export function planReviewSession(planInput: ReviewSessionPlanInput): ReviewCard
   return reviewCards;
 }
 
+// ——— «Noch eine Runde» (PRD v7 §4.12) ———
+
+/** About two minutes of quick cards. */
+export const EXTRA_ROUND_CARD_COUNT = 6;
+const SPEAKING_EXERCISE_TYPES: readonly ReviewExerciseType[] = ['sayFromGerman', 'listenAndRepeat'];
+
+export interface ExtraRoundPlanInput {
+  itemStates: readonly LeitnerItemState[];
+  reviewItemsById: ReadonlyMap<string, LocatedReviewItem>;
+  choicePools: ChoicePools;
+  /** The lesson just finished: its items come first. */
+  lessonId: string;
+  cardCount: number;
+  randomNumber: () => number;
+}
+
+function shuffled<Item>(items: readonly Item[], randomNumber: () => number): Item[] {
+  const shuffledItems = [...items];
+  for (let index = shuffledItems.length - 1; index > 0; index--) {
+    const swapIndex = Math.min(index, Math.floor(randomNumber() * (index + 1)));
+    [shuffledItems[index], shuffledItems[swapIndex]] = [shuffledItems[swapIndex]!, shuffledItems[index]!];
+  }
+  return shuffledItems;
+}
+
+/**
+ * Extra practice right after a lesson: the lesson's own items first, then the weakest other items
+ * (lowest box). Only quick exercise types (no speaking), and the cards do not change the Leitner plan.
+ */
+export function planExtraRound(planInput: ExtraRoundPlanInput): ReviewCard[] {
+  const itemStatesWithContent = planInput.itemStates.filter((itemState) => planInput.reviewItemsById.has(itemState.itemId));
+  const lessonItems = shuffled(itemStatesWithContent.filter((itemState) => itemState.lessonId === planInput.lessonId), planInput.randomNumber);
+  const otherItems = shuffled(itemStatesWithContent.filter((itemState) => itemState.lessonId !== planInput.lessonId), planInput.randomNumber).sort(
+    (firstItem, secondItem) => firstItem.box - secondItem.box,
+  );
+  const reviewCards: ReviewCard[] = [];
+  let previousType: ReviewExerciseType | null = null;
+  for (const itemState of [...lessonItems, ...otherItems]) {
+    if (reviewCards.length >= planInput.cardCount) break;
+    const reviewItem = planInput.reviewItemsById.get(itemState.itemId)!.reviewItem;
+    const quickTypes = availableExerciseTypes(reviewItem, planInput.choicePools).filter((exerciseType) => !SPEAKING_EXERCISE_TYPES.includes(exerciseType));
+    if (quickTypes.length === 0) continue;
+    // Box 1 rules keep the variety; the extra round never asks to speak.
+    const exerciseType = chooseExerciseType({ ...itemState, box: 1 }, quickTypes, previousType, planInput.randomNumber);
+    reviewCards.push({ itemState, reviewItem, exerciseType });
+    previousType = exerciseType;
+  }
+  return reviewCards;
+}
+
 /** Choices: the first pick decides — right at once counts, a wrong first pick does not. */
 export function outcomeOfChoice(isFirstPickCorrect: boolean): ReviewOutcome {
   return isFirstPickCorrect ? 'correct' : 'incorrect';

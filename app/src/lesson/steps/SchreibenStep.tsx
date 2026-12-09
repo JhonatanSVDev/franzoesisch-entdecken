@@ -2,6 +2,7 @@ import type { Lesson } from '@franzoesisch/content-schema';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { DebugTranslation } from '../../debug/DebugTranslation';
+import { useDifficultyBehavior } from '../../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../../i18n/de';
 import { useFontScale } from '../../settings/SettingsContext';
 import { AccentBar } from '../../ui/AccentBar';
@@ -12,10 +13,13 @@ import { ListenButtons } from '../../ui/ListenButtons';
 import { BodyText, Card, Heading, NoticeText, QuestionText } from '../../ui/Screen';
 import { MINIMUM_TOUCH_SIZE } from '../../ui/theme';
 import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
+import { LightMarkdownText } from '../components/LightMarkdownText';
 import { MessageBubble } from '../components/MessageBubble';
+import { WritingFormFrame } from '../components/WritingFormFrame';
 import { useWritingCheck } from '../useWritingCheck';
 import { isWritingEditable } from '../writingCheck';
 import {
+  composeWrittenText,
   hasWrittenSomething,
   insertCharacterAtSelection,
   insertWordAtSelection,
@@ -30,7 +34,8 @@ type Schreiben = NonNullable<Lesson['schreiben']>;
 /**
  * Schreiben (PRD 4.10, v6): a short message she would really write. Big text field with an accent
  * bar and optional help blocks (inserted at the cursor); «Prüfen» asks the Worker online, offline
- * the example answers are shown for a self-check. Nothing she writes is stored.
+ * the example answers are shown for a self-check. Nothing she writes is stored. From episode 3 the
+ * text can also go into a web form, a review (stars, title) or a formal e-mail (subject).
  */
 export function SchreibenStep({ lesson }: { lesson: Lesson }) {
   const schreiben = lesson.schreiben;
@@ -43,14 +48,27 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
   const appColors = useAppColors();
   const fontScale = useFontScale();
   const [writtenText, setWrittenText] = useState('');
-  const [selection, setSelection] = useState<TextSelection>({ start: 0, end: 0 });
+  // Review title or e-mail subject (form "review" / "formalEmail").
+  const [headingText, setHeadingText] = useState('');
+  const form = schreiben.form;
+  const headingFieldLabel = form?.kind === 'review' ? form.titleFieldLabel : form?.kind === 'formalEmail' ? form.subjectFieldLabel : null;
+  const textFieldLabel = form?.kind === 'webForm' || form?.kind === 'review' ? form.textFieldLabel : text.writingInputLabel;
+  const [selection, setSelection] = useState<TextSelection>({
+    start: 0,
+    end: 0,
+  });
   const [isModelAnswerVisible, setIsModelAnswerVisible] = useState(false);
+  // Herausfordernd: no help blocks and no model answer before checking (PRD v7 §3.3).
+  const { areSuggestedAnswersHidden } = useDifficultyBehavior();
   const { checkState, checkText, writeAgain, confirmSelfCheck } = useWritingCheck(schreiben);
   const isEditable = isWritingEditable(checkState);
 
   const applyInsertion = (textAfterInsertion: TextAfterInsertion) => {
     setWrittenText(textAfterInsertion.text);
-    setSelection({ start: textAfterInsertion.cursorPosition, end: textAfterInsertion.cursorPosition });
+    setSelection({
+      start: textAfterInsertion.cursorPosition,
+      end: textAfterInsertion.cursorPosition,
+    });
   };
 
   const modelAnswersCard = (
@@ -62,6 +80,50 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
         </Text>
       ))}
     </Card>
+  );
+
+  const headingField = headingFieldLabel ? (
+    <>
+      <Text style={schreibenStyles.label} accessibilityLanguage="fr-FR">
+        {headingFieldLabel}
+      </Text>
+      <TextInput
+        value={headingText}
+        onChangeText={setHeadingText}
+        editable={isEditable}
+        maxLength={80}
+        autoCapitalize="sentences"
+        autoCorrect={false}
+        accessibilityLabel={headingFieldLabel}
+        accessibilityLanguage="fr-FR"
+        style={[schreibenStyles.headingInput, { fontSize: 20 * fontScale }, !isEditable && schreibenStyles.lockedInput]}
+      />
+    </>
+  ) : null;
+
+  const textField = (
+    <>
+      <Text style={schreibenStyles.label} accessibilityLanguage={form?.kind === 'webForm' || form?.kind === 'review' ? 'fr-FR' : undefined}>
+        {textFieldLabel}
+      </Text>
+      <TextInput
+        value={writtenText}
+        onChangeText={setWrittenText}
+        selection={selection}
+        onSelectionChange={(selectionEvent) => setSelection(selectionEvent.nativeEvent.selection)}
+        editable={isEditable}
+        multiline
+        maxLength={MAXIMUM_WRITING_CHARACTERS}
+        placeholder={text.writingPlaceholder}
+        placeholderTextColor={appColors.mutedText}
+        autoCapitalize="sentences"
+        autoCorrect={false}
+        accessibilityLabel={textFieldLabel}
+        accessibilityLanguage="fr-FR"
+        textAlignVertical="top"
+        style={[schreibenStyles.textInput, { fontSize: 20 * fontScale, lineHeight: 28 * fontScale }, !isEditable && schreibenStyles.lockedInput]}
+      />
+    </>
   );
 
   return (
@@ -77,31 +139,27 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
       ) : null}
       {schreiben.receivedMessage ? <ListenButtons spokenSentence={schreiben.receivedMessage.spoken} /> : null}
       <QuestionText>{schreiben.taskGerman}</QuestionText>
+      {schreiben.tipGerman ? (
+        <Card>
+          <Text style={schreibenStyles.label}>{text.writingTipTitle}</Text>
+          <LightMarkdownText markdownText={schreiben.tipGerman} />
+        </Card>
+      ) : null}
 
-      <Text style={schreibenStyles.label}>{text.writingInputLabel}</Text>
-      <TextInput
-        value={writtenText}
-        onChangeText={setWrittenText}
-        selection={selection}
-        onSelectionChange={(selectionEvent) => setSelection(selectionEvent.nativeEvent.selection)}
-        editable={isEditable}
-        multiline
-        maxLength={MAXIMUM_WRITING_CHARACTERS}
-        placeholder={text.writingPlaceholder}
-        placeholderTextColor={appColors.mutedText}
-        autoCapitalize="sentences"
-        autoCorrect={false}
-        accessibilityLabel={text.writingInputLabel}
-        accessibilityLanguage="fr-FR"
-        textAlignVertical="top"
-        style={[schreibenStyles.textInput, { fontSize: 20 * fontScale, lineHeight: 28 * fontScale }, !isEditable && schreibenStyles.lockedInput]}
-      />
+      {form ? (
+        <WritingFormFrame form={form}>
+          {headingField}
+          {textField}
+        </WritingFormFrame>
+      ) : (
+        textField
+      )}
       <Text style={schreibenStyles.characterCount}>{text.writingCharacterCount(writtenText.length, MAXIMUM_WRITING_CHARACTERS)}</Text>
 
       {isEditable ? (
         <>
           <AccentBar onCharacterPress={(accentCharacter) => applyInsertion(insertCharacterAtSelection(writtenText, selection, accentCharacter))} />
-          {schreiben.helpBlocks.length > 0 ? (
+          {schreiben.helpBlocks.length > 0 && !areSuggestedAnswersHidden ? (
             <>
               <Text style={schreibenStyles.label}>{text.helpBlocksTitle}</Text>
               <View style={schreibenStyles.helpBlocks}>
@@ -127,9 +185,11 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
               iconName="checkmark-circle-outline"
               isHighlighted
               isDisabled={!hasWrittenSomething(writtenText)}
-              onPress={() => void checkText(writtenText)}
+              onPress={() => void checkText(composeWrittenText(form?.kind, headingText, writtenText))}
             />
-            {!isModelAnswerVisible ? <ActionButton buttonLabel={text.showModelAnswer} iconName="eye-outline" onPress={() => setIsModelAnswerVisible(true)} /> : null}
+            {!isModelAnswerVisible && !areSuggestedAnswersHidden ? (
+              <ActionButton buttonLabel={text.showModelAnswer} iconName="eye-outline" onPress={() => setIsModelAnswerVisible(true)} />
+            ) : null}
           </ButtonRow>
           {isModelAnswerVisible ? modelAnswersCard : null}
         </>
@@ -181,7 +241,11 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
 const useSchreibenStyles = createThemedStyles((appColors) => ({
   label: { fontSize: 18, fontWeight: '700', color: appColors.mutedText },
   frenchText: { fontSize: 20, lineHeight: 29, color: appColors.text },
-  bubbleText: { fontSize: 20, lineHeight: 29, color: appColors.messageBubbleText },
+  bubbleText: {
+    fontSize: 20,
+    lineHeight: 29,
+    color: appColors.messageBubbleText,
+  },
   textInput: {
     minHeight: 150,
     borderWidth: 2,
@@ -192,7 +256,20 @@ const useSchreibenStyles = createThemedStyles((appColors) => ({
     color: appColors.text,
   },
   lockedInput: { backgroundColor: appColors.feedbackBackground },
-  characterCount: { fontSize: 16, color: appColors.mutedText, alignSelf: 'flex-end' },
+  headingInput: {
+    minHeight: MINIMUM_TOUCH_SIZE + 8,
+    borderWidth: 2,
+    borderColor: appColors.controlBorder,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    backgroundColor: appColors.cardBackground,
+    color: appColors.text,
+  },
+  characterCount: {
+    fontSize: 16,
+    color: appColors.mutedText,
+    alignSelf: 'flex-end',
+  },
   keyPressed: { backgroundColor: appColors.selectedBackground },
   helpBlocks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   helpBlock: {

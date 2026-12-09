@@ -3,16 +3,19 @@
  * «Fehlerbericht senden», content and app versions. The hidden debug mode (7 taps on the version)
  * adds the test date, the progress reset and the debug panel.
  */
+import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, Share, View } from 'react-native';
 import { formatMegabytes } from '../src/content/appUpdate';
 import type { ContentSyncResult } from '../src/content/contentSync';
 import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
+import { DifficultyChooser } from '../src/difficulty/DifficultyChooser';
 import { describeDevice } from '../src/errors/deviceDescription';
 import { buildErrorReportText, MAXIMUM_REPORTED_ERRORS } from '../src/errors/errorReport';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
+import { useMarkingsLegend } from '../src/markings/MarkingsLegend';
 import { appVersionText, readRecentErrors, recordAppError } from '../src/persistence/errorLogRepository';
 import type { AppSettings } from '../src/persistence/settingsRepository';
 import { requestReminderPermission } from '../src/reminder/dailyReminder';
@@ -91,6 +94,7 @@ function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: bool
 export default function SettingsScreen() {
   const settingsStyles = useSettingsStyles();
   const { appSettings, updateSetting } = useSettings();
+  const { openMarkingsLegend } = useMarkingsLegend();
   const { loadState, checkForNewContent } = useContent();
   const { resetAllProgress } = useLessonProgress();
   const [contentMessage, setContentMessage] = useState<string | null>(null);
@@ -102,6 +106,8 @@ export default function SettingsScreen() {
   const lastVersionTapRef = useRef(0);
 
   const contentVersion = loadState.status === 'ready' ? loadState.library.contentVersion : null;
+  const hasPlacementTest = loadState.status === 'ready' && loadState.library.placementTest !== null;
+  const router = useRouter();
 
   /** Hidden debug mode: tap the version 7 times within a few seconds. */
   function handleVersionTap() {
@@ -171,7 +177,17 @@ export default function SettingsScreen() {
   function confirmResetProgress() {
     Alert.alert(text.resetProgressConfirmTitle, text.resetProgressConfirmMessage, [
       { text: text.cancel, style: 'cancel' },
-      { text: text.confirm, style: 'destructive', onPress: () => void resetAllProgress() },
+      {
+        text: text.confirm,
+        style: 'destructive',
+        onPress: () => {
+          void resetAllProgress();
+          // The level test starts over too (its results are deleted with the progress).
+          updateSetting('placementOfferState', 'open');
+          updateSetting('learnerLevel', '');
+          updateSetting('startEpisodeId', '');
+        },
+      },
     ]);
   }
 
@@ -208,6 +224,24 @@ export default function SettingsScreen() {
         <Text style={settingsStyles.label}>{text.learningPace}</Text>
         <OptionChoice optionLabels={text.learningPaces} chosenValue={appSettings.learningPace} onChoose={chooseSetting('learningPace')} />
         <BodyText isMuted>{text.learningPaceHint}</BodyText>
+        <Text style={settingsStyles.label}>{germanTexts.difficulty.settingsTitle}</Text>
+        <DifficultyChooser
+          chosenMode={appSettings.difficultyMode}
+          onChoose={(difficultyMode) => {
+            updateSetting('difficultyMode', difficultyMode);
+            // A fresh start for the soft auto-adjust: only lessons after this change count.
+            updateSetting('difficultyRunsCountedAfter', new Date().toISOString());
+          }}
+        />
+        <BodyText isMuted>{germanTexts.difficulty.settingsHint}</BodyText>
+        {hasPlacementTest ? (
+          <>
+            <BodyText>
+              {appSettings.learnerLevel ? germanTexts.placement.settingsLevel(germanTexts.levelLabels[appSettings.learnerLevel]) : germanTexts.placement.settingsNoLevel}
+            </BodyText>
+            <ActionButton buttonLabel={germanTexts.placement.settingsButton} iconName="compass" onPress={() => router.push('/placement')} />
+          </>
+        ) : null}
       </Card>
 
       <Card>
@@ -223,6 +257,12 @@ export default function SettingsScreen() {
           </>
         ) : null}
         {reminderMessage ? <BodyText isMuted>{reminderMessage}</BodyText> : null}
+      </Card>
+
+      <Card>
+        <SectionHeader iconName="color-palette">{text.sectionMarkings}</SectionHeader>
+        <BodyText isMuted>{text.markingsHint}</BodyText>
+        <ActionButton buttonLabel={germanTexts.markings.openLegend} iconName="help-circle-outline" onPress={openMarkingsLegend} />
       </Card>
 
       <Card>

@@ -1,0 +1,176 @@
+# Lección 2 — Im Bouchon bestellen. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «et» nunca hace liaison (et un œuf, et en plat). Claire recupera el «je ne mange pas de
+# viande» de la lección 1.
+id: ep05-l2
+order: 2
+titleGerman: "Im Bouchon bestellen"
+goalGerman: "Eine Lyoner Speisekarte lesen, fragen, was ein Gericht ist, um Rat bitten und bestellen (en entrée, en plat, comme boisson)."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Sábado por la noche en «Chez Paulette»: manteles de cuadros rojos y blancos, cazos de cobre en la pared, una pizarra con el menú. Claire y Katrin en una mesa junto a la ventana."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-claire-hauptgericht
+      questionGerman: "Was isst Claire als Hauptgericht?"
+      options: ["Den Gemüseauflauf", "Die Quenelle", "Den Salat"]
+    - id: hz-was-ist-quenelle
+      questionGerman: "Was ist eine Quenelle?"
+      options: ["Eine Art Fischmousse", "Ein Fleischgericht", "Ein Dessert"]
+    - id: hz-womit-serviert
+      questionGerman: "Womit wird die Quenelle serviert?"
+      options: ["Mit Flusskrebssauce", "Mit Senfsauce", "Mit Pommes frites"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Restaurant"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: vous-avez-choisi
+    french: "Vou[s]‿ave[z] choisi ?"
+    german: "Haben Sie gewählt?"
+    example: "Bonsoir ! Vou[s]‿ave[z] choisi ?"
+  - id: en-entree
+    french: "en‿entré[e]"
+    german: "als Vorspeise"
+    example: "En‿entré[e], la salad[e] lyonnais[e]."
+  - id: en-plat-principal
+    french: "en pla[t] principal"
+    german: "als Hauptgericht"
+    example: "En pla[t] principal, la quenell[e]."
+  - id: comme-boisson
+    french: "comm[e] boisson"
+    german: "als Getränk"
+    example: "Comm[e] boisson, un[e] caraf[e] d'eau."
+  - id: tu-me-conseilles
+    french: "Qu'e[st]-c[e] que tu me conseill[es] ?"
+    german: "Was empfiehlst du mir?"
+    example: "Clair[e], qu'e[st]-c[e] que tu me conseill[es] ?"
+  - id: c-est-quoi-exactement
+    french: "C'es[t] quoi, exactemen[t] ?"
+    german: "Was ist das genau?"
+    example: "Un[e] quenell[e], c'es[t] quoi, exactemen[t] ?"
+  - id: une-carafe-d-eau
+    french: "{f:un[e] caraf[e] d'eau}"
+    german: "eine Karaffe Leitungswasser"
+    example: "Un[e] caraf[e] d'eau, s'il vou[s] plaî[t]."
+  - id: je-vais-essayer
+    french: "Je vai[s]‿essaye[r]."
+    german: "Ich probiere es."
+    example: "D'accor[d], je vai[s]‿essaye[r] !"
+
+dialogue:
+  - line: "@sophie: Bonsoir, mesdames ! Vous‿avez choisi ?"
+    german: "Guten Abend, die Damen! Haben Sie schon gewählt?"
+  - line: "@claire: Pas encore… Katrin, tu as déjà goûté la cuisine lyonnaise ?"
+    german: "Noch nicht … Katrin, hast du schon die Lyoner Küche probiert?"
+  - line: "@katrin: Pas vraiment. Qu'est-ce que tu me conseilles ?"
+    german: "Nicht wirklich. Was empfiehlst du mir?"
+  - line: "@claire: En‿entrée, la salade lyonnaise : une salade avec des lardons et un œuf poché."
+    german: "Als Vorspeise den Lyoner Salat: ein Salat mit Speckwürfeln und einem pochierten Ei."
+  - line: "@katrin: Je vais prendre ça. Et en plat principal ?"
+    german: "Den nehme ich. Und als Hauptgericht?"
+  - line: "@claire: Moi, je prends le gratin de légumes, je ne mange pas de viande. Mais toi, tu devrais goûter la quenelle de brochet !"
+    german: "Ich nehme den Gemüseauflauf, ich esse ja kein Fleisch. Aber du solltest die Hecht-Quenelle probieren!"
+  - line: "@katrin: Une quenelle… c'est quoi, exactement ?"
+    german: "Eine Quenelle … was ist das genau?"
+  - line: "@sophie: C'est‿une spécialité lyonnaise, une sorte de mousse de poisson, avec une sauce aux‿écrevisses. C'est délicieux !"
+    german: "Eine Lyoner Spezialität, eine Art Fischmousse mit Flusskrebssauce. Köstlich!"
+  - line: "@katrin: D'accord, je vais‿essayer. Et comme boisson, une carafe d'eau et deux verres de vin blanc, s'il vous plaît."
+    german: "In Ordnung, ich probiere es. Und zu trinken eine Karaffe Wasser und zwei Gläser Weißwein, bitte."
+  - line: "@sophie: Très bien. Pour le dessert, je vous laisse regarder plus tard."
+    german: "Sehr gern. Das Dessert schauen Sie sich dann später an."
+
+microExplanation:
+  situationGerman: "Bestellen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "So bestellt man in Frankreich"
+  bodyGerman: |-
+    Ein französisches Menü hat eine feste Reihenfolge, und man bestellt mit kleinen Formeln:
+
+    - *en entrée* – als Vorspeise (Achtung: *entrée* ist nicht das Hauptgericht!)
+    - *en plat (principal)* – als Hauptgericht
+    - *en dessert* – als Nachtisch
+    - *comme boisson* – zu trinken
+
+    Tipp: *Une carafe d'eau* (Leitungswasser) ist in Frankreich im Restaurant kostenlos.
+
+kurzGeuebt:
+  - id: kg-en-entree
+    sentence: "___ entrée, la salade lyonnaise."
+    options: ["En", "Au"]
+  - id: kg-comme-boisson
+    sentence: "Comme ___, une carafe d'eau."
+    options: ["boisson", "boire"]
+
+speaking:
+  - type: nachsprechen
+    id: quenelle-de-brochet
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "En pla[t] principal, je vai[s] prendr[e] la quenell[e] de broche[t]."
+    german: "Als Hauptgericht nehme ich die Hecht-Quenelle."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: was-ist-eine-quenelle
+    instructionGerman: "Frag, was eine Quenelle genau ist."
+    acceptedAnswers:
+      - "Une quenelle, c'est quoi ?"
+      - "Qu'est-ce que c'est, une quenelle ?"
+      - "C'est quoi, exactement, une quenelle ?"
+    requiredWords: ["quenelle"]
+  - type: freieAntwort
+    id: dessert-bestellen
+    instructionGerman: "Bestell, was du möchtest."
+    speaker: sophie
+    question: "Et pour vous, en dessert ?"
+    suggestedAnswer: "Une tarte aux pralines, s'il vous plaît."
+    validExamples:
+      - "Rien pour moi, merci."
+    noteForModel: "Any dessert from the menu (tarte aux pralines, île flottante, fromage du jour) or a polite «nothing for me» is correct."
+
+lesen:
+  titleGerman: "Die Speisekarte"
+  introGerman: "Auf dem Tisch liegt die Karte:"   # REVISAR: introducción añadida
+  documentType: menu
+  document: |
+    CHEZ PAULETTE — Menu lyonnais : 32 €
+
+    ENTRÉES
+    Salade lyonnaise (lardons, œuf poché)
+    Cervelle de canut (fromage blanc aux herbes)
+
+    PLATS
+    Quenelle de brochet, sauce aux écrevisses
+    Andouillette, sauce moutarde
+    Gratin de légumes de saison (végétarien)
+
+    DESSERTS
+    Tarte aux pralines · Île flottante · Fromage du jour
+
+    Entrée + plat + dessert : 32 € — Carafe d'eau offerte
+  # REVISAR: el guion no trae palabras tocables para la carta; propuestas.
+  glossary:
+    - { id: gl-lardons, french: "lardons", german: "die Speckwürfel" }
+    - { id: gl-oeuf-poche, french: "œuf poché", german: "das pochierte Ei" }
+    - { id: gl-ecrevisses, french: "écrevisses", german: "die Flusskrebse" }
+    - { id: gl-offerte, french: "offerte", german: "gratis, aufs Haus" }
+  questions:
+    - id: le-vegetarisch
+      questionGerman: "Welches Hauptgericht ist vegetarisch?"
+      options: ["Der Gemüseauflauf", "Die Quenelle", "Die Andouillette"]
+    - id: le-menu-preis
+      questionGerman: "Was kostet das Menü mit drei Gängen?"
+      options: ["32 €", "23 €", "42 €"]
+  culturalNoteGerman: "Keine Angst: Cervelle de canut ist kein Gehirn, sondern Kräuterquark!"
+
+miniGame:
+  type: kategorisieren
+  id: vorspeise-hauptgericht-dessert
+  instructionGerman: "Vorspeise, Hauptgericht oder Dessert?"
+  categories: ["entrée", "plat", "dessert"]
+  items:
+    - { text: "salade lyonnaise", category: "entrée" }
+    - { text: "quenelle", category: "plat" }
+    - { text: "tarte aux pralines", category: "dessert" }
+    - { text: "gratin de légumes", category: "plat" }
+    - { text: "île flottante", category: "dessert" }
+    - { text: "cervelle de canut", category: "entrée" }

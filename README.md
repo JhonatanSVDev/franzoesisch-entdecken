@@ -376,6 +376,8 @@ cd app; npx expo run:android --device
 
 La primera compilación tarda varios minutos. Instala la app en el móvil y arranca Metro. Los cambios en JS/TS se recargan al instante; solo hay que recompilar si cambian dependencias nativas o `app.json`. Si cambias `.env`, reinicia Metro.
 
+**Episodios en borrador** (solo en esta build, con la etiqueta «Entwurf»): `npm run content:build`, luego `npm run content:serve-drafts` y `adb reverse tcp:8790 tcp:8790`. Detalles en `content/README.md`, «Episodios en borrador». Opcional en `app/.env`: `EXPO_PUBLIC_DRAFT_CONTENT_URL` (por defecto `http://localhost:8790`).
+
 ### APK independiente (para dárselo a la persona, sin PC)
 
 ```powershell

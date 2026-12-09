@@ -9,9 +9,12 @@ import { useMemo, useState } from 'react';
 import { AccessibilityInfo, Share, View } from 'react-native';
 import { useContentLibrary } from '../src/content/ContentContext';
 import type { LoadedEpisode } from '../src/content/contentLibrary';
+import { AI_PRACTICE_LEVELS, fillLevelPlaceholder, hasLevelPlaceholder, initialPromptLevel } from '../src/episode/aiPracticePrompt';
 import { orderEpisodesFirst } from '../src/episode/episodeClosing';
 import { germanTexts } from '../src/i18n/de';
 import { recordAppError } from '../src/persistence/errorLogRepository';
+import type { LearnerLevel } from '../src/persistence/settingsRepository';
+import { useSettings } from '../src/settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
 import { BodyText, Card, Eyebrow, HeroCard, NoticeText, Screen, SectionHeader } from '../src/ui/Screen';
@@ -24,10 +27,19 @@ function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) 
   const { episode } = loadedEpisode;
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const episodeTitle = `${episode.titleFrench} – ${episode.titleGerman}`;
+  const { appSettings } = useSettings();
+  const isLevelFromPlacement = appSettings.learnerLevel !== '';
+  const [promptLevel, setPromptLevel] = useState<LearnerLevel>(() => initialPromptLevel(appSettings.learnerLevel, episode.level));
+  const promptGerman = fillLevelPlaceholder(episode.aiPractice.promptGerman, germanTexts.levelLabels[promptLevel]);
+
+  function choosePromptLevel(chosenLevel: LearnerLevel) {
+    setPromptLevel(chosenLevel);
+    setCopyState('idle');
+  }
 
   async function copyPrompt() {
     try {
-      await Clipboard.setStringAsync(episode.aiPractice.promptGerman);
+      await Clipboard.setStringAsync(promptGerman);
       setCopyState('copied');
       AccessibilityInfo.announceForAccessibility(text.copiedAnnouncement);
     } catch (copyError) {
@@ -38,7 +50,7 @@ function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) 
 
   async function sharePrompt() {
     try {
-      await Share.share({ message: episode.aiPractice.promptGerman, title: text.shareTitle(episodeTitle) }, { dialogTitle: text.shareTitle(episodeTitle) });
+      await Share.share({ message: promptGerman, title: text.shareTitle(episodeTitle) }, { dialogTitle: text.shareTitle(episodeTitle) });
     } catch (shareError) {
       recordAppError('aiPractice.share', shareError);
     }
@@ -47,9 +59,27 @@ function EpisodePromptCard({ loadedEpisode }: { loadedEpisode: LoadedEpisode }) 
   return (
     <Card>
       <SectionHeader iconName="compass">{text.episodeHeading(episode.order, episodeTitle)}</SectionHeader>
+      {hasLevelPlaceholder(episode.aiPractice.promptGerman) ? (
+        <View style={aiStyles.levelBox}>
+          <Text style={aiStyles.promptLabel}>{text.levelLabel}</Text>
+          <ButtonRow>
+            {AI_PRACTICE_LEVELS.map((levelOption) => (
+              <ActionButton
+                key={levelOption}
+                buttonLabel={germanTexts.levelLabels[levelOption]}
+                accessibilityLabel={text.levelChoiceAccessibility(germanTexts.levelLabels[levelOption])}
+                isSelected={levelOption === promptLevel}
+                isHighlighted={levelOption === promptLevel}
+                onPress={() => choosePromptLevel(levelOption)}
+              />
+            ))}
+          </ButtonRow>
+          <BodyText isMuted>{isLevelFromPlacement ? text.levelFromPlacement : text.levelFromEpisode}</BodyText>
+        </View>
+      ) : null}
       <Text style={aiStyles.promptLabel}>{text.promptLabel}</Text>
       <Text selectable style={aiStyles.prompt}>
-        {episode.aiPractice.promptGerman}
+        {promptGerman}
       </Text>
       <ButtonRow>
         <ActionButton buttonLabel={copyState === 'copied' ? text.copied : text.copyPrompt} iconName="copy-outline" isSelected={copyState === 'copied'} onPress={() => void copyPrompt()} />
@@ -94,6 +124,7 @@ export default function AiPracticeScreen() {
 
 const useAiStyles = createThemedStyles((appColors) => ({
   steps: { gap: 4 },
+  levelBox: { gap: 8 },
   stepsTitle: { fontSize: 18, fontWeight: '700', color: appColors.text },
   promptLabel: { fontSize: 18, fontWeight: '700', color: appColors.mutedText },
   prompt: {

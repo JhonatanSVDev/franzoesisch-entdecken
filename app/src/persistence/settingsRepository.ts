@@ -31,7 +31,29 @@ export interface AppSettings {
   dismissedAppVersion: string;
   /** «Dunkles Design» (PRD 9): the light cream theme is the default. */
   isDarkThemeEnabled: boolean;
+  /** PRD v7 3.3: default difficulty for new lessons (Entspannt / Normal / Herausfordernd). */
+  difficultyMode: DifficultyMode;
+  /**
+   * Soft auto-adjust: only lessons finished after this moment count for the next proposal (set when a
+   * proposal is answered or the default is changed, so «Nein» is not asked again right away). "" = all.
+   */
+  difficultyRunsCountedAfter: string;
+  /** Where the home screen starts (accepted level test recommendation); "" = from the first episode. */
+  startEpisodeId: string;
+  /** Level from the level test (fills «[dein Niveau]» in «Mit KI üben»); "" = no test yet. */
+  learnerLevel: LearnerLevel | '';
+  /** The home screen offers «Wo stehst du?» until she takes it or says «Nein, danke». */
+  placementOfferState: PlacementOfferState;
+  /** «Was bedeuten die Farben?» (PRD v7 2.5): shown once as a mini tutorial the first time marks appear. */
+  hasSeenMarkingsLegend: boolean;
+  /** The short notice that from Episode 2 the dialogues only mark liaisons (light markup). */
+  hasSeenLightMarkupNotice: boolean;
 }
+
+export type DifficultyMode = 'relaxed' | 'normal' | 'challenging';
+/** A1–A2 = below what the test measures as A2. */
+export type LearnerLevel = 'A1-A2' | 'A2' | 'A2+' | 'B1';
+export type PlacementOfferState = 'open' | 'declined' | 'taken';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   isDebugModeEnabled: false,
@@ -45,6 +67,13 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   isWifiOnlyDownloadEnabled: false,
   dismissedAppVersion: '',
   isDarkThemeEnabled: false,
+  difficultyMode: 'normal',
+  difficultyRunsCountedAfter: '',
+  startEpisodeId: '',
+  learnerLevel: '',
+  placementOfferState: 'open',
+  hasSeenMarkingsLegend: false,
+  hasSeenLightMarkupNotice: false,
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -71,6 +100,14 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   isWifiOnlyDownloadEnabled: isBoolean,
   dismissedAppVersion: isAppVersionOrEmpty,
   isDarkThemeEnabled: isBoolean,
+  difficultyMode: isOneOf<DifficultyMode>(['relaxed', 'normal', 'challenging']),
+  difficultyRunsCountedAfter: (storedValue: unknown): storedValue is string =>
+    typeof storedValue === 'string' && (storedValue === '' || /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(storedValue)),
+  startEpisodeId: (storedValue: unknown): storedValue is string => typeof storedValue === 'string' && /^[a-z0-9-]{0,32}$/.test(storedValue),
+  learnerLevel: isOneOf<LearnerLevel | ''>(['', 'A1-A2', 'A2', 'A2+', 'B1']),
+  placementOfferState: isOneOf<PlacementOfferState>(['open', 'declined', 'taken']),
+  hasSeenMarkingsLegend: isBoolean,
+  hasSeenLightMarkupNotice: isBoolean,
 };
 
 export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {

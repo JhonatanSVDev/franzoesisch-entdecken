@@ -2,6 +2,7 @@ import type { Lesson } from '@franzoesisch/content-schema';
 import { useCallback, useState } from 'react';
 import { assessWriting } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
+import { useLessonDifficultyMode } from '../difficulty/LessonDifficultyContext';
 import { hasInternetConnection } from '../practice/useSpeechAttempt';
 import { comparisonState, writingCheckStateFromOutcome, type WritingCheckState } from './writingCheck';
 
@@ -10,6 +11,7 @@ type Schreiben = NonNullable<Lesson['schreiben']>;
 /** Sends the text to POST /assess-writing when online; otherwise goes straight to the comparison. */
 export function useWritingCheck(schreiben: Schreiben) {
   const { addDebugLogEntry } = useDebugLog();
+  const difficultyMode = useLessonDifficultyMode();
   const [checkState, setCheckState] = useState<WritingCheckState>({ phase: 'writing' });
 
   const checkText = useCallback(
@@ -25,6 +27,7 @@ export function useWritingCheck(schreiben: Schreiben) {
         learnerText: writtenText,
         ...(schreiben.receivedMessage ? { receivedMessage: schreiben.receivedMessage.spoken.sentence.cleanText } : {}),
         ...(schreiben.noteForModel ? { noteForModel: schreiben.noteForModel } : {}),
+        ...(difficultyMode ? { difficultyMode } : {}),
       });
       addDebugLogEntry({
         cardName: `Schreiben ${schreiben.id} · online`,
@@ -36,7 +39,7 @@ export function useWritingCheck(schreiben: Schreiben) {
       });
       setCheckState(writingCheckStateFromOutcome(assessmentOutcome));
     },
-    [addDebugLogEntry, schreiben],
+    [addDebugLogEntry, difficultyMode, schreiben],
   );
 
   const writeAgain = useCallback(() => setCheckState({ phase: 'writing' }), []);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPronunciationAssessmentHeader, buildSpeechSsml, simplifyAzureRecognitionResponse } from '../src/index';
+import { buildPronunciationAssessmentHeader, buildSpeechSsml, buildSpellingSsml, lettersOf, simplifyAzureRecognitionResponse } from '../src/index';
 
 describe('speech-shared', () => {
   it('builds SSML with the learner rates and a pause between sentences', () => {
@@ -22,5 +22,16 @@ describe('speech-shared', () => {
       { word: 'le', accuracyScore: 90, errorType: 'None' },
       { word: 'bus', accuracyScore: 70, errorType: 'Mispronunciation' },
     ]);
+  });
+});
+
+describe('spelling out a word («Hör und tipp!»)', () => {
+  it('uses say-as characters, or each letter with a pause', () => {
+    expect(lettersOf("Genève")).toEqual(['G', 'E', 'N', 'È', 'V', 'E']);
+    expect(lettersOf("d'Arc-en")).toEqual(['D', 'A', 'R', 'C', 'E', 'N']);
+    const sayAs = buildSpellingSsml('Weber', 'fr-FR-JosephineNeural', 'slow', 'sayAsCharacters');
+    expect(sayAs).toContain('<prosody rate="-30%"><say-as interpret-as="characters">WEBER</say-as></prosody>');
+    const separateLetters = buildSpellingSsml('Weber', 'fr-FR-JosephineNeural', 'normal', 'separateLetters');
+    expect(separateLetters).toContain('W<break time="300ms"/>E<break time="300ms"/>B<break time="300ms"/>E<break time="300ms"/>R');
   });
 });

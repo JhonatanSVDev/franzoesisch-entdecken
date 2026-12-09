@@ -1,8 +1,20 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { lessonSchema } from '@franzoesisch/content-schema';
-import { parseLightMarkdown } from '../lesson/lightMarkdown';
-import { buildLessonSteps, describeLessonStatus, describeStepPosition, findResumeStepIndex, isChallengePassed, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey } from '../lesson/lessonSteps';
+import { parseEmphasis, parseMarkdownBlocks } from '../lesson/lightMarkdown';
+import {
+  buildLessonSteps,
+  describeLessonStatus,
+  describeStepPosition,
+  findConsecutivePassiveSteps,
+  findResumeStepIndex,
+  isChallengePassed,
+  isFirstVisitOfStep,
+  moveThroughCards,
+  nextResumeStepKey,
+  reviewItemIdsOfStep,
+} from '../lesson/lessonSteps';
+import { buildVocabularyQuickCheck } from '../lesson/quickCheck';
 import { shuffleChoice } from '../practice/choiceShuffle';
 import { isMatchingComplete, isSentenceBuiltCorrectly, shuffleDifferently, tryMatchPair, EMPTY_MATCHING_STATE, type MatchingState } from '../miniGames/miniGameLogic';
 
@@ -25,10 +37,53 @@ describe('lesson steps (PRD 4)', () => {
       const lessonSteps = buildLessonSteps(lesson);
       const namedSteps = lessonSteps.map((lessonStep) => lessonStep.kind).filter((stepKind, index, stepKinds) => stepKind !== stepKinds[index - 1]);
       const readingOrWriting = lesson.lesen ? 'lesen' : 'schreiben';
-      expect(namedSteps).toEqual(['hoerenZuerst', 'vocabulary', 'dialogue', 'explanation', 'speaking', readingOrWriting, 'miniGame']);
+      expect(namedSteps).toEqual(['hoerenZuerst', 'vocabulary', 'quickCheck', 'dialogue', 'explanation', 'speaking', readingOrWriting, 'miniGame']);
       expect(lessonSteps.filter((lessonStep) => lessonStep.kind === 'speaking').length).toBeGreaterThanOrEqual(3);
+      // The Schnellcheck belongs to «Neue Wörter»: still seven steps for the learner.
+      expect(describeStepPosition(lessonSteps, 2)).toMatchObject({ stepNumber: 2, stepCount: 7, stepKind: 'quickCheck' });
       expect(describeStepPosition(lessonSteps, lessonSteps.length - 1)).toMatchObject({ stepNumber: 7, stepCount: 7 });
     }
+  });
+
+  (builtLessons.length > 0 ? it : it.skip)('never shows two passive screens in a row (PRD v7 §4.12)', () => {
+    for (const lesson of builtLessons) expect(findConsecutivePassiveSteps(buildLessonSteps(lesson), lesson)).toEqual([]);
+  });
+
+  (builtLessons.length > 0 ? it : it.skip)('«Das kann ich schon» on a step knows which review items it covers', () => {
+    for (const lesson of builtLessons) {
+      expect(reviewItemIdsOfStep(lesson, 'vocabulary')).toEqual(lesson.vocabulary.map((vocabularyCard) => vocabularyCard.id));
+      expect(reviewItemIdsOfStep(lesson, 'explanation')).toEqual(lesson.kurzGeuebt.map((gapExercise) => gapExercise.id));
+      expect(reviewItemIdsOfStep(lesson, 'dialogue')).toEqual([]);
+      // Speaking exercises with a review item (Nachsprechen, closed Katrins Satz) map to it; open ones have none.
+      const reviewItemIds = new Set(lesson.reviewItems.map((reviewItem) => reviewItem.id));
+      const speakingItemIds = lesson.speaking.flatMap((exercise) => reviewItemIdsOfStep(lesson, `speaking:${exercise.id}`));
+      expect(speakingItemIds).toEqual(lesson.speaking.map((exercise) => exercise.id).filter((exerciseId) => reviewItemIds.has(exerciseId)));
+      expect(speakingItemIds.length).toBeGreaterThan(0);
+    }
+  });
+
+  (builtLessons.length > 0 ? it : it.skip)('the Schnellcheck asks three words with distinct options, the right one first', () => {
+    for (const lesson of builtLessons) {
+      const quickCheckItems = buildVocabularyQuickCheck(lesson.vocabulary);
+      expect(quickCheckItems).toHaveLength(Math.min(3, lesson.vocabulary.length));
+      for (const quickCheckItem of quickCheckItems) {
+        const { options, correctOptionIndex } = quickCheckItem.question;
+        expect(new Set(options).size).toBe(options.length);
+        expect(options.length).toBeGreaterThanOrEqual(2);
+        expect(correctOptionIndex).toBe(0);
+        expect(quickCheckItem.question.questionGerman).toContain(quickCheckItem.term.sentence.cleanText);
+      }
+    }
+  });
+
+  it('builds no Schnellcheck when the words have fewer than two meanings', () => {
+    const card = (id: string, german: string) => ({ id, german, term: { sentence: { cleanText: id, words: [] }, speakerId: 'narrator', audio: { normal: 'a', slow: 'b', natural: 'c' } } }) as never;
+    expect(buildVocabularyQuickCheck([card('un', 'eins')])).toEqual([]);
+    expect(buildVocabularyQuickCheck([card('un', 'eins'), card('une', 'eins')])).toEqual([]);
+    expect(buildVocabularyQuickCheck([card('un', 'eins'), card('deux', 'zwei')]).map((item) => item.question.options)).toEqual([
+      ['eins', 'zwei'],
+      ['zwei', 'eins'],
+    ]);
   });
 
   it('counts the speaking exercises as one step with their own numbers', () => {
@@ -74,16 +129,45 @@ describe('lesson steps (PRD 4)', () => {
   });
 
   it('parses the light markdown of the micro explanations', () => {
-    const paragraphs = parseLightMarkdown('Das **s** am Ende von *vous*.\n\nZweiter\nAbsatz.');
-    expect(paragraphs).toHaveLength(2);
-    expect(paragraphs[0]).toEqual([
-      { text: 'Das ', isBold: false, isItalic: false },
-      { text: 's', isBold: true, isItalic: false },
-      { text: ' am Ende von ', isBold: false, isItalic: false },
-      { text: 'vous', isBold: false, isItalic: true },
+    const markdownBlocks = parseMarkdownBlocks('Das **s** am Ende von *vous*.\n\nZweiter\nAbsatz.');
+    expect(markdownBlocks).toHaveLength(2);
+    expect(markdownBlocks[0]).toEqual({
+      kind: 'paragraph',
+      textRuns: [
+        { text: 'Das ', isBold: false, isItalic: false },
+        { text: 's', isBold: true, isItalic: false },
+        { text: ' am Ende von ', isBold: false, isItalic: false },
+        { text: 'vous', isBold: false, isItalic: true },
+        { text: '.', isBold: false, isItalic: false },
+      ],
+    });
+    expect(markdownBlocks[1]).toEqual({ kind: 'paragraph', textRuns: [{ text: 'Zweiter Absatz.', isBold: false, isItalic: false }] });
+  });
+
+  it('keeps bold inside italic (*ich **bin** gegangen*, *allé**e***)', () => {
+    expect(parseEmphasis('*ich **bin** gegangen*')).toEqual([
+      { text: 'ich ', isBold: false, isItalic: true },
+      { text: 'bin', isBold: true, isItalic: true },
+      { text: ' gegangen', isBold: false, isItalic: true },
+    ]);
+    expect(parseEmphasis('*allé**e***.')).toEqual([
+      { text: 'allé', isBold: false, isItalic: true },
+      { text: 'e', isBold: true, isItalic: true },
       { text: '.', isBold: false, isItalic: false },
     ]);
-    expect(paragraphs[1]).toEqual([{ text: 'Zweiter Absatz.', isBold: false, isItalic: false }]);
+  });
+
+  it('keeps list lines and table rows apart', () => {
+    const markdownBlocks = parseMarkdownBlocks('Beispiele:\n- *Je **vous** écris.*\n2. zweites\n\n| Deutsch | Français |\n| --- | --- |\n| Mit freundlichen Grüßen | *Cordialement,* |');
+    expect(markdownBlocks.map((markdownBlock) => markdownBlock.kind)).toEqual(['paragraph', 'listItem', 'listItem', 'tableRow', 'tableRow']);
+    expect(markdownBlocks[1]).toMatchObject({ kind: 'listItem', marker: '•' });
+    expect(markdownBlocks[2]).toMatchObject({ kind: 'listItem', marker: '2.' });
+    expect(markdownBlocks[3]).toMatchObject({ kind: 'tableRow', isHeader: true });
+    expect(markdownBlocks[4]).toEqual({
+      kind: 'tableRow',
+      isHeader: false,
+      cells: [[{ text: 'Mit freundlichen Grüßen', isBold: false, isItalic: false }], [{ text: 'Cordialement,', isBold: false, isItalic: true }]],
+    });
   });
 });
 

@@ -2,5 +2,16 @@
   { "id": "katrin", "displayName": "Katrin", "voiceName": "fr-FR-BrigitteNeural" },
   { "id": "claire", "displayName": "Claire", "voiceName": "fr-FR-DeniseNeural" },
   { "id": "laurent", "displayName": "Monsieur Laurent", "voiceName": "fr-FR-HenriNeural" },
-  { "id": "narrator", "displayName": "Sprecher", "voiceName": "fr-FR-YvesNeural" }
+  { "id": "roux", "displayName": "Madame Roux", "voiceName": "fr-FR-JacquelineNeural" },
+  { "id": "bernard", "displayName": "Monsieur Bernard", "voiceName": "fr-FR-ClaudeNeural" },
+  { "id": "narrator", "displayName": "Sprecher", "voiceName": "fr-FR-YvesNeural" },
+  { "id": "thomas", "displayName": "Thomas", "voiceName": "fr-FR-JeromeNeural", "alternativeVoiceName": "fr-FR-RemyMultilingualNeural" },
+  { "id": "emilie", "displayName": "Émilie", "voiceName": "fr-FR-CoralieNeural", "alternativeVoiceName": "fr-FR-JosephineNeural" },
+  { "id": "morel", "displayName": "Docteur Morel", "voiceName": "fr-FR-AlainNeural", "alternativeVoiceName": "fr-FR-LucienMultilingualNeural" },
+  { "id": "sophie", "displayName": "Sophie", "voiceName": "fr-FR-CelesteNeural", "alternativeVoiceName": "fr-FR-CoralieNeural" },
+  { "id": "nadia", "displayName": "Nadia", "voiceName": "fr-FR-JosephineNeural", "alternativeVoiceName": "fr-FR-CoralieNeural" },
+  { "id": "garnier", "displayName": "Monsieur Garnier", "voiceName": "fr-FR-MauriceNeural", "alternativeVoiceName": "fr-FR-AlainNeural" },
+  { "id": "annonce", "displayName": "Durchsage", "voiceName": "fr-FR-YvetteNeural", "alternativeVoiceName": "fr-FR-VivienneMultilingualNeural" },
+  { "id": "office", "displayName": "Touristeninformation", "voiceName": "fr-FR-JosephineNeural", "alternativeVoiceName": "fr-FR-CoralieNeural" },
+  { "id": "secretaire", "displayName": "Sekretärin", "voiceName": "fr-FR-CelesteNeural", "alternativeVoiceName": "fr-FR-YvetteNeural" }
 ]

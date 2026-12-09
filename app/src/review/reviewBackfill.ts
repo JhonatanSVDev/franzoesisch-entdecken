@@ -10,6 +10,11 @@ import { createItemState, type CalendarDay, type LeitnerBox, type LeitnerItemSta
 /** «Das kann ich schon» passed: the learner already knows the lesson, so its items start one box higher. */
 export const ENTRY_BOX_BY_STATUS: Record<'completed' | 'skipped', LeitnerBox> = { completed: 1, skipped: 2 };
 
+/** A single step passed with «Das kann ich schon» (PRD v7 §4.12) calibrates its items like a skipped lesson. */
+export function entryBoxForNewItem(lessonStatus: 'completed' | 'skipped', isKnownFromSkippedStep: boolean): LeitnerBox {
+  return isKnownFromSkippedStep ? ENTRY_BOX_BY_STATUS.skipped : ENTRY_BOX_BY_STATUS[lessonStatus];
+}
+
 export function findMissingReviewItems(
   lessons: readonly Lesson[],
   progressByLessonId: ReadonlyMap<string, LessonProgressRecord>,

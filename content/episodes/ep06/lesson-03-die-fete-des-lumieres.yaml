@@ -1,0 +1,173 @@
+# Lección 3 — Die Fête des Lumières. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción: la estación Part-Dieu enlaza con el Episodio 3 (Thomas). Liaisons opcionales sin marcar
+# («les meilleurs endroits», «Tu viendras avec»); se deciden al escuchar el audio. El programa es inventado y
+# genérico; los lugares son reales. Comprobar el formato del año antes de publicar.
+id: ep06-l3
+order: 3
+titleGerman: "Die Fête des Lumières"
+goalGerman: "Mit dem futur simple über Pläne sprechen, quand + Futur benutzen und das Programm einer Veranstaltung lesen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "El rellano de la escalera. Claire baja con su perro; Katrin sube con un folleto de la Fête des Lumières en la mano."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-wann-tochter
+      questionGerman: "Wann kommt Katrins Tochter an?"
+      options: ["Samstag um 12 Uhr", "Freitag um 14 Uhr", "Sonntag am Abend"]
+    - id: hz-8-dezember
+      questionGerman: "Was macht man in Lyon am 8. Dezember?"
+      options: ["Man stellt Kerzen ins Fenster", "Man isst Quenelles", "Man geht zum Friseur"]
+    - id: hz-bis-wann-tochter
+      questionGerman: "Bis wann bleibt Katrins Tochter?"
+      options: ["Bis Mittwoch", "Bis Sonntag", "Bis zum 31. Dezember"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Pläne"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: elle-arrivera
+    french: "Ell[e] arrivera."
+    german: "Sie wird ankommen."
+    example: "Ell[e] arrivera samedi à midi."
+  - id: on-ira
+    french: "On‿ira…"
+    german: "Wir werden … gehen."
+    example: "On‿ira plac[e] de[s] Terreau[x]."
+  - id: quand-il-fera-nuit
+    french: "Quan[d]‿il fera nui[t]"
+    german: "wenn es dunkel ist"
+    example: "Quan[d]‿il fera nui[t], on‿ira voir le[s]‿illumination[s]."
+  - id: beaucoup-de-monde
+    french: "Il y aura beaucou[p] de mond[e]."
+    german: "Es wird sehr voll sein."
+    example: "Attention, il y aura beaucou[p] de mond[e] !"
+  - id: une-bougie
+    french: "{f:un[e] bougi[e]}"
+    german: "eine Kerze"
+    example: "de[s] bougi[es] au[x] fenêtr[es]"
+  - id: n-oublie-pas
+    french: "N'oubli[e] pa[s] !"
+    german: "Vergiss nicht!"
+    example: "N'oubli[e] pa[s] le[s] bougi[es] !"
+  - id: tu-viendras
+    french: "Tu viendra[s] avec nou[s] ?"
+    german: "Kommst du mit uns?"
+    example: "Tu viendra[s] avec nou[s] samedi ?"
+  - id: ce-sera-magnifique
+    french: "Ce sera magnifiqu[e]."
+    german: "Das wird wunderschön."
+    example: "Ce sera un[e] semain[e] magnifiqu[e]."
+
+dialogue:
+  - line: "@claire: Alors, ta fille arrive quand ?"
+    german: "Und, wann kommt deine Tochter?"
+  - line: "@katrin: Samedi ! Elle arrivera à la gare Part-Dieu à midi, et elle restera jusqu'à mercredi."
+    german: "Samstag! Sie kommt um 12 Uhr am Bahnhof Part-Dieu an und bleibt bis Mittwoch."
+  - line: "@claire: Super ! Et qu'est-ce que vous ferez ?"
+    german: "Super! Und was werdet ihr machen?"
+  - line: "@katrin: D'abord, on déjeunera chez Paulette. Elle adorera la quenelle !"
+    german: "Zuerst essen wir bei Paulette zu Mittag. Sie wird die Quenelle lieben!"
+  - line: "@claire: Et le soir, vous‿irez voir les‿illuminations ?"
+    german: "Und am Abend schaut ihr euch die Lichter an?"
+  - line: "@katrin: Oui ! Quand‿il fera nuit, on‿ira place des Terreaux."
+    german: "Ja! Wenn es dunkel ist, gehen wir zur Place des Terreaux."
+  - line: "@claire: Attention, il y aura beaucoup de monde. Et le huit décembre, n'oublie pas : on met des bougies aux fenêtres. C'est la tradition !"
+    german: "Vorsicht, es wird sehr voll sein. Und am 8. Dezember, vergiss nicht: Man stellt Kerzen ins Fenster. Das ist Tradition!"
+  - line: "@katrin: Des bougies ? C'est joli ! Tu viendras avec nous ?"
+    german: "Kerzen? Wie schön! Kommst du mit uns?"
+  - line: "@claire: Avec plaisir ! Je vous montrerai les meilleurs endroits."
+    german: "Sehr gern! Ich zeige euch die besten Orte."
+  - line: "@katrin: Merci, Claire. Ce sera une semaine magnifique."
+    german: "Danke, Claire. Das wird eine wunderschöne Woche."
+
+microExplanation:
+  situationGerman: "Pläne"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Das Futur: was passieren wird"
+  bodyGerman: |-
+    Das *futur simple* ist einfacher, als es aussieht: **Infinitiv + Endung** (*-ai, -as, -a, -ons, -ez, -ont*).
+
+    - *déjeuner* → *on **déjeunera*** · *arriver* → *elle **arrivera***
+
+    Einige wichtige Verben sind unregelmäßig, aber die Endungen bleiben gleich:
+
+    - *aller* → *on **ira*** · *faire* → *il **fera*** · *être* → *ce **sera*** · *avoir* → *il y **aura*** · *venir* → *tu **viendras***
+
+    **Achtung:** Nach *quand* steht im Französischen das Futur, im Deutschen das Präsens: *Quand il **fera** nuit* – Wenn es dunkel **ist**.
+
+kurzGeuebt:
+  - id: kg-arrivera
+    sentence: "Samedi, elle ___ à midi."
+    options: ["arrivera", "arrivait"]
+  - id: kg-fera
+    sentence: "Quand il ___ nuit, on ira place des Terreaux."
+    options: ["fera", "fait"]
+
+speaking:
+  - type: nachsprechen
+    id: voir-les-illuminations
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Quan[d]‿il fera nui[t], on‿ira voir le[s]‿illumination[s]."
+    german: "Wenn es dunkel ist, schauen wir uns die Lichter an."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: kommst-du-mit
+    instructionGerman: "Frag Claire, ob sie mitkommt."
+    acceptedAnswers:
+      - "Tu viendras avec nous ?"
+      - "Tu viens avec nous ?"
+      - "Tu veux venir avec nous ?"
+    requiredWords: ["avec nous"]
+  - type: freieAntwort
+    id: weihnachten
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion dice «Claire fragt: …»
+    speaker: claire
+    question: "Et qu'est-ce que tu feras à Noël ?"
+    suggestedAnswer: "Je resterai à Lyon !"
+    validExamples:
+      - "Je rentrerai en Allemagne."
+    noteForModel: "Any meaningful answer about her Christmas plans is correct, also in the present tense."
+
+lesen:
+  titleGerman: "Das Programm"
+  introGerman: "Das steht auf Katrins Faltblatt:"   # REVISAR: introducción añadida
+  documentType: eventProgram
+  document: |
+    FÊTE DES LUMIÈRES — LYON
+    4 soirs de lumière, autour du 8 décembre
+    Tous les soirs de 19 h à 23 h · Gratuit
+
+    À ne pas manquer :
+    • Place des Terreaux : spectacle de lumière sur l'Hôtel de Ville
+    • Cathédrale Saint-Jean : projection géante
+    • Parc de la Tête d'Or : jardin lumineux (en famille)
+
+    Le 8 décembre, les Lyonnais mettent des lumignons
+    (petites bougies) à leurs fenêtres.
+
+    Conseil : venez à pied ou en transports en commun.
+    Il y aura beaucoup de monde !
+  # REVISAR: el guion no trae palabras tocables para el programa; propuestas.
+  glossary:
+    - { id: gl-gratuit, french: "Gratuit", german: "kostenlos" }
+    - { id: gl-a-ne-pas-manquer, french: "À ne pas manquer", german: "Nicht verpassen" }
+    - { id: gl-lumignons, french: "lumignons", german: "kleine Lichter (Teelichter)" }
+    - { id: gl-transports-en-commun, french: "transports en commun", german: "öffentliche Verkehrsmittel" }
+  questions:
+    - id: le-was-kostet
+      questionGerman: "Was kostet die Fête des Lumières?"
+      options: ["Nichts, sie ist gratis", "8 €", "23 €"]
+    - id: le-wie-hinkommen
+      questionGerman: "Wie kommt man am besten hin?"
+      options: ["Zu Fuß oder mit Bus und Bahn", "Mit dem Auto", "Mit dem Taxi"]
+
+miniGame:
+  type: reihenfolge
+  id: was-kommt-zuerst
+  instructionGerman: "Was kommt zuerst? Bring den Plan für den Besuch in die richtige Reihenfolge."   # REVISAR: el guion solo dice «Was kommt zuerst?»
+  sentencesInOrder:
+    - "Elle arrivera à midi."
+    - "On déjeunera chez Paulette."
+    - "Quand il fera nuit, on ira place des Terreaux."
+    - "Le 8 décembre, on mettra des bougies aux fenêtres."

@@ -1,28 +1,16 @@
-/**
- * Episode closing screen (PRD 4.6): «Du kannst jetzt: …» from the content, what was done, and what
- * comes next (daily review, free speaking with an AI). Reached after the last lesson of the episode
- * and from the home screen.
- */
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { View } from 'react-native';
+/** One episode (from the season list on the home screen): its card and all its lessons. */
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useContentLibrary } from '../../src/content/ContentContext';
+import { EpisodeHeroCard } from '../../src/episode/components/EpisodeHeroCard';
+import { EpisodeLessonList } from '../../src/episode/components/EpisodeLessonList';
 import { germanTexts } from '../../src/i18n/de';
-import { canDoListText, describeEpisodeCompletion } from '../../src/episode/episodeClosing';
-import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
-import { ActionButton } from '../../src/ui/ActionButton';
-import { Text } from '../../src/ui/AppText';
-import { AppIcon } from '../../src/ui/AppIcon';
-import { BodyText, Card, Eyebrow, Heading, HeroCard, Screen, SectionHeader } from '../../src/ui/Screen';
-import { createThemedStyles, useAppColors } from '../../src/ui/ThemeContext';
+import { BodyText, Heading, Screen } from '../../src/ui/Screen';
 
-const text = germanTexts.episodeClosing;
-export default function EpisodeClosingScreen() {
-  const closingStyles = useClosingStyles();
-  const appColors = useAppColors();
+const text = germanTexts.episodeOverview;
+
+export default function EpisodeOverviewScreen() {
   const { episodeId } = useLocalSearchParams<{ episodeId: string }>();
-  const router = useRouter();
   const contentLibrary = useContentLibrary();
-  const { progressByLessonId } = useLessonProgress();
   const loadedEpisode = contentLibrary.episodes.find(({ episode }) => episode.id === episodeId);
 
   if (!loadedEpisode) {
@@ -32,47 +20,12 @@ export default function EpisodeClosingScreen() {
       </Screen>
     );
   }
-  const { episode } = loadedEpisode;
-  const completion = describeEpisodeCompletion(episode.lessonIds, progressByLessonId);
-
-  if (!completion.isComplete) {
-    return (
-      <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.dismissTo('/')} />}>
-        <Stack.Screen options={{ title: text.screenTitle }} />
-        <BodyText>{text.notCompleteYet(completion.finishedLessonCount, completion.lessonCount)}</BodyText>
-      </Screen>
-    );
-  }
-
   return (
-    <Screen footer={<ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.dismissTo('/')} />}>
-      <Stack.Screen options={{ title: text.screenTitle }} />
-      <HeroCard>
-        <View style={closingStyles.header}>
-          <AppIcon iconName="trophy" iconSize={64} iconColor={appColors.primary} />
-          <Eyebrow iconName="flag">{episode.titleFrench}</Eyebrow>
-          <Heading>{text.title(episode.order)}</Heading>
-        </View>
-        <BodyText>{text.congratulation}</BodyText>
-      </HeroCard>
-
-      <Card>
-        <SectionHeader iconName="ribbon">{text.canDoTitle}</SectionHeader>
-        <Text style={closingStyles.canDo}>{canDoListText(episode.closingCanDoGerman)}</Text>
-      </Card>
-
-      <Card>
-        <SectionHeader iconName="map">{text.nextStepsTitle}</SectionHeader>
-        <BodyText>{text.nextStepsReview}</BodyText>
-        <ActionButton buttonLabel={text.reviewButton} iconName="repeat" onPress={() => router.push('/review')} />
-        <BodyText>{text.nextStepsAiPractice}</BodyText>
-        <ActionButton buttonLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push({ pathname: '/ai-practice', params: { episodeId: episode.id } })} />
-      </Card>
+    <Screen>
+      <Stack.Screen options={{ title: germanTexts.home.episodeLabel(loadedEpisode.episode.order) }} />
+      <EpisodeHeroCard episode={loadedEpisode.episode} />
+      <Heading>{text.lessonsTitle}</Heading>
+      <EpisodeLessonList lessons={loadedEpisode.lessons} />
     </Screen>
   );
 }
-
-const useClosingStyles = createThemedStyles((appColors) => ({
-  header: { alignItems: 'center', gap: 10, paddingVertical: 6 },
-  canDo: { fontSize: 20, lineHeight: 30, color: appColors.text },
-}));

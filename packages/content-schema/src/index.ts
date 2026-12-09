@@ -5,8 +5,33 @@
  */
 import { z } from 'zod';
 
-/** 2: seven-step lesson (PRD v6 4.1) with Hören zuerst, Kurz geübt, Lesen and Schreiben. */
-export const CONTENT_SCHEMA_VERSION = 2;
+/**
+ * 2: seven-step lesson (PRD v6 4.1) with Hören zuerst, Kurz geübt, Lesen and Schreiben.
+ * 3: seasons, episode level / warm-up / markup style (PRD v7). Published under content/v2/ so the
+ *    APKs that only understand version 2 keep reading content/v1/.
+ * 4: episode status draft/published (PRD v7.1 7.2) and the content types of episodes 3–6. Published
+ *    under content/v3/; APKs 1.1.x keep reading content/v2/ (episodes 1–2).
+ */
+export const CONTENT_SCHEMA_VERSION = 4;
+
+/** CEFR level of an episode or a placement item (PRD v7 3.1): the course goes from A2+ to B1. */
+export const cefrLevelSchema = z.enum(['A2', 'A2+', 'B1']);
+export type CefrLevel = z.infer<typeof cefrLevelSchema>;
+
+/**
+ * PRD v7.1 7.2: a «draft» episode (script not yet reviewed by a native speaker) is playable only in
+ * the development build; the release APK shows it as «Bald verfügbar». Drafts never get audio
+ * generated for publication and are never published to R2.
+ */
+export const episodeStatusSchema = z.enum(['draft', 'published']);
+export type EpisodeStatus = z.infer<typeof episodeStatusSchema>;
+
+/**
+ * PRD v7 6.3: "full" marks silent letters and gender everywhere; "light" (from episode 2) marks
+ * them only on vocabulary cards and Nachsprechen sentences — dialogues carry only the liaisons.
+ */
+export const markupStyleSchema = z.enum(['full', 'light']);
+export type MarkupStyle = z.infer<typeof markupStyleSchema>;
 
 export const genderSchema = z.enum(['m', 'f']);
 export type Gender = z.infer<typeof genderSchema>;
@@ -44,13 +69,22 @@ export type MarkedSentence = z.infer<typeof markedSentenceSchema>;
 export const sentenceAudioSchema = z.object({
   normal: z.string().min(1),
   slow: z.string().min(1),
+  /** Native speed (PRD v7 §3.3), played in Herausfordernd. */
+  natural: z.string().min(1),
 });
 export type SentenceAudio = z.infer<typeof sentenceAudioSchema>;
+
+/** PRD v7.1: a voice message or phone call (band-pass filter and a beep before and after). */
+export const audioEffectSchema = z.enum(['phone']);
+export type AudioEffect = z.infer<typeof audioEffectSchema>;
 
 export const spokenSentenceSchema = z.object({
   sentence: markedSentenceSchema,
   speakerId: z.string().min(1),
   audio: sentenceAudioSchema,
+  /** Read letter by letter («Hör und tipp!»: W, E, B, E, R). Absent = read normally. */
+  spellOut: z.literal(true).optional(),
+  audioEffect: audioEffectSchema.optional(),
 });
 export type SpokenSentence = z.infer<typeof spokenSentenceSchema>;
 
@@ -157,11 +191,50 @@ export const hoerenUndWaehlenGameSchema = z.object({
   items: z.array(choiceItemSchema.extend({ spoken: spokenSentenceSchema })).min(1),
 });
 
+/** Sort every item into one of the categories (e.g. «il faut» / «il ne faut pas»); categories stay available. */
+export const kategorisierenGameSchema = z.object({
+  type: z.literal('kategorisieren'),
+  id: z.string().min(1),
+  instructionGerman: z.string().min(1),
+  categories: z.array(z.string().min(1)).min(2),
+  items: z.array(z.object({ text: z.string().min(1), categoryIndex: z.number().int().min(0) })).min(2),
+});
+
+/** Put the sentences in the right order (Katrin's day, the plan of the visit). */
+export const reihenfolgeGameSchema = z.object({
+  type: z.literal('reihenfolge'),
+  id: z.string().min(1),
+  instructionGerman: z.string().min(1),
+  sentencesInOrder: z.array(z.string().min(1)).min(3),
+});
+
+/**
+ * «Hör und tipp!»: a word is spelled out (spoken.spellOut) and she types it; case and accents do not
+ * count. Phone numbers are dictated in pairs and only the digits count.
+ */
+export const hoerUndTippItemSchema = z.object({
+  answerKind: z.enum(['spelling', 'phoneNumber']),
+  answer: z.string().min(1),
+  spoken: spokenSentenceSchema,
+  /** Shown only in «Herausfordernd» (PRD v7 §3.3). */
+  challengeOnly: z.boolean().optional(),
+});
+export type HoerUndTippItem = z.infer<typeof hoerUndTippItemSchema>;
+export const hoerUndTippGameSchema = z.object({
+  type: z.literal('hoerUndTipp'),
+  id: z.string().min(1),
+  instructionGerman: z.string().min(1),
+  items: z.array(hoerUndTippItemSchema).min(1),
+});
+
 export const miniGameSchema = z.discriminatedUnion('type', [
   satzBauenGameSchema,
   multipleChoiceGameSchema,
   zuordnenGameSchema,
   hoerenUndWaehlenGameSchema,
+  kategorisierenGameSchema,
+  reihenfolgeGameSchema,
+  hoerUndTippGameSchema,
 ]);
 export type MiniGame = z.infer<typeof miniGameSchema>;
 
@@ -178,6 +251,9 @@ export const challengeItemSchema = z.discriminatedUnion('type', [
   multipleChoiceGameSchema,
   zuordnenGameSchema,
   hoerenUndWaehlenGameSchema,
+  kategorisierenGameSchema,
+  reihenfolgeGameSchema,
+  hoerUndTippGameSchema,
   sprechenChallengeItemSchema,
 ]);
 export type ChallengeItem = z.infer<typeof challengeItemSchema>;
@@ -191,6 +267,8 @@ export const comprehensionQuestionSchema = z.object({
   questionGerman: z.string().min(1),
   options: z.array(z.string().min(1)).min(2),
   correctOptionIndex: z.number().int().min(0),
+  /** Extra question shown only in «Herausfordernd» (PRD v7 §3.3). */
+  challengeOnly: z.boolean().optional(),
 });
 export type ComprehensionQuestion = z.infer<typeof comprehensionQuestionSchema>;
 
@@ -216,7 +294,23 @@ export const gapExerciseSchema = z.object({
 });
 export type GapExercise = z.infer<typeof gapExerciseSchema>;
 
-export const readingDocumentTypeSchema = z.enum(['notice', 'chalkboard', 'message']);
+/**
+ * How the document looks. message = SMS bubble. Episodes 3–6 add a departure board, a medicine
+ * package, the doctor's advice sheet, a menu, a receipt (monospaced, figures aligned), an event
+ * programme and an e-mail.
+ */
+export const readingDocumentTypeSchema = z.enum([
+  'notice',
+  'chalkboard',
+  'message',
+  'departureBoard',
+  'medicinePackage',
+  'doctorAdvice',
+  'menu',
+  'receipt',
+  'eventProgram',
+  'email',
+]);
 export type ReadingDocumentType = z.infer<typeof readingDocumentTypeSchema>;
 
 /** A piece of a document line; glossaryId marks a word the learner can tap. */
@@ -226,27 +320,66 @@ export type DocumentSegment = z.infer<typeof documentSegmentSchema>;
 export const glossaryEntrySchema = z.object({ id: z.string().min(1), french: spokenSentenceSchema, german: z.string().min(1) });
 export type GlossaryEntry = z.infer<typeof glossaryEntrySchema>;
 
-/** Lesen (PRD 4.9): a short real document, tappable words with audio and translation, questions. */
-export const lesenSchema = z.object({
+/** A short real document with tappable words (Lesen, and the epilogue of a season). */
+export const readingDocumentSchema = z.object({
   titleGerman: z.string().min(1),
   introGerman: z.string().min(1),
   documentType: readingDocumentTypeSchema,
-  /** Who sent the message (documentType "message"). */
+  /** Who sent it (documentType "message" and "email"). */
   senderName: z.string().min(1).optional(),
+  /** Subject line of an e-mail. */
+  subject: z.string().min(1).optional(),
   /** One entry per line; an empty array is an empty line. */
   documentLines: z.array(z.array(documentSegmentSchema)),
   glossary: z.array(glossaryEntrySchema),
+});
+export type ReadingDocument = z.infer<typeof readingDocumentSchema>;
+
+/** Lesen (PRD 4.9): a short real document, tappable words with audio and translation, questions. */
+export const lesenSchema = readingDocumentSchema.extend({
   questions: z.array(comprehensionQuestionSchema).min(1),
-  /** Short cultural note in German (e.g. «le syndic»). */
+  /** Short note in German under the document (e.g. «le syndic»). */
   noteGerman: z.string().min(1).optional(),
+  /** «Gut zu wissen»: a cultural note shown as its own card after the questions (PRD v7.1). */
+  culturalNoteGerman: z.string().min(1).optional(),
 });
 export type Lesen = z.infer<typeof lesenSchema>;
+
+/**
+ * Where she writes. Absent = a message (SMS). webForm: fixed fields and one free field; review:
+ * stars, a title and the text; formalEmail: subject and body. The title or subject she types is
+ * sent to the check together with the text («Titre : …» / «Objet : …»).
+ */
+export const writingFormSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('webForm'),
+    formTitle: z.string().min(1),
+    fixedFields: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })),
+    textFieldLabel: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal('review'),
+    formTitle: z.string().min(1),
+    starCount: z.number().int().min(1).max(5),
+    titleFieldLabel: z.string().min(1),
+    textFieldLabel: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal('formalEmail'),
+    recipientName: z.string().min(1),
+    subjectFieldLabel: z.string().min(1),
+  }),
+]);
+export type WritingForm = z.infer<typeof writingFormSchema>;
 
 /** Schreiben (PRD 4.10): 1–3 sentences the learner would really write. */
 export const schreibenSchema = z.object({
   id: z.string().min(1),
   titleGerman: z.string().min(1),
   introGerman: z.string().min(1).optional(),
+  form: writingFormSchema.optional(),
+  /** Short tip in German above the text field (e.g. «Mit tu sagst du toi statt vous»). */
+  tipGerman: z.string().min(1).optional(),
   /** The message she answers (e.g. Claire's SMS), with audio. */
   receivedMessage: z.object({ senderName: z.string().min(1), spoken: spokenSentenceSchema }).optional(),
   taskGerman: z.string().min(1),
@@ -315,12 +448,69 @@ export const episodeSchema = z.object({
   order: z.number().int().min(1),
   titleFrench: z.string().min(1),
   titleGerman: z.string().min(1),
+  seasonId: z.string().min(1),
+  level: cefrLevelSchema,
+  status: episodeStatusSchema,
+  /** Episode 1 (PRD v7 3.3): optional «Aufwärmen», can be marked as done with one short challenge. */
+  isWarmUp: z.boolean(),
+  markupStyle: markupStyleSchema,
   lessonIds: z.array(z.string().min(1)).min(1),
   closingCanDoGerman: z.string().min(1),
+  /** Teaser on the closing screen («Nächste Episode: …»). */
+  nextEpisodeTeaserGerman: z.string().min(1).optional(),
   aiPractice: z.object({ promptGerman: z.string().min(1), tipGerman: z.string().min(1) }),
+  /** Last episode of a season: a document she reads after the closing (no questions). */
+  epilogue: readingDocumentSchema.optional(),
+  /** Last episode of a season: the season-end screen («Staffel 1 geschafft! …»). */
+  seasonFinaleGerman: z.string().min(1).optional(),
   characters: z.array(characterSchema),
 });
 export type Episode = z.infer<typeof episodeSchema>;
+
+/** An episode of a season: published (its files are in the manifest) or announced («Bald verfügbar»). */
+export const seasonEpisodeSchema = z.object({
+  order: z.number().int().min(1),
+  episodeId: z.string().min(1),
+  titleFrench: z.string().min(1),
+  titleGerman: z.string().min(1),
+  level: cefrLevelSchema,
+  isPublished: z.boolean(),
+});
+export type SeasonEpisode = z.infer<typeof seasonEpisodeSchema>;
+
+/** PRD v7 3.1: two seasons of six episodes, each a continuous story of Katrin in Lyon. */
+export const seasonSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(1),
+  titleGerman: z.string().min(1),
+  episodes: z.array(seasonEpisodeSchema).min(1),
+});
+export type Season = z.infer<typeof seasonSchema>;
+
+/**
+ * «Wo stehst du?» (PRD v7 3.3): about 5 minutes, optional and without a mark. Listening, reading, one
+ * grammar gap per level and two spoken sentences; each item belongs to one level (A2, A2+, B1).
+ */
+const placementItemBaseShape = { id: z.string().min(1), level: cefrLevelSchema };
+export const placementItemSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('hoeren'), ...placementItemBaseShape, instructionGerman: z.string().min(1), spoken: spokenSentenceSchema, question: comprehensionQuestionSchema }),
+  z.object({ type: z.literal('lesen'), ...placementItemBaseShape, lesen: lesenSchema }),
+  z.object({ type: z.literal('luecke'), ...placementItemBaseShape, gap: gapExerciseSchema }),
+  z.object({
+    type: z.literal('sprechen'),
+    ...placementItemBaseShape,
+    exercise: z.discriminatedUnion('type', [nachsprechenExerciseSchema, freieAntwortExerciseSchema]),
+  }),
+]);
+export type PlacementItem = z.infer<typeof placementItemSchema>;
+
+export const placementTestSchema = z.object({
+  schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
+  /** Voices and names of the speakers in the test. */
+  characters: z.array(characterSchema),
+  items: z.array(placementItemSchema).min(1),
+});
+export type PlacementTest = z.infer<typeof placementTestSchema>;
 
 /** Every content file the app downloads, with its integrity hash. */
 export const manifestAssetSchema = z.object({
@@ -337,7 +527,15 @@ export const contentManifestSchema = z.object({
   latestAppVersion: z.string().min(1),
   minAppVersion: z.string().min(1),
   apkDownloadUrl: z.string(),
+  seasons: z.array(seasonSchema).min(1),
   episodes: z.array(z.object({ id: z.string().min(1), file: z.string().min(1), lessonFiles: z.array(z.string().min(1)) })),
+  /** The level test (PRD v7); absent = the app does not offer it. */
+  placementFile: z.string().min(1).optional(),
   assets: z.array(manifestAssetSchema),
+  /**
+   * Set only on the local draft manifest (content/build/drafts, served to the development build by
+   * `npm run content:serve-drafts`). content:publish refuses any manifest that carries it.
+   */
+  isDraftPreview: z.literal(true).optional(),
 });
 export type ContentManifest = z.infer<typeof contentManifestSchema>;

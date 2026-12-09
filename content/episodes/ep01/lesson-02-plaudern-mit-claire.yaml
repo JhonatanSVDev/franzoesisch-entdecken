@@ -23,9 +23,9 @@ vocabularySituationGerman: "Von sich erzählen"   # REVISAR: situación para «M
 
 vocabulary:
   - id: combien-de-temps
-    french: "combien d[e] temp[s]"
+    french: "combien de tem[ps]"
     german: "wie lange"
-    example: "Vou[s] reste[z] combien d[e] temp[s] ?"
+    example: "Vou[s] reste[z] combien de tem[ps] ?"
   - id: un-mois
     # El guion trae «{m:un moi`\[s\]}» (escape de Markdown); corregido a {m:un moi[s]}.
     french: "{m:un moi[s]}"
@@ -57,7 +57,7 @@ vocabulary:
     example: "J'appren[ds] encor[e]."
 
 dialogue:
-  - line: "@claire: Vou[s] reste[z] combien d[e] temp[s] à Lyon ?"
+  - line: "@claire: Vou[s] reste[z] combien de tem[ps] à Lyon ?"
     german: "Wie lange bleiben Sie in Lyon?"
   - line: "@katrin: Je rest[e] un moi[s]. J'ai {m:un‿appartemen[t]} pour quatr[e] semain[es]."
     german: "Ich bleibe einen Monat. Ich habe eine Wohnung für vier Wochen."
@@ -67,7 +67,7 @@ dialogue:
     german: "Weil ich die französische Küche liebe … und weil ich Französisch sprechen will!"
   - line: "@claire: Vou[s] parle[z] déjà trè[s] bien !"
     german: "Sie sprechen schon sehr gut!"
-  - line: "@katrin: Merci, mai[s] j'appren[ds] encor[e]. J'ai cinquant[e]-cinq‿an[s] e[t] je suis‿encor[e] un[e] élèv[e] !"
+  - line: "@katrin: Merci, mai[s] je sui[s] encor[e] débutant[e]. J'ai cinquant[e]-cinq‿an[s] e[t] j'appren[ds] encor[e] !"
     german: "Danke, aber ich lerne noch. Ich bin 55 und immer noch Schülerin!"
   - line: "@claire: On‿appren[d] à tout‿âg[e] ! Vous‿ave[z] des‿enfan[ts] ?"
     german: "Man lernt in jedem Alter! Haben Sie Kinder?"
@@ -105,13 +105,13 @@ speaking:
     german: "Haben Sie Kinder?"
   - type: katrinsSatz
     id: warum-lyon
-    instructionGerman: "Sag, warum du in Lyon bist. Benutze „parce que“."
+    instructionGerman: "Sag, warum du in Lyon bist – zum Beispiel mit „parce que“."   # revisión: «parce que» ya no es obligatorio
     acceptedAnswers:
       - "Parce que j'adore la cuisine française."
       - "Parce que je veux parler français."
       - "Parce que j'aime Lyon."
-    requiredWords: ["parce que"]
-    openEvaluation: true   # el guion acepta «cualquier motivo con parce que»
+      - "J'aime beaucoup Lyon."
+    openEvaluation: true   # revisión: vale cualquier motivo, también sin «parce que»
   - type: freieAntwort
     id: kinder
     instructionGerman: "Antworte, wie es für dich stimmt."

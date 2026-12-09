@@ -1,0 +1,157 @@
+# Lección 2 — Beim Gemüsestand. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep02-l2
+order: 2
+titleGerman: "Beim Gemüsestand"
+goalGerman: "Am Stand einkaufen, Mengen nennen, „en“ benutzen, reagieren, wenn etwas fehlt, und mit Karte bezahlen."   # REVISAR
+
+scene:
+  illustration: l2-scene
+  description: "El mercado lleno de color. Puesto de Madame Roux con cajas de tomates, calabacines y pimientos; una pizarra con precios. Claire y Katrin con la cesta."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-woher-tomaten
+      questionGerman: "Woher kommen die Tomaten?"
+      options: ["Aus der Drôme", "Aus Lyon", "Aus Spanien"]
+    - id: hz-was-fehlt
+      questionGerman: "Was gibt es nicht mehr?"
+      options: ["Gelbe Paprika", "Tomaten", "Zucchini"]
+    - id: hz-wie-bezahlt
+      questionGerman: "Wie bezahlt Katrin?"
+      options: ["Mit Karte", "Bar", "Gar nicht"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Markt"   # REVISAR
+
+vocabulary:
+  - id: qu-est-ce-que-je-vous-mets
+    french: "Qu'e[st]-c[e] que je vou[s] me[ts] ?"
+    german: "Was darf's sein? (am Markt)"
+    example: "Bonjour ! Qu'e[st]-c[e] que je vou[s] me[ts] ?"
+  - id: j-en-voudrais
+    french: "J'en voudrai[s]…"
+    german: "Ich hätte gern … davon"
+    example: "J'en voudrai[s] un kilo."
+  - id: un-kilo
+    french: "{m:un kilo}"
+    german: "ein Kilo"
+    example: "{m:un kilo de tomat[es]}"
+  - id: une-livre
+    french: "{f:un[e] livr[e]}"
+    german: "ein Pfund (500 g)"
+    example: "{f:un[e] livr[e] de ceris[es]}"
+  - id: et-avec-ca
+    french: "Et avec ça ?"
+    german: "Sonst noch etwas?"
+    example: "Et avec ça, madam[e] ?"
+  - id: je-n-en-ai-plus
+    french: "Je n'en‿ai plu[s]."
+    german: "Ich habe keine mehr."
+    example: "Désolé[e], je n'en‿ai plu[s]."
+  - id: sucre
+    french: "sucré"
+    german: "süß"
+    example: "Ell[es] son[t] trè[s] sucré[es]."
+  - id: vous-acceptez-la-carte
+    french: "Vous‿acceptez {f:la cart[e]} ?"
+    german: "Nehmen Sie Karte?"
+    example: "Vous‿acceptez {f:la cart[e]} ?"
+  - id: tenez
+    french: "Tenez."
+    german: "Bitte schön (beim Geben)."
+    example: "Tenez, voilà di[x] euro[s]."
+
+dialogue:
+  - line: "@roux: Bonjour, mesdames ! Qu'est-ce que je vous mets ?"
+    german: "Guten Morgen, die Damen! Was darf's sein?"
+  - line: "@claire: Bonjour, Madame Roux ! Vos tomates sont magnifiques aujourd'hui."
+    german: "Guten Morgen, Madame Roux! Ihre Tomaten sind heute wunderbar."
+  - line: "@roux: Elles viennent de la Drôme, elles sont très sucrées. Je vous‿en mets combien ?"
+    german: "Sie kommen aus der Drôme und sind sehr süß. Wie viele dürfen es sein?"
+  - line: "@katrin: J'en voudrais un kilo, s'il vous plaît."
+    german: "Ich hätte gern ein Kilo davon, bitte."
+  - line: "@roux: Un kilo de tomates… voilà. Et avec ça ?"
+    german: "Ein Kilo Tomaten … bitte schön. Sonst noch etwas?"
+  - line: "@katrin: Deux courgettes et une aubergine. Vous‿avez des poivrons jaunes ?"
+    german: "Zwei Zucchini und eine Aubergine. Haben Sie gelbe Paprika?"
+  - line: "@roux: Ah non, désolée, je n'en‿ai plus. Il me reste seulement des rouges."
+    german: "Ach nein, tut mir leid, die sind aus. Ich habe nur noch rote."
+  - line: "@katrin: Pas de problème, alors deux rouges."
+    german: "Kein Problem, dann zwei rote."
+  - line: "@roux: Voilà. Ça vous fait sept euros quatre-vingts."
+    german: "Bitte schön. Das macht sieben Euro achtzig."
+  - line: "@katrin: Vous‿acceptez la carte ?"
+    german: "Nehmen Sie Karte?"
+  - line: "@roux: Bien sûr. Merci, et bon week-end !"
+    german: "Natürlich. Danke und schönes Wochenende!"
+
+microExplanation:
+  situationGerman: "Mengen angeben"   # REVISAR
+  titleGerman: "„en“ – das kleine Wort für „davon“"
+  bodyGerman: |-
+    Wenn man eine Menge von etwas nennt, das schon erwähnt wurde, braucht man im Französischen **immer** *en*:
+
+    - *Des tomates ? — J'**en** voudrais un kilo.* (Ich hätte gern ein Kilo – davon.)
+    - *Des poivrons jaunes ? — Je n'**en** ai plus.* (Ich habe keine mehr.)
+
+    Im Deutschen lassen wir „davon“ meistens weg. Im Französischen fehlt *en* nie. *En* steht vor dem Verb.
+
+kurzGeuebt:
+  - id: kg-j-en-ai
+    sentence: "Vous avez des cerises ? — Oui, j'___ ai."
+    options: ["en", "y"]
+  - id: kg-j-en-voudrais
+    sentence: "Des courgettes ? Je ___ voudrais deux."
+    options: ["en", "les"]
+
+speaking:
+  - type: nachsprechen
+    id: un-kilo-s-il-vous-plait
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "J'en voudrai[s] un kilo, s'il vou[s] plaî[t]."
+    german: "Ich hätte gern ein Kilo davon, bitte."
+  - type: katrinsSatz
+    id: mit-karte
+    instructionGerman: "Frag, ob du mit Karte bezahlen kannst."
+    acceptedAnswers:
+      - "Vous acceptez la carte ?"
+      - "Je peux payer par carte ?"
+      - "Je peux payer avec la carte ?"
+  - type: freieAntwort
+    id: wie-viel-kirschen
+    instructionGerman: "Madame Roux zeigt auf die Kirschen. Sag, wie viel du möchtest."
+    speaker: roux
+    question: "Je vous‿en mets combien ?"
+    suggestedAnswer: "J'en voudrais une livre, s'il vous plaît."
+    validExamples:
+      - "Un kilo, s'il vous plaît."
+      - "J'en prends deux cents grammes."
+      - "Non merci, pas aujourd'hui."
+    noteForModel: "Role play at a market stall, the seller points at cherries and asks how many. Any sensible quantity (or a polite no) is correct."
+
+schreiben:
+  id: sms-paprika
+  titleGerman: "Eine SMS an Claire"
+  introGerman: "Claire ist kurz zum Brotstand gegangen. Katrin schreibt ihr."
+  taskGerman: "Schreib Claire, dass es keine gelben Paprika mehr gibt, und frag, ob rote auch gehen."
+  modelAnswers:
+    - "Claire, il n'y a plus de poivrons jaunes. J'en ai pris deux rouges. Ça va ?"
+  helpBlocks: ["il n'y a plus de", "poivrons jaunes", "j'en ai pris", "rouges", "Ça va ?"]
+  noteForModel: "A short SMS to a friend at the market: there are no yellow peppers left; she asks whether red ones are fine. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: hoerenUndWaehlen
+  id: wie-viel-ist-das
+  instructionGerman: "Wie viel ist das? Hör zu und wähle."
+  speaker: roux
+  items:
+    - audioText: "Un kilo de tomates"
+      options: ["1 kg", "500 g", "100 g"]
+      correctOption: 0
+    - audioText: "Une livre de cerises"
+      options: ["1 kg", "500 g", "1 Pfund Sterling"]
+      correctOption: 1
+    - audioText: "Deux cents grammes de fromage"
+      options: ["2 kg", "20 g", "200 g"]
+      correctOption: 2

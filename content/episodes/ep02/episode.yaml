@@ -1,0 +1,29 @@
+# Episodio 2 — «Un samedi au marché» (guion del 7 de diciembre de 2026, revisado por hablante nativa)
+# Nivel A2+ y marcado ligero: los diálogos solo llevan liaisons; tarjetas y Nachsprechen, marcado completo.
+id: ep02
+order: 2
+titleFrench: "Un samedi au marché"
+titleGerman: "Ein Samstag auf dem Markt"
+status: published   # PRD v7.1 7.2: draft = solo build de desarrollo, sin audio
+markupStyle: light
+lessonFiles:
+  - lesson-01-einladung-zur-ratatouille.yaml
+  - lesson-02-beim-gemuesestand.yaml
+  - lesson-03-beim-kaesehaendler.yaml
+  - lesson-04-wir-kochen.yaml
+closingCanDoGerman: "Du kannst jetzt: auf dem Markt einkaufen, Mengen angeben, Käse vergleichen und von deinen Plänen erzählen."
+nextEpisodeTeaserGerman: "Nächste Episode: Ein kleines Problem am Bahnhof …"
+aiPractice:
+  promptGerman: |-
+    Spiel bitte Madame Roux, eine Gemüsehändlerin auf dem Markt der Croix-Rousse in Lyon. Ich bin Katrin, eine deutsche Kundin. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich, aber nicht zu schnell.
+    - Stell immer nur eine Frage und warte auf meine Antwort.
+    - Lass mir Zeit zum Nachdenken.
+    - Bau kleine Überraschungen ein: Etwas ist ausverkauft, der Preis ist anders, du empfiehlst etwas Neues.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Ich möchte für eine Ratatouille einkaufen. Fang bitte an: Begrüß mich an deinem Stand.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, Madame Roux !“."   # REVISAR: el guion no trae el consejo

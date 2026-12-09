@@ -1,19 +1,39 @@
 /**
  * Lesson flow: one step at a time with a big «Weiter». Progress is saved at the end of every step,
  * so closing the app in the middle resumes at the same step (PRD 4.1).
+ * PRD v7 §3.3: the difficulty is chosen at the start (default from the settings); the first-try score
+ * of the visit is stored at the end and may lead to a soft proposal to change the default.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
+import { DifficultyChooser } from '../../src/difficulty/DifficultyChooser';
+import { suggestDifficultyChange, type DifficultyMode, type DifficultyProposal } from '../../src/difficulty/difficultyRules';
+import { LessonDifficultyProvider } from '../../src/difficulty/LessonDifficultyContext';
+import { LessonScoreSheet, speakingScoreOf } from '../../src/difficulty/lessonScore';
+import { readRecentFinishedLessonRuns, saveFinishedLessonRun } from '../../src/persistence/lessonRunRepository';
+import { SpeakingResultListenerProvider } from '../../src/practice/PracticeContext';
+import { useSettings } from '../../src/settings/SettingsContext';
 import { spanishDebugLabels } from '../../src/debug/spanishDebugTexts';
 import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
 import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
-import { buildLessonSteps, describeStepPosition, findResumeStepIndex, isFirstVisitOfStep, moveThroughCards, nextResumeStepKey, type LessonStep } from '../../src/lesson/lessonSteps';
+import {
+  buildLessonSteps,
+  describeStepPosition,
+  findResumeStepIndex,
+  isFirstVisitOfStep,
+  moveThroughCards,
+  nextResumeStepKey,
+  reviewItemIdsOfStep,
+  type LessonStep,
+} from '../../src/lesson/lessonSteps';
+import { QuickCheckStep } from '../../src/lesson/steps/QuickCheckStep';
+import { readSkippedStepKeys, type StepCompletionKind } from '../../src/persistence/lessonProgressRepository';
 import { DialogueStep } from '../../src/lesson/steps/DialogueStep';
 import { ExplanationStep } from '../../src/lesson/steps/ExplanationStep';
 import { SceneStep } from '../../src/lesson/steps/SceneStep';
@@ -21,18 +41,22 @@ import { VocabularyStep } from '../../src/lesson/steps/VocabularyStep';
 import { HoerenZuerstStep } from '../../src/lesson/steps/HoerenZuerstStep';
 import { LesenStep } from '../../src/lesson/steps/LesenStep';
 import { SchreibenStep } from '../../src/lesson/steps/SchreibenStep';
+import { useMarkingsLegend } from '../../src/markings/MarkingsLegend';
 import { MiniGameView } from '../../src/miniGames/MiniGameView';
 import { SpeakingStep } from '../../src/practice/components/SpeakingStep';
-import { ActionButton } from '../../src/ui/ActionButton';
+import { ActionButton, ButtonRow } from '../../src/ui/ActionButton';
 import type { AppIconName } from '../../src/ui/AppIcon';
-import { BodyText, Eyebrow, Heading, HeroCard, ProgressBar, Screen } from '../../src/ui/Screen';
+import { DraftBadge } from '../../src/ui/DraftBadge';
+import { BodyText, Card, Eyebrow, Heading, HeroCard, ProgressBar, Screen, SectionHeader } from '../../src/ui/Screen';
 
 const text = germanTexts.lesson;
+const difficultyText = germanTexts.difficulty;
 
 const STEP_ICON: Record<LessonStep['kind'], AppIconName> = {
   scene: 'image-outline',
   hoerenZuerst: 'ear-outline',
   vocabulary: 'albums-outline',
+  quickCheck: 'checkmark-done-outline',
   dialogue: 'chatbubbles-outline',
   explanation: 'bulb-outline',
   speaking: 'mic-outline',
@@ -68,9 +92,29 @@ function LessonScreenContent() {
   const [isSaving, setIsSaving] = useState(false);
   /** Position in the vocabulary cards: «Weiter»/«Zurück» move one card before leaving the step. */
   const [vocabularyCardIndex, setVocabularyCardIndex] = useState(0);
+  const { appSettings, updateSetting } = useSettings();
+  const [lessonDifficultyMode, setLessonDifficultyMode] = useState<DifficultyMode>(appSettings.difficultyMode);
+  /** The chooser is offered when the lesson starts from the beginning, until she moves on. */
+  const [isDifficultyChooserOffered] = useState(stepIndex === 0);
+  const [difficultyProposal, setDifficultyProposal] = useState<DifficultyProposal | null>(null);
+  const [acceptedProposalMode, setAcceptedProposalMode] = useState<DifficultyMode | null>(null);
+  /** Mutable on purpose (no re-render per answer); a new sheet per visit of the screen. */
+  const [scoreSheet] = useState(() => new LessonScoreSheet());
+  const [lessonStartedAt] = useState(() => new Date().toISOString());
+  const recordScoredItem = useCallback((itemId: string, wasFirstTryCorrect: boolean) => scoreSheet.recordFirstTry(itemId, wasFirstTryCorrect), [scoreSheet]);
+  const recordSpeakingScore = useCallback((exerciseId: string, resultType: string | null) => {
+    const speakingScore = speakingScoreOf(resultType);
+    if (speakingScore !== null) scoreSheet.recordFirstTry(exerciseId, speakingScore);
+  }, [scoreSheet]);
 
   useEffect(() => () => stopAllPlayback(), []);
   useEffect(() => stopAllPlayback(), [stepIndex]);
+  // PRD v7 2.5: «Was bedeuten die Farben?» opens once by itself the first time marks are on screen.
+  const { showMarkingsTutorialOnce } = useMarkingsLegend();
+  const shownStepKind = lessonSteps[stepIndex]?.kind;
+  useEffect(() => {
+    if (shownStepKind === 'vocabulary' || shownStepKind === 'dialogue') showMarkingsTutorialOnce();
+  }, [shownStepKind, showMarkingsTutorialOnce]);
 
   if (!foundLesson) {
     return (
@@ -109,18 +153,30 @@ function LessonScreenContent() {
     setStepIndex(stepIndex - 1);
   }
 
-  async function finishCurrentStep() {
+  /** The review items of every step passed with «Das kann ich schon» (also in an earlier visit). */
+  async function collectKnownReviewItemIds(completionKindOfLastStep: StepCompletionKind): Promise<Set<string>> {
+    const skippedStepKeys = await readSkippedStepKeys(lesson.id);
+    if (completionKindOfLastStep === 'skipped' && currentStep) skippedStepKeys.add(currentStep.stepKey);
+    return new Set([...skippedStepKeys].flatMap((stepKey) => reviewItemIdsOfStep(lesson, stepKey)));
+  }
+
+  /** completionKind 'skipped' = «Das kann ich schon» on this step (PRD v7 §4.12). */
+  async function finishCurrentStep(completionKind: StepCompletionKind = 'done') {
     if (isSaving) return;
     setIsSaving(true);
     try {
       if (isLastStep) {
         const wasEpisodeComplete = describeEpisodeCompletion(episode.lessonIds, progressByLessonId).isComplete;
-        await recordLessonFinished(lesson, 'completed', currentStep?.stepKey ?? null);
+        await recordLessonFinished(lesson, 'completed', currentStep?.stepKey ?? null, {
+          lastStepCompletionKind: completionKind,
+          knownReviewItemIds: await collectKnownReviewItemIds(completionKind),
+        });
         setHasJustCompletedEpisode(!wasEpisodeComplete && describeEpisodeCompletion(episode.lessonIds, progressByLessonId, lesson.id).isComplete);
+        await saveRunAndCheckProposal();
         setIsLessonFinished(true);
       } else {
         if (isFirstVisitOfStep(stepIndex, furthestStepIndex)) {
-          await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex));
+          await recordResumeStep(lesson.id, currentStep?.stepKey ?? '', nextResumeStepKey(lessonSteps, stepIndex), completionKind);
         }
         if (lessonSteps[stepIndex + 1]?.kind === 'vocabulary') setVocabularyCardIndex(0);
         setStepIndex(stepIndex + 1);
@@ -134,6 +190,32 @@ function LessonScreenContent() {
     }
   }
 
+  /** Never blocks the end of the lesson: a failure only means no proposal this time. */
+  async function saveRunAndCheckProposal() {
+    try {
+      await saveFinishedLessonRun({
+        lessonId: lesson.id,
+        difficultyMode: lessonDifficultyMode,
+        startedAt: lessonStartedAt,
+        finishedAt: new Date().toISOString(),
+        ...scoreSheet.summarize(),
+      });
+      const recentRuns = await readRecentFinishedLessonRuns();
+      setDifficultyProposal(suggestDifficultyChange(recentRuns, appSettings.difficultyMode, appSettings.difficultyRunsCountedAfter || null));
+    } catch (runError) {
+      recordAppError('progress', runError);
+    }
+  }
+
+  function answerDifficultyProposal(isAccepted: boolean) {
+    if (isAccepted && difficultyProposal) {
+      updateSetting('difficultyMode', difficultyProposal.proposedMode);
+      setAcceptedProposalMode(difficultyProposal.proposedMode);
+    }
+    updateSetting('difficultyRunsCountedAfter', new Date().toISOString());
+    setDifficultyProposal(null);
+  }
+
   if (isLessonFinished) {
     return (
       <Screen
@@ -142,7 +224,7 @@ function LessonScreenContent() {
             <ActionButton
               buttonSize="big"
               buttonLabel={germanTexts.episodeClosing.showClosingButton} iconName="trophy"
-              onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: episode.id } })}
+              onPress={() => router.replace({ pathname: '/episode-closing/[episodeId]', params: { episodeId: episode.id } })}
             />
           ) : (
             <ActionButton buttonSize="big" iconName="home" buttonLabel={text.backToHome} onPress={() => router.back()} />
@@ -155,11 +237,46 @@ function LessonScreenContent() {
           <Heading>{text.completedTitle}</Heading>
           <BodyText>{text.completedMessage}</BodyText>
         </HeroCard>
+        {difficultyProposal ? (
+          <Card>
+            <SectionHeader iconName={difficultyProposal.direction === 'harder' ? 'trending-up' : 'leaf'}>
+              {difficultyProposal.direction === 'harder' ? difficultyText.proposalHarderTitle : difficultyText.proposalEasierTitle}
+            </SectionHeader>
+            <BodyText>
+              {(difficultyProposal.direction === 'harder' ? difficultyText.proposalHarderText : difficultyText.proposalEasierText)(
+                difficultyText.labels[difficultyProposal.proposedMode],
+              )}
+            </BodyText>
+            <ButtonRow>
+              <ActionButton buttonLabel={difficultyText.proposalAccept} iconName="checkmark" isHighlighted onPress={() => answerDifficultyProposal(true)} />
+              <ActionButton buttonLabel={difficultyText.proposalDecline} iconName="close" onPress={() => answerDifficultyProposal(false)} />
+            </ButtonRow>
+          </Card>
+        ) : null}
+        {acceptedProposalMode ? <BodyText>{difficultyText.proposalAccepted(difficultyText.labels[acceptedProposalMode])}</BodyText> : null}
+        {lesson.reviewItems.length > 0 ? (
+          <Card>
+            <SectionHeader iconName="refresh">{text.extraRoundTitle}</SectionHeader>
+            <BodyText>{text.extraRoundText}</BodyText>
+            <ActionButton
+              buttonLabel={text.extraRoundButton}
+              iconName="play"
+              onPress={() =>
+                router.replace({
+                  pathname: '/review',
+                  params: { extraRoundLessonId: lesson.id, ...(hasJustCompletedEpisode ? { closingEpisodeId: episode.id } : {}) },
+                })
+              }
+            />
+          </Card>
+        ) : null}
       </Screen>
     );
   }
 
   return (
+    <LessonDifficultyProvider difficultyMode={lessonDifficultyMode} onScoredItem={recordScoredItem}>
+      <SpeakingResultListenerProvider onSpeakingResult={recordSpeakingScore}>
     <Screen
       footer={
         <View style={lessonStyles.footerRow}>
@@ -188,24 +305,52 @@ function LessonScreenContent() {
       <Stack.Screen options={{ title: lesson.titleGerman }} />
       <View style={lessonStyles.progressHeader}>
         <Eyebrow iconName={currentStep ? STEP_ICON[currentStep.kind] : 'compass'}>{stepEyebrowText}</Eyebrow>
+        {episode.status === 'draft' ? <DraftBadge /> : null}
         <ProgressBar progressFraction={(stepIndex + 1) / Math.max(1, lessonSteps.length)} />
       </View>
+      {isDifficultyChooserOffered && stepIndex === 0 ? (
+        <Card>
+          <SectionHeader iconName="speedometer-outline">{difficultyText.lessonChooserTitle}</SectionHeader>
+          <DifficultyChooser chosenMode={lessonDifficultyMode} onChoose={setLessonDifficultyMode} />
+          <BodyText isMuted>{difficultyText.lessonChooserHint}</BodyText>
+        </Card>
+      ) : null}
       {currentStep?.kind === 'scene' ? <SceneStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
       {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} episode={episode} onStartChallenge={challengeStarter} /> : null}
       {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} cardIndex={vocabularyCardIndex} onCardIndexChange={setVocabularyCardIndex} /> : null}
+      {currentStep?.kind === 'quickCheck' ? <QuickCheckStep items={currentStep.items} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
       {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}
-      {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} episode={episode} onContinue={() => void finishCurrentStep()} /> : null}
+      {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} characters={episode.characters} onContinue={() => void finishCurrentStep()} /> : null}
       {currentStep?.kind === 'lesen' ? <LesenStep lesson={lesson} /> : null}
       {currentStep?.kind === 'schreiben' ? <SchreibenStep lesson={lesson} /> : null}
-      {currentStep?.kind === 'miniGame' ? <MiniGameView key={currentStep.miniGame.id} game={currentStep.miniGame} onFinished={() => undefined} /> : null}
+      {currentStep?.kind === 'miniGame' ? <MiniGameView
+          key={currentStep.miniGame.id}
+          game={currentStep.miniGame}
+          onFinished={(solvedWithoutHelp) => recordScoredItem(currentStep.miniGame.id, solvedWithoutHelp)}
+        /> : null}
+      {stepIndex === 0 && challengeStarter ? null : (
+        <View style={lessonStyles.stepSkipBox}>
+          <BodyText isMuted>{text.stepSkipIntro}</BodyText>
+          <ActionButton
+            buttonLabel={text.stepSkipButton}
+            iconName="flash"
+            accessibilityHint={text.stepSkipHint}
+            isDisabled={isSaving}
+            onPress={() => void finishCurrentStep('skipped')}
+          />
+        </View>
+      )}
       <DebugPanel
         extraLines={[
           `step ${currentStep?.stepKey ?? '-'} · lesson ${lesson.id} · content ${contentLibrary.contentVersion}`,
+          `dificultad ${lessonDifficultyMode} · puntuación ${JSON.stringify(scoreSheet.summarize())}`,
           ...(currentStep?.kind === 'scene' || currentStep?.kind === 'hoerenZuerst' ? [`${spanishDebugLabels.sceneDescription}: ${lesson.scene.description}`] : []),
         ]}
       />
     </Screen>
+      </SpeakingResultListenerProvider>
+    </LessonDifficultyProvider>
   );
 }
 
@@ -213,4 +358,5 @@ const lessonStyles = StyleSheet.create({
   progressHeader: { gap: 10 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   continueButton: { flex: 1 },
+  stepSkipBox: { gap: 8, marginTop: 8 },
 });

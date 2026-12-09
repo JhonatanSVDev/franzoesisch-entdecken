@@ -98,3 +98,17 @@ export function buildGrammarGroups(lessonsInOrder: readonly Lesson[], milestones
 export function countVocabularyEntries(vocabularyGroups: readonly VocabularyGroup[]): number {
   return vocabularyGroups.reduce((entryCount, vocabularyGroup) => entryCount + vocabularyGroup.entries.length, 0);
 }
+
+/** Where an entry comes from («Episode 3 · Lektion 2»): shown under every word and explanation. */
+export interface LessonSource {
+  episodeOrder: number;
+  lessonOrder: number;
+}
+
+export function lessonSourcesById(
+  loadedEpisodes: readonly { episode: { order: number }; lessons: readonly Pick<Lesson, 'id' | 'order'>[] }[],
+): ReadonlyMap<string, LessonSource> {
+  return new Map(
+    loadedEpisodes.flatMap(({ episode, lessons }) => lessons.map((lesson): [string, LessonSource] => [lesson.id, { episodeOrder: episode.order, lessonOrder: lesson.order }])),
+  );
+}

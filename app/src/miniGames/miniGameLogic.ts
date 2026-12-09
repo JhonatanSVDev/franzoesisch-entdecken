@@ -50,3 +50,23 @@ export function tryMatchPair(
 export function isMatchingComplete(matchingState: MatchingState, pairCount: number): boolean {
   return matchingState.matchedLeftItems.size === pairCount;
 }
+
+/** Reihenfolge: the sentences were tapped in the order of the script (indexes 0, 1, 2 …). */
+export function isSequenceInOrder(chosenSentenceIndexes: readonly number[], sentenceCount: number): boolean {
+  return chosenSentenceIndexes.length === sentenceCount && chosenSentenceIndexes.every((sentenceIndex, position) => sentenceIndex === position);
+}
+
+export type TypedAnswerKind = 'spelling' | 'phoneNumber';
+
+/**
+ * «Hör und tipp!»: a spelled word counts without case, accents or spaces («geneve» = «Genève»); a
+ * phone number counts by its digits only («04.78.12.34.56» = «04 78 12 34 56»).
+ */
+export function isTypedAnswerCorrect(typedText: string, expectedAnswer: string, answerKind: TypedAnswerKind): boolean {
+  if (answerKind === 'phoneNumber') {
+    const typedDigits = typedText.replace(/\D/g, '');
+    return typedDigits !== '' && typedDigits === expectedAnswer.replace(/\D/g, '');
+  }
+  const typedLetters = normalizeFrenchText(typedText).replace(/ /g, '');
+  return typedLetters !== '' && typedLetters === normalizeFrenchText(expectedAnswer).replace(/ /g, '');
+}

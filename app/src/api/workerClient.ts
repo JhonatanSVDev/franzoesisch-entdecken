@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import type { DifficultyMode } from '../persistence/settingsRepository';
 import type { PronunciationWordAssessment } from '../practice/scoring/pronunciationTypes';
 
 const workerBaseUrl = (process.env.EXPO_PUBLIC_WORKER_URL ?? '').replace(/\/+$/, '');
@@ -231,12 +232,15 @@ export interface OpenAnswerRequest {
   suggestedAnswer: string;
   /** Exercise-specific hint for the language model (from the lesson file), e.g. "Any first name is correct." */
   noteForModel?: string;
+  /** Lesson difficulty (PRD v7 §3.3); omitted outside lessons. */
+  difficultyMode?: DifficultyMode;
 }
 
 /** Feedback is always German (the Worker enforces it). */
 export function assessOpenAnswer(wavFileUri: string, openAnswerRequest: OpenAnswerRequest) {
   const textFields: Record<string, string> = { question: openAnswerRequest.question, suggestedAnswer: openAnswerRequest.suggestedAnswer };
   if (openAnswerRequest.noteForModel) textFields.noteForModel = openAnswerRequest.noteForModel;
+  if (openAnswerRequest.difficultyMode) textFields.difficultyMode = openAnswerRequest.difficultyMode;
   return postAudioToWorker('/assess-open', wavFileUri, textFields, isOpenAnswerAssessmentResponse);
 }
 
@@ -246,6 +250,7 @@ export interface WritingAssessmentRequest {
   modelAnswers: string[];
   learnerText: string;
   noteForModel?: string;
+  difficultyMode?: DifficultyMode;
 }
 
 /** Same feedback fields as the open spoken answer, without a transcript (the text is the learner's own). */
@@ -295,17 +300,17 @@ export async function assessWriting(writingRequest: WritingAssessmentRequest): P
   return { succeeded: true, responseBody: rawResponseBody, rawResponseBody, latencyMilliseconds: elapsedMilliseconds() };
 }
 
-/** GET /content/manifest.json — null when the Worker is unreachable or not configured. */
+/** GET /content/v3/manifest.json (schema v4, PRD v7.1) — null when the Worker is unreachable or not configured. */
 export async function fetchContentManifestText(): Promise<string | null> {
   if (!isWorkerConfigured()) return null;
-  const manifestResponse = await fetchWithTimeout('/content/manifest.json', { method: 'GET' }, REQUEST_TIMEOUT_MILLISECONDS);
+  const manifestResponse = await fetchWithTimeout('/content/v3/manifest.json', { method: 'GET' }, REQUEST_TIMEOUT_MILLISECONDS);
   if (!manifestResponse.ok) throw new Error(`manifest HTTP ${manifestResponse.status}`);
   return manifestResponse.text();
 }
 
-/** GET /content/<relativePath> — the raw bytes of one published content file. */
+/** GET /content/v3/<relativePath> — the raw bytes of one published content file. */
 export async function fetchContentFileBytes(relativePath: string): Promise<Uint8Array> {
-  const fileResponse = await fetchWithTimeout(`/content/${relativePath}`, { method: 'GET' }, 30_000);
+  const fileResponse = await fetchWithTimeout(`/content/v3/${relativePath}`, { method: 'GET' }, 30_000);
   if (!fileResponse.ok) throw new Error(`${relativePath}: HTTP ${fileResponse.status}`);
   return new Uint8Array(await fileResponse.arrayBuffer());
 }

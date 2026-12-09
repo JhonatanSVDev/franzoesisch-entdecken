@@ -9,6 +9,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { assessOpenAnswer, type OpenAnswerRequest, type OpenAnswerResultType } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
+import { useLessonDifficultyMode } from '../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../i18n/de';
 import { useAppConfig } from './AppConfigContext';
 import { useSpeakingAttemptRecorder } from './PracticeContext';
@@ -44,6 +45,7 @@ export function useOpenAnswerAttempt(
   const { appConfig } = useAppConfig();
   const recordSpeakingAttempt = useSpeakingAttemptRecorder(exerciseIdentity.exerciseId, exerciseIdentity.exerciseType);
   const { addDebugLogEntry } = useDebugLog();
+  const difficultyMode = useLessonDifficultyMode();
   const [shownFeedback, setShownFeedback] = useState<ShownOpenFeedback | null>(null);
   const judgedAttemptCountRef = useRef(0);
   const lastEncouragementNumberRef = useRef<number | null>(null);
@@ -92,7 +94,10 @@ export function useOpenAnswerAttempt(
         return;
       }
 
-      const assessmentOutcome = await assessOpenAnswer(capturedAttempt.recording.fileUri, openAnswerRequest);
+      const assessmentOutcome = await assessOpenAnswer(capturedAttempt.recording.fileUri, {
+        ...openAnswerRequest,
+        ...(difficultyMode ? { difficultyMode } : {}),
+      });
       addDebugLogEntry({
         cardName: `${exerciseLabel} · online`,
         usedMode: 'online',
@@ -132,7 +137,7 @@ export function useOpenAnswerAttempt(
       });
       recordSpeakingAttempt('online', responseBody.resultType);
     },
-    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, exerciseLabel, openAnswerRequest, recordSpeakingAttempt, requiredWords],
+    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, difficultyMode, exerciseLabel, openAnswerRequest, recordSpeakingAttempt, requiredWords],
   );
 
   const speechAttempt = useSpeechAttempt(exerciseLabel, evaluateAttempt);

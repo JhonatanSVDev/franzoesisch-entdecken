@@ -1,0 +1,159 @@
+# Lección 1 — In der Apotheke. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep04-l1
+order: 1
+titleGerman: "In der Apotheke"
+goalGerman: "Leichte Beschwerden beschreiben (avoir mal à), einen Rat der Apothekerin verstehen und einen Beipackzettel lesen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "A la mañana siguiente, en la farmacia del barrio, con la cruz verde luminosa en la puerta. Katrin, con bufanda y la nariz roja; Émilie detrás del mostrador, con bata blanca."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-hat-katrin
+      questionGerman: "Was hat Katrin?"
+      options: ["Halsschmerzen und Husten", "Bauchschmerzen", "Fieber"]
+    - id: hz-rezept
+      questionGerman: "Braucht sie ein Rezept?"
+      options: ["Nein", "Ja", "Das weiß man nicht"]
+    - id: hz-ausser-pastillen
+      questionGerman: "Was empfiehlt Émilie außer den Pastillen?"
+      options: ["Einen Hustensaft", "Antibiotika", "Bettruhe"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Gesundheit"   # REVISAR: situación para «Mein Wortschatz»
+
+# Nota del guion: en «tousser» la doble s suena; solo es muda la terminación (tousse[r], touss[e]).
+vocabulary:
+  - id: mal-a-la-gorge
+    french: "avoir mal à la gorg[e]"
+    german: "Halsschmerzen haben"
+    example: "J'ai mal à la gorg[e]."
+  - id: mal-a-la-tete
+    french: "avoir mal à la têt[e]"
+    german: "Kopfschmerzen haben"
+    example: "Ell[e] a mal à la têt[e]."
+  - id: tousser
+    french: "tousse[r]"
+    german: "husten"
+    example: "Je touss[e] un peu."
+  - id: un-rhume
+    french: "{m:un rhum[e]}"
+    german: "eine Erkältung, ein Schnupfen"
+    example: "C'es[t] un rhum[e]."
+  - id: la-fievre
+    french: "{f:la fièvr[e]}"
+    german: "das Fieber"
+    example: "Vou[s]‿ave[z] de la fièvr[e] ?"
+  - id: le-nez-qui-coule
+    french: "J'ai le ne[z] qui coul[e]."
+    german: "Mir läuft die Nase."
+    example: "J'ai le ne[z] qui coul[e] depui[s]‿hier."
+  - id: l-ordonnance
+    french: "{f:l'ordonnanc[e]}"
+    german: "das Rezept (vom Arzt)"
+    example: "Il fau[t] un[e] ordonnanc[e] ?"
+  - id: les-pastilles
+    french: "{f:les pastill[es]}"
+    german: "die Lutschtabletten"
+    example: "de[s] pastill[es] pour la gorg[e]"
+
+dialogue:
+  - line: "@emilie: Bonjour, madame. Qu'est-ce qui ne va pas ?"
+    german: "Guten Tag. Was fehlt Ihnen?"
+  - line: "@katrin: Bonjour. J'ai mal à la gorge et je tousse un peu. Je crois que j'ai pris froid."
+    german: "Guten Tag. Ich habe Halsschmerzen und huste ein bisschen. Ich glaube, ich habe mich erkältet."
+  - line: "@emilie: Vous‿avez de la fièvre ?"
+    german: "Haben Sie Fieber?"
+  - line: "@katrin: Non, je ne crois pas. Mais j'ai le nez qui coule et je suis très fatiguée."
+    german: "Nein, ich glaube nicht. Aber mir läuft die Nase und ich bin sehr müde."
+  - line: "@emilie: Ça ressemble à un rhume. Depuis quand‿avez-vous ces symptômes ?"
+    german: "Das klingt nach einer Erkältung. Seit wann haben Sie diese Beschwerden?"
+  - line: "@katrin: Depuis‿hier soir. J'ai pris la pluie à Annecy…"
+    german: "Seit gestern Abend. Ich bin in Annecy in den Regen gekommen …"
+  - line: "@emilie: Je vous conseille ces pastilles pour la gorge et un sirop pour la toux."
+    german: "Ich empfehle Ihnen diese Halstabletten und einen Hustensaft."
+  - line: "@katrin: Il faut une ordonnance ?"
+    german: "Braucht man ein Rezept?"
+  - line: "@emilie: Non, pas pour ça. Mais si vous‿avez de la fièvre ou si ça ne va pas mieux dans trois jours, allez voir un médecin."
+    german: "Nein, dafür nicht. Aber wenn Sie Fieber bekommen oder es in drei Tagen nicht besser ist, gehen Sie zum Arzt."
+  - line: "@katrin: D'accord. Merci beaucoup, madame."
+    german: "In Ordnung. Vielen Dank."
+
+microExplanation:
+  situationGerman: "Beim Arzt und in der Apotheke"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "„avoir mal à“ – wo tut es weh?"
+  bodyGerman: |-
+    Im Deutschen sagen wir „Hals**schmerzen**“ oder „Kopf**schmerzen**“. Im Französischen sagt man: *j'ai mal* + *à* + Körperteil.
+
+    - *à la* gorge, *à la* tête (f.)
+    - *au* ventre, *au* dos (m.: *à + le = au*)
+    - *aux* yeux (Plural: *à + les = aux*)
+
+kurzGeuebt:
+  - id: kg-a-la-tete
+    sentence: "J'ai mal ___ tête."
+    options: ["à la", "au"]
+  - id: kg-au-ventre
+    sentence: "J'ai mal ___ ventre."
+    options: ["au", "à le"]
+
+speaking:
+  - type: nachsprechen
+    id: mal-a-la-gorge-je-tousse
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "J'ai mal à la gorg[e] e[t] je touss[e] un peu."
+    german: "Ich habe Halsschmerzen und huste ein bisschen."
+  - type: katrinsSatz
+    id: kopfschmerzen-muede
+    instructionGerman: "Sag, dass du Kopfschmerzen hast und müde bist."
+    acceptedAnswers:
+      - "J'ai mal à la tête et je suis fatiguée."
+      - "J'ai mal à la tête, je suis très fatiguée."
+    requiredWords: ["mal à la tête"]
+  - type: freieAntwort
+    id: sonst-noch-etwas
+    instructionGerman: "Antworte Émilie."   # REVISAR: el guion dice «Émilie fragt: …»
+    speaker: emilie
+    question: "Vous‿avez besoin d'autre chose ?"
+    suggestedAnswer: "Oui, je voudrais aussi des mouchoirs."
+    validExamples:
+      - "Non, merci, c'est tout."
+    noteForModel: "Any meaningful answer in a pharmacy (something else she needs, or a polite «no, that's all») is correct."
+
+lesen:
+  titleGerman: "Auf der Packung"
+  introGerman: "Das steht auf der Packung (ein erfundenes Produkt, nur zum Lesen üben):"   # REVISAR: el guion dice «Producto ficticio, solo para practicar la lectura»
+  documentType: medicinePackage
+  document: |
+    PASTILLES GORGE DOUCE — miel et citron
+
+    Adultes : 1 pastille à laisser fondre dans la bouche,
+    toutes les 2 heures si nécessaire.
+    Maximum 6 pastilles par jour.
+    Ne pas utiliser plus de 5 jours sans avis médical.
+    Tenir hors de portée des enfants.
+  glossary:
+    - { id: gl-laisser-fondre, french: "laisser fondre", german: "zergehen lassen" }
+    - { id: gl-avis-medical, french: "avis médical", german: "ärztlicher Rat" }
+    - { id: gl-hors-de-portee, french: "hors de portée des enfants", german: "außerhalb der Reichweite von Kindern" }
+  questions:
+    - id: le-wie-viele-pastillen
+      questionGerman: "Wie viele Pastillen darf man höchstens pro Tag nehmen?"
+      options: ["Sechs", "Zwei", "Zehn"]
+    - id: le-nach-5-tagen
+      questionGerman: "Was soll man tun, wenn es nach 5 Tagen nicht besser ist?"
+      options: ["Einen Arzt fragen", "Mehr Pastillen nehmen", "Nichts"]
+
+miniGame:
+  type: zuordnen
+  id: wo-tut-es-weh
+  instructionGerman: "Wo tut es weh? Verbinde."   # REVISAR: el guion solo dice «Wo tut es weh?»
+  # REVISAR: el guion pide unir cada expresión con un dibujo; de momento, con la palabra alemana.
+  pairs:
+    - { left: "la tête", right: "der Kopf" }
+    - { left: "la gorge", right: "der Hals" }
+    - { left: "le ventre", right: "der Bauch" }
+    - { left: "le dos", right: "der Rücken" }
+    - { left: "le nez", right: "die Nase" }

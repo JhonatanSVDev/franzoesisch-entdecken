@@ -2,7 +2,8 @@
  * Android Auto Backup (PRD 6.6): progress, review state and settings (SQLite in files/SQLite/) are
  * backed up to the learner's Google account, so a new phone restores them without our own server.
  * Excluded: the downloaded lesson content (files/content/, can be downloaded again and would eat
- * into the 25 MB Auto Backup quota). Recordings live in the cache, which is never backed up.
+ * into the 25 MB Auto Backup quota) and the draft episodes of the development build (files/draft-content/).
+ * Recordings live in the cache, which is never backed up.
  *
  * Android ≤ 11 reads android:fullBackupContent, Android 12+ reads android:dataExtractionRules.
  */
@@ -10,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
-const EXCLUDED_FILE_PATHS = ['content/'];
+const EXCLUDED_FILE_PATHS = ['content/', 'draft-content/'];
 
 function excludeLines(indent) {
   return EXCLUDED_FILE_PATHS.map((excludedPath) => `${indent}<exclude domain="file" path="${excludedPath}" />`).join('\n');

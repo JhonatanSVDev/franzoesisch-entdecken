@@ -1,3 +1,4 @@
+import { describeDifficultyForModel, type LearnerDifficultyMode } from './difficultyMode';
 import type { FeedbackPrompt } from './feedbackLanguageModel';
 
 /** Spend protection (PRD v6 «Schreiben»): the learner's text is cut to this many characters before any model sees it. */
@@ -13,6 +14,8 @@ export interface WritingFeedbackRequest {
   modelAnswers: string[];
   learnerText: string;
   noteForModel?: string;
+  /** Lesson difficulty chosen by the learner (PRD v7 §3.3); absent = normal. */
+  difficultyMode?: LearnerDifficultyMode;
 }
 
 export function trimWrittenTextForModel(learnerText: string): string {
@@ -45,12 +48,14 @@ Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "c
 export function buildWritingUserMessage(writingRequest: WritingFeedbackRequest): string {
   const shorten = (contextText: string) => contextText.trim().slice(0, MAXIMUM_CONTEXT_CHARACTERS);
   const noteForModel = writingRequest.noteForModel ? shorten(writingRequest.noteForModel) : '';
+  const difficultyLine = describeDifficultyForModel(writingRequest.difficultyMode);
   const modelAnswers = writingRequest.modelAnswers.slice(0, 3).map(shorten).filter(Boolean);
   return [
     `Writing task (German): ${shorten(writingRequest.taskGerman)}`,
     ...(writingRequest.receivedMessage ? [`Message she answers: ${shorten(writingRequest.receivedMessage)}`] : []),
     ...(modelAnswers.length > 0 ? [`Example answers (only ideas): ${modelAnswers.join(' | ')}`] : []),
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
+    ...(difficultyLine ? [difficultyLine] : []),
     `Learner's text: ${trimWrittenTextForModel(writingRequest.learnerText)}`,
   ].join('\n');
 }

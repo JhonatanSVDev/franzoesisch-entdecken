@@ -8,7 +8,7 @@ function spoken(frenchText: string) {
   return {
     sentence: { cleanText: frenchText, words: [{ leadingText: '', segments: [{ text: frenchText, isSilent: false }], trailingText: '', liaisonToNext: false }] },
     speakerId: 'katrin',
-    audio: { normal: 'a.mp3', slow: 'b.mp3' },
+    audio: { normal: 'a.mp3', slow: 'b.mp3', natural: 'c.mp3' },
   };
 }
 

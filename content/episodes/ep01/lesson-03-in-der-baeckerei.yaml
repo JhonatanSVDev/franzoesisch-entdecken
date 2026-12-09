@@ -60,14 +60,14 @@ vocabulary:
     example: "Merci, bonn[e] journé[e] !"
 
 dialogue:
-  - line: "@laurent: Bonjour, madam[e] ! Qu'es[t]-c[e] que je vou[s] ser[s] ?"
+  - line: "@laurent: Bonjour, madam[e] ! Qu'e[st]-c[e] que je vou[s] ser[s] ?"
     german: "Guten Tag! Was darf es sein?"
   - line: "@katrin: Bonjour ! Je voudrai[s] {f:un[e] baguett[e]}, s'il vou[s] plaî[t]."
     german: "Guten Tag! Ich hätte gern ein Baguette, bitte."
   - line: "@laurent: {f:Un[e] tradition} ou {f:un[e] baguett[e] normal[e]} ?"
-    german: "Ein Traditionsbaguette oder ein normales?"
+    german: "Ein Baguette Tradition oder ein normales?"
   - line: "@katrin: Euh… {f:un[e] tradition}, s'il vou[s] plaî[t]. E[t] {m:deu[x] croissan[ts]}."
-    german: "Äh … ein Traditionsbaguette, bitte. Und zwei Croissants."
+    german: "Äh … ein Baguette Tradition, bitte. Und zwei Croissants."
   - line: "@laurent: Trè[s] bien. Avec ceci ?"
     german: "Sehr gern. Sonst noch etwas?"
   - line: "@katrin: C'es[t] tou[t], merci. Ça fai[t] combien ?"
@@ -76,7 +76,7 @@ dialogue:
     german: "Das macht drei Euro achtzig. Sie sind nicht von hier, oder?"
   - line: "@katrin: Non, je sui[s] allemand[e]. J'habit[e] à côté pour un moi[s]."
     german: "Nein, ich bin Deutsche. Ich wohne einen Monat hier um die Ecke."
-  - line: "@laurent: Alor[s] à d[e]main, peut-êtr[e] ! Bonn[e] journé[e] !"
+  - line: "@laurent: Alor[s] à demain, peut-êtr[e] ! Bonn[e] journé[e] !"
     german: "Dann bis morgen vielleicht! Einen schönen Tag!"
   - line: "@katrin: Merci, bonn[e] journé[e] !"
     german: "Danke, einen schönen Tag!"
@@ -139,7 +139,7 @@ lesen:
     Fermé le lundi
   # REVISAR: el guion no trae glosario para la pizarra; palabras añadidas.
   glossary:
-    - { id: gl-tradition, french: "Tradition", german: "Traditionsbaguette" }
+    - { id: gl-tradition, french: "Tradition", german: "Baguette Tradition" }
     - { id: gl-ferme, french: "Fermé", german: "geschlossen" }
     - { id: gl-le-lundi, french: "le lundi", german: "montags" }
   questions:

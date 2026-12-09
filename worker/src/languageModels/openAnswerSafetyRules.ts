@@ -110,7 +110,8 @@ export function applyOpenAnswerSafetyRules(feedback: OpenAnswerFeedback, feedbac
     feedback.isMeaningfulAnswer &&
     feedback.correctedSentence &&
     (differsOnlyByRecognizerHomophones(feedbackRequest.learnerTranscript, feedback.correctedSentence) ||
-      onlyAddsWordsAroundAnswer(feedbackRequest.learnerTranscript, feedback.correctedSentence))
+      // Herausfordernd: a longer sentence around a bare answer is exactly the expected hint.
+      (feedbackRequest.difficultyMode !== 'challenging' && onlyAddsWordsAroundAnswer(feedbackRequest.learnerTranscript, feedback.correctedSentence)))
   ) {
     return { ...feedback, correctionGerman: null, correctedSentence: null, resultType: 'perfekt' };
   }

@@ -1,0 +1,492 @@
+/**
+ * A Lesen document styled like the real thing (PRD 4.9; episodes 3–6 add the paper documents):
+ * notice, chalkboard, SMS, e-mail, departure board, medicine package, doctor's advice, menu, receipt
+ * and event programme. Marked words can be tapped: their audio plays and the German meaning appears
+ * under the document. Columns come from the script (two or more spaces) and become real rows, so
+ * they stay readable at every text size. Also used for the season epilogue.
+ */
+import type { DocumentSegment, GlossaryEntry, ReadingDocument } from '@franzoesisch/content-schema';
+import { useState, type ReactNode } from 'react';
+import { View, type TextStyle } from 'react-native';
+import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
+import { germanTexts } from '../../i18n/de';
+import { ActionButton } from '../../ui/ActionButton';
+import { AppIcon } from '../../ui/AppIcon';
+import { Text } from '../../ui/AppText';
+import { ListenButtons } from '../../ui/ListenButtons';
+import { BodyText, Heading } from '../../ui/Screen';
+import { appFonts } from '../../ui/theme';
+import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
+import { isDepartureAlert, isSectionHeading, isTotalLine, lineText, splitIntoColumns } from '../documentLayout';
+import { MessageBubble } from './MessageBubble';
+
+const text = germanTexts.lesson;
+
+type RenderSegments = (segments: readonly DocumentSegment[], textColor: string) => ReactNode[];
+
+export function ReadingDocumentView({ readingDocument }: { readingDocument: ReadingDocument }) {
+  const documentStyles = useDocumentStyles();
+  const playSpokenSentence = useSpokenSentencePlayer();
+  const [shownGlossaryEntry, setShownGlossaryEntry] = useState<GlossaryEntry | null>(null);
+  const glossaryById = new Map(readingDocument.glossary.map((glossaryEntry) => [glossaryEntry.id, glossaryEntry]));
+
+  const showGlossaryEntry = (glossaryId: string) => {
+    const glossaryEntry = glossaryById.get(glossaryId);
+    if (!glossaryEntry) return;
+    setShownGlossaryEntry(glossaryEntry);
+    void playSpokenSentence(glossaryEntry.french, 'normal');
+  };
+
+  const renderSegments: RenderSegments = (segments, textColor) =>
+    segments.map((segment, segmentIndex) => {
+      const glossaryId = segment.glossaryId;
+      if (!glossaryId) return segment.text;
+      const isShown = glossaryId === shownGlossaryEntry?.id;
+      return (
+        <Text
+          key={segmentIndex}
+          accessibilityRole="link"
+          accessibilityLabel={text.glossaryWordLabel(segment.text)}
+          onPress={() => showGlossaryEntry(glossaryId)}
+          // Underline AND italics stay after the tap, so a new word is always recognisable; the word
+          // being explained additionally gets a highlight.
+          style={isShown ? documentStyles.shownWord : [documentStyles.tappableWord, { color: textColor, textDecorationColor: textColor }]}
+        >
+          {segment.text}
+        </Text>
+      );
+    });
+
+  return (
+    <>
+      <Heading>{readingDocument.titleGerman}</Heading>
+      <BodyText>{readingDocument.introGerman}</BodyText>
+      <DocumentBody readingDocument={readingDocument} renderSegments={renderSegments} />
+      {readingDocument.glossary.length > 0 ? <BodyText isMuted>{text.tapWordHint}</BodyText> : null}
+      {shownGlossaryEntry ? (
+        <View style={documentStyles.glossaryCard} accessibilityLiveRegion="polite">
+          <Text style={documentStyles.glossaryFrench} accessibilityLanguage="fr-FR">
+            {shownGlossaryEntry.french.sentence.cleanText}
+          </Text>
+          <Text style={documentStyles.glossaryGerman}>{shownGlossaryEntry.german}</Text>
+          <ListenButtons spokenSentence={shownGlossaryEntry.french} />
+          <ActionButton buttonLabel={text.glossaryClose} iconName="close" onPress={() => setShownGlossaryEntry(null)} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+interface DocumentProps {
+  readingDocument: ReadingDocument;
+  renderSegments: RenderSegments;
+}
+
+function DocumentBody(documentProps: DocumentProps) {
+  const documentType = documentProps.readingDocument.documentType;
+  switch (documentType) {
+    case 'notice':
+      return <NoticeDocument {...documentProps} />;
+    case 'chalkboard':
+      return <ChalkboardDocument {...documentProps} />;
+    case 'message':
+      return <MessageDocument {...documentProps} />;
+    case 'email':
+      return <EmailDocument {...documentProps} />;
+    case 'departureBoard':
+      return <DepartureBoardDocument {...documentProps} />;
+    case 'medicinePackage':
+      return <MedicinePackageDocument {...documentProps} />;
+    case 'doctorAdvice':
+      return <DoctorAdviceDocument {...documentProps} />;
+    case 'menu':
+      return <MenuDocument {...documentProps} />;
+    case 'receipt':
+      return <ReceiptDocument {...documentProps} />;
+    case 'eventProgram':
+      return <EventProgramDocument {...documentProps} />;
+    default:
+      return documentType satisfies never;
+  }
+}
+
+/** One French line; an empty line keeps its height. */
+function DocumentLine({ segments, textStyle, renderSegments, textColor }: { segments: readonly DocumentSegment[]; textStyle: TextStyle | TextStyle[]; renderSegments: RenderSegments; textColor: string }) {
+  return (
+    <Text style={[textStyle, { color: textColor }]} accessibilityLanguage="fr-FR">
+      {segments.length === 0 ? ' ' : renderSegments(segments, textColor)}
+    </Text>
+  );
+}
+
+/** «• Repos à la maison»: the bullet hangs, wrapped lines start under the text. */
+function BulletOrPlainLine({ segments, textStyle, renderSegments, textColor, bulletColor }: { segments: readonly DocumentSegment[]; textStyle: TextStyle; renderSegments: RenderSegments; textColor: string; bulletColor: string }) {
+  const documentStyles = useDocumentStyles();
+  const firstSegment = segments[0];
+  if (!firstSegment || firstSegment.glossaryId || !/^\s*[•·-]\s+/.test(firstSegment.text)) {
+    return <DocumentLine segments={segments} textStyle={textStyle} renderSegments={renderSegments} textColor={textColor} />;
+  }
+  const segmentsWithoutBullet = [{ ...firstSegment, text: firstSegment.text.replace(/^\s*[•·-]\s+/, '') }, ...segments.slice(1)];
+  return (
+    <View style={documentStyles.bulletRow}>
+      <Text style={[textStyle, { color: bulletColor }]}>•</Text>
+      <View style={documentStyles.bulletText}>
+        <DocumentLine segments={segmentsWithoutBullet} textStyle={textStyle} renderSegments={renderSegments} textColor={textColor} />
+      </View>
+    </View>
+  );
+}
+
+function NoticeDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.noticeSheet}>
+      <View style={documentStyles.pin} />
+      <DocumentLine segments={headline} textStyle={[documentStyles.paperLine, documentStyles.noticeHeadline]} renderSegments={renderSegments} textColor={appColors.paperText} />
+      {bodyLines.map((documentLine, lineIndex) => (
+        <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} />
+      ))}
+    </View>
+  );
+}
+
+function ChalkboardDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  return (
+    <View style={documentStyles.chalkboardFrame}>
+      <View style={documentStyles.chalkboard}>
+        {readingDocument.documentLines.map((documentLine, lineIndex) => (
+          <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.chalkLine} renderSegments={renderSegments} textColor={appColors.chalkText} />
+        ))}
+        <View style={documentStyles.chalkIcon}>
+          <AppIcon iconName="cafe-outline" iconSize={26} iconColor={appColors.chalkText} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function MessageDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  return (
+    <MessageBubble senderName={readingDocument.senderName ?? ''}>
+      {readingDocument.documentLines.map((documentLine, lineIndex) => (
+        <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.messageLine} renderSegments={renderSegments} textColor={appColors.messageBubbleText} />
+      ))}
+    </MessageBubble>
+  );
+}
+
+function EmailDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  return (
+    <View style={documentStyles.emailSheet}>
+      <View style={documentStyles.emailHeaderRow}>
+        <AppIcon iconName="mail-outline" iconSize={26} iconColor={appColors.primary} />
+        <View style={documentStyles.emailHeaderTexts}>
+          <Text style={documentStyles.emailHeader}>{`${text.emailFromLabel} ${readingDocument.senderName ?? ''}`}</Text>
+          {readingDocument.subject ? (
+            <Text style={[documentStyles.emailHeader, documentStyles.emailSubject]} accessibilityLanguage="fr-FR">
+              {`${text.emailSubjectLabel} ${readingDocument.subject}`}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      <View style={documentStyles.emailDivider} />
+      {readingDocument.documentLines.map((documentLine, lineIndex) => (
+        <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Departure board: «time · destination · train · platform · status» per line. Time and destination
+ * on top, the rest below; a delay or cancellation is highlighted (colour AND an icon).
+ */
+function DepartureBoardDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.board}>
+      <View style={documentStyles.boardHeader}>
+        <AppIcon iconName="train-outline" iconSize={26} iconColor={appColors.boardTime} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.boardHeadline} renderSegments={renderSegments} textColor={appColors.boardText} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) => {
+        const columns = splitIntoColumns(documentLine);
+        if (columns.length === 0) return null;
+        if (columns.length < 3) {
+          return <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.boardLine} renderSegments={renderSegments} textColor={appColors.boardText} />;
+        }
+        const [timeCell = [], destinationCell = [], ...detailCells] = columns;
+        const statusCell = detailCells.pop() ?? [];
+        const isAlert = isDepartureAlert(lineText(statusCell));
+        return (
+          <View key={lineIndex} style={documentStyles.departure}>
+            <View style={documentStyles.departureRow}>
+              <Text accessibilityLanguage="fr-FR" style={[documentStyles.boardTime, { color: appColors.boardTime }]}>{renderSegments(timeCell, appColors.boardTime)}</Text>
+              <Text accessibilityLanguage="fr-FR" style={[documentStyles.boardDestination, { color: appColors.boardText }]}>{renderSegments(destinationCell, appColors.boardText)}</Text>
+            </View>
+            <View style={documentStyles.departureRow}>
+              <Text accessibilityLanguage="fr-FR" style={[documentStyles.boardLine, documentStyles.flexText, { color: appColors.boardText }]}>
+                {detailCells.flatMap((detailCell, cellIndex) => [cellIndex > 0 ? ' · ' : '', ...renderSegments(detailCell, appColors.boardText)])}
+              </Text>
+              <View style={documentStyles.statusRow}>
+                {isAlert ? <AppIcon iconName="warning-outline" iconSize={20} iconColor={appColors.boardAlert} /> : null}
+                <Text accessibilityLanguage="fr-FR" style={[documentStyles.boardLine, documentStyles.boardStatus, { color: isAlert ? appColors.boardAlert : appColors.boardText }]}>
+                  {renderSegments(statusCell, isAlert ? appColors.boardAlert : appColors.boardText)}
+                </Text>
+              </View>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function MedicinePackageDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.packageBox}>
+      <View style={documentStyles.packageBand}>
+        <AppIcon iconName="medkit" iconSize={28} iconColor={appColors.onPackageBand} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.packageHeadline} renderSegments={renderSegments} textColor={appColors.onPackageBand} />
+        </View>
+      </View>
+      <View style={documentStyles.packageBody}>
+        {bodyLines.map((documentLine, lineIndex) => (
+          <BulletOrPlainLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} bulletColor={appColors.packageBand} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function DoctorAdviceDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.prescriptionSheet}>
+      <View style={documentStyles.prescriptionHeader}>
+        <AppIcon iconName="medical-outline" iconSize={26} iconColor={appColors.masculine} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={[documentStyles.paperLine, documentStyles.prescriptionHeadline]} renderSegments={renderSegments} textColor={appColors.paperText} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) => (
+        <BulletOrPlainLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} bulletColor={appColors.masculine} />
+      ))}
+    </View>
+  );
+}
+
+function MenuDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.menuOuter}>
+      <View style={documentStyles.menuInner}>
+        <AppIcon iconName="restaurant-outline" iconSize={28} iconColor={appColors.menuAccent} />
+        <DocumentLine segments={headline} textStyle={documentStyles.menuHeadline} renderSegments={renderSegments} textColor={appColors.menuAccent} />
+        {bodyLines.map((documentLine, lineIndex) =>
+          isSectionHeading(documentLine) ? (
+            <View key={lineIndex} style={documentStyles.menuSectionRow} accessibilityRole="header">
+              <View style={documentStyles.menuRule} />
+              <DocumentLine segments={documentLine} textStyle={documentStyles.menuSection} renderSegments={renderSegments} textColor={appColors.menuAccent} />
+              <View style={documentStyles.menuRule} />
+            </View>
+          ) : (
+            <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.menuLine} renderSegments={renderSegments} textColor={appColors.menuText} />
+          ),
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** Receipt: «2 × Café   5,00 €» becomes item on the left, amount aligned on the right. */
+function ReceiptDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.receipt}>
+      <AppIcon iconName="receipt-outline" iconSize={26} iconColor={appColors.paperText} />
+      <DocumentLine segments={headline} textStyle={[documentStyles.paperLine, documentStyles.receiptHeadline]} renderSegments={renderSegments} textColor={appColors.paperText} />
+      <View style={documentStyles.receiptRule} />
+      {bodyLines.map((documentLine, lineIndex) => {
+        const columns = splitIntoColumns(documentLine);
+        if (columns.length === 2) {
+          const [itemCell = [], amountCell = []] = columns;
+          const isTotal = isTotalLine(documentLine);
+          return (
+            <View key={lineIndex} style={[documentStyles.receiptRow, isTotal && documentStyles.receiptTotalRow]}>
+              <Text accessibilityLanguage="fr-FR" style={[documentStyles.paperLine, documentStyles.flexText, isTotal && documentStyles.receiptTotal, { color: appColors.paperText }]}>
+                {renderSegments(itemCell, appColors.paperText)}
+              </Text>
+              <Text accessibilityLanguage="fr-FR" style={[documentStyles.paperLine, documentStyles.receiptAmount, isTotal && documentStyles.receiptTotal, { color: appColors.paperText }]}>
+                {renderSegments(amountCell, appColors.paperText)}
+              </Text>
+            </View>
+          );
+        }
+        return <DocumentLine key={lineIndex} segments={documentLine} textStyle={[documentStyles.paperLine, documentStyles.receiptFooter]} renderSegments={renderSegments} textColor={appColors.paperText} />;
+      })}
+    </View>
+  );
+}
+
+function EventProgramDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.poster}>
+      <View style={documentStyles.posterIcon}>
+        <AppIcon iconName="sparkles" iconSize={30} iconColor={appColors.posterHighlight} />
+      </View>
+      <DocumentLine segments={headline} textStyle={documentStyles.posterHeadline} renderSegments={renderSegments} textColor={appColors.posterHighlight} />
+      {bodyLines.map((documentLine, lineIndex) => {
+        const isSubheading = /:\s*$/.test(lineText(documentLine)) || isSectionHeading(documentLine);
+        return (
+          <BulletOrPlainLine
+            key={lineIndex}
+            segments={documentLine}
+            textStyle={isSubheading ? documentStyles.posterSubheading : documentStyles.posterLine}
+            renderSegments={renderSegments}
+            textColor={isSubheading ? appColors.posterHighlight : appColors.posterText}
+            bulletColor={appColors.posterHighlight}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+const useDocumentStyles = createThemedStyles((appColors) => ({
+  flexText: { flex: 1 },
+  paperLine: { fontSize: 19, lineHeight: 28 },
+  bulletRow: { flexDirection: 'row', gap: 8 },
+  bulletText: { flex: 1 },
+
+  noticeSheet: {
+    backgroundColor: appColors.paperBackground,
+    borderRadius: 4,
+    paddingTop: 26,
+    paddingBottom: 20,
+    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderColor: appColors.border,
+    boxShadow: '0px 3px 10px rgba(0, 0, 0, 0.14)',
+    gap: 2,
+  },
+  pin: { position: 'absolute', top: 8, alignSelf: 'center', width: 14, height: 14, borderRadius: 7, backgroundColor: appColors.accentEnd },
+  noticeHeadline: { fontSize: 21, fontWeight: '800', letterSpacing: 0.5, textAlign: 'center', marginBottom: 6 },
+
+  chalkboardFrame: { borderRadius: 10, padding: 8, backgroundColor: appColors.controlBorder },
+  chalkboard: { backgroundColor: appColors.chalkboardBackground, borderRadius: 4, paddingVertical: 18, paddingHorizontal: 18, gap: 2 },
+  chalkLine: { fontSize: 21, lineHeight: 32, fontWeight: '600', letterSpacing: 0.4 },
+  chalkIcon: { alignItems: 'flex-end', marginTop: 4 },
+
+  messageLine: { fontSize: 20, lineHeight: 29 },
+
+  emailSheet: { backgroundColor: appColors.paperBackground, borderRadius: 10, paddingVertical: 16, paddingHorizontal: 18, borderWidth: 1, borderColor: appColors.border, gap: 2 },
+  emailHeaderRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  emailHeaderTexts: { flex: 1, gap: 2 },
+  emailHeader: { fontSize: 17, color: appColors.mutedText },
+  emailSubject: { fontWeight: '700', color: appColors.paperText },
+  emailDivider: { height: 1, backgroundColor: appColors.border, marginVertical: 10 },
+
+  board: { backgroundColor: appColors.boardBackground, borderRadius: 10, padding: 14, gap: 4, borderWidth: 3, borderColor: 'rgba(255, 255, 255, 0.14)' },
+  boardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 8 },
+  boardHeadline: { fontSize: 19, fontWeight: '800', letterSpacing: 1 },
+  departure: { borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.14)', paddingVertical: 8, gap: 2 },
+  departureRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
+  boardTime: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], minWidth: 64 },
+  boardDestination: { flex: 1, fontSize: 21, fontWeight: '800', letterSpacing: 0.5 },
+  boardLine: { fontSize: 18, lineHeight: 26 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  boardStatus: { fontWeight: '700' },
+
+  packageBox: { borderRadius: 10, borderWidth: 2, borderColor: appColors.packageBand, backgroundColor: appColors.paperBackground, overflow: 'hidden' },
+  packageBand: { backgroundColor: appColors.packageBand, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
+  packageHeadline: { fontSize: 20, lineHeight: 27, fontWeight: '800' },
+  packageBody: { padding: 16, gap: 4 },
+
+  prescriptionSheet: {
+    backgroundColor: appColors.paperBackground,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: appColors.border,
+    borderLeftWidth: 5,
+    borderLeftColor: appColors.masculine,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    gap: 6,
+  },
+  prescriptionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: appColors.border, paddingBottom: 10, marginBottom: 4 },
+  prescriptionHeadline: { fontWeight: '800' },
+
+  menuOuter: { backgroundColor: appColors.menuBackground, borderRadius: 6, borderWidth: 2, borderColor: appColors.menuAccent, padding: 5 },
+  menuInner: { borderWidth: 1, borderColor: appColors.menuAccent, borderRadius: 3, paddingVertical: 18, paddingHorizontal: 14, alignItems: 'center', gap: 2 },
+  menuHeadline: { fontFamily: appFonts.display, fontSize: 21, lineHeight: 30, textAlign: 'center', marginBottom: 4 },
+  menuSectionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  menuRule: { height: 1, width: 28, backgroundColor: appColors.menuAccent },
+  menuSection: { fontFamily: appFonts.displaySemiBold, fontSize: 19, letterSpacing: 2 },
+  menuLine: { fontSize: 19, lineHeight: 28, textAlign: 'center' },
+
+  receipt: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: appColors.paperBackground,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: appColors.controlBorder,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    gap: 2,
+  },
+  receiptHeadline: { fontWeight: '800', textAlign: 'center' },
+  receiptRule: { alignSelf: 'stretch', borderTopWidth: 1, borderStyle: 'dashed', borderColor: appColors.controlBorder, marginVertical: 8 },
+  receiptRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  receiptAmount: { fontFamily: 'monospace', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  receiptTotalRow: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: appColors.controlBorder, paddingTop: 6, marginTop: 4 },
+  receiptTotal: { fontWeight: '800', fontSize: 20 },
+  receiptFooter: { alignSelf: 'stretch', textAlign: 'center' },
+
+  poster: { backgroundColor: appColors.posterBackground, borderRadius: 12, paddingVertical: 20, paddingHorizontal: 18, gap: 4, alignItems: 'stretch' },
+  posterIcon: { alignItems: 'center' },
+  posterHeadline: { fontFamily: appFonts.display, fontSize: 22, lineHeight: 32, textAlign: 'center', marginBottom: 4 },
+  posterSubheading: { fontSize: 19, lineHeight: 28, fontWeight: '800', marginTop: 4 },
+  posterLine: { fontSize: 19, lineHeight: 28 },
+
+  tappableWord: { textDecorationLine: 'underline', fontStyle: 'italic', fontWeight: '700' },
+  shownWord: {
+    textDecorationLine: 'underline',
+    fontStyle: 'italic',
+    fontWeight: '700',
+    color: appColors.text,
+    textDecorationColor: appColors.text,
+    backgroundColor: appColors.selectedBackground,
+  },
+  glossaryCard: { backgroundColor: appColors.cardBackground, borderRadius: 14, borderWidth: 2, borderColor: appColors.primary, padding: 14, gap: 8 },
+  glossaryFrench: { fontSize: 22, fontWeight: '700', color: appColors.text },
+  glossaryGerman: { fontSize: 19, color: appColors.mutedText },
+}));

@@ -1,3 +1,4 @@
+import type { LearnerDifficultyMode } from './difficultyMode';
 /**
  * "neutral" is only used by the friendly fallback when no language model could judge the answer:
  * the app then shows no result label.
@@ -13,6 +14,8 @@ export interface OpenAnswerFeedbackRequest {
   learnerTranscript: string;
   /** Exercise-specific hint from the lesson file (e.g. "Any first name is correct."), optional. */
   noteForModel?: string;
+  /** Lesson difficulty chosen by the learner (PRD v7 §3.3); absent = normal. */
+  difficultyMode?: LearnerDifficultyMode;
 }
 
 /**

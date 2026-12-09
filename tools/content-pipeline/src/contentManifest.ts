@@ -19,9 +19,11 @@ export function sha256Hex(fileBytes: Uint8Array | string): string {
 
 export function buildContentManifest(
   publishedFiles: readonly PublishedFile[],
+  seasons: ContentManifest['seasons'],
   episodes: ContentManifest['episodes'],
   releaseInfo: ReleaseInfo,
   generatedAt: Date,
+  placementFile?: string,
 ): ContentManifest {
   const assets = publishedFiles
     .map((publishedFile) => ({ path: publishedFile.path, sha256: sha256Hex(publishedFile.bytes), bytes: publishedFile.bytes.byteLength }))
@@ -35,7 +37,9 @@ export function buildContentManifest(
     latestAppVersion: releaseInfo.latestAppVersion,
     minAppVersion: releaseInfo.minAppVersion,
     apkDownloadUrl: releaseInfo.apkDownloadUrl,
+    seasons,
     episodes,
+    ...(placementFile ? { placementFile } : {}),
     assets,
   });
 }

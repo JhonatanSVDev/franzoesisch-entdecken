@@ -4,11 +4,14 @@ import { Pressable, View } from 'react-native';
 import { AppIcon } from '../../ui/AppIcon';
 import { Text } from '../../ui/AppText';
 import { useDialoguePlayer } from '../../audio/useDialoguePlayer';
+import { initialTranslationVisibility } from '../../difficulty/difficultyRules';
+import { useDifficultyBehavior } from '../../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../../i18n/de';
 import { useSettings } from '../../settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
-import { Heading } from '../../ui/Screen';
+import { HeadingWithMarkingsHelp, useMarkingsLegend } from '../../markings/MarkingsLegend';
+import { BodyText, Card, SectionHeader } from '../../ui/Screen';
 import { MINIMUM_TOUCH_SIZE } from '../../ui/theme';
 import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
 
@@ -21,16 +24,31 @@ const text = germanTexts.lesson;
 export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Episode }) {
   const dialogueStyles = useDialogueStyles();
   const appColors = useAppColors();
-  const { appSettings } = useSettings();
+  const { appSettings, updateSetting } = useSettings();
+  const { openMarkingsLegend } = useMarkingsLegend();
+  // PRD v7 2.5: when the light markup starts (Episode 2), a short notice says that dialogues now only mark liaisons.
+  const showsLightMarkupNotice = episode.markupStyle === 'light' && !appSettings.hasSeenLightMarkupNotice;
   const { playingLineIndex, isPlayingWholeDialogue, playLine, playWholeDialogue, stopDialogue } = useDialoguePlayer(lesson.dialogue);
-  const [isTranslationVisible, setIsTranslationVisible] = useState(appSettings.showTranslationByDefault);
+  const difficultyBehavior = useDifficultyBehavior();
+  // Entspannt: visible; Normal: the setting; Herausfordernd: hidden. The button still toggles it.
+  const [isTranslationVisible, setIsTranslationVisible] = useState(() => initialTranslationVisibility(difficultyBehavior, appSettings.showTranslationByDefault));
 
   const speakerName = (speakerId: string) =>
     episode.characters.find((character) => character.id === speakerId)?.displayName ?? speakerId;
 
   return (
     <>
-      <Heading>{text.dialogueTitle}</Heading>
+      <HeadingWithMarkingsHelp>{text.dialogueTitle}</HeadingWithMarkingsHelp>
+      {showsLightMarkupNotice ? (
+        <Card>
+          <SectionHeader iconName="information-circle">{germanTexts.markings.lightNoticeTitle}</SectionHeader>
+          <BodyText>{germanTexts.markings.lightNoticeText}</BodyText>
+          <ButtonRow>
+            <ActionButton buttonLabel={germanTexts.markings.lightNoticeDismiss} iconName="checkmark" onPress={() => updateSetting('hasSeenLightMarkupNotice', true)} />
+            <ActionButton buttonLabel={germanTexts.markings.openLegend} iconName="help-circle-outline" onPress={openMarkingsLegend} />
+          </ButtonRow>
+        </Card>
+      ) : null}
       <ButtonRow>
         {isPlayingWholeDialogue ? (
           <ActionButton buttonLabel={text.stopDialogue} iconName="stop" isHighlighted onPress={stopDialogue} />

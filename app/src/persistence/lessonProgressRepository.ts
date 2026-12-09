@@ -7,6 +7,12 @@ import { getDatabase } from './database';
 import { deleteAllReviewData, insertNewReviewItems } from './reviewRepository';
 
 export type LessonStatus = 'inProgress' | 'completed' | 'skipped';
+/** How a step was finished: worked through, or passed with «Das kann ich schon». */
+export type StepCompletionKind = 'done' | 'skipped';
+
+/** A step done properly later is no longer «skipped»; a skip never overwrites a done step. */
+const SAVE_STEP_COMPLETION_SQL = `INSERT INTO lesson_step_completion (lesson_id, step_key, completed_at, completion_kind) VALUES (?, ?, ?, ?)
+  ON CONFLICT (lesson_id, step_key) DO UPDATE SET completion_kind = 'done' WHERE excluded.completion_kind = 'done'`;
 
 export interface LessonProgressRecord {
   lessonId: string;
@@ -51,8 +57,23 @@ export async function readCompletedStepKeys(): Promise<Map<string, Set<string>>>
   return stepKeysByLessonId;
 }
 
-/** Called when a step is finished: the step counts as done and the lesson resumes at nextStepKey. */
-export async function saveResumeStep(lessonId: string, finishedStepKey: string, nextStepKey: string | null): Promise<void> {
+/** Steps of one lesson passed with «Das kann ich schon» (and not done properly since). */
+export async function readSkippedStepKeys(lessonId: string): Promise<Set<string>> {
+  const database = await getDatabase();
+  const stepRows = await database.getAllAsync<{ step_key: string }>(
+    "SELECT step_key FROM lesson_step_completion WHERE lesson_id = ? AND completion_kind = 'skipped'",
+    [lessonId],
+  );
+  return new Set(stepRows.map((stepRow) => stepRow.step_key));
+}
+
+/** Called when a step is finished: the step counts as done (or skipped) and the lesson resumes at nextStepKey. */
+export async function saveResumeStep(
+  lessonId: string,
+  finishedStepKey: string,
+  nextStepKey: string | null,
+  completionKind: StepCompletionKind = 'done',
+): Promise<void> {
   const database = await getDatabase();
   const savedAt = new Date().toISOString();
   await database.withExclusiveTransactionAsync(async (transaction) => {
@@ -62,11 +83,7 @@ export async function saveResumeStep(lessonId: string, finishedStepKey: string, 
        ON CONFLICT (lesson_id) DO UPDATE SET resume_step_key = excluded.resume_step_key, updated_at = excluded.updated_at`,
       [lessonId, nextStepKey, savedAt],
     );
-    await transaction.runAsync('INSERT OR IGNORE INTO lesson_step_completion (lesson_id, step_key, completed_at) VALUES (?, ?, ?)', [
-      lessonId,
-      finishedStepKey,
-      savedAt,
-    ]);
+    await transaction.runAsync(SAVE_STEP_COMPLETION_SQL, [lessonId, finishedStepKey, savedAt, completionKind]);
   });
 }
 
@@ -79,6 +96,7 @@ export async function markLessonFinished(
   finalStatus: 'completed' | 'skipped',
   lastStepKey: string | null,
   newReviewItems: readonly LeitnerItemState[],
+  lastStepCompletionKind: StepCompletionKind = 'done',
 ): Promise<void> {
   const database = await getDatabase();
   const finishedAt = new Date().toISOString();
@@ -94,23 +112,22 @@ export async function markLessonFinished(
       [lessonId, finalStatus, finishedAt, finishedAt],
     );
     if (lastStepKey) {
-      await transaction.runAsync('INSERT OR IGNORE INTO lesson_step_completion (lesson_id, step_key, completed_at) VALUES (?, ?, ?)', [
-        lessonId,
-        lastStepKey,
-        finishedAt,
-      ]);
+      await transaction.runAsync(SAVE_STEP_COMPLETION_SQL, [lessonId, lastStepKey, finishedAt, lastStepCompletionKind]);
     }
     await insertNewReviewItems(transaction, newReviewItems);
   });
 }
 
-/** Debug only: start again from zero (lessons, steps, review, speaking history). Settings stay. */
+/** Debug only: start again from zero (lessons, steps, review, speaking history, streak, runs, level test). Settings stay. */
 export async function deleteAllLearningProgress(): Promise<void> {
   const database = await getDatabase();
   await database.withExclusiveTransactionAsync(async (transaction) => {
     await transaction.runAsync('DELETE FROM lesson_progress', []);
     await transaction.runAsync('DELETE FROM lesson_step_completion', []);
     await transaction.runAsync('DELETE FROM speaking_attempt', []);
+    await transaction.runAsync('DELETE FROM practice_day', []);
+    await transaction.runAsync('DELETE FROM lesson_run', []);
+    await transaction.runAsync('DELETE FROM placement_result', []);
     await deleteAllReviewData(transaction);
   });
 }

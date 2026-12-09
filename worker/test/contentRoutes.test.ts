@@ -34,6 +34,25 @@ describe('content routes', () => {
     expect(contentObjectKeyForPath('/content/audio/../../secret.json')).toBeNull();
   });
 
+  it('serves schema v4 content (app 1.2.0+) from content/v3/', () => {
+    expect(contentObjectKeyForPath('/content/v3/manifest.json')).toBe('content/v3/manifest.json');
+    expect(contentObjectKeyForPath('/content/v3/episodes/ep03/lessons/ep03-l1.json')).toBe('content/v3/episodes/ep03/lessons/ep03-l1.json');
+    expect(contentObjectKeyForPath('/content/v3/audio/0123456789abcdef0123456789abcdef.mp3')).toBe('content/v3/audio/0123456789abcdef0123456789abcdef.mp3');
+    expect(contentObjectKeyForPath('/content/v3/../v2/manifest.json')).toBeNull();
+    expect(contentObjectKeyForPath('/content/v3/placement/placement.json')).toBe('content/v3/placement/placement.json');
+  });
+
+  it('serves schema v3 content (app 1.1.x) from content/v2/ and keeps /content/ on v1 for old APKs', () => {
+    expect(contentObjectKeyForPath('/content/v2/manifest.json')).toBe('content/v2/manifest.json');
+    expect(contentObjectKeyForPath('/content/v2/episodes/ep02/lessons/ep02-l1.json')).toBe('content/v2/episodes/ep02/lessons/ep02-l1.json');
+    expect(contentObjectKeyForPath('/content/v2/audio/0123456789abcdef0123456789abcdef.mp3')).toBe('content/v2/audio/0123456789abcdef0123456789abcdef.mp3');
+    expect(contentObjectKeyForPath('/content/v2/../v1/manifest.json')).toBeNull();
+    expect(contentObjectKeyForPath('/content/v4/manifest.json')).toBeNull();
+    expect(contentObjectKeyForPath('/content/v2/placement/placement.json')).toBe('content/v2/placement/placement.json');
+    expect(contentObjectKeyForPath('/content/v2/placement/other.json')).toBeNull();
+    expect(cacheControlForPath('/content/v2/audio/0123456789abcdef0123456789abcdef.mp3')).toContain('immutable');
+  });
+
   it('caches hash-named audio forever and revalidates everything else', () => {
     expect(cacheControlForPath(AUDIO_PATH)).toContain('immutable');
     expect(cacheControlForPath('/content/manifest.json')).toBe('no-cache');

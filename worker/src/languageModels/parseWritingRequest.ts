@@ -1,4 +1,5 @@
 import { ClientRequestError } from '../httpResponses';
+import { parseDifficultyMode } from './difficultyMode';
 import type { WritingFeedbackRequest } from './writingPrompt';
 
 /** Generous caps on the lesson context (it comes from our own lesson files); the learner text itself is trimmed to 300 later. */
@@ -37,11 +38,13 @@ export function parseWritingRequest(requestBody: unknown): WritingFeedbackReques
 
   const receivedMessage = readText(requestFields, 'receivedMessage', false)?.trim();
   const noteForModel = readText(requestFields, 'noteForModel', false)?.trim();
+  const difficultyMode = parseDifficultyMode(requestFields.difficultyMode);
   return {
     taskGerman: readText(requestFields, 'taskGerman', true) ?? '',
     modelAnswers: modelAnswersValue as string[],
     learnerText,
     ...(receivedMessage ? { receivedMessage } : {}),
     ...(noteForModel ? { noteForModel } : {}),
+    ...(difficultyMode ? { difficultyMode } : {}),
   };
 }

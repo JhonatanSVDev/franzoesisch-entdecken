@@ -5,13 +5,17 @@
  * out. Without «Hören zuerst» (older content) the scene gets its own first step.
  * Step keys are built from content ids, so the resume position survives a corrected script (an id
  * that disappears simply starts the lesson over).
+ * PRD v7 §4.12: never two passive screens in a row — when the cards would be followed by another
+ * passive screen (the dialogue), a «Schnellcheck» with three of the words goes in between.
  */
 import type { Lesson, MiniGame, SpeakingExercise } from '@franzoesisch/content-schema';
+import { buildVocabularyQuickCheck, type QuickCheckItem } from './quickCheck';
 
 export type LessonStep =
   | { stepKey: string; kind: 'scene' }
   | { stepKey: string; kind: 'hoerenZuerst' }
   | { stepKey: string; kind: 'vocabulary' }
+  | { stepKey: string; kind: 'quickCheck'; items: QuickCheckItem[] }
   | { stepKey: string; kind: 'dialogue' }
   | { stepKey: string; kind: 'explanation' }
   | { stepKey: string; kind: 'speaking'; exercise: SpeakingExercise }
@@ -30,7 +34,56 @@ export function buildLessonSteps(lesson: Lesson): LessonStep[] {
   if (lesson.lesen) lessonSteps.push({ stepKey: 'lesen', kind: 'lesen' });
   else if (lesson.schreiben) lessonSteps.push({ stepKey: `schreiben:${lesson.schreiben.id}`, kind: 'schreiben' });
   lessonSteps.push({ stepKey: `miniGame:${lesson.miniGame.id}`, kind: 'miniGame', miniGame: lesson.miniGame });
-  return lessonSteps;
+  return insertQuickCheckAfterVocabulary(lesson, lessonSteps);
+}
+
+/** Screens where she only looks and listens. Kurz erklärt is active when it has Kurz geübt items. */
+export function isPassiveStep(lessonStep: LessonStep, lesson: Lesson): boolean {
+  switch (lessonStep.kind) {
+    case 'scene':
+    case 'vocabulary':
+    case 'dialogue':
+      return true;
+    case 'explanation':
+      return lesson.kurzGeuebt.length === 0;
+    default:
+      return false;
+  }
+}
+
+function insertQuickCheckAfterVocabulary(lesson: Lesson, lessonSteps: LessonStep[]): LessonStep[] {
+  const vocabularyIndex = lessonSteps.findIndex((lessonStep) => lessonStep.kind === 'vocabulary');
+  const stepAfterVocabulary = lessonSteps[vocabularyIndex + 1];
+  if (vocabularyIndex === -1 || !stepAfterVocabulary || !isPassiveStep(stepAfterVocabulary, lesson)) return lessonSteps;
+  const quickCheckItems = buildVocabularyQuickCheck(lesson.vocabulary);
+  if (quickCheckItems.length === 0) return lessonSteps;
+  return [...lessonSteps.slice(0, vocabularyIndex + 1), { stepKey: 'quickCheck:vocabulary', kind: 'quickCheck', items: quickCheckItems }, ...lessonSteps.slice(vocabularyIndex + 1)];
+}
+
+/** Index pairs of passive screens that follow each other (should stay empty, PRD v7 §4.12). */
+export function findConsecutivePassiveSteps(lessonSteps: readonly LessonStep[], lesson: Lesson): [number, number][] {
+  return lessonSteps.flatMap((lessonStep, index): [number, number][] => {
+    const nextStep = lessonSteps[index + 1];
+    return nextStep && isPassiveStep(lessonStep, lesson) && isPassiveStep(nextStep, lesson) ? [[index, index + 1]] : [];
+  });
+}
+
+/** The «Schnellcheck» belongs to «Neue Wörter»: it does not add a step to «Schritt n von 7». */
+function stepGroupOf(stepKind: LessonStepKind): LessonStepKind {
+  return stepKind === 'quickCheck' ? 'vocabulary' : stepKind;
+}
+
+/**
+ * Review items practised by a step, for «Das kann ich schon» on that step: they enter the review one
+ * box higher, like a lesson skipped with the challenge (PRD v7 §4.12, calibration).
+ */
+export function reviewItemIdsOfStep(lesson: Lesson, stepKey: string): string[] {
+  const reviewItemIds = new Set(lesson.reviewItems.map((reviewItem) => reviewItem.id));
+  let practisedIds: string[] = [];
+  if (stepKey === 'vocabulary' || stepKey === 'quickCheck:vocabulary') practisedIds = lesson.vocabulary.map((vocabularyCard) => vocabularyCard.id);
+  else if (stepKey === 'explanation') practisedIds = lesson.kurzGeuebt.map((gapExercise) => gapExercise.id);
+  else if (stepKey.startsWith('speaking:')) practisedIds = [stepKey.slice('speaking:'.length)];
+  return practisedIds.filter((practisedId) => reviewItemIds.has(practisedId));
 }
 
 export interface StepPosition {
@@ -45,7 +98,10 @@ export interface StepPosition {
 
 /** «Schritt 5 von 7 · Übung 2 von 3»: the learner sees the seven steps of PRD 4.1, not every screen. */
 export function describeStepPosition(lessonSteps: readonly LessonStep[], stepIndex: number): StepPosition {
-  const groupStartIndexes = lessonSteps.flatMap((lessonStep, index) => (index === 0 || lessonStep.kind !== lessonSteps[index - 1]?.kind ? [index] : []));
+  const groupStartIndexes = lessonSteps.flatMap((lessonStep, index) => {
+    const previousStep = lessonSteps[index - 1];
+    return !previousStep || stepGroupOf(lessonStep.kind) !== stepGroupOf(previousStep.kind) ? [index] : [];
+  });
   const currentStep = lessonSteps[stepIndex];
   const groupNumber = groupStartIndexes.filter((groupStart) => groupStart <= stepIndex).length;
   const stepPosition: StepPosition = { stepNumber: Math.max(1, groupNumber), stepCount: groupStartIndexes.length, stepKind: currentStep?.kind ?? 'scene' };

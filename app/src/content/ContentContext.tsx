@@ -14,8 +14,10 @@ import { useDebugLog } from '../debug/debugLog';
 import { setContentVersionForErrorLog } from '../persistence/errorLogRepository';
 import { useSettings } from '../settings/SettingsContext';
 import { decideAppUpdateNotice, releaseInfoOf, type AppUpdateNotice, type ReleaseInfo } from './appUpdate';
-import { loadContentLibrary, type ContentLibrary } from './contentLibrary';
+import { contentFileUriFor, loadContentLibrary, mergeDraftEpisodes, type ContentLibrary, type ContentLibraryOptions, type DraftContent } from './contentLibrary';
 import { parseManifestText, synchronizeContent, type ContentSyncResult } from './contentSync';
+import { ARE_DRAFT_EPISODES_INCLUDED, loadDraftContent } from './draftContent';
+import { draftServerContentSource, expoDraftFileStore } from './expoDraftContentStorage';
 import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
 import {
   computeSha256WithExpoCrypto,
@@ -54,11 +56,14 @@ interface ContentContextValue {
 
 const ContentContext = createContext<ContentContextValue | null>(null);
 
+/** PRD v7.1 7.2: draft episodes only in the development build. */
+const CONTENT_LIBRARY_OPTIONS: ContentLibraryOptions = { includeDraftEpisodes: ARE_DRAFT_EPISODES_INCLUDED };
+
 async function loadActiveLibrary(): Promise<ContentLibrary | null> {
   const activeManifest = parseManifestText(await expoContentFileStore.readActiveManifestText());
   if (!activeManifest) return null;
   try {
-    return await loadContentLibrary(activeManifest, expoContentFileStore.readStoredFileText);
+    return await loadContentLibrary(activeManifest, expoContentFileStore.readStoredFileText, CONTENT_LIBRARY_OPTIONS);
   } catch {
     return null;
   }
@@ -91,6 +96,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [lastSyncResult, setLastSyncResult] = useState<ContentSyncResult | null>(null);
   const [releaseInfo, setReleaseInfo] = useState<ReleaseInfo | null>(null);
   const [hasFreshContentNotice, setHasFreshContentNotice] = useState(false);
+  const [draftContent, setDraftContent] = useState<DraftContent | null>(null);
   const { appSettings, areSettingsLoaded } = useSettings();
   // Read inside runSync through a ref, so changing the setting does not start a new sync.
   const isWifiOnlyRef = useRef(appSettings.isWifiOnlyDownloadEnabled);
@@ -103,6 +109,25 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setContentVersionForErrorLog(loadState.status === 'ready' ? loadState.library.contentVersion : null);
   }, [loadState]);
   const { addDebugLogEntry } = useDebugLog();
+
+  /** Development build only: the draft episodes from `npm run content:serve-drafts` (or the last ones loaded). */
+  const refreshDraftContent = useCallback(async () => {
+    if (!ARE_DRAFT_EPISODES_INCLUDED) return;
+    const draftStartTime = Date.now();
+    const draftLoadResult = await loadDraftContent(draftServerContentSource, expoDraftFileStore, computeSha256WithExpoCrypto);
+    addDebugLogEntry({
+      cardName: 'Inhalte · Entwürfe (nur Entwicklung)',
+      usedMode: 'online',
+      latencyMilliseconds: Date.now() - draftStartTime,
+      succeeded: draftLoadResult.outcome === 'loaded',
+      rawResponseBody:
+        draftLoadResult.outcome === 'loaded'
+          ? { source: draftLoadResult.source, episodes: draftLoadResult.draftContent.episodes.map((loadedEpisode) => loadedEpisode.episode.id), downloaded: draftLoadResult.downloadedFileCount }
+          : draftLoadResult,
+      errorText: draftLoadResult.outcome === 'failed' ? draftLoadResult.failureReason : null,
+    });
+    if (draftLoadResult.outcome === 'loaded') setDraftContent(draftLoadResult.draftContent);
+  }, [addDebugLogEntry]);
 
   /** hasActiveContent: pass it when the state was set in the same tick (the ref is only updated on render). */
   const runSync = useCallback(async (hasActiveContent?: boolean, checkOptions: CheckForNewContentOptions = {}): Promise<ContentSyncResult> => {
@@ -133,6 +158,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       errorText: syncResult.outcome === 'failed' ? syncResult.failureReason : null,
     });
 
+    await refreshDraftContent();
     if (syncResult.outcome === 'updated' || !hadContent) {
       const activeLibrary = await loadActiveLibrary();
       if (activeLibrary) {
@@ -141,7 +167,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       } else if (!hadContent) setLoadState(unavailableStateFor(syncResult));
     }
     return syncResult;
-  }, [addDebugLogEntry]);
+  }, [addDebugLogEntry, refreshDraftContent]);
 
   // Waits for the settings (the Wi-Fi option), then shows what is on the phone and checks for news once.
   const hasStartedRef = useRef(false);
@@ -162,18 +188,21 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   );
   const dismissFreshContentNotice = useCallback(() => setHasFreshContentNotice(false), []);
 
+  // The published library plus the draft episodes (development build only).
+  const loadStateWithDrafts = useMemo<ContentLoadState>(
+    () => (loadState.status === 'ready' ? { status: 'ready', library: mergeDraftEpisodes(loadState.library, draftContent, CONTENT_LIBRARY_OPTIONS) } : loadState),
+    [loadState, draftContent],
+  );
+
   const resolveContentUri = useCallback(
-    (relativePath: string): string | null => {
-      if (loadState.status !== 'ready') return null;
-      const storedFileName = loadState.library.storedFileNameForPath(relativePath);
-      return storedFileName ? storedFileUri(storedFileName) : null;
-    },
-    [loadState],
+    (relativePath: string): string | null =>
+      loadStateWithDrafts.status === 'ready' ? contentFileUriFor(loadStateWithDrafts.library, relativePath, storedFileUri) : null,
+    [loadStateWithDrafts],
   );
 
   const contextValue = useMemo<ContentContextValue>(
     () => ({
-      loadState,
+      loadState: loadStateWithDrafts,
       lastSyncResult,
       checkForNewContent: (checkOptions?: CheckForNewContentOptions) => runSync(undefined, checkOptions),
       appUpdateNotice,
@@ -181,7 +210,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       dismissFreshContentNotice,
       resolveContentUri,
     }),
-    [loadState, lastSyncResult, runSync, appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
+    [loadStateWithDrafts, lastSyncResult, runSync, appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
   );
   return <ContentContext.Provider value={contextValue}>{children}</ContentContext.Provider>;
 }
@@ -200,10 +229,7 @@ export function ContentSnapshotProvider({ children }: { children: ReactNode }) {
     return {
       ...liveContent,
       loadState: snapshotLoadState,
-      resolveContentUri: (relativePath: string) => {
-        const storedFileName = snapshotLibrary.storedFileNameForPath(relativePath);
-        return storedFileName ? storedFileUri(storedFileName) : null;
-      },
+      resolveContentUri: (relativePath: string) => contentFileUriFor(snapshotLibrary, relativePath, storedFileUri),
     };
   }, [liveContent, snapshotLoadState]);
   return <ContentContext.Provider value={snapshotValue}>{children}</ContentContext.Provider>;

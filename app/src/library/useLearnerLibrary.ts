@@ -10,7 +10,7 @@ import { recordAppError } from '../persistence/errorLogRepository';
 import { readCompletedStepKeys } from '../persistence/lessonProgressRepository';
 import { readAllReviewItems } from '../persistence/reviewRepository';
 import type { LeitnerBox } from '../review/leitner';
-import type { LessonMilestones } from './learnerLibrary';
+import { lessonSourcesById, type LessonMilestones } from './learnerLibrary';
 
 export function useLearnerLibrary() {
   const contentLibrary = useContentLibrary();
@@ -37,6 +37,7 @@ export function useLearnerLibrary() {
   );
 
   const lessonsInOrder = useMemo(() => contentLibrary.episodes.flatMap((loadedEpisode) => loadedEpisode.lessons), [contentLibrary]);
+  const sourceByLessonId = useMemo(() => lessonSourcesById(contentLibrary.episodes), [contentLibrary]);
   const milestonesByLessonId = useMemo(() => {
     const milestones = new Map<string, LessonMilestones>();
     for (const lesson of lessonsInOrder) {
@@ -49,5 +50,5 @@ export function useLearnerLibrary() {
     return milestones;
   }, [completedStepKeys, lessonsInOrder, progressByLessonId]);
 
-  return { lessonsInOrder, milestonesByLessonId, boxByItemId, isLoaded };
+  return { lessonsInOrder, milestonesByLessonId, boxByItemId, sourceByLessonId, isLoaded };
 }

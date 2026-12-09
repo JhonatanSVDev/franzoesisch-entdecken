@@ -1,0 +1,147 @@
+# Lección 2 — Nachrichten auf dem Anrufbeantworter. Texto copiado del guion; «REVISAR» = añadidos que el guion
+# no trae. Nota de producción: los mensajes de voz llevan un filtro de «teléfono» suave y un bip antes y
+# después (audioEffect: phone); la frase de Katrin en el pasillo va sin filtro. Monsieur Garnier solo aparece
+# por voz y por correo.
+id: ep06-l2
+order: 2
+titleGerman: "Nachrichten auf dem Anrufbeantworter"
+goalGerman: "Sprachnachrichten verstehen, eine kurze Nachricht hinterlassen und per SMS antworten; die Pronomen me / vous vor dem Verb und -moi im Imperativ."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Martes por la tarde. Katrin vuelve del mercado; el móvil muestra «2 nouveaux messages». Los escucha en el pasillo con las bolsas todavía en la mano."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir die Nachrichten an. Noch ohne Text!"   # REVISAR: «Nachrichten» en vez de «Gespräch»
+  questions:
+    - id: hz-warum-nadia
+      questionGerman: "Warum ruft Nadia an?"
+      options: ["Der Termin muss verschoben werden", "Katrin hat den Termin vergessen", "Der Salon ist geschlossen"]
+    - id: hz-was-garnier
+      questionGerman: "Was möchte Monsieur Garnier wissen?"
+      options: ["Ob Katrin am 31. Dezember auszieht", "Ob Katrin die Miete bezahlt hat", "Wann Katrins Tochter kommt"]
+    - id: hz-warum-nicht-donnerstag
+      questionGerman: "Warum kann Katrin am Donnerstag nicht zum Friseur?"
+      options: ["Die Friseurin ist krank", "Der Salon ist geschlossen", "Katrin hat keine Zeit"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Am Telefon"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-repondeur
+    french: "{m:le répondeur}"
+    german: "der Anrufbeantworter"
+    example: "Il y a un messag[e] sur le répondeur."
+  - id: deux-nouveaux-messages
+    french: "Vou[s]‿ave[z] deu[x] nouveau[x] messag[es]."
+    german: "Sie haben zwei neue Nachrichten."
+    example: "Vou[s]‿ave[z] deu[x] nouveau[x] messag[es]."
+  - id: rappelez-moi
+    french: "Rappele[z]-moi."
+    german: "Rufen Sie mich zurück."
+    example: "Rappele[z]-moi, s'il vou[s] plaî[t]."
+  - id: le-proprietaire
+    french: "{m:le propriétair[e]}"
+    german: "der Vermieter"
+    example: "Monsieu[r] Garnie[r], c'es[t] mon propriétair[e]."
+  - id: la-location
+    french: "{f:la location}"
+    german: "das Mietverhältnis"
+    example: "Votr[e] location se termin[e] le trent[e] et un décembr[e]."
+  - id: laissez-moi-un-message
+    french: "Laisse[z]-moi un messag[e]."
+    german: "Hinterlassen Sie mir eine Nachricht."
+    example: "Laisse[z]-moi un messag[e] aprè[s] le bip."
+  - id: pas-envie-de-partir
+    french: "Je n'ai pa[s] envi[e] de partir."
+    german: "Ich habe keine Lust abzureisen."
+    example: "Oh là là, je n'ai pa[s] envi[e] de partir !"
+  - id: je-vous-ecris
+    french: "Je vou[s]‿écri[s]."
+    german: "Ich schreibe Ihnen."
+    example: "Je vou[s]‿écri[s] un‿e-mail cett[e] semain[e]."
+
+dialogue:
+  - line: "@annonce: Vous‿avez deux nouveaux messages."
+    german: "Sie haben zwei neue Nachrichten."
+    audioEffect: phone
+  - line: "@nadia: Bonjour, madame Weber, c'est Nadia du Salon Rose. Je suis désolée, notre coiffeuse est malade jeudi. Est-ce que vous pourriez venir vendredi quatre, à quatorze heures ? Merci de me confirmer par SMS. Bonne journée !"
+    german: "Guten Tag, Frau Weber, hier ist Nadia vom Salon Rose. Es tut mir leid, unsere Friseurin ist am Donnerstag krank. Könnten Sie am Freitag, den 4., um 14 Uhr kommen? Bitte bestätigen Sie mir per SMS. Einen schönen Tag!"
+    audioEffect: phone
+  - line: "@garnier: Bonjour, madame Weber, ici Pierre Garnier, votre propriétaire. Votre location se termine le trente et un décembre. Est-ce que vous partez à cette date ? Rappelez-moi ou écrivez-moi, s'il vous plaît. Merci, au revoir."
+    german: "Guten Tag, Frau Weber, hier ist Pierre Garnier, Ihr Vermieter. Ihr Mietverhältnis endet am 31. Dezember. Reisen Sie an diesem Datum ab? Bitte rufen Sie mich zurück oder schreiben Sie mir. Danke, auf Wiederhören."
+    audioEffect: phone
+  - line: "@katrin: Oh là là… le trente et un décembre ! Je n'ai pas envie de partir…"
+    german: "Oje … der 31. Dezember! Ich habe keine Lust abzureisen …"
+  - line: "@garnier: Vous‿êtes bien chez Pierre Garnier. Je ne suis pas disponible. Laissez-moi un message après le bip."
+    german: "Sie sind verbunden mit Pierre Garnier. Ich bin nicht erreichbar. Hinterlassen Sie mir eine Nachricht nach dem Signalton."
+    audioEffect: phone
+  - line: "@katrin: Bonjour, monsieur Garnier, c'est Katrin Weber. Merci pour votre message. Je vous‿écris un‿e-mail cette semaine. Au revoir !"
+    german: "Guten Tag, Herr Garnier, hier ist Katrin Weber. Danke für Ihre Nachricht. Ich schreibe Ihnen diese Woche eine E-Mail. Auf Wiederhören!"
+
+microExplanation:
+  situationGerman: "Am Telefon"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "mich, Ihnen: me und vous"
+  bodyGerman: |-
+    Im Französischen steht das Pronomen **vor** dem Verb:
+
+    - *Je **vous** écris.* – Ich schreibe **Ihnen**.
+    - *Merci de **me** confirmer.* – Bitte bestätigen Sie **mir**.
+
+    Bei einer Aufforderung steht es **danach**, und *me* wird zu ***moi***:
+
+    - *Rappelez-**moi** !* – Rufen Sie **mich** zurück!
+    - *Écrivez-**moi** !* – Schreiben Sie **mir**!
+
+kurzGeuebt:
+  - id: kg-vous-ecris
+    instructionGerman: "Ergänze den Satz: „Ihnen“."   # el guion: «Je ___ écris un e-mail. (Ihnen)»
+    sentence: "Je ___ écris un e-mail."
+    options: ["vous", "à vous"]
+  - id: kg-rappelez-moi
+    instructionGerman: "Ergänze den Satz: „mich“."   # el guion: «Rappelez-___ ! (mich)»
+    sentence: "Rappelez-___ !"
+    options: ["moi", "me"]
+
+speaking:
+  - type: nachsprechen
+    id: message-apres-le-bip
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Laisse[z]-moi un messag[e] aprè[s] le bip."
+    german: "Hinterlassen Sie mir eine Nachricht nach dem Signalton."
+  - type: katrinsSatz
+    id: email-diese-woche
+    instructionGerman: "Sag Monsieur Garnier auf dem Anrufbeantworter, dass du ihm diese Woche eine E-Mail schreibst."
+    acceptedAnswers:
+      - "Je vous écris un e-mail cette semaine."
+      - "Je vous envoie un e-mail cette semaine."
+      - "Je vous écris cette semaine."
+    requiredWords: ["cette semaine"]
+  - type: freieAntwort
+    id: nachricht-an-claire
+    instructionGerman: "Du rufst Claire an, aber sie geht nicht ran. Hinterlass ihr eine kurze Nachricht."
+    speaker: claire
+    question: "Bonjour, vous‿êtes bien chez Claire. Laissez-moi un message après le bip !"   # REVISAR: el guion no trae el saludo del contestador de Claire
+    suggestedAnswer: "Coucou Claire, c'est Katrin. Rappelle-moi, s'il te plaît. Bisous !"
+    validExamples:   # REVISAR: el guion dice «vale cualquier mensaje con sentido»; ejemplo añadido
+      - "Salut Claire, c'est Katrin. On se voit demain ? Bisous !"
+    noteForModel: "She leaves a short voicemail message for her friend Claire (tu). Any meaningful message is correct."
+
+schreiben:
+  id: antwort-an-den-salon
+  titleGerman: "Antwort an den Salon"
+  taskGerman: "Antworte Nadia per SMS: Freitag um 14 Uhr passt dir."
+  modelAnswers:
+    - "Bonjour, c'est Katrin Weber. Vendredi à 14h, c'est parfait. Merci et à vendredi !"
+  helpBlocks: ["Bonjour, c'est Katrin Weber.", "Vendredi à 14h,", "c'est parfait.", "Merci et à vendredi !"]
+  noteForModel: "A short SMS to the hair salon (vous): she confirms the new appointment on Friday at 2 pm. Any meaningful polite confirmation is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: zuordnen
+  id: wer-spricht
+  instructionGerman: "Wer spricht? Verbinde."   # REVISAR: el guion solo dice «Wer spricht?»
+  pairs:
+    - { left: "« notre coiffeuse est malade »", right: "Nadia" }
+    - { left: "« votre location se termine »", right: "Monsieur Garnier" }
+    - { left: "« Laissez-moi un message après le bip »", right: "Anrufbeantworter" }
+    - { left: "« Rappelle-moi, bisous ! »", right: "Claire" }

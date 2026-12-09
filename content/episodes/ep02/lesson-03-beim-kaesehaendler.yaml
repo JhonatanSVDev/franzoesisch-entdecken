@@ -1,0 +1,169 @@
+# Lección 3 — Beim Käsehändler. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# «Il est» va sin «‿» (enchaînement), como decidió el revisor en el Episodio 1.
+id: ep02-l3
+order: 3
+titleGerman: "Beim Käsehändler"
+goalGerman: "Probieren, vergleichen und auswählen: plus / moins / aussi … que, meilleur und je préfère."   # REVISAR
+
+scene:
+  illustration: l3-scene
+  description: "Puesto de quesos con una gran rueda de comté y pequeños saint-marcellin en papel. Monsieur Bernard ofrece un trocito en la punta del cuchillo."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-aus-der-region
+      questionGerman: "Welcher Käse kommt aus der Region?"
+      options: ["Der Saint-Marcellin", "Der Comté", "Beide"]
+    - id: hz-claire-lieber
+      questionGerman: "Welchen Käse mag Claire lieber?"
+      options: ["Den Saint-Marcellin", "Den Comté", "Keinen"]
+    - id: hz-wie-viel-comte
+      questionGerman: "Wie viel Comté kauft Katrin?"
+      options: ["150 Gramm", "Ein Kilo", "50 Gramm"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Käse"   # REVISAR
+
+vocabulary:
+  - id: gouter
+    french: "goûte[r]"
+    german: "probieren"
+    example: "Vou[s] voule[z] goûte[r] ?"
+  - id: doux-fort
+    french: "dou[x] / for[t]"
+    german: "mild / kräftig"
+    example: "Il es[t] plu[s] dou[x]."
+  - id: plus-que
+    french: "plu[s] … que"
+    german: "mehr … als"
+    example: "plu[s] for[t] que le comté"
+  - id: moins-que
+    french: "moin[s] … que"
+    german: "weniger … als"
+    example: "moin[s] cher que"
+  - id: meilleur
+    french: "meilleur"
+    german: "besser / der beste"
+    example: "C'es[t] le meilleur !"
+  - id: je-prefere
+    french: "Je préfèr[e]…"
+    german: "Ich mag lieber …"
+    example: "Je préfèr[e] le saint-marcellin."
+  - id: un-morceau
+    french: "{m:un morceau}"
+    german: "ein Stück"
+    example: "{m:un petit morceau de comté}"
+  - id: celui-la
+    french: "celui-là"
+    german: "der da / dieser"
+    example: "E[t] celui-là ?"
+
+dialogue:
+  - line: "@bernard: Bonjour, mesdames ! Vous voulez goûter ?"
+    german: "Guten Morgen! Möchten Sie probieren?"
+  - line: "@katrin: Oui, merci ! C'est quoi, ce fromage ?"
+    german: "Ja, danke! Was ist das für ein Käse?"
+  - line: "@bernard: C'est‿un saint-marcellin, un fromage de la région. Il est plus doux que le comté."
+    german: "Das ist ein Saint-Marcellin, ein Käse aus der Region. Er ist milder als der Comté."
+  - line: "@katrin: Mmm, il est délicieux ! Et celui-là ?"
+    german: "Mmm, köstlich! Und der da?"
+  - line: "@bernard: Le comté vingt-quatre mois ? Il est plus fort, mais pour l'apéritif, c'est le meilleur."
+    german: "Der Comté, 24 Monate gereift? Er ist kräftiger, aber zum Aperitif ist er der beste."
+  - line: "@claire: Moi, je préfère le saint-marcellin. Il est moins cher, et il va très bien avec la ratatouille."
+    german: "Ich mag lieber den Saint-Marcellin. Er ist günstiger und passt sehr gut zur Ratatouille."
+  - line: "@katrin: Alors je prends un saint-marcellin… et un petit morceau de comté, pour comparer !"
+    german: "Dann nehme ich einen Saint-Marcellin … und ein kleines Stück Comté, zum Vergleichen!"
+  - line: "@bernard: Très bon choix. Cent cinquante grammes, ça va ?"
+    german: "Sehr gute Wahl. 150 Gramm, passt das?"
+  - line: "@katrin: Parfait. En Allemagne, on mange beaucoup de fromage, mais ici, il y a plus de choix !"
+    german: "Perfekt. In Deutschland essen wir viel Käse, aber hier gibt es mehr Auswahl!"
+  - line: "@bernard: Plus de mille fromages, madame ! Il faut rester longtemps pour tout goûter."
+    german: "Über tausend Käsesorten! Da müssen Sie lange bleiben, um alles zu probieren."
+
+microExplanation:
+  situationGerman: "Vergleichen"   # REVISAR
+  titleGerman: "Vergleichen: plus, moins, aussi … que"
+  bodyGerman: |-
+    - *plus doux **que*** = milder **als**
+    - *moins cher **que*** = günstiger **als** (wörtlich: „weniger teuer als“)
+    - *aussi bon **que*** = genauso gut **wie**
+
+    Achtung: „besser“ heißt nicht *plus bon*, sondern *meilleur* – genau wie im Deutschen nicht „mehr gut“, sondern „besser“. *Le meilleur* = der beste.
+
+kurzGeuebt:
+  - id: kg-meilleur
+    sentence: "Pour l'apéritif, c'est le ___ fromage."
+    options: ["meilleur", "plus bon"]
+  - id: kg-moins
+    sentence: "Le saint-marcellin est ___ cher que le comté."
+    options: ["moins", "moins de"]
+
+speaking:
+  - type: nachsprechen
+    id: plus-doux-que-le-comte
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il es[t] plu[s] dou[x] que le comté."
+    german: "Er ist milder als der Comté."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: welcher-kaese
+    instructionGerman: "Sag, welchen Käse du lieber magst, und warum."
+    acceptedAnswers:
+      - "Je préfère le comté, il est plus fort."
+      - "Je préfère le saint-marcellin parce qu'il est plus doux."
+    requiredWords: ["je préfère"]
+    openEvaluation: true   # el guion acepta «cualquier preferencia con je préfère»
+  - type: freieAntwort
+    id: kaese-in-deutschland
+    instructionGerman: "Antworte Monsieur Bernard."   # REVISAR
+    speaker: bernard
+    question: "Et en Allemagne, quel fromage vous‿aimez ?"
+    suggestedAnswer: "J'aime le fromage de montagne."
+    validExamples:
+      - "J'aime beaucoup l'emmental."
+      - "Je ne mange pas beaucoup de fromage."
+    noteForModel: "Any meaningful answer about which cheese she likes (or that she does not eat much cheese) is correct."
+
+lesen:
+  titleGerman: "Die Käsetafel"
+  introGerman: "Am Stand hängen kleine Schilder:"
+  documentType: chalkboard
+  document: |
+    SAINT-MARCELLIN (Isère)
+    lait de vache — 3,80 € pièce
+
+    COMTÉ 24 MOIS (Jura)
+    lait de vache — 32,00 € le kilo
+
+    CHÈVRE FRAIS (Ardèche)
+    lait de chèvre — 4,50 € pièce
+  glossary:
+    - { id: gl-lait-de-vache, french: "lait de vache", german: "die Kuhmilch" }
+    - { id: gl-chevre, french: "chèvre", german: "die Ziege" }
+    - { id: gl-piece, french: "pièce", german: "das Stück" }
+  questions:
+    - id: le-ziegenmilch
+      questionGerman: "Welcher Käse ist aus Ziegenmilch?"
+      options: ["Der Chèvre frais", "Der Comté", "Der Saint-Marcellin"]
+    - id: le-kilo-comte
+      questionGerman: "Was kostet ein Kilo Comté?"
+      options: ["32 €", "3,80 €", "4,50 €"]
+    - id: le-wie-viel-bezahlt
+      questionGerman: "Wie viel bezahlt Katrin? (1 Saint-Marcellin + 150 g Comté)"
+      options: ["8,60 €", "7,30 €", "35,80 €"]
+      challengeOnly: true
+
+miniGame:
+  type: multipleChoice
+  id: plus-oder-moins
+  instructionGerman: "Plus oder moins? Vergleiche mit der Käsetafel."   # REVISAR
+  items:
+    - prompt: "Le comté est ___ fort que le chèvre frais."
+      options: ["plus", "moins"]
+      correctOption: 0
+    - prompt: "Le saint-marcellin est ___ cher que le chèvre."
+      options: ["plus", "moins"]
+      correctOption: 1
+    - prompt: "Le chèvre frais est ___ doux que le comté."
+      options: ["plus", "moins"]
+      correctOption: 0

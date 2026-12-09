@@ -54,9 +54,25 @@ export interface AppColors {
   /** Lesen: SMS bubble. */
   messageBubbleBackground: string;
   messageBubbleText: string;
-  /** Lesen: printed notice on paper. */
+  /** Lesen: printed notice on paper (also receipts, doctor's advice and e-mails). */
   paperBackground: string;
   paperText: string;
+  /** Lesen: station departure board — dark in both themes, amber times, highlighted delays. */
+  boardBackground: string;
+  boardText: string;
+  boardTime: string;
+  boardAlert: string;
+  /** Lesen: coloured band of a medicine package. */
+  packageBand: string;
+  onPackageBand: string;
+  /** Lesen: restaurant menu. */
+  menuBackground: string;
+  menuText: string;
+  menuAccent: string;
+  /** Lesen: night poster of an event programme. */
+  posterBackground: string;
+  posterText: string;
+  posterHighlight: string;
 }
 
 export type ThemeName = 'light' | 'dark';
@@ -97,6 +113,18 @@ export const lightColors: AppColors = {
   messageBubbleText: '#1B2A41',
   paperBackground: '#FFFFFF',
   paperText: '#1B2A41',
+  boardBackground: '#111A2B',
+  boardText: '#F5F7FA',
+  boardTime: '#FFC845',
+  boardAlert: '#FF9E80',
+  packageBand: '#1F6F63',
+  onPackageBand: '#FFFFFF',
+  menuBackground: '#FFF8EC',
+  menuText: '#3B2412',
+  menuAccent: '#8A3B1E',
+  posterBackground: '#1D1747',
+  posterText: '#FFF4D6',
+  posterHighlight: '#FFD166',
 };
 
 export const darkColors: AppColors = {
@@ -135,6 +163,18 @@ export const darkColors: AppColors = {
   messageBubbleText: '#F3EDE2',
   paperBackground: '#242934',
   paperText: '#F3EDE2',
+  boardBackground: '#0A101C',
+  boardText: '#F5F7FA',
+  boardTime: '#FFC845',
+  boardAlert: '#FF9E80',
+  packageBand: '#1F6F63',
+  onPackageBand: '#FFFFFF',
+  menuBackground: '#2A2419',
+  menuText: '#F3E6CF',
+  menuAccent: '#E8B44E',
+  posterBackground: '#1D1747',
+  posterText: '#FFF4D6',
+  posterHighlight: '#FFD166',
 };
 
 export const PALETTES: Record<ThemeName, AppColors> = { light: lightColors, dark: darkColors };

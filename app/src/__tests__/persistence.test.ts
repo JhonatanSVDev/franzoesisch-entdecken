@@ -8,12 +8,24 @@ jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0', native
 
 import { getDatabase } from '../persistence/database';
 import { DATABASE_MIGRATIONS } from '../persistence/migrations';
-import { deleteAllLearningProgress, markLessonFinished, readAllLessonProgress, readCompletedStepKeys, saveResumeStep } from '../persistence/lessonProgressRepository';
+import {
+  deleteAllLearningProgress,
+  markLessonFinished,
+  readAllLessonProgress,
+  readCompletedStepKeys,
+  readSkippedStepKeys,
+  saveResumeStep,
+} from '../persistence/lessonProgressRepository';
+import { entryBoxForNewItem } from '../review/reviewBackfill';
 import { addMissingReviewItems, countReviewsOnDay, readAllReviewItems, saveReviewResult } from '../persistence/reviewRepository';
 import { readAppSettings, writeAppSetting, DEFAULT_APP_SETTINGS } from '../persistence/settingsRepository';
 import { MAXIMUM_ERROR_LOG_ENTRIES, readRecentErrors, recordAppError } from '../persistence/errorLogRepository';
 import { saveSpeakingAttempt, countSpeakingAttempts } from '../persistence/speakingAttemptRepository';
+import { readAllPracticeDays, recordPracticeDay } from '../persistence/practiceDayRepository';
+import { readLatestPlacementResult, savePlacementResult } from '../persistence/placementRepository';
+import { readRecentFinishedLessonRuns, saveFinishedLessonRun } from '../persistence/lessonRunRepository';
 import { applyReviewOutcome, createItemState } from '../review/leitner';
+import { createNodeSqliteDatabase } from './helpers/nodeSqliteDatabase';
 
 async function waitForBackgroundWrites(): Promise<void> {
   for (let tick = 0; tick < 20; tick++) await new Promise((resolve) => setImmediate(resolve));
@@ -27,6 +39,82 @@ describe('database migrations', () => {
     const database = await getDatabase();
     const versionRow = await database.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
     expect(versionRow?.user_version).toBe(versions[versions.length - 1]);
+  });
+
+  it('migration 3 keeps a version-2 database and fills the practice days from what she already did', async () => {
+    const versionTwoDatabase = createNodeSqliteDatabase();
+    for (const migration of DATABASE_MIGRATIONS.filter((candidate) => candidate.version <= 2)) await versionTwoDatabase.execAsync(migration.sql);
+    await versionTwoDatabase.runAsync(
+      "INSERT INTO lesson_step_completion (lesson_id, step_key, completed_at) VALUES ('ep01-l1', 'scene', '2026-12-01T10:00:00.000Z'), ('ep01-l1', 'vocabulary', '2026-12-01T10:05:00.000Z')",
+    );
+    await versionTwoDatabase.runAsync(
+      "INSERT INTO review_log (item_id, reviewed_day, exercise_type, outcome, box_before, box_after, reviewed_at) VALUES ('x', '2026-12-03', 'chooseMeaning', 'correct', 1, 2, '2026-12-03T09:00:00.000Z')",
+    );
+    await versionTwoDatabase.runAsync(
+      "INSERT INTO speaking_attempt (practice_context, exercise_id, exercise_type, capture_mode, result_type, created_at) VALUES ('lesson', 'n1', 'nachsprechen', 'offline', 'fast', '2026-12-03T11:00:00.000Z')",
+    );
+
+    await versionTwoDatabase.execAsync(DATABASE_MIGRATIONS.find((migration) => migration.version === 3)!.sql);
+
+    const dayRows = await versionTwoDatabase.getAllAsync<{ practice_day: string }>('SELECT practice_day FROM practice_day ORDER BY practice_day');
+    expect(dayRows.map((dayRow) => dayRow.practice_day)).toEqual(['2026-12-01', '2026-12-03']);
+    const stepRows = await versionTwoDatabase.getAllAsync<{ completion_kind: string }>('SELECT completion_kind FROM lesson_step_completion');
+    expect(stepRows.map((stepRow) => stepRow.completion_kind)).toEqual(['done', 'done']);
+    const attemptRows = await versionTwoDatabase.getAllAsync<{ attempt_id: number; practice_context: string }>('SELECT attempt_id, practice_context FROM speaking_attempt');
+    expect(attemptRows).toEqual([{ attempt_id: 1, practice_context: 'lesson' }]);
+    await versionTwoDatabase.runAsync(
+      "INSERT INTO speaking_attempt (practice_context, exercise_id, exercise_type, capture_mode, result_type, created_at) VALUES ('placement', 'p1', 'nachsprechen', 'online', 'fast', '2026-12-04T11:00:00.000Z')",
+    );
+    await versionTwoDatabase.runAsync("INSERT INTO lesson_run (lesson_id, difficulty_mode, started_at) VALUES ('ep02-l1', 'challenging', '2026-12-04T10:00:00.000Z')");
+    await expect(
+      versionTwoDatabase.runAsync("INSERT INTO lesson_run (lesson_id, difficulty_mode, started_at) VALUES ('ep02-l1', 'turbo', '2026-12-04T10:00:00.000Z')"),
+    ).rejects.toThrow();
+  });
+});
+
+describe('level test results', () => {
+  it('stores the answers and the recommendation, and reads the latest result', async () => {
+    expect(await readLatestPlacementResult()).toBeNull();
+    const answers = [{ itemId: 'placement/a2-alter', level: 'A2' as const, outcome: 'solved' as const }];
+    await savePlacementResult(answers, { estimatedLevel: 'A2', recommendedEpisodeId: 'ep01', difficultyMode: 'normal', isRecommendedEpisodeComingSoon: false, passedLevels: ['A2'] });
+    await savePlacementResult(answers, { estimatedLevel: 'B1', recommendedEpisodeId: 'ep02', difficultyMode: 'challenging', isRecommendedEpisodeComingSoon: false, passedLevels: ['A2', 'A2+', 'B1'] });
+    expect(await readLatestPlacementResult()).toMatchObject({ answers, recommendedEpisodeId: 'ep02', recommendedDifficulty: 'challenging', estimatedLevel: 'B1' });
+  });
+});
+
+describe('lesson runs (difficulty auto-adjust)', () => {
+  it('stores finished runs and reads the newest first', async () => {
+    const baseRun = { lessonId: 'ep01-l1', startedAt: '2026-12-01T10:00:00.000Z', scoredItemCount: 6, firstTryCorrectCount: 6 };
+    await saveFinishedLessonRun({ ...baseRun, difficultyMode: 'normal', finishedAt: '2026-12-01T10:20:00.000Z' });
+    await saveFinishedLessonRun({ ...baseRun, lessonId: 'ep01-l2', difficultyMode: 'challenging', finishedAt: '2026-12-02T10:20:00.000Z', firstTryCorrectCount: 3 });
+    expect(await readRecentFinishedLessonRuns()).toEqual([
+      { difficultyMode: 'challenging', finishedAt: '2026-12-02T10:20:00.000Z', scoredItemCount: 6, firstTryCorrectCount: 3 },
+      { difficultyMode: 'normal', finishedAt: '2026-12-01T10:20:00.000Z', scoredItemCount: 6, firstTryCorrectCount: 6 },
+    ]);
+    await deleteAllLearningProgress();
+    expect(await readRecentFinishedLessonRuns()).toEqual([]);
+  });
+
+  it('rejects an unknown difficulty', async () => {
+    await expect(
+      saveFinishedLessonRun({
+        lessonId: 'ep01-l1',
+        difficultyMode: 'extrem' as never,
+        startedAt: '2026-12-01T10:00:00.000Z',
+        finishedAt: '2026-12-01T10:20:00.000Z',
+        scoredItemCount: 1,
+        firstTryCorrectCount: 1,
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe('practice days', () => {
+  it('records each day once and reads them in order', async () => {
+    await recordPracticeDay('2026-12-05');
+    await recordPracticeDay('2026-12-04');
+    await recordPracticeDay('2026-12-05');
+    expect(await readAllPracticeDays()).toEqual(['2026-12-04', '2026-12-05']);
   });
 });
 
@@ -65,6 +153,26 @@ describe('lesson progress and review entry', () => {
     expect((await readAllLessonProgress()).get('ep01-l1')?.status).toBe('completed');
   });
 
+  it('remembers steps passed with «Das kann ich schon»; doing the step later makes it «done»', async () => {
+    await saveResumeStep('ep01-l3', 'vocabulary', 'quickCheck:vocabulary', 'skipped');
+    await saveResumeStep('ep01-l3', 'explanation', 'speaking:a', 'skipped');
+    await saveResumeStep('ep01-l3', 'dialogue', 'explanation');
+    expect(await readSkippedStepKeys('ep01-l3')).toEqual(new Set(['vocabulary', 'explanation']));
+
+    // A skip never overwrites a done step, a done step replaces a skip.
+    await saveResumeStep('ep01-l3', 'dialogue', 'explanation', 'skipped');
+    await saveResumeStep('ep01-l3', 'explanation', 'speaking:a', 'done');
+    await markLessonFinished('ep01-l3', 'completed', 'miniGame:y', [], 'skipped');
+    expect(await readSkippedStepKeys('ep01-l3')).toEqual(new Set(['vocabulary', 'miniGame:y']));
+    expect((await readCompletedStepKeys()).get('ep01-l3')).toEqual(new Set(['vocabulary', 'explanation', 'dialogue', 'miniGame:y']));
+  });
+
+  it('puts the items of a skipped step one box higher', () => {
+    expect(entryBoxForNewItem('completed', false)).toBe(1);
+    expect(entryBoxForNewItem('completed', true)).toBe(2);
+    expect(entryBoxForNewItem('skipped', false)).toBe(2);
+  });
+
   it('resets lessons, review and speaking history but not the settings', async () => {
     await writeAppSetting('fontSizeLevel', 'gross');
     await saveSpeakingAttempt({ practiceContext: 'lesson', exerciseId: 'x', exerciseType: 'nachsprechen', captureMode: 'offline', resultType: 'fast' });
@@ -72,6 +180,7 @@ describe('lesson progress and review entry', () => {
     expect((await readAllLessonProgress()).size).toBe(0);
     expect(await readAllReviewItems()).toEqual([]);
     expect(await countSpeakingAttempts()).toBe(0);
+    expect(await readAllPracticeDays()).toEqual([]);
     expect((await readAppSettings()).fontSizeLevel).toBe('gross');
   });
 });

@@ -8,6 +8,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { assessScriptedPronunciation } from '../../api/workerClient';
 import { playAudioFile } from '../../audio/audioPlayback';
 import { useDebugLog } from '../../debug/debugLog';
+import { useDifficultyBehavior } from '../../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
@@ -29,8 +30,11 @@ interface KatrinsSatzProps {
   onContinue: () => void;
 }
 
+/** Entspannt: already open; Herausfordernd: no suggested answer at all (PRD v7 §3.3). */
 function ModelHint({ exercise }: { exercise: KatrinsSatzContent }) {
-  const [isHintVisible, setIsHintVisible] = useState(false);
+  const difficultyBehavior = useDifficultyBehavior();
+  const [isHintVisible, setIsHintVisible] = useState(difficultyBehavior.areHintsOpenByDefault);
+  if (difficultyBehavior.areSuggestedAnswersHidden) return null;
   return (
     <>
       <ButtonRow>

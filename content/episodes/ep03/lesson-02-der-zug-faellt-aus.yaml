@@ -1,0 +1,151 @@
+# Lección 2 — Der Zug fällt aus. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: @annonce es la megafonía (a ser posible con un gong antes y un leve eco).
+# «Sortie Villette» existe en Part-Dieu.
+id: ep03-l2
+order: 2
+titleGerman: "Der Zug fällt aus"
+goalGerman: "Eine Durchsage im Bahnhof verstehen, um Wiederholung oder Erklärung bitten und Claire mit „tu“ antworten."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "9:15 en el andén. Suena el gong de los anuncios. Katrin mira el panel, desconcertada, y se acerca al mostrador de información donde está Thomas."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-zug-934
+      questionGerman: "Was ist mit dem Zug um 9:34?"
+      options: ["Er fällt aus", "Er hat Verspätung", "Er fährt früher"]
+    - id: hz-wie-nach-annecy
+      questionGerman: "Wie kommt Katrin jetzt nach Annecy?"
+      options: ["Mit einem Ersatzbus", "Mit dem Taxi", "Gar nicht"]
+    - id: hz-welcher-ausgang
+      questionGerman: "Von welchem Ausgang fährt der Bus?"
+      options: ["Villette", "Part-Dieu", "Annecy"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Bahnhof"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: l-annonce
+    french: "{f:l'annonc[e]}"
+    german: "die Durchsage"
+    example: "Je n'ai pa[s] compri[s] l'annonc[e]."
+  - id: supprime
+    french: "supprimé"
+    german: "gestrichen, fällt aus"
+    example: "Le trai[n] es[t] supprimé."
+  - id: le-car-de-remplacement
+    french: "{m:le car de remplacemen[t]}"
+    german: "der Ersatzbus"
+    example: "Le car par[t] à 10 h 15."
+  - id: vous-pouvez-repeter
+    french: "Vou[s] pouve[z] répéte[r] ?"
+    german: "Können Sie das wiederholen?"
+    example: "Vou[s] pouve[z] répéte[r], s'il vou[s] plaî[t] ?"
+  - id: plus-lentement
+    french: "plu[s] lentemen[t]"
+    german: "langsamer"
+    example: "Plu[s] lentemen[t], s'il vou[s] plaî[t]."
+  - id: ca-veut-dire-quoi
+    french: "Ça veu[t] dir[e] quoi ?"
+    german: "Was bedeutet das?"
+    example: "« Supprimé », ça veu[t] dir[e] quoi ?"
+  - id: valable
+    french: "valabl[e]"
+    german: "gültig"
+    example: "Votr[e] bille[t] es[t] valabl[e]."
+  - id: la-sortie
+    french: "{f:la sorti[e]}"
+    german: "der Ausgang"
+    example: "la sorti[e] Villett[e]"
+
+dialogue:
+  - line: "@annonce: Mesdames et messieurs, en raison d'un‿incident technique, le train de 9 h 34 à destination d'Annecy est supprimé. Un car de remplacement partira à 10 h 15, sortie Villette."
+    german: "Meine Damen und Herren, wegen einer technischen Störung fällt der Zug um 9:34 nach Annecy aus. Ein Ersatzbus fährt um 10:15 am Ausgang Villette ab."
+  - line: "@katrin: Pardon, monsieur ! Je n'ai pas bien compris l'annonce. Vous pouvez répéter, s'il vous plaît ?"
+    german: "Entschuldigung! Ich habe die Durchsage nicht richtig verstanden. Können Sie sie wiederholen?"
+  - line: "@thomas: Bien sûr. Le train de 9 h 34 est supprimé."
+    german: "Natürlich. Der Zug um 9:34 fällt aus."
+  - line: "@katrin: Supprimé ? Ça veut dire quoi, exactement ?"
+    german: "Gestrichen? Was bedeutet das genau?"
+  - line: "@thomas: Qu'il ne part pas. Mais il y a un car de remplacement à 10 h 15."
+    german: "Dass er nicht fährt. Aber um 10:15 gibt es einen Ersatzbus."
+  - line: "@katrin: Un car… c'est‿un bus, c'est ça ?"
+    german: "Ein „car“ … das ist ein Bus, oder?"
+  - line: "@thomas: Oui, c'est ça. Votre billet est valable dans le car."
+    german: "Ja, genau. Ihre Fahrkarte gilt auch im Bus."
+  - line: "@katrin: D'accord. Et le car part d'où ? Plus lentement, s'il vous plaît !"
+    german: "In Ordnung. Und wo fährt der Bus ab? Bitte langsamer!"
+  - line: "@thomas: De la sortie Villette. Vous‿y allez par là, à droite."
+    german: "Vom Ausgang Villette. Dorthin geht es da lang, rechts."
+  - line: "@katrin: Merci beaucoup, vous‿êtes très gentil !"
+    german: "Vielen Dank, Sie sind sehr nett!"
+
+microExplanation:
+  situationGerman: "Nachfragen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Nachfragen ist ganz normal"
+  bodyGerman: |-
+    Auch Franzosen verstehen Bahnhofsdurchsagen oft nicht. Mit diesen Sätzen kommst du immer weiter:
+
+    - *Pardon ?* – Wie bitte?
+    - *Vous pouvez répéter, s'il vous plaît ?* – Können Sie das wiederholen?
+    - *Plus lentement, s'il vous plaît.* – Langsamer, bitte.
+    - *Ça veut dire quoi, … ?* – Was bedeutet …?
+    - *C'est ça ?* – Stimmt das so?
+
+kurzGeuebt:
+  - id: kg-repeter
+    sentence: "Vous pouvez ___, s'il vous plaît ?"
+    options: ["répéter", "répété"]
+  - id: kg-dire
+    sentence: "Ça veut ___ quoi ?"
+    options: ["dire", "dit"]
+
+speaking:
+  - type: nachsprechen
+    id: plus-lentement-svp
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Vou[s] pouve[z] répéte[r] plu[s] lentemen[t], s'il vou[s] plaî[t] ?"
+    german: "Können Sie das bitte langsamer wiederholen?"   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: was-bedeutet-supprime
+    instructionGerman: "Frag, was „supprimé“ bedeutet."
+    acceptedAnswers:
+      - "Ça veut dire quoi, supprimé ?"
+      - "Qu'est-ce que ça veut dire, supprimé ?"
+      - "Supprimé, c'est-à-dire ?"
+    requiredWords: ["supprimé"]
+  - type: freieAntwort
+    id: andere-fragen
+    instructionGerman: "Antworte Thomas."   # REVISAR: el guion dice «Thomas fragt: …»
+    speaker: thomas
+    question: "Vous‿avez d'autres questions ?"
+    suggestedAnswer: "Oui, le car arrive à quelle heure à Annecy ?"
+    validExamples:
+      - "Non, merci, c'est tout."
+    noteForModel: "Any meaningful question about her trip, or a polite «no, thank you», is correct."
+
+schreiben:
+  id: sms-tutoyer
+  titleGerman: "Eine SMS von Claire"
+  receivedMessage:
+    from: claire
+    text: "Coucou Katrin ! Bien partie pour Annecy ? Au fait, on peut se tutoyer, non ? Claire"
+  taskGerman: "Antworte Claire mit *tu*: Sag Ja zum Duzen und erzähl kurz, dass dein Zug ausfällt und du den Bus nimmst."
+  tipGerman: "Mit *tu* sagst du *toi* statt *vous* und *tu vas* statt *vous allez*."
+  modelAnswers:
+    - "Coucou Claire ! Oui, avec plaisir ! Mon train est supprimé, je prends un car à 10 h 15. Et toi, ça va ?"
+  helpBlocks: ["Oui, avec plaisir !", "Mon train est supprimé", "je prends un car", "Et toi, ça va ?"]
+  noteForModel: "A short SMS to a friend: she accepts to say «tu» and tells her that her train is cancelled and she takes the replacement bus. Any meaningful message with that content is correct. If she still uses «vous» with Claire, that is the one correction."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: zuordnen
+  id: was-sagst-du
+  instructionGerman: "Was sagst du? Verbinde die Situation mit dem Satz."   # REVISAR: el guion solo dice «Was sagst du?»
+  # REVISAR: las situaciones vienen en español en el guion; traducidas al alemán.
+  pairs:
+    - { left: "Du hast nichts verstanden.", right: "Pardon ?" }
+    - { left: "Jemand spricht zu schnell.", right: "Plus lentement, s'il vous plaît." }
+    - { left: "Du kennst ein Wort nicht.", right: "Ça veut dire quoi ?" }
+    - { left: "Du willst etwas bestätigen.", right: "C'est ça ?" }

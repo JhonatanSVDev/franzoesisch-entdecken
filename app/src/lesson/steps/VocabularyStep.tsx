@@ -5,7 +5,7 @@ import { Text } from '../../ui/AppText';
 import { germanTexts } from '../../i18n/de';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { MarkedSentenceView } from '../../ui/MarkedSentenceView';
-import { Heading } from '../../ui/Screen';
+import { HeadingWithMarkingsHelp } from '../../markings/MarkingsLegend';
 import { createThemedStyles } from '../../ui/ThemeContext';
 
 const text = germanTexts.lesson;
@@ -46,7 +46,7 @@ export function VocabularyStep({ lesson, cardIndex, onCardIndexChange }: { lesso
   if (cardCount === 0) return null;
   return (
     <>
-      <Heading>{text.vocabularyTitle}</Heading>
+      <HeadingWithMarkingsHelp>{text.vocabularyTitle}</HeadingWithMarkingsHelp>
       <Text style={vocabularyStyles.counter} accessibilityLiveRegion="polite">
         {text.vocabularyCardCounter(cardIndex + 1, cardCount)}
       </Text>

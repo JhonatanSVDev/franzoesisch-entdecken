@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Character } from '@franzoesisch/content-schema';
 import { audioPathFor } from '../src/audioNaming';
-import { compileContent } from '../src/compileContent';
+import { compileContent, findMainVoiceConflicts, findSharedVoicesInLesson } from '../src/compileContent';
 import { compileLessonSource, segmentDocumentLine } from '../src/compileLesson';
 
 const TEST_CHARACTERS: Character[] = [
@@ -107,7 +107,7 @@ describe('compileLessonSource', () => {
     expect(diagnostics).toEqual([expect.objectContaining({ line: 16, message: expect.stringContaining('al menos una respuesta') })]);
   });
 
-  it('reports openEvaluation without required words, and required words missing from the answers', () => {
+  it('accepts openEvaluation without required words (offline the word count decides) and reports required words missing from the answers', () => {
     const speakingBlock = [
       '  - type: katrinsSatz',
       '    id: warum',
@@ -123,7 +123,6 @@ describe('compileLessonSource', () => {
     const { diagnostics } = compileLessonSource(lessonYaml({ speakingBlock }), TEST_CONTEXT);
     expect(diagnostics.map((diagnostic) => diagnostic.message)).toEqual([
       expect.stringContaining('"car" no aparece'),
-      expect.stringContaining('openEvaluation necesita "requiredWords"'),
     ]);
   });
 
@@ -237,6 +236,30 @@ describe('segmentDocumentLine', () => {
   });
 });
 
+describe('light markup (markupStyle: light, from Episode 2)', () => {
+  const markupWarningsOf = (compileResult: ReturnType<typeof compileLessonSource>) =>
+    compileResult.warnings.filter((warning) => warning.message.includes('marcado ligero'));
+
+  it('warns when a dialogue line marks silent letters or gender, and accepts liaisons only', () => {
+    const lightContext = { ...TEST_CONTEXT, markupStyle: 'light' as const };
+    const heavyResult = compileLessonSource(lessonYaml(), lightContext);
+    expect(heavyResult.diagnostics).toEqual([]);
+    expect(markupWarningsOf(heavyResult)).toHaveLength(1);
+    expect(markupWarningsOf(heavyResult)[0]?.line).toBe(9);
+
+    const liaisonOnlyResult = compileLessonSource(lessonYaml({ dialogueLine: '@claire: Bonjour ! Vous‿êtes la nouvelle voisine ?' }), lightContext);
+    expect(markupWarningsOf(liaisonOnlyResult)).toEqual([]);
+    expect(liaisonOnlyResult.lesson?.dialogue[0]?.spoken.sentence.words.some((displayWord) => displayWord.liaisonToNext)).toBe(true);
+  });
+
+  it('keeps full markup in vocabulary cards even in light episodes, and full episodes never warn', () => {
+    const lightResult = compileLessonSource(lessonYaml({ dialogueLine: '@claire: Vous‿êtes là ?' }), { ...TEST_CONTEXT, markupStyle: 'light' });
+    expect(markupWarningsOf(lightResult)).toEqual([]);
+    expect(lightResult.lesson?.vocabulary[0]?.term.sentence.words[0]?.genderGroup?.gender).toBe('f');
+    expect(markupWarningsOf(compileLessonSource(lessonYaml(), { ...TEST_CONTEXT, markupStyle: 'full' }))).toEqual([]);
+  });
+});
+
 describe('Episode 1 content (content/episodes/ep01)', () => {
   const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
   const [firstEpisode] = compileResult.episodes;
@@ -277,9 +300,210 @@ describe('Episode 1 content (content/episodes/ep01)', () => {
     expect(firstEpisode?.lessons.map((lesson) => lesson.lesen?.documentType ?? null)).toEqual(['notice', null, 'chalkboard', null]);
   });
 
-  it('lists each audio file once, in both speeds', () => {
+  it('lists both seasons with all twelve episodes; only the compiled ones are published', () => {
+    expect(compileResult.seasons.map((season) => season.titleGerman)).toEqual(['Ankommen in Lyon', 'Leben in Lyon']);
+    const seasonEpisodes = compileResult.seasons.flatMap((season) => season.episodes);
+    expect(seasonEpisodes.map((seasonEpisode) => seasonEpisode.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const compiledEpisodeIds = new Set(compileResult.episodes.map(({ episode }) => episode.id));
+    for (const seasonEpisode of seasonEpisodes) expect(seasonEpisode.isPublished).toBe(compiledEpisodeIds.has(seasonEpisode.episodeId));
+    expect(firstEpisode?.episode).toMatchObject({ seasonId: 's1', isWarmUp: true, markupStyle: 'full' });
+  });
+
+  it('lists each audio file once, in all three speeds (natural for Herausfordernd)', () => {
     const audioPaths = compileResult.audioJobs.map((audioJob) => audioJob.path);
     expect(new Set(audioPaths).size).toBe(audioPaths.length);
-    expect(compileResult.audioJobs.filter((audioJob) => audioJob.speed === 'slow')).toHaveLength(compileResult.audioJobs.length / 2);
+    for (const speed of ['normal', 'slow', 'natural'] as const) {
+      expect(compileResult.audioJobs.filter((audioJob) => audioJob.speed === speed)).toHaveLength(compileResult.audioJobs.length / 3);
+    }
+  });
+});
+
+describe('Episode 2 content (content/episodes/ep02, light markup)', () => {
+  const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
+  const secondEpisode = compileResult.episodes.find(({ episode }) => episode.id === 'ep02');
+  const lessons = secondEpisode?.lessons ?? [];
+
+  it('compiles the four lessons with light markup and the teaser for the next episode', () => {
+    expect(lessons.map((lesson) => lesson.id)).toEqual(['ep02-l1', 'ep02-l2', 'ep02-l3', 'ep02-l4']);
+    expect(secondEpisode?.episode).toMatchObject({ seasonId: 's1', markupStyle: 'light' });
+    expect(secondEpisode?.episode.isWarmUp ?? false).toBe(false);
+    expect(secondEpisode?.episode.nextEpisodeTeaserGerman).toContain('Bahnhof');
+  });
+
+  it('marks only liaisons in the dialogues: no silent letters, no gender colours', () => {
+    const dialogueWords = lessons.flatMap((lesson) => lesson.dialogue.flatMap((dialogueLine) => dialogueLine.spoken.sentence.words));
+    expect(dialogueWords.some((displayWord) => displayWord.segments.some((segment) => segment.isSilent))).toBe(false);
+    expect(dialogueWords.some((displayWord) => displayWord.genderGroup)).toBe(false);
+    expect(dialogueWords.filter((displayWord) => displayWord.liaisonToNext).length).toBeGreaterThan(3);
+  });
+
+  it('keeps one extra Herausfordernd question per Hören zuerst, never the only one', () => {
+    for (const lesson of lessons) {
+      const questions = lesson.hoerenZuerst?.questions ?? [];
+      expect(questions.filter((question) => question.challengeOnly)).toHaveLength(1);
+      expect(questions.some((question) => !question.challengeOnly)).toBe(true);
+    }
+    expect(lessons[2]?.lesen?.questions.filter((question) => question.challengeOnly)).toHaveLength(1);
+  });
+
+  it('has Lesen in lessons 1 and 3, Schreiben in 2 and 4, and the four mini-games of the script', () => {
+    expect(lessons.map((lesson) => (lesson.lesen ? 'lesen' : 'schreiben'))).toEqual(['lesen', 'schreiben', 'lesen', 'schreiben']);
+    expect(lessons.map((lesson) => lesson.miniGame.type)).toEqual(['multipleChoice', 'hoerenUndWaehlen', 'multipleChoice', 'satzBauen']);
+    for (const lesson of lessons) {
+      expect(lesson.kurzGeuebt).toHaveLength(2);
+      expect(lesson.speaking.some((exercise) => exercise.type === 'freieAntwort')).toBe(true);
+      expect(lesson.reviewItems.length).toBeGreaterThan(5);
+    }
+  });
+
+  it('every episode prompt for «Mit KI üben» has the gap the app fills with her level', () => {
+    for (const { episode } of compileResult.episodes) expect(episode.aiPractice.promptGerman).toContain('[dein Niveau]');
+  });
+
+  it('gives Madame Roux and Monsieur Bernard their own voices', () => {
+    const speakerIds = new Set(lessons.flatMap((lesson) => lesson.dialogue.map((dialogueLine) => dialogueLine.spoken.speakerId)));
+    expect(speakerIds.has('roux')).toBe(true);
+    expect(speakerIds.has('bernard')).toBe(true);
+  });
+});
+
+describe('challengeOnly questions (Herausfordernd, PRD v7 §3.3)', () => {
+  const hoerenBlockWith = (questionLines: string[]) =>
+    ['hoerenZuerst:', '  questions:', ...questionLines, 'kurzGeuebt:', '  - { id: kg-vous-etes, sentence: "Vous ___ de Lyon ?", options: ["êtes", "avez"] }'].join('\n');
+
+  it('marks the extra question and leaves the others unmarked', () => {
+    const extraBlocks = [
+      hoerenBlockWith([
+        '    - { id: hz-woher, questionGerman: "Woher kommt Katrin?", options: ["Aus Deutschland", "Aus Lyon"] }',
+        '    - { id: hz-extra, questionGerman: "Was kauft sie?", options: ["Käse", "Wein", "Brot"], challengeOnly: true }',
+      ]),
+      SCHREIBEN_BLOCK,
+    ].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ extraBlocks }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.hoerenZuerst?.questions.map((question) => [question.id, question.challengeOnly])).toEqual([
+      ['ep99-l1/hz-woher', undefined],
+      ['ep99-l1/hz-extra', true],
+    ]);
+  });
+
+  it('reports a question list with only challengeOnly questions', () => {
+    const extraBlocks = [
+      hoerenBlockWith(['    - { id: hz-extra, questionGerman: "Was kauft sie?", options: ["Käse", "Wein"], challengeOnly: true }']),
+      SCHREIBEN_BLOCK,
+    ].join('\n');
+    const { diagnostics } = compileLessonSource(lessonYaml({ extraBlocks }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([expect.objectContaining({ message: expect.stringContaining('al menos una pregunta sin challengeOnly') })]);
+  });
+});
+
+describe('new mini-games, documents and forms (episodes 3–6)', () => {
+  const messagesOf = (yamlText: string) => compileLessonSource(yamlText, TEST_CONTEXT).diagnostics.map((diagnostic) => diagnostic.message);
+
+  it('compiles Kategorisieren with category indexes and reports unknown or unused categories', () => {
+    const kategorisieren = (items: string) =>
+      ['  type: kategorisieren', '  id: formell', '  instructionGerman: "Formell oder locker?"', '  categories: ["formell", "locker"]', `  items: ${items}`].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(
+      lessonYaml({ miniGameBlock: kategorisieren('[{ text: "Monsieur,", category: formell }, { text: "Bisous !", category: locker }]') }),
+      TEST_CONTEXT,
+    );
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.miniGame).toMatchObject({ type: 'kategorisieren', items: [{ text: 'Monsieur,', categoryIndex: 0 }, { text: 'Bisous !', categoryIndex: 1 }] });
+    expect(messagesOf(lessonYaml({ miniGameBlock: kategorisieren('[{ text: "Monsieur,", category: formel }, { text: "Bisous !", category: formell }]') }))).toEqual([
+      expect.stringContaining('«formel» no está en "categories"'),
+      expect.stringContaining('ningún elemento va en «locker»'),
+    ]);
+  });
+
+  it('compiles Reihenfolge and reports repeated sentences', () => {
+    const reihenfolge = (sentences: string) => ['  type: reihenfolge', '  id: plan', '  instructionGerman: "Was kommt zuerst?"', `  sentencesInOrder: ${sentences}`].join('\n');
+    const { lesson } = compileLessonSource(lessonYaml({ miniGameBlock: reihenfolge('["Elle arrivera.", "On déjeunera.", "On ira voir."]') }), TEST_CONTEXT);
+    expect(lesson?.miniGame).toMatchObject({ type: 'reihenfolge', sentencesInOrder: ['Elle arrivera.', 'On déjeunera.', 'On ira voir.'] });
+    expect(messagesOf(lessonYaml({ miniGameBlock: reihenfolge('["Elle arrivera.", "On déjeunera.", "Elle arrivera."]') }))).toEqual([
+      expect.stringContaining('hay frases repetidas'),
+    ]);
+  });
+
+  it('compiles «Hör und tipp!»: spelled words get their own audio, phone numbers need audioText', () => {
+    const hoerUndTipp = (items: string) => ['  type: hoerUndTipp', '  id: buchstabieren', '  instructionGerman: "Hör und tipp!"', '  speaker: claire', `  items: ${items}`].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(
+      lessonYaml({
+        miniGameBlock: hoerUndTipp('[{ answer: "Weber" }, { kind: phoneNumber, answer: "04 78 12 34 56", audioText: "zéro quatre, soixante-dix-huit, douze, trente-quatre, cinquante-six", challengeOnly: true }]'),
+      }),
+      TEST_CONTEXT,
+    );
+    expect(diagnostics).toEqual([]);
+    if (lesson?.miniGame.type !== 'hoerUndTipp') throw new Error('hoerUndTipp esperado');
+    const [spelling, phoneNumber] = lesson.miniGame.items;
+    expect(spelling).toMatchObject({ answerKind: 'spelling', answer: 'Weber', spoken: { spellOut: true } });
+    // Spelled audio never shares the file of the normally read word.
+    expect(spelling?.spoken.audio.normal).toBe(audioPathFor('Weber', 'fr-FR-DeniseNeural', 'normal', { spellOut: true }));
+    expect(spelling?.spoken.audio.normal).not.toBe(audioPathFor('Weber', 'fr-FR-DeniseNeural', 'normal'));
+    expect(phoneNumber).toMatchObject({ answerKind: 'phoneNumber', challengeOnly: true });
+    expect(phoneNumber?.spoken.sentence.cleanText).toContain('soixante-dix-huit');
+
+    expect(messagesOf(lessonYaml({ miniGameBlock: hoerUndTipp('[{ answer: "W3ber" }, { kind: phoneNumber, answer: "04 78" }]') }))).toEqual([
+      expect.stringContaining('un deletreo solo lleva letras'),
+      expect.stringContaining('necesita "audioText"'),
+    ]);
+    expect(messagesOf(lessonYaml({ miniGameBlock: hoerUndTipp('[{ answer: "Weber", challengeOnly: true }]') }))).toEqual([
+      expect.stringContaining('al menos un elemento sin challengeOnly'),
+    ]);
+  });
+
+  it('gives a phone message its own audio and requires a sender for e-mails', () => {
+    const phoneLessonYaml = lessonYaml({ dialogueLine: '@claire: Rappelle-moi !' }).replace('    german: "Hallo!"', '    german: "Hallo!"\n    audioEffect: phone');
+    const { lesson } = compileLessonSource(phoneLessonYaml, TEST_CONTEXT);
+    expect(lesson?.dialogue[0]?.spoken).toMatchObject({ audioEffect: 'phone' });
+    expect(lesson?.dialogue[0]?.spoken.audio.normal).toBe(audioPathFor('Rappelle-moi !', 'fr-FR-DeniseNeural', 'normal', { audioEffect: 'phone' }));
+
+    const emailWithoutSender = LESEN_BLOCK.replace('documentType: notice', 'documentType: email');
+    expect(messagesOf(lessonYaml({ extraBlocks: emailWithoutSender }))).toEqual([expect.stringContaining('necesita "senderName"')]);
+    const noticeWithSubject = LESEN_BLOCK.replace('documentType: notice', 'documentType: notice\n  subject: "Ascenseur"');
+    expect(messagesOf(lessonYaml({ extraBlocks: noticeWithSubject }))).toEqual([expect.stringContaining('"subject" solo se usa en documentType: email')]);
+  });
+
+  it('passes the Schreiben form and tip through, and rejects a review without stars', () => {
+    const schreibenWithForm = (formLines: string[]) =>
+      [
+        'schreiben:',
+        '  id: bewertung',
+        '  titleGerman: "Eine Bewertung"',
+        '  taskGerman: "Schreib eine kurze Bewertung."',
+        '  tipGerman: "Mit *J\'ai adoré* fängst du gut an."',
+        '  modelAnswers: ["Titre : Super !\\nJ\'ai adoré la quenelle."]',
+        '  form:',
+        ...formLines,
+      ].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(
+      lessonYaml({ extraBlocks: schreibenWithForm(['    kind: review', '    formTitle: "Chez Paulette"', '    starCount: 5', '    titleFieldLabel: "Titre"', '    textFieldLabel: "Votre avis"']) }),
+      TEST_CONTEXT,
+    );
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.schreiben?.form).toEqual({ kind: 'review', formTitle: 'Chez Paulette', starCount: 5, titleFieldLabel: 'Titre', textFieldLabel: 'Votre avis' });
+    expect(lesson?.schreiben?.tipGerman).toContain("*J'ai adoré*");
+    expect(
+      messagesOf(lessonYaml({ extraBlocks: schreibenWithForm(['    kind: review', '    formTitle: "Chez Paulette"', '    starCount: 6', '    titleFieldLabel: "Titre"', '    textFieldLabel: "Votre avis"']) })),
+    ).toHaveLength(1);
+  });
+});
+
+describe('voices (episodes 3–6)', () => {
+  it('never gives a secondary character, nor its alternative, the voice of a main character', () => {
+    expect(
+      findMainVoiceConflicts([
+        { id: 'claire', displayName: 'Claire', voiceName: 'fr-FR-DeniseNeural' },
+        { id: 'nadia', displayName: 'Nadia', voiceName: 'fr-FR-JosephineNeural', alternativeVoiceName: 'fr-FR-DeniseNeural' },
+        { id: 'sophie', displayName: 'Sophie', voiceName: 'fr-FR-CelesteNeural' },
+      ]),
+    ).toEqual([expect.stringContaining('"nadia" usa fr-FR-DeniseNeural, la voz de "claire"')]);
+  });
+
+  it('reports two speakers of one lesson who share a voice', () => {
+    const sameVoiceCharacters = new Map([...TEST_CONTEXT.charactersById, ['roux', { id: 'roux', displayName: 'Madame Roux', voiceName: 'fr-FR-DeniseNeural' }]]);
+    const lessonWithRoux = lessonYaml().replace('  - line: "@claire: Bonjour !', '  - line: "@roux: Bonjour !"\n    german: "Hallo!"\n  - line: "@claire: Bonjour !');
+    const { lesson } = compileLessonSource(lessonWithRoux, { ...TEST_CONTEXT, charactersById: sameVoiceCharacters });
+    expect(lesson && findSharedVoicesInLesson(lesson, sameVoiceCharacters)).toEqual([expect.stringContaining('roux y claire hablan en esta lección con la misma voz')]);
+    expect(lesson && findSharedVoicesInLesson(lesson, TEST_CONTEXT.charactersById)).toEqual([]);
   });
 });

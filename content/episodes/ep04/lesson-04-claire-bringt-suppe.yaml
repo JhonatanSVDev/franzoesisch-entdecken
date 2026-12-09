@@ -1,0 +1,149 @@
+# Lección 4 — Claire bringt Suppe. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «Je ne sais pas ce que je ferais sans toi» funciona como bloque fijo. La película es una
+# referencia cultural conocida también en Alemania.
+id: ep04-l4
+order: 4
+titleGerman: "Claire bringt Suppe"
+goalGerman: "Ratschläge geben und annehmen (tu devrais, tu pourrais), sich bedanken und eine Dankesnachricht schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "El piso de Katrin. Ella, en bata en el sofá; Claire en la puerta con una olla tapada envuelta en un paño de cocina."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-bringt-claire
+      questionGerman: "Was bringt Claire mit?"
+      options: ["Eine Gemüsesuppe", "Kuchen", "Medikamente"]
+    - id: hz-was-heute
+      questionGerman: "Was soll Katrin heute machen?"
+      options: ["Im Bett bleiben und einen Film schauen", "Spazieren gehen", "Zum Arzt gehen"]
+    - id: hz-welcher-film
+      questionGerman: "Welchen Film empfiehlt Claire?"
+      options: ["Amélie", "Keinen", "Einen deutschen Film"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Freunde"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: une-soupe-maison
+    french: "{f:un[e] soup[e] maison}"
+    german: "eine selbstgemachte Suppe"
+    example: "Je t'ai apporté un[e] soup[e]."
+  - id: c-est-trop-gentil
+    french: "C'es[t] tro[p] genti[l] !"
+    german: "Das ist so lieb!"
+    example: "Oh, Clair[e], c'es[t] tro[p] genti[l] !"
+  - id: tu-devrais
+    french: "Tu devrai[s]…"
+    german: "Du solltest …"
+    example: "Tu devrai[s] reste[r] au li[t]."
+  - id: tu-pourrais
+    french: "Tu pourrai[s]…"
+    german: "Du könntest …"
+    example: "Tu pourrai[s] regarde[r] un film."
+  - id: je-m-ennuie
+    french: "Je m'ennui[e]."
+    german: "Mir ist langweilig."
+    example: "Je m'ennui[e] un peu."
+  - id: ca-te-ferait-du-bien
+    french: "Ça te ferai[t] du bien."
+    german: "Das würde dir guttun."
+    example: "Un thé, ça te ferai[t] du bien."
+  - id: le-the-au-miel
+    french: "{m:le thé au miel}"
+    german: "der Tee mit Honig"
+    example: "Boi[s] du thé au miel !"
+  - id: merci-pour-tout
+    french: "Merci pour tou[t] !"
+    german: "Danke für alles!"
+    example: "Merci pour tou[t], Clair[e] !"
+
+dialogue:
+  - line: "@claire: Coucou ! Je t'ai apporté une soupe de légumes maison."
+    german: "Hallo! Ich habe dir eine selbstgemachte Gemüsesuppe mitgebracht."
+  - line: "@katrin: Oh, Claire, c'est trop gentil ! Entre, entre."
+    german: "Oh, Claire, das ist so lieb! Komm rein, komm rein."
+  - line: "@claire: Alors, qu'est-ce qu'il a dit, le médecin ?"
+    german: "Und, was hat der Arzt gesagt?"
+  - line: "@katrin: Que ce n'est rien de grave. Il faut juste me reposer."
+    german: "Dass es nichts Schlimmes ist. Ich muss mich nur ausruhen."
+  - line: "@claire: Tu vois ! Tu devrais rester au lit aujourd'hui."
+    german: "Siehst du! Du solltest heute im Bett bleiben."
+  - line: "@katrin: Oui, mais je m'ennuie un peu…"
+    german: "Ja, aber mir ist ein bisschen langweilig …"
+  - line: "@claire: Tu pourrais regarder un film français. Ça te ferait du bien… et c'est bon pour ton français !"
+    german: "Du könntest einen französischen Film schauen. Das würde dir guttun … und es ist gut für dein Französisch!"
+  - line: "@katrin: Bonne idée ! Tu connais‿un bon film ?"
+    german: "Gute Idee! Kennst du einen guten Film?"
+  - line: "@claire: « Amélie Poulain », bien sûr ! Et tu devrais boire du thé au miel."
+    german: "„Die fabelhafte Welt der Amélie“ natürlich! Und du solltest Tee mit Honig trinken."
+  - line: "@katrin: Oui, chef ! Merci pour tout, Claire. Je ne sais pas ce que je ferais sans toi."
+    german: "Jawohl, Chefin! Danke für alles, Claire. Ich weiß nicht, was ich ohne dich machen würde."
+  - line: "@claire: C'est normal, entre voisines !"
+    german: "Das ist doch selbstverständlich unter Nachbarinnen!"
+
+microExplanation:
+  situationGerman: "Ratschläge geben"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Ratschläge geben: tu devrais, tu pourrais"
+  bodyGerman: |-
+    Das funktioniert genau wie unser Konjunktiv II:
+
+    - *Tu **devrais** rester au lit.* – Du **solltest** im Bett bleiben.
+    - *Tu **pourrais** regarder un film.* – Du **könntest** einen Film schauen.
+    - *Ça te **ferait** du bien.* – Das **würde** dir guttun.
+
+    Mit *vous*: *vous devriez*, *vous pourriez*. Das klingt viel freundlicher als *il faut*.
+
+kurzGeuebt:
+  - id: kg-devrais
+    instructionGerman: "Ergänze den Satz: ein freundlicher Rat."   # el guion: «Freundlicher Rat: Tu ___ te reposer.»
+    sentence: "Tu ___ te reposer."
+    options: ["devrais", "dois"]
+  - id: kg-pourrais
+    sentence: "Tu ___ boire du thé au miel."
+    options: ["pourrais", "pouvoir"]
+
+speaking:
+  - type: nachsprechen
+    id: rester-au-lit
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Tu devrai[s] reste[r] au li[t] aujourd'hui."
+    german: "Du solltest heute im Bett bleiben."
+  - type: katrinsSatz
+    id: danke-fuer-die-suppe
+    instructionGerman: "Bedank dich bei Claire für die Suppe."
+    acceptedAnswers:
+      - "Merci pour la soupe !"
+      - "C'est très gentil, merci pour la soupe."
+      - "Merci beaucoup, Claire, c'est trop gentil !"
+    requiredWords: ["merci"]
+  - type: freieAntwort
+    id: wenn-du-krank-bist
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion dice «Claire fragt: …»
+    speaker: claire
+    question: "Et toi, qu'est-ce que tu fais quand tu es malade ?"
+    suggestedAnswer: "Je bois du thé et je dors beaucoup."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
+      - "Je reste au lit et je regarde des films."
+    noteForModel: "Any meaningful answer about what she does when she is ill is correct. No medical advice in the feedback."
+
+schreiben:
+  id: danke-claire
+  titleGerman: "Danke, Claire!"
+  taskGerman: "Am nächsten Tag geht es dir besser. Schreib Claire eine kurze Nachricht: Bedank dich für die Suppe, sag, wie es dir geht, und lade sie ein."
+  modelAnswers:
+    - "Merci beaucoup pour la soupe, Claire ! Je vais déjà mieux. Ce week-end, je t'invite au restaurant !"
+  helpBlocks: ["Merci beaucoup pour", "la soupe", "Je vais déjà mieux", "je t'invite", "au restaurant"]
+  noteForModel: "A short message to a friend (tu): she thanks her for the soup, says how she feels and invites her. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: zuordnen
+  id: welcher-rat-passt
+  instructionGerman: "Welcher Rat passt? Verbinde."   # REVISAR: el guion solo dice «Welcher Rat passt?»
+  pairs:
+    - { left: "Ich bin müde.", right: "Tu devrais dormir." }
+    - { left: "Mir ist langweilig.", right: "Tu pourrais regarder un film." }
+    - { left: "Ich habe Halsschmerzen.", right: "Tu devrais boire du thé au miel." }
+    - { left: "Ich habe Hunger.", right: "Tu pourrais manger de la soupe." }

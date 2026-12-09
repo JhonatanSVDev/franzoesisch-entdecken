@@ -50,17 +50,17 @@ vocabulary:
     french: "fatigué[e]"
     german: "müde"
     example: "Je sui[s] fatigué[e]."
-  - id: bonne-nuit
-    french: "Bonn[e] nui[t] !"
-    german: "Gute Nacht!"
-    example: "Bonn[e] nui[t], Clair[e] !"
+  - id: bonne-soiree
+    french: "Bonn[e] soiré[e] !"
+    german: "Schönen Abend!"
+    example: "Bonn[e] soiré[e], Clair[e] !"
 
 dialogue:
   - line: "@claire: Bonsoir, Katrin ! Alor[s], cett[e] premièr[e] journé[e] ?"
     german: "Guten Abend, Katrin! Na, wie war der erste Tag?"
   - line: "@katrin: Trè[s] bien ! Ce matin, je suis‿allé[e] à {f:la boulangeri[e]}."
     german: "Sehr gut! Heute Morgen war ich in der Bäckerei."
-  - line: "@claire: Che[z] Monsieu[r] Laurent ? Il‿es[t] sympa, hein ?"
+  - line: "@claire: Che[z] Monsieu[r] Laurent ? Il es[t] sympa, hein ?"
     german: "Bei Monsieur Laurent? Er ist nett, oder?"
   - line: "@katrin: Oui, trè[s] sympa ! J'ai acheté {f:un[e] baguett[e]} e[t] {m:deu[x] croissan[ts]}."
     german: "Ja, sehr nett! Ich habe ein Baguette und zwei Croissants gekauft."
@@ -72,10 +72,10 @@ dialogue:
     german: "Schon ein Bouchon! Hat es Ihnen gefallen?"
   - line: "@katrin: J'ai adoré ! Mai[s] maintenan[t], je sui[s] fatigué[e]."
     german: "Es war wunderbar! Aber jetzt bin ich müde."
-  - line: "@claire: Je compren[ds]. Bonn[e] nui[t], Katrin, à d[e]main !"
-    german: "Verstehe. Gute Nacht, Katrin, bis morgen!"
-  - line: "@katrin: Bonn[e] nui[t], Clair[e] !"
-    german: "Gute Nacht, Claire!"
+  - line: "@claire: Je compren[ds]. Bonn[e] soiré[e], Katrin, à demain !"
+    german: "Verstehe. Schönen Abend noch, Katrin, bis morgen!"
+  - line: "@katrin: Bonn[e] soiré[e], Clair[e] !"
+    german: "Schönen Abend, Claire!"
 
 microExplanation:
   situationGerman: "Erzählen, was du gemacht hast"   # REVISAR: situación para «Meine Grammatik»
@@ -84,6 +84,8 @@ microExplanation:
     Das *passé composé* funktioniert fast wie unser Perfekt: *ich **habe** gekauft* → *j'**ai** acheté*.
 
     Und wie im Deutschen nehmen Bewegungsverben oft „sein“: *ich **bin** gegangen* → *je **suis** allée*. Als Frau hängst du bei *être* ein **-e** an: *allé**e***. Man hört es nicht, aber man schreibt es.
+
+    Aber Achtung: Nur eine kleine, feste Gruppe von Verben nimmt *être* – vor allem *aller*, *venir*, *arriver*, *partir* und *rester*. Andere Bewegungsverben wie *marcher* oder *voyager* nehmen *avoir*: *j'ai marché*, *j'ai voyagé*.
 
 kurzGeuebt:
   - id: kg-j-ai-achete
@@ -106,8 +108,8 @@ speaking:
     acceptedAnswers:
       - "J'ai acheté une baguette et deux croissants."
       - "J'ai acheté un pain au chocolat."
-    requiredWords: ["j'ai acheté"]
-    openEvaluation: true   # el guion acepta «J'ai acheté + artículo de panadería»
+      - "J'ai pris une baguette et deux croissants."
+    openEvaluation: true   # revisión: vale cualquier frase con sentido sobre lo comprado, también con «j'ai pris»
   - type: freieAntwort
     id: dein-tag
     instructionGerman: "Erzähl von deinem Tag."

@@ -1,0 +1,181 @@
+# Lección 1 — Einladung zur Ratatouille. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+id: ep02-l1
+order: 1
+titleGerman: "Einladung zur Ratatouille"
+goalGerman: "Eine Einladung annehmen, anbieten, etwas mitzubringen, und mit du, de la, des sagen, was man kauft."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Sábado, 9 de la mañana. Claire llama a la puerta de Katrin con una cesta de mimbre vacía. Katrin, todavía con su taza de café."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-kochen
+      questionGerman: "Was möchte Claire heute Abend kochen?"
+      options: ["Eine Ratatouille", "Eine Suppe", "Einen Kuchen"]
+    - id: hz-wann
+      questionGerman: "Um wie viel Uhr treffen sie sich?"
+      options: ["Um zehn Uhr", "Um neun Uhr", "Um zwölf Uhr"]
+    - id: hz-was-mitbringen
+      questionGerman: "Was bringt Katrin mit?"
+      options: ["Käse", "Wein", "Brot"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Markt"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-marche
+    french: "{m:le marché}"
+    german: "der Markt"
+    example: "On va au marché ?"
+  - id: la-tomate
+    french: "{f:la tomat[e]}"
+    german: "die Tomate"
+    example: "des tomat[es] bien mûr[es]"
+  - id: la-courgette
+    french: "{f:la courgett[e]}"
+    german: "die Zucchini"
+    example: "deu[x] courgett[es]"
+  - id: l-aubergine
+    french: "{f:l'aubergin[e]}"
+    german: "die Aubergine"
+    example: "un[e] aubergin[e]"
+  - id: le-poivron
+    french: "{m:le poivron}"
+    german: "die Paprika"
+    example: "un poivron roug[e]"
+  - id: l-ail
+    french: "{m:l'ail}"
+    german: "der Knoblauch"
+    example: "de l'ail"
+  - id: le-fromage
+    french: "{m:le fromag[e]}"
+    german: "der Käse"
+    example: "du fromag[e]"
+  - id: apporter-quelque-chose
+    french: "apporte[r] quelqu[e] chos[e]"
+    german: "etwas mitbringen"
+    example: "Je peu[x] apporte[r] quelqu[e] chos[e] ?"
+  - id: avec-plaisir
+    french: "Avec plaisir !"
+    german: "Sehr gern!"
+    example: "Avec plaisir, merci !"
+  - id: du-monde
+    french: "{m:du mond[e]}"
+    german: "viele Leute"
+    example: "Il y a du mond[e] !"
+
+dialogue:
+  - line: "@claire: Bonjour, Katrin ! Vous‿avez des projets pour ce soir ?"
+    german: "Guten Morgen, Katrin! Haben Sie heute Abend schon etwas vor?"
+  - line: "@katrin: Non, pas encore. Pourquoi ?"
+    german: "Nein, noch nicht. Warum?"
+  - line: "@claire: Je vais faire une ratatouille et j'aimerais vous‿inviter. Mais d'abord, il faut aller au marché !"
+    german: "Ich mache eine Ratatouille und würde Sie gern einladen. Aber zuerst müssen wir auf den Markt!"
+  - line: "@katrin: Avec plaisir ! Qu'est-ce qu'on va acheter ?"
+    german: "Sehr gern! Was kaufen wir?"
+  - line: "@claire: Des tomates, des courgettes, une aubergine, des poivrons… et de l'ail, bien sûr."
+    german: "Tomaten, Zucchini, eine Aubergine, Paprika … und natürlich Knoblauch."
+  - line: "@katrin: Je peux apporter quelque chose ? Du vin, du fromage ?"
+    german: "Kann ich etwas mitbringen? Wein, Käse?"
+  - line: "@claire: Du fromage, oui, avec plaisir ! Le vin, c'est pour moi."
+    german: "Käse, ja, sehr gern! Um den Wein kümmere ich mich."
+  - line: "@katrin: Parfait. On‿y va à quelle heure ?"
+    german: "Perfekt. Wann gehen wir los?"
+  - line: "@claire: Vers dix heures ? Après, il y a trop de monde."
+    german: "Gegen zehn? Später ist es zu voll."
+  - line: "@katrin: D'accord. À dix heures devant l'immeuble !"
+    german: "Einverstanden. Um zehn vor dem Haus!"
+
+microExplanation:
+  situationGerman: "Einkaufen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Ich kaufe Käse → J'achète du fromage"
+  bodyGerman: |-
+    Im Deutschen sagen wir einfach „Käse“, „Wein“, „Tomaten“ – ohne Artikel. Im Französischen braucht man bei einer **unbestimmten Menge** immer einen Teilungsartikel:
+
+    - *du* fromage (m.), *de la* salade (f.), *de l'*ail (vor Vokal), *des* tomates (Plural).
+
+    Tipp: Wenn du auf Deutsch im Singular „etwas“ davorsetzen kannst (etwas Käse) oder im Plural „ein paar“ bzw. gar keinen Artikel benutzt (ein paar Tomaten, Tomaten), brauchst du *du / de la / des*.
+
+kurzGeuebt:
+  - id: kg-du-fromage
+    sentence: "Je peux apporter ___ fromage ?"
+    options: ["du", "le"]
+  - id: kg-des-tomates
+    sentence: "Il faut acheter ___ tomates."
+    options: ["des", "de la"]
+
+speaking:
+  - type: nachsprechen
+    id: apporter-du-fromage
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je peu[x] apporte[r] {m:du fromag[e]} ?"
+    german: "Kann ich Käse mitbringen?"   # REVISAR: traducción añadida
+  - type: nachsprechen
+    id: tomates-et-ail
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il fau[t] acheter {f:des tomat[es]} e[t] {m:de l'ail}."
+    german: "Wir müssen Tomaten und Knoblauch kaufen."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: etwas-mitbringen
+    instructionGerman: "Frag Claire, ob du etwas mitbringen kannst."
+    acceptedAnswers:
+      - "Je peux apporter quelque chose ?"
+      - "Qu'est-ce que j'apporte ?"
+      - "Vous voulez que j'apporte quelque chose ?"
+  - type: freieAntwort
+    id: was-kaufst-du
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion solo da la pregunta
+    speaker: claire
+    question: "Qu'est-ce que vous achetez d'habitude au marché ?"
+    suggestedAnswer: "J'achète des fruits et du fromage."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplos añadidos
+      - "Des légumes et du pain."
+      - "J'achète des tomates et de la salade."
+    noteForModel: "Any meaningful answer about what she usually buys at a market is correct. If the partitive article (du / de la / de l' / des) is missing, accept the answer and suggest the form with the partitive article as the one correction."
+
+lesen:
+  titleGerman: "Claires Einkaufszettel"
+  introGerman: "Claire gibt Katrin ihren Zettel:"
+  documentType: notice
+  document: |
+    Ratatouille pour 4 personnes
+    - 4 tomates
+    - 2 courgettes
+    - 1 aubergine
+    - 2 poivrons (1 rouge, 1 jaune)
+    - 1 oignon, 3 gousses d'ail
+    - de l'huile d'olive, du thym
+  glossary:
+    - { id: gl-gousse-d-ail, french: "gousses d'ail", german: "Knoblauchzehen" }
+    - { id: gl-huile-d-olive, french: "huile d'olive", german: "das Olivenöl" }
+    - { id: gl-thym, french: "thym", german: "der Thymian" }
+  questions:
+    - id: le-personen
+      questionGerman: "Für wie viele Personen ist das Rezept?"
+      options: ["Vier", "Zwei", "Sechs"]
+    - id: le-farben
+      questionGerman: "Welche Farben haben die Paprika?"
+      options: ["Rot und gelb", "Grün und rot", "Nur gelb"]
+
+miniGame:
+  type: multipleChoice
+  id: du-de-la-des
+  instructionGerman: "du, de la, de l' oder des? Wähle den richtigen Artikel."   # REVISAR: el guion pide «arrastrar»; se usa elección múltiple
+  items:
+    - prompt: "___ fromage"
+      options: ["du", "de la", "de l'", "des"]
+      correctOption: 0
+    - prompt: "___ salade"
+      options: ["du", "de la", "de l'", "des"]
+      correctOption: 1
+    - prompt: "___ huile"
+      options: ["du", "de la", "de l'", "des"]
+      correctOption: 2
+    - prompt: "___ poivrons"
+      options: ["du", "de la", "de l'", "des"]
+      correctOption: 3
+    - prompt: "___ ail"
+      options: ["du", "de la", "de l'", "des"]
+      correctOption: 2

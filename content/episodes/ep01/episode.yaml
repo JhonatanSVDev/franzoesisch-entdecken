@@ -3,6 +3,9 @@ id: ep01
 order: 1
 titleFrench: "Bonjour, Lyon !"
 titleGerman: "Hallo, Lyon!"   # REVISAR: el guion no da título alemán del episodio
+status: published   # PRD v7.1 7.2: draft = solo build de desarrollo, sin audio
+isWarmUp: true   # PRD v7: calentamiento, se puede marcar como hecho con «Das kann ich schon»
+markupStyle: full
 lessonFiles:
   - lesson-01-ankunft.yaml
   - lesson-02-plaudern-mit-claire.yaml
@@ -11,7 +14,7 @@ lessonFiles:
 closingCanDoGerman: "Du kannst jetzt: dich vorstellen, erzählen, warum du in Lyon bist, in der Bäckerei bestellen und von deinem Tag berichten."
 aiPractice:
   promptGerman: |-
-    Spiel bitte Claire, meine neue Nachbarin in Lyon. Ich heiße Katrin, komme aus Deutschland und wohne einen Monat in Lyon. Mein Französisch ist auf Niveau A1 bis A2.
+    Spiel bitte Claire, meine neue Nachbarin in Lyon. Ich heiße Katrin, komme aus Deutschland und wohne einen Monat in Lyon. Mein Französisch ist auf Niveau [dein Niveau].
 
     So möchte ich üben:
     - Sprich nur Französisch, langsam und mit einfachen Sätzen.

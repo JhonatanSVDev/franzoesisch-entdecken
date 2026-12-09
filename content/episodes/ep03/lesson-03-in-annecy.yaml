@@ -1,0 +1,164 @@
+# Lección 3 — In Annecy. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: @office es la empleada de la oficina de turismo (voz femenina secundaria). Los barcos
+# salen del quai Napoléon-III y el Palais de l'Île está en el casco antiguo. La lluvia prepara el resfriado
+# del Episodio 4.
+id: ep03-l3
+order: 3
+titleGerman: "In Annecy"
+goalGerman: "In der Touristeninformation nachfragen, eine Wegbeschreibung verstehen und wieder y benutzen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Oficina de turismo de Annecy, con folletos del lago y un mapa en la pared. Por la ventana, el canal con flores y las montañas al fondo."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-machen
+      questionGerman: "Was möchte Katrin machen?"
+      options: ["Eine Bootsfahrt auf dem See", "Eine Wanderung", "Ein Museum besuchen"]
+    - id: hz-wie-weit
+      questionGerman: "Wie weit ist es zum Anleger?"
+      options: ["Zehn Minuten zu Fuß", "Eine Stunde", "Mit dem Bus"]
+    - id: hz-nicht-verpassen
+      questionGerman: "Was soll Katrin auf keinen Fall verpassen?"
+      options: ["Den Palais de l'Île", "Den Bahnhof", "Das Museum"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Unterwegs"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: l-office-de-tourisme
+    french: "{m:l'offic[e] de tourism[e]}"
+    german: "die Touristeninformation"
+    example: "À l'offic[e] de tourism[e]"
+  - id: le-bateau
+    french: "{m:le bateau}"
+    german: "das Schiff, das Boot"
+    example: "Le bateau par[t] à 14 heur[es]."
+  - id: c-est-loin
+    french: "C'es[t] loin d'ici ?"
+    german: "Ist es weit von hier?"
+    example: "Le lac, c'es[t] loin d'ici ?"
+  - id: a-pied
+    french: "à pie[d]"
+    german: "zu Fuß"
+    example: "à di[x] minut[es] à pie[d]"
+  - id: traverser-le-pont
+    french: "traverse[r] le pon[t]"
+    german: "über die Brücke gehen"
+    example: "Vou[s] traverse[z] le pon[t]."
+  - id: le-long-du-canal
+    french: "le lon[g] du canal"
+    german: "am Kanal entlang"
+    example: "Continue[z] le lon[g] du canal."
+  - id: la-vieille-ville
+    french: "{f:la vieill[e] vill[e]}"
+    german: "die Altstadt"
+    example: "La vieill[e] vill[e] es[t] just[e] derrièr[e]."
+  - id: le-parapluie
+    french: "{m:le parapluie}"
+    german: "der Regenschirm"
+    example: "Prene[z] un parapluie !"
+
+dialogue:
+  - line: "@office: Bonjour, bienvenue à Annecy ! Je peux vous renseigner ?"
+    german: "Guten Tag, willkommen in Annecy! Kann ich Ihnen helfen?"
+  - line: "@katrin: Bonjour ! Je voudrais faire une promenade en bateau sur le lac. C'est possible aujourd'hui ?"
+    german: "Guten Tag! Ich möchte eine Bootsfahrt auf dem See machen. Geht das heute?"
+  - line: "@office: Oui, il y a un tour du lac à 14 heures. Le bateau part du quai Napoléon-III."
+    german: "Ja, um 14 Uhr gibt es eine Rundfahrt. Das Schiff fährt am Quai Napoléon III ab."
+  - line: "@katrin: Et le quai, c'est loin d'ici ?"
+    german: "Und ist der Anleger weit von hier?"
+  - line: "@office: Non, c'est à dix minutes‿à pied. Vous traversez le pont, puis vous continuez tout droit le long du canal."
+    german: "Nein, zehn Minuten zu Fuß. Sie gehen über die Brücke und dann geradeaus am Kanal entlang."
+  - line: "@katrin: Je traverse le pont… et je continue tout droit. Et la vieille ville, on‿y va comment ?"
+    german: "Ich gehe über die Brücke … und dann geradeaus. Und wie kommt man in die Altstadt?"
+  - line: "@office: Elle est juste derrière, vous‿y êtes presque ! Ne manquez pas le Palais de l'Île."
+    german: "Die ist gleich dahinter, Sie sind fast schon da! Verpassen Sie nicht den Palais de l'Île."
+  - line: "@katrin: Super ! Et il va pleuvoir cet après-midi ?"
+    german: "Super! Und wird es heute Nachmittag regnen?"
+  - line: "@office: Un peu, peut-être. Prenez un parapluie !"
+    german: "Vielleicht ein bisschen. Nehmen Sie einen Regenschirm mit!"
+  - line: "@katrin: Merci pour tous les conseils !"
+    german: "Danke für all die Tipps!"
+
+microExplanation:
+  situationGerman: "Nach dem Weg fragen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Den Weg erklären: einfach Präsens"
+  bodyGerman: |-
+    Wegbeschreibungen funktionieren wie im Deutschen mit dem Präsens und *vous*:
+
+    - *Vous traversez le pont.* – Sie gehen über die Brücke.
+    - *Vous continuez tout droit.* – Sie gehen geradeaus weiter.
+    - *Vous tournez à gauche.* – Sie biegen links ab.
+
+    Tipp: Wiederhole die Beschreibung laut mit *je* (*Je traverse le pont …*). So merkst du sie dir, und die andere Person kann dich korrigieren.
+
+kurzGeuebt:
+  - id: kg-traversez
+    sentence: "Vous ___ le pont."
+    options: ["traversez", "traverser"]
+  - id: kg-y-etes
+    sentence: "La vieille ville ? Vous ___ êtes presque !"
+    options: ["y", "en"]
+
+speaking:
+  - type: nachsprechen
+    id: traversez-le-pont
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Vou[s] traverse[z] le pon[t], pui[s] vou[s] continue[z] tou[t] droi[t]."
+    german: "Sie gehen über die Brücke und dann geradeaus weiter."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: zurueck-zum-bahnhof
+    instructionGerman: "Frag, wie du später zum Bahnhof zurückkommst."
+    acceptedAnswers:
+      - "Pour aller à la gare, c'est par où ?"
+      - "La gare, c'est loin ?"
+      - "Comment je vais à la gare ?"
+      - "La gare routière, c'est où ?"
+    requiredWords: ["gare"]
+  - type: freieAntwort
+    id: wie-lange-in-annecy
+    instructionGerman: "Antworte der Mitarbeiterin."   # REVISAR: el guion dice «Die Mitarbeiterin fragt: …»
+    speaker: office
+    question: "Vous restez combien de temps à Annecy ?"
+    suggestedAnswer: "Seulement aujourd'hui, je rentre ce soir à Lyon."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
+      - "Je reste deux jours."
+    noteForModel: "Any meaningful answer about how long she stays in Annecy is correct."
+
+lesen:
+  titleGerman: "Der Fahrplan der Schiffe"
+  introGerman: "Am Anleger hängt ein Schild:"   # REVISAR: introducción añadida
+  documentType: notice
+  document: |
+    TOUR DU LAC — durée : 1 h
+
+    Départs : 10 h 30 · 14 h 00 · 16 h 30
+    Adulte : 19,50 € · Senior (65 ans et +) : 17,50 €
+    Départ : quai Napoléon-III
+    Billetterie fermée 15 minutes avant le départ
+  glossary:
+    - { id: gl-duree, french: "durée", german: "die Dauer" }
+    - { id: gl-billetterie, french: "billetterie", german: "der Kartenverkauf" }
+    - { id: gl-fermee, french: "fermée", german: "geschlossen" }
+  questions:
+    - id: le-wie-lange-rundfahrt
+      questionGerman: "Wie lange dauert die Rundfahrt?"
+      options: ["Eine Stunde", "Zwei Stunden", "Eine halbe Stunde"]
+    - id: le-bis-wann-ticket
+      questionGerman: "Bis wann muss Katrin für 14 Uhr ein Ticket kaufen?"
+      options: ["Bis 13:45", "Bis 14:00", "Bis 14:15"]
+
+miniGame:
+  type: zuordnen
+  id: wohin
+  instructionGerman: "Wohin? Verbinde jede Angabe mit dem Pfeil oder Bild."   # REVISAR: el guion solo dice «Wohin?»
+  # REVISAR: el guion pide flechas o dibujos; de momento son emojis.
+  pairs:
+    - { left: "tout droit", right: "⬆️" }
+    - { left: "à gauche", right: "⬅️" }
+    - { left: "à droite", right: "➡️" }
+    - { left: "traverser le pont", right: "🌉" }
+    - { left: "le long du canal", right: "🛶" }

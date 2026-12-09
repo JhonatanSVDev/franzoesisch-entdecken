@@ -1,0 +1,157 @@
+# Lección 1 — Einen Tisch reservieren. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «Chez Paulette» es un bouchon inventado. Claire no come carne; el detalle se recupera en
+# la lección 2. El deletreo es un adelanto del Episodio 6.
+id: ep05-l1
+order: 1
+titleGerman: "Einen Tisch reservieren"
+goalGerman: "Am Telefon einen Tisch reservieren mit dem höflichen Konditional (ce serait possible ?, vous auriez ?), reagieren, wenn die Uhrzeit ausgebucht ist, und einen Wunsch schriftlich hinzufügen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Katrin, ya recuperada, en el balcón con el móvil y una libreta. En la pantalla: «Chez Paulette — bouchon lyonnais»."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-fuer-wann
+      questionGerman: "Für wann reserviert Katrin?"
+      options: ["Samstag, 19:30", "Samstag, 20:00", "Sonntag, 21:00"]
+    - id: hz-vegetarisch
+      questionGerman: "Warum fragt Katrin nach einem vegetarischen Gericht?"
+      options: ["Ihre Freundin isst kein Fleisch", "Sie selbst isst kein Fleisch", "Sie hat eine Allergie"]
+    - id: hz-uhrzeiten
+      questionGerman: "Welche Uhrzeiten bietet Sophie an?"
+      options: ["19:30 oder 21 Uhr", "20 oder 22 Uhr", "19 oder 20:30 Uhr"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Restaurant"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: reserver-une-table
+    french: "réserve[r] un[e] tabl[e]"
+    german: "einen Tisch reservieren"
+    example: "Je voudrai[s] réserve[r] un[e] tabl[e]."
+  - id: pour-deux-personnes
+    french: "pour deu[x] personn[es]"
+    german: "für zwei Personen"
+    example: "un[e] tabl[e] pour deu[x] personn[es]"
+  - id: ce-serait-possible
+    french: "Ce serai[t] possibl[e] ?"
+    german: "Wäre das möglich?"
+    example: "Ver[s] vingt‿heur[es], ce serai[t] possibl[e] ?"
+  - id: c-est-complet
+    french: "C'es[t] comple[t]."
+    german: "Es ist ausgebucht."
+    example: "Désolé[e], c'es[t] comple[t]."
+  - id: vous-auriez
+    french: "Vou[s]‿aurie[z]… ?"
+    german: "Hätten Sie …?"
+    example: "Vou[s]‿aurie[z] un[e] tabl[e] en terrass[e] ?"
+  - id: la-terrasse
+    french: "{f:la terrass[e]}"
+    german: "die Terrasse"
+    example: "un[e] tabl[e] en terrass[e]"
+  - id: pas-de-viande
+    french: "Ell[e] ne mang[e] pa[s] de viand[e]."
+    german: "Sie isst kein Fleisch."
+    example: "Mon‿amie ne mang[e] pa[s] de viand[e]."
+  - id: a-quel-nom
+    french: "C'es[t]‿à quel nom ?"
+    german: "Auf welchen Namen?"
+    example: "La réservation, c'es[t]‿à quel nom ?"
+
+dialogue:
+  - line: "@sophie: Chez Paulette, bonjour !"
+    german: "Chez Paulette, guten Tag!"
+  - line: "@katrin: Bonjour, madame. Je voudrais réserver une table pour samedi soir, s'il vous plaît."
+    german: "Guten Tag. Ich möchte bitte einen Tisch für Samstagabend reservieren."
+  - line: "@sophie: Pour combien de personnes ?"
+    german: "Für wie viele Personen?"
+  - line: "@katrin: Pour deux personnes. Vers vingt‿heures, ce serait possible ?"
+    german: "Für zwei Personen. Gegen 20 Uhr, wäre das möglich?"
+  - line: "@sophie: Alors… à vingt‿heures, c'est complet, désolée. Je peux vous proposer dix-neuf heures trente ou vingt‿et une heures."
+    german: "Also … um 20 Uhr sind wir leider ausgebucht. Ich kann Ihnen 19:30 oder 21 Uhr anbieten."
+  - line: "@katrin: Dix-neuf heures trente, c'est parfait. Vous‿auriez une table en terrasse ?"
+    german: "19:30 ist perfekt. Hätten Sie einen Tisch auf der Terrasse?"
+  - line: "@sophie: Je ne peux pas vous le promettre, mais je le note."
+    german: "Das kann ich Ihnen nicht versprechen, aber ich notiere es."
+  - line: "@katrin: Merci. Et vous‿auriez un plat sans viande ? Mon‿amie ne mange pas de viande."
+    german: "Danke. Und hätten Sie ein Gericht ohne Fleisch? Meine Freundin isst kein Fleisch."
+  - line: "@sophie: Oui, nous‿avons du poisson et un gratin de légumes. C'est‿à quel nom ?"
+    german: "Ja, wir haben Fisch und einen Gemüseauflauf. Auf welchen Namen?"
+  - line: "@katrin: Weber. W-E-B-E-R."
+    german: "Weber. W-E-B-E-R."
+  - line: "@sophie: Très bien, madame Weber. Samedi, dix-neuf heures trente, deux personnes. Vous pouvez‿aussi ajouter vos demandes sur notre site. À samedi !"
+    german: "Sehr gut, Frau Weber. Samstag, 19:30, zwei Personen. Sie können Ihre Wünsche auch auf unserer Website angeben. Bis Samstag!"
+
+microExplanation:
+  situationGerman: "Höflich fragen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Höflich fragen: der französische Konjunktiv II"
+  bodyGerman: |-
+    Wie im Deutschen klingt eine Bitte im *conditionnel* viel höflicher:
+
+    - *Ce **serait** possible ?* – **Wäre** das möglich?
+    - *Vous **auriez** une table ?* – **Hätten** Sie einen Tisch?
+    - *Je **pourrais** … ?* – **Könnte** ich …?
+    - *Je **voudrais** …* – Ich **hätte gern** … (kennst du schon!)
+
+    Die Endung *-rais / -rait / -riez* erkennst du sofort am „R“.
+
+kurzGeuebt:
+  - id: kg-auriez
+    instructionGerman: "Ergänze den Satz (höflich)."   # el guion: «Höflich: Vous ___ une table en terrasse ?»
+    sentence: "Vous ___ une table en terrasse ?"
+    options: ["auriez", "avoir"]
+  - id: kg-serait
+    sentence: "Vers vingt heures, ce ___ possible ?"
+    options: ["serait", "être"]
+
+speaking:
+  - type: nachsprechen
+    id: table-pour-deux
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] réserve[r] un[e] tabl[e] pour deu[x] personn[es]."
+    german: "Ich möchte einen Tisch für zwei Personen reservieren."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: tisch-auf-der-terrasse
+    instructionGerman: "Frag höflich, ob ein Tisch auf der Terrasse möglich wäre."
+    acceptedAnswers:
+      - "Vous auriez une table en terrasse ?"
+      - "Ce serait possible d'avoir une table en terrasse ?"
+      - "Est-ce qu'il serait possible d'avoir une table en terrasse ?"
+    requiredWords: ["en terrasse"]
+  - type: freieAntwort
+    id: besonderer-anlass
+    instructionGerman: "Antworte Sophie."   # REVISAR: el guion dice «Sophie fragt: …»
+    speaker: sophie
+    question: "C'est pour une occasion spéciale ?"
+    suggestedAnswer: "Oui, je voudrais remercier une amie."
+    validExamples:
+      - "Non, juste pour le plaisir."
+    noteForModel: "Any meaningful answer about the occasion of the dinner is correct."
+
+schreiben:
+  id: wunsch-restaurant
+  titleGerman: "Ein Wunsch für das Restaurant"
+  introGerman: "Auf der Website von Chez Paulette gibt es ein Feld:"
+  form:
+    kind: webForm
+    formTitle: "Chez Paulette — bouchon lyonnais"   # REVISAR: el guion no trae el título del formulario
+    fixedFields:
+      - { label: "Votre réservation", value: "samedi, 19 h 30, 2 personnes" }
+    textFieldLabel: "Remarques (facultatif)"
+  taskGerman: "Schreib in 1–2 Sätzen deine Wünsche: ein Gericht ohne Fleisch für deine Freundin und, wenn möglich, ein Tisch auf der Terrasse."
+  modelAnswers:
+    - "Mon amie ne mange pas de viande. Si possible, nous aimerions une table en terrasse. Merci !"
+  helpBlocks: ["Mon amie", "ne mange pas de viande", "Si possible,", "nous aimerions", "une table en terrasse"]
+  noteForModel: "A short remark in the booking form of a restaurant: her friend does not eat meat and, if possible, they would like a table on the terrace. Any meaningful polite text with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: zuordnen
+  id: bitte-hoeflicher
+  instructionGerman: "Bitte höflicher! Verbinde den direkten Satz mit dem höflichen."   # REVISAR: el guion solo dice «Bitte höflicher!»
+  pairs:
+    - { left: "Je veux une table.", right: "Je voudrais une table." }
+    - { left: "Vous avez une table ?", right: "Vous auriez une table ?" }
+    - { left: "C'est possible ?", right: "Ce serait possible ?" }
+    - { left: "Je peux payer ?", right: "Je pourrais payer ?" }

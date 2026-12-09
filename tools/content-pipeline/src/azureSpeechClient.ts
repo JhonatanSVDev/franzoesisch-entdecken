@@ -7,6 +7,8 @@ import {
   AZURE_OUTPUT_FORMATS,
   buildPronunciationAssessmentHeader,
   buildSpeechSsml,
+  buildSpellingSsml,
+  type SpellingStyle,
   simplifyAzureRecognitionResponse,
   type SpeechAudioFormat,
   type SpeechRecognitionResult,
@@ -16,12 +18,20 @@ import type { AzureCredentials } from './pipelineEnvironment';
 
 /** What the build needs from a speech service — a fake implements it in tests. */
 export interface SpeechService {
-  synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat): Promise<Uint8Array>;
+  /** spellingStyle set = cleanText is one word to spell out letter by letter. */
+  synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat, spellingStyle?: SpellingStyle): Promise<Uint8Array>;
   listFrenchVoiceNames(): Promise<string[]>;
   assessPronunciation(wavAudio: Uint8Array, referenceText: string): Promise<SpeechRecognitionResult>;
 }
 
-export class AzureRequestError extends Error {}
+export class AzureRequestError extends Error {
+  constructor(
+    message: string,
+    readonly httpStatus: number,
+  ) {
+    super(message);
+  }
+}
 
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
 const MAXIMUM_ATTEMPTS = 6;
@@ -70,7 +80,7 @@ export class AzureSpeechClient implements SpeechService {
       if (azureResponse.ok) return azureResponse;
       if (!RETRYABLE_STATUS_CODES.has(azureResponse.status) || attemptNumber >= MAXIMUM_ATTEMPTS) {
         const errorText = (await azureResponse.text()).slice(0, 300);
-        throw new AzureRequestError(`${description}: Azure HTTP ${azureResponse.status} ${errorText}`);
+        throw new AzureRequestError(`${description}: Azure HTTP ${azureResponse.status} ${errorText}`, azureResponse.status);
       }
       const retryAfterSeconds = Number.parseInt(azureResponse.headers.get('Retry-After') ?? '', 10);
       const backoffMilliseconds = Number.isFinite(retryAfterSeconds) ? retryAfterSeconds * 1000 : 2000 * 2 ** (attemptNumber - 1);
@@ -78,7 +88,7 @@ export class AzureSpeechClient implements SpeechService {
     }
   }
 
-  async synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat): Promise<Uint8Array> {
+  async synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat, spellingStyle?: SpellingStyle): Promise<Uint8Array> {
     const azureResponse = await this.requestWithRetry(
       `${this.ttsBaseUrl()}/v1`,
       {
@@ -89,7 +99,7 @@ export class AzureSpeechClient implements SpeechService {
           'X-Microsoft-OutputFormat': AZURE_OUTPUT_FORMATS[audioFormat].azureFormat,
           'User-Agent': 'franzoesisch-entdecken-content-build',
         },
-        body: buildSpeechSsml(cleanText, voiceName, speed),
+        body: spellingStyle ? buildSpellingSsml(cleanText, voiceName, speed, spellingStyle) : buildSpeechSsml(cleanText, voiceName, speed),
       },
       `TTS «${cleanText.slice(0, 40)}»`,
     );

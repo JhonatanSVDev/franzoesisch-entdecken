@@ -86,7 +86,7 @@ function ChallengeScreenContent() {
             <ActionButton
               buttonSize="big"
               buttonLabel={germanTexts.episodeClosing.showClosingButton} iconName="trophy"
-              onPress={() => router.replace({ pathname: '/episode/[episodeId]', params: { episodeId: foundLesson.episode.id } })}
+              onPress={() => router.replace({ pathname: '/episode-closing/[episodeId]', params: { episodeId: foundLesson.episode.id } })}
             />
           ) : isPassed ? (
             <ActionButton buttonSize="big" buttonLabel={text.backToHome} iconName="home" onPress={() => router.back()} />

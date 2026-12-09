@@ -1,0 +1,119 @@
+# «Wo stehst du?» — test de nivel (PRD v7 3.3). Unos 5 minutos, opcional y sin nota.
+# Tres ítems por nivel; un nivel se aprueba con 2 de 3 (sin conexión, los ítems hablados se saltan).
+# La respuesta correcta va SIEMPRE primero; la app baraja las opciones.
+# Textos franceses pendientes de revisión nativa (REVISAR).
+items:
+  # ---------- A2 ----------
+  - type: hoeren
+    id: a2-preis
+    level: A2
+    instructionGerman: "Hör zu: Der Bäcker sagt Katrin, was sie bezahlen muss."
+    speaker: laurent
+    audioText: "Ça fait quatre euros vingt, madame. Bonne journée !"
+    question:
+      id: preis-frage
+      questionGerman: "Wie viel muss Katrin bezahlen?"
+      options: ["4,20 €", "14,20 €", "4,02 €", "24 €"]
+
+  - type: lesen
+    id: a2-erdbeeren
+    level: A2
+    lesen:
+      titleGerman: "Am Obststand"
+      introGerman: "Lies die Tafel am Marktstand."
+      documentType: chalkboard
+      document: |
+        Fraises de Carpentras
+        4,50 € la barquette
+        2 barquettes : 8 €
+      questions:
+        - id: erdbeeren-frage
+          questionGerman: "Wie viel kosten zwei Schalen Erdbeeren?"
+          options: ["8 €", "9 €", "4,50 €", "2 €"]
+
+  - type: luecke
+    id: a2-alter
+    level: A2
+    gap:
+      id: alter-luecke
+      sentence: "Je ___ cinquante-cinq ans."
+      options: ["ai", "suis", "as"]
+
+  # ---------- A2+ ----------
+  - type: hoeren
+    id: a2plus-nachricht
+    level: A2+
+    instructionGerman: "Hör dir die Sprachnachricht von Claire an."
+    speaker: claire
+    audioText: "Coucou Katrin, c'est Claire ! Finalement, on ne va pas au marché samedi : il va pleuvoir. On‿y va dimanche matin, vers neuf heures ? Rappelle-moi !"
+    question:
+      id: nachricht-frage
+      questionGerman: "Warum gehen sie am Samstag nicht auf den Markt?"
+      options: ["Weil es regnen wird.", "Weil der Markt geschlossen ist.", "Weil Claire arbeiten muss.", "Weil Katrin krank ist."]
+
+  - type: luecke
+    id: a2plus-en
+    level: A2+
+    gap:
+      id: en-luecke
+      instructionGerman: "Ergänze den Satz. Es geht um Äpfel."
+      sentence: "Des pommes ? Oui, je ___ prends un kilo."
+      options: ["en", "les", "y"]
+
+  - type: sprechen
+    id: a2plus-kilo
+    level: A2+
+    exercise:
+      type: nachsprechen
+      id: kilo-nachsprechen
+      instructionGerman: "Hör zu und sprich den Satz nach."
+      sentence: "J'en voudrai[s] un kilo, s'il vou[s] plaî[t]."
+      german: "Ich hätte gern ein Kilo davon, bitte."
+      speaker: katrin
+
+  # ---------- B1 ----------
+  - type: lesen
+    id: b1-aushang
+    level: B1
+    lesen:
+      titleGerman: "Ein Aushang im Treppenhaus"
+      introGerman: "Lies den Aushang der Hausverwaltung."
+      documentType: notice
+      document: |
+        Avis aux résidents
+        Des travaux de rénovation auront lieu dans la cage d'escalier du 12 au 14 mars.
+        Pendant les travaux, l'ascenseur restera accessible, mais merci de ne pas laisser vos vélos dans l'entrée : ils seront retirés.
+        Merci de votre compréhension.
+        Le syndic
+      questions:
+        - id: aushang-frage
+          questionGerman: "Worum bittet die Hausverwaltung während der Arbeiten?"
+          options:
+            - "Keine Fahrräder im Eingang abzustellen."
+            - "Den Aufzug nicht zu benutzen."
+            - "Am 12. März zu Hause zu bleiben."
+            - "Die Wohnungsschlüssel abzugeben."
+
+  - type: luecke
+    id: b1-si
+    level: B1
+    gap:
+      id: si-luecke
+      sentence: "Si j'avais plus de temps, j'___ plus souvent au marché."
+      options: ["irais", "vais", "irai"]
+
+  - type: sprechen
+    id: b1-wochenende
+    level: B1
+    exercise:
+      type: freieAntwort
+      id: wochenende-antwort
+      instructionGerman: "Antworte frei auf Französisch, mit ein oder zwei Sätzen."
+      speaker: claire
+      question: "Qu'est-ce que vous‿avez fait le week-end dernier ?"
+      suggestedAnswer: "Samedi, je suis‿allée au marché et dimanche, j'ai fait une promenade au bord de la Saône."
+      validExamples:
+        - "Je suis allée au marché."
+        - "J'ai rendu visite à ma fille."
+        - "J'ai lu un livre et j'ai cuisiné."
+      noteForModel: "Einstufungstest (Niveau B1): Die Antwort soll von einem vergangenen Wochenende erzählen, mit mindestens einer Vergangenheitsform (passé composé oder imparfait). Ohne Vergangenheitsform: nochmalZusammen."

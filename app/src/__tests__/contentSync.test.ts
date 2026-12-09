@@ -18,7 +18,7 @@ const RELEASE_INFO = { latestAppVersion: '1.0.0', minAppVersion: '1.0.0', apkDow
 const spoken = (cleanText: string) => ({
   sentence: { cleanText, words: [{ leadingText: '', segments: [{ text: cleanText, isSilent: false }], trailingText: '', liaisonToNext: false }] },
   speakerId: 'katrin',
-  audio: { normal: 'audio/aaaa.mp3', slow: 'audio/bbbb.mp3' },
+  audio: { normal: 'audio/aaaa.mp3', slow: 'audio/bbbb.mp3', natural: 'audio/cccc.mp3' },
 });
 
 function buildLessonJson(titleGerman: string) {
@@ -49,6 +49,11 @@ const EPISODE_JSON = JSON.stringify({
   order: 1,
   titleFrench: 'Bonjour, Lyon !',
   titleGerman: 'Hallo, Lyon!',
+  seasonId: 's1',
+  level: 'A2',
+  status: 'published',
+  isWarmUp: true,
+  markupStyle: 'full',
   lessonIds: ['ep01-l1'],
   closingCanDoGerman: 'Du kannst jetzt …',
   aiPractice: { promptGerman: 'Spiel Claire.', tipGerman: 'Tipp' },
@@ -64,6 +69,14 @@ async function buildPublishedContent(contentVersion: string, files: Record<strin
     contentVersion,
     generatedAt: '2026-12-04T10:00:00.000Z',
     ...releaseInfo,
+    seasons: [
+      {
+        id: 's1',
+        order: 1,
+        titleGerman: 'Ankommen in Lyon',
+        episodes: [{ order: 1, episodeId: 'ep01', titleFrench: 'Bonjour, Lyon !', titleGerman: 'Hallo, Lyon!', level: 'A2', isPublished: true }],
+      },
+    ],
     episodes: [{ id: 'ep01', file: 'episodes/ep01/episode.json', lessonFiles: ['episodes/ep01/lessons/ep01-l1.json'] }],
     assets,
   };
@@ -120,6 +133,7 @@ const BASE_FILES = {
   'episodes/ep01/lessons/ep01-l1.json': buildLessonJson('Ankunft'),
   'audio/aaaa.mp3': 'mp3-normal',
   'audio/bbbb.mp3': 'mp3-slow',
+  'audio/cccc.mp3': 'mp3-natural',
 };
 
 describe('content sync (PRD 6.8)', () => {
@@ -133,10 +147,10 @@ describe('content sync (PRD 6.8)', () => {
       computeSha256: sha256, appVersion: APP_VERSION,
       onProgress: (downloadedCount, totalCount) => progressCalls.push([downloadedCount, totalCount]),
     });
-    expect(syncResult).toEqual({ outcome: 'updated', contentVersion: 'v1', previousContentVersion: null, downloadedFileCount: 4, releaseInfo: RELEASE_INFO });
-    expect(fileStore.storedFiles.size).toBe(4);
-    expect(progressCalls.at(-1)).toEqual([4, 4]);
-    const contentLibrary = await loadContentLibrary(JSON.parse(fileStore.activeManifestText ?? 'null'), (name) => fileStore.readStoredFileText(name));
+    expect(syncResult).toEqual({ outcome: 'updated', contentVersion: 'v1', previousContentVersion: null, downloadedFileCount: 5, releaseInfo: RELEASE_INFO });
+    expect(fileStore.storedFiles.size).toBe(5);
+    expect(progressCalls.at(-1)).toEqual([5, 5]);
+    const contentLibrary = await loadContentLibrary(JSON.parse(fileStore.activeManifestText ?? 'null'), (name) => fileStore.readStoredFileText(name), { includeDraftEpisodes: false });
     expect(contentLibrary.findLesson('ep01-l1')?.lesson.titleGerman).toBe('Ankunft');
     expect(contentLibrary.storedFileNameForPath('audio/aaaa.mp3')).toMatch(/^[0-9a-f]{64}\.mp3$/);
   });
@@ -149,9 +163,9 @@ describe('content sync (PRD 6.8)', () => {
     const syncResult = await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION });
     expect(syncResult.outcome).toBe('updated');
     expect(contentSource.requestedPaths).toEqual(['episodes/ep01/lessons/ep01-l1.json']);
-    expect(fileStore.storedFiles.size).toBe(5); // the old lesson stays until the next sync
+    expect(fileStore.storedFiles.size).toBe(6); // the old lesson stays until the next sync
     await synchronizeContent({ fileStore, contentSource, computeSha256: sha256, appVersion: APP_VERSION });
-    expect(fileStore.storedFiles.size).toBe(4);
+    expect(fileStore.storedFiles.size).toBe(5);
   });
 
   it('keeps the previous version when a file is corrupt (all or nothing)', async () => {
@@ -263,7 +277,7 @@ describe('content sync (PRD 6.8)', () => {
     const { manifest } = await buildPublishedContent('v1', BASE_FILES);
     const firstAsset = manifest.assets[0]!;
     expect(storedFileNameFor({ path: 'audio/X.MP3', sha256: 'ab' })).toBe('ab.mp3');
-    expect(selectMissingAssets(manifest, new Set([storedFileNameFor(firstAsset)]))).toHaveLength(3);
+    expect(selectMissingAssets(manifest, new Set([storedFileNameFor(firstAsset)]))).toHaveLength(4);
     expect(selectUnreferencedFiles(manifest, [storedFileNameFor(firstAsset), 'old.mp3', '.x.part'])).toEqual(['old.mp3', '.x.part']);
   });
 });

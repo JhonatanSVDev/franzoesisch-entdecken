@@ -10,6 +10,8 @@
     "content:compile": "npm run compile --workspace tools/content-compiler",
     "content:build": "npm run build-content --workspace tools/content-pipeline --",
     "content:publish": "npm run publish-content --workspace tools/content-pipeline --",
+    "content:serve-drafts": "npm run serve-drafts --workspace tools/content-pipeline",
+    "content:check-voices": "npm run check-voices --workspace tools/content-pipeline",
     "test:content": "npm test --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline",
     "typecheck:content": "npm run typecheck --workspace packages/content-schema --workspace packages/speech-shared --workspace tools/content-compiler --workspace tools/content-pipeline",
     "test:app": "npm test --workspace app",

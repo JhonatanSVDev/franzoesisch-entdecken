@@ -10,9 +10,11 @@ import { DebugLogProvider } from '../src/debug/debugLog';
 import { installGlobalErrorHandler } from '../src/errors/globalErrorHandler';
 import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
+import { MarkingsLegendProvider } from '../src/markings/MarkingsLegend';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
 import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
+import { PracticeStreakProvider } from '../src/streak/PracticeStreakContext';
 import { appFonts } from '../src/ui/theme';
 import { ThemeProvider, useAppColors, useThemeName } from '../src/ui/ThemeContext';
 
@@ -37,9 +39,13 @@ export default function RootLayout() {
             <ReminderSync />
             <AppConfigProvider>
               <ContentProvider>
-                <LessonProgressProvider>
-                  <ThemedNavigation hasDisplayFont={!fontLoadError} />
-                </LessonProgressProvider>
+                <PracticeStreakProvider>
+                  <LessonProgressProvider>
+                    <MarkingsLegendProvider>
+                      <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                    </MarkingsLegendProvider>
+                  </LessonProgressProvider>
+                </PracticeStreakProvider>
               </ContentProvider>
             </AppConfigProvider>
           </ThemeProvider>
@@ -77,7 +83,10 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
           <Stack.Screen name="grammar" options={{ title: germanTexts.library.grammarTitle }} />
           <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
           <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
-          <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />
+          <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeOverview.screenTitle }} />
+          <Stack.Screen name="episode-closing/[episodeId]" options={{ title: germanTexts.episodeClosing.screenTitle }} />
+          <Stack.Screen name="episode-challenge/[episodeId]" options={{ title: germanTexts.warmUpChallenge.screenTitle }} />
+          <Stack.Screen name="placement" options={{ title: germanTexts.placement.screenTitle }} />
         </Stack>
       </ContentGate>
     </>

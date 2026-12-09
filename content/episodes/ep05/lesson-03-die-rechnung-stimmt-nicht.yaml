@@ -1,0 +1,175 @@
+# Lección 3 — Die Rechnung stimmt nicht. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «Ça vous a plu ?» se reconoce como bloque fijo, sin explicar el passé composé de
+# «plaire». «Je n'avais plus faim» es el primer imparfait de la temporada; solo hay que entenderlo.
+id: ep05-l3
+order: 3
+titleGerman: "Die Rechnung stimmt nicht"
+goalGerman: "Eine Rechnung lesen, einen Fehler finden und höflich reklamieren; die Verneinung (ne … pas / plus / rien / jamais)."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Final de la cena en «Chez Paulette». Sophie deja la cuenta en un platito. Katrin se pone las gafas de leer."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-ist-das-problem
+      questionGerman: "Was ist das Problem?"
+      options: ["Auf der Rechnung stehen zwei Kaffees", "Der Wein fehlt", "Die Rechnung ist zu niedrig"]
+    - id: hz-wer-bezahlt
+      questionGerman: "Wer bezahlt?"
+      options: ["Katrin", "Claire", "Beide zusammen"]
+    - id: hz-woher-kaffees
+      questionGerman: "Woher kamen die zwei Kaffees auf der Rechnung?"
+      options: ["Vom Nachbartisch", "Von Claire", "Von der Küche"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Restaurant"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: l-addition
+    french: "{f:l'addition}"
+    german: "die Rechnung (im Restaurant)"
+    example: "L'addition, s'il vou[s] plaî[t] !"
+  - id: il-y-a-une-erreur
+    french: "Je croi[s] qu'il y a un[e] erreur."
+    german: "Ich glaube, da ist ein Fehler."
+    example: "Excuse[z]-moi, je croi[s] qu'il y a un[e] erreur."
+  - id: pas-pris-de-cafe
+    french: "On n'a pa[s] pri[s] de café."
+    german: "Wir hatten keinen Kaffee."
+    example: "Deu[x] café[s] ? On n'a pa[s] pri[s] de café."
+  - id: ce-n-est-pas-grave
+    french: "Ce n'e[st] pa[s] grav[e]."
+    german: "Das ist nicht schlimm."
+    example: "Ce n'e[st] pa[s] grav[e], merci."
+  - id: je-n-ai-plus-faim
+    french: "Je n'ai plu[s] faim."
+    german: "Ich habe keinen Hunger mehr."
+    example: "Pa[s] de desser[t], je n'ai plu[s] faim."
+  - id: tu-n-as-rien-mange
+    french: "Tu n'a[s] rien mangé."
+    german: "Du hast nichts gegessen."
+    example: "Tu n'a[s] rien mangé au desser[t] !"
+  - id: tout-de-suite
+    french: "tou[t] de suit[e]"
+    german: "sofort"
+    example: "Je vou[s] la corrig[e] tou[t] de suit[e]."
+  - id: payer-par-carte
+    french: "paye[r] par cart[e]"
+    german: "mit Karte zahlen"
+    example: "Je peu[x] paye[r] par cart[e] ?"
+
+dialogue:
+  - line: "@katrin: Excusez-moi, l'addition, s'il vous plaît !"
+    german: "Entschuldigung, die Rechnung, bitte!"
+  - line: "@sophie: Voilà, madame."
+    german: "Bitte sehr."
+  - line: "@claire: Attends, on partage !"
+    german: "Warte, wir teilen!"
+  - line: "@katrin: Non, non, ce soir, c'est moi qui t'invite ! … Hmm. Excusez-moi, je crois qu'il y a une erreur."
+    german: "Nein, nein, heute Abend lade ich dich ein! … Hm. Entschuldigung, ich glaube, da ist ein Fehler."
+  - line: "@sophie: Ah bon ? Qu'est-ce qui ne va pas ?"
+    german: "Ach ja? Was stimmt denn nicht?"
+  - line: "@katrin: Il y a deux cafés, mais on n'a pas pris de café."
+    german: "Da stehen zwei Kaffees, aber wir hatten keinen Kaffee."
+  - line: "@sophie: Oh, vous‿avez raison ! C'est la table d'à côté. Je suis vraiment désolée."
+    german: "Oh, Sie haben recht! Das ist der Nachbartisch. Es tut mir wirklich leid."
+  - line: "@katrin: Ce n'est pas grave."
+    german: "Das ist nicht schlimm."
+  - line: "@sophie: Je vous la corrige tout de suite. Alors : soixante-seize euros."
+    german: "Ich korrigiere sie sofort. Also: 76 Euro."
+  - line: "@katrin: Je peux payer par carte ?"
+    german: "Kann ich mit Karte zahlen?"
+  - line: "@sophie: Bien sûr. Ça vous a plu ?"
+    german: "Natürlich. Hat es Ihnen geschmeckt?"
+  - line: "@katrin: C'était délicieux ! Mais mon amie n'a rien mangé au dessert."
+    german: "Es war köstlich! Aber meine Freundin hat beim Nachtisch nichts gegessen."
+  - line: "@claire: Je n'avais plus faim, c'était trop bon ! … Bravo, Katrin. Tu ne parles plus comme une touriste !"
+    german: "Ich hatte keinen Hunger mehr, es war zu gut! … Bravo, Katrin. Du redest nicht mehr wie eine Touristin!"
+
+microExplanation:
+  situationGerman: "Etwas verneinen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Verneinung: ne … pas, plus, rien, jamais"
+  bodyGerman: |-
+    Die Verneinung hat zwei Teile, die das Verb einrahmen:
+
+    - *ne … **pas*** – nicht: *On n'a **pas** pris de café.*
+    - *ne … **plus*** – nicht mehr: *Je n'ai **plus** faim.*
+    - *ne … **rien*** – nichts: *Tu n'as **rien** mangé.*
+    - *ne … **jamais*** – nie: *Je ne bois **jamais** de café le soir.*
+
+    Zwei Tipps:
+
+    1. Nach der Verneinung wird *un / du / des* zu ***de***: *du café* → *pas **de** café*.
+    2. Im Alltag fällt das *ne* oft weg: *C'est pas grave.* Beim Schreiben aber immer mit *ne*!
+
+kurzGeuebt:
+  - id: kg-pas-de-cafe
+    sentence: "On n'a pas pris ___ café."
+    options: ["de", "du"]
+  - id: kg-plus-faim
+    instructionGerman: "Ergänze den Satz: „nicht mehr“."   # el guion: «Je n'ai ___ faim. (nicht mehr)»
+    sentence: "Je n'ai ___ faim."
+    options: ["plus", "pas"]
+
+speaking:
+  - type: nachsprechen
+    id: excusez-moi-erreur
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Excuse[z]-moi, je croi[s] qu'il y a un[e] erreur."
+    german: "Entschuldigung, ich glaube, da ist ein Fehler."
+  - type: katrinsSatz
+    id: keinen-kaffee
+    instructionGerman: "Sag freundlich, dass ihr keinen Kaffee hattet."
+    acceptedAnswers:
+      - "On n'a pas pris de café."
+      - "Nous n'avons pas pris de café."
+      - "Excusez-moi, on n'a pas pris de café."
+    requiredWords: ["pas pris de café"]
+  - type: freieAntwort
+    id: hat-es-geschmeckt
+    instructionGerman: "Antworte Sophie."   # REVISAR: el guion dice «Sophie fragt: …»
+    speaker: sophie
+    question: "Ça vous a plu ?"
+    suggestedAnswer: "Oui, c'était délicieux, merci !"
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido, también una crítica amable»; ejemplo añadido
+      - "C'était très bon, mais un peu froid."
+    noteForModel: "Any meaningful answer about the meal is correct, also friendly criticism."
+
+lesen:
+  titleGerman: "Die Rechnung"
+  introGerman: "Katrin liest die Rechnung genau:"   # REVISAR: introducción añadida
+  documentType: receipt
+  document: |
+    CHEZ PAULETTE — Table 7
+
+    2 × Menu lyonnais           64,00 €
+    2 × Verre de vin blanc      12,00 €
+    1 × Carafe d'eau             0,00 €
+    2 × Café                     5,00 €
+
+    TOTAL                       81,00 €
+    Service compris — Merci de votre visite !
+  # REVISAR: el guion no trae palabras tocables para la cuenta; propuestas.
+  glossary:
+    - { id: gl-verre-de-vin-blanc, french: "Verre de vin blanc", german: "ein Glas Weißwein" }
+    - { id: gl-service-compris, french: "Service compris", german: "Bedienung inbegriffen" }
+  questions:
+    - id: le-was-ist-falsch
+      questionGerman: "Was ist falsch auf der Rechnung?"
+      options: ["Die zwei Kaffees", "Der Wein", "Das Menü"]
+    - id: le-wie-viel-am-ende
+      questionGerman: "Wie viel bezahlt Katrin am Ende?"
+      options: ["76 €", "81 €", "64 €"]
+  culturalNoteGerman: "*Service compris* heißt: Das Trinkgeld ist schon im Preis. Ein paar Euro extra sind nett, aber freiwillig."
+
+miniGame:
+  type: zuordnen
+  id: sag-es-negativ
+  instructionGerman: "Sag es negativ! Verbinde."   # REVISAR: el guion solo dice «Sag es negativ!»
+  pairs:
+    - { left: "Je mange de la viande.", right: "Je ne mange pas de viande." }
+    - { left: "J'ai faim.", right: "Je n'ai plus faim." }
+    - { left: "Je prends quelque chose.", right: "Je ne prends rien." }
+    - { left: "Je bois souvent du café le soir.", right: "Je ne bois jamais de café le soir." }

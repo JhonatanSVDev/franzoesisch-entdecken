@@ -1,0 +1,28 @@
+# Episodio 5 — «Au restaurant» (guion del 9 de diciembre de 2026). BORRADOR: falta la revisión de hablante
+# nativa (preguntas y notas de producción en REVIEW.md). Nivel A2+ y marcado ligero.
+id: ep05
+order: 5
+titleFrench: "Au restaurant"
+titleGerman: "Im Restaurant"   # REVISAR
+status: draft   # PRD v7.1 7.2: solo build de desarrollo, sin audio; «published» tras la revisión
+markupStyle: light
+lessonFiles:
+  - lesson-01-einen-tisch-reservieren.yaml
+  - lesson-02-im-bouchon-bestellen.yaml
+  - lesson-03-die-rechnung-stimmt-nicht.yaml
+  - lesson-04-eine-bewertung-schreiben.yaml
+closingCanDoGerman: "Du kannst jetzt: einen Tisch reservieren, im Restaurant bestellen, eine Rechnung prüfen und eine Bewertung schreiben."
+nextEpisodeTeaserGerman: "Nächste Episode: Termine und Telefonate …"   # REVISAR: el guion no trae el avance
+aiPractice:
+  promptGerman: |-
+    Spiel bitte einen freundlichen Kellner in einem typischen Restaurant (bouchon) in Lyon. Ich bin Katrin, eine deutsche Frau, die in Lyon lebt. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich, aber nicht zu schnell.
+    - Begrüß mich, zeig mir eine kurze Speisekarte mit Lyoner Gerichten und nimm meine Bestellung auf.
+    - Am Ende bring mir die Rechnung – mit einem kleinen Fehler, den ich finden soll.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Begrüß mich am Eingang.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonsoir ! Une table pour deux, s'il vous plaît.“."   # REVISAR: el guion no trae el consejo

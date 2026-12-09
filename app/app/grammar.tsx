@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { GapChoiceExercise } from '../src/lesson/components/GapChoiceExercise';
 import { ExplanationCard } from '../src/lesson/components/ExplanationCard';
-import { buildGrammarGroups } from '../src/library/learnerLibrary';
+import { buildGrammarGroups, type LessonSource } from '../src/library/learnerLibrary';
 import { useLearnerLibrary } from '../src/library/useLearnerLibrary';
 import { germanTexts } from '../src/i18n/de';
 import { ActionButton } from '../src/ui/ActionButton';
@@ -16,7 +16,7 @@ import type { Lesson } from '@franzoesisch/content-schema';
 const text = germanTexts.library;
 
 export default function GrammarScreen() {
-  const { lessonsInOrder, milestonesByLessonId, isLoaded } = useLearnerLibrary();
+  const { lessonsInOrder, milestonesByLessonId, sourceByLessonId, isLoaded } = useLearnerLibrary();
   const grammarGroups = buildGrammarGroups(lessonsInOrder, milestonesByLessonId);
   return (
     <Screen>
@@ -26,7 +26,12 @@ export default function GrammarScreen() {
         <>
           <BodyText isMuted>{text.grammarIntro}</BodyText>
           {grammarGroups.map((grammarGroup) => (
-            <GrammarGroupSection key={grammarGroup.situationGerman} situationGerman={grammarGroup.situationGerman} lessons={grammarGroup.entries.map((entry) => entry.lesson)} />
+            <GrammarGroupSection
+              key={grammarGroup.situationGerman}
+              situationGerman={grammarGroup.situationGerman}
+              lessons={grammarGroup.entries.map((entry) => entry.lesson)}
+              sourceByLessonId={sourceByLessonId}
+            />
           ))}
         </>
       )}
@@ -34,23 +39,32 @@ export default function GrammarScreen() {
   );
 }
 
-function GrammarGroupSection({ situationGerman, lessons }: { situationGerman: string; lessons: readonly Lesson[] }) {
+function GrammarGroupSection({
+  situationGerman,
+  lessons,
+  sourceByLessonId,
+}: {
+  situationGerman: string;
+  lessons: readonly Lesson[];
+  sourceByLessonId: ReadonlyMap<string, LessonSource>;
+}) {
   return (
     <>
       <SectionHeader iconName="bookmark-outline">{situationGerman}</SectionHeader>
       {lessons.map((lesson) => (
-        <GrammarCard key={lesson.id} lesson={lesson} />
+        <GrammarCard key={lesson.id} lesson={lesson} lessonSource={sourceByLessonId.get(lesson.id)} />
       ))}
     </>
   );
 }
 
-function GrammarCard({ lesson }: { lesson: Lesson }) {
+function GrammarCard({ lesson, lessonSource }: { lesson: Lesson; lessonSource: LessonSource | undefined }) {
   const [practiceRound, setPracticeRound] = useState(0);
   const [isPracticing, setIsPracticing] = useState(false);
   return (
     <>
       <ExplanationCard microExplanation={lesson.microExplanation}>
+        {lessonSource ? <BodyText isMuted>{text.sourceLabel(lessonSource.episodeOrder, lessonSource.lessonOrder)}</BodyText> : null}
         {lesson.kurzGeuebt.length > 0 ? (
           <ActionButton
             buttonLabel={isPracticing ? text.practiceDone : text.practiceButton}

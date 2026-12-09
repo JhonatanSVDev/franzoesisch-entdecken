@@ -1,0 +1,29 @@
+# Episodio 4 — «À la pharmacie et chez le médecin» (guion del 9 de diciembre de 2026). BORRADOR: falta la
+# revisión de hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel A2+ y marcado ligero.
+# Contenido de salud: solo molestias leves (resfriado); el producto de la farmacia es ficticio.
+id: ep04
+order: 4
+titleFrench: "À la pharmacie et chez le médecin"
+titleGerman: "In der Apotheke und beim Arzt"   # REVISAR
+status: draft   # PRD v7.1 7.2: solo build de desarrollo, sin audio; «published» tras la revisión
+markupStyle: light
+lessonFiles:
+  - lesson-01-in-der-apotheke.yaml
+  - lesson-02-einen-arzttermin-machen.yaml
+  - lesson-03-beim-arzt.yaml
+  - lesson-04-claire-bringt-suppe.yaml
+closingCanDoGerman: "Du kannst jetzt: Beschwerden beschreiben, einen Arzttermin machen, Anweisungen verstehen und Ratschläge geben."
+nextEpisodeTeaserGerman: "Nächste Episode: Ein Abend im Restaurant …"   # REVISAR: el guion no trae el avance
+aiPractice:
+  promptGerman: |-
+    Spiel bitte eine freundliche Apothekerin in Lyon. Ich bin Katrin, eine deutsche Touristin mit einer leichten Erkältung. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich, aber nicht zu schnell.
+    - Stell mir Fragen zu meinen Beschwerden, immer nur eine auf einmal.
+    - Gib mir allgemeine Tipps, aber keine echten medizinischen Empfehlungen oder Dosierungen – es ist nur eine Übung.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Begrüß mich in der Apotheke.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, madame !“."   # REVISAR: el guion no trae el consejo

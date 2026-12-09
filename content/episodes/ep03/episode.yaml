@@ -1,0 +1,28 @@
+# Episodio 3 — «Un petit problème à la gare» (guion del 9 de diciembre de 2026). BORRADOR: falta la revisión
+# de hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel A2+ y marcado ligero.
+id: ep03
+order: 3
+titleFrench: "Un petit problème à la gare"
+titleGerman: "Ein kleines Problem am Bahnhof"   # REVISAR
+status: draft   # PRD v7.1 7.2: solo build de desarrollo, sin audio; «published» tras la revisión
+markupStyle: light
+lessonFiles:
+  - lesson-01-am-bahnhof.yaml
+  - lesson-02-der-zug-faellt-aus.yaml
+  - lesson-03-in-annecy.yaml
+  - lesson-04-zurueck-in-lyon.yaml
+closingCanDoGerman: "Du kannst jetzt: Fahrkarten kaufen, Durchsagen nachfragen, nach dem Weg fragen und von einem Ausflug erzählen."
+nextEpisodeTeaserGerman: "Nächste Episode: In der Apotheke und beim Arzt …"   # REVISAR: el guion no trae el avance
+aiPractice:
+  promptGerman: |-
+    Spiel bitte einen freundlichen Bahnmitarbeiter am Bahnhof Lyon Part-Dieu. Ich bin Katrin, eine deutsche Touristin. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich, aber nicht zu schnell.
+    - Stell immer nur eine Frage und warte auf meine Antwort.
+    - Bau ein Problem ein: ein Zug fällt aus, ein Gleis ändert sich oder es gibt Verspätung. Ich muss nachfragen und eine Lösung finden.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Ich möchte nach Annecy fahren. Fang bitte an: Begrüß mich am Schalter.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, monsieur !“."   # REVISAR: el guion no trae el consejo

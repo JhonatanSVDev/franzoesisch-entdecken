@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useSpokenSentencePlayer } from '../src/audio/useSpokenSentencePlayer';
 import { germanTexts } from '../src/i18n/de';
-import { buildVocabularyGroups, countVocabularyEntries, type VocabularyEntry, type WordProgressLabel } from '../src/library/learnerLibrary';
+import { buildVocabularyGroups, countVocabularyEntries, type LessonSource, type VocabularyEntry, type WordProgressLabel } from '../src/library/learnerLibrary';
 import { useLearnerLibrary } from '../src/library/useLearnerLibrary';
 import { useFontScale } from '../src/settings/SettingsContext';
 import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
@@ -30,7 +30,7 @@ export default function VocabularyScreen() {
   const screenStyles = useScreenStyles();
   const appColors = useAppColors();
   const fontScale = useFontScale();
-  const { lessonsInOrder, milestonesByLessonId, boxByItemId, isLoaded } = useLearnerLibrary();
+  const { lessonsInOrder, milestonesByLessonId, boxByItemId, sourceByLessonId, isLoaded } = useLearnerLibrary();
   const [searchText, setSearchText] = useState('');
   const allGroups = buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, '');
   const shownGroups = searchText.trim() === '' ? allGroups : buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, searchText);
@@ -64,7 +64,7 @@ export default function VocabularyScreen() {
         <View key={vocabularyGroup.situationGerman} style={screenStyles.group}>
           <SectionHeader iconName="bookmark-outline">{vocabularyGroup.situationGerman}</SectionHeader>
           {vocabularyGroup.entries.map((vocabularyEntry) => (
-            <WordRow key={vocabularyEntry.vocabularyCard.id} vocabularyEntry={vocabularyEntry} />
+            <WordRow key={vocabularyEntry.vocabularyCard.id} vocabularyEntry={vocabularyEntry} lessonSource={sourceByLessonId.get(vocabularyEntry.lessonId)} />
           ))}
         </View>
       ))}
@@ -72,7 +72,7 @@ export default function VocabularyScreen() {
   );
 }
 
-function WordRow({ vocabularyEntry }: { vocabularyEntry: VocabularyEntry }) {
+function WordRow({ vocabularyEntry, lessonSource }: { vocabularyEntry: VocabularyEntry; lessonSource: LessonSource | undefined }) {
   const screenStyles = useScreenStyles();
   const appColors = useAppColors();
   const { vocabularyCard, progressLabel } = vocabularyEntry;
@@ -86,6 +86,7 @@ function WordRow({ vocabularyEntry }: { vocabularyEntry: VocabularyEntry }) {
           <AppIcon iconName={PROGRESS_ICON[progressLabel]} iconSize={18} iconColor={labelColor} />
           <Text style={[screenStyles.progressLabel, { color: labelColor }]}>{text.progressLabels[progressLabel]}</Text>
         </View>
+        {lessonSource ? <Text style={screenStyles.sourceLabel}>{text.sourceLabel(lessonSource.episodeOrder, lessonSource.lessonOrder)}</Text> : null}
       </View>
       <View style={screenStyles.audioButtons}>
         <AudioIconButton spokenSentence={vocabularyCard.term} speed="normal" />
@@ -137,6 +138,7 @@ const useScreenStyles = createThemedStyles((appColors) => ({
   },
   wordTexts: { flex: 1, gap: 4 },
   german: { fontSize: 18, color: appColors.mutedText },
+  sourceLabel: { fontSize: 17, color: appColors.mutedText },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   progressLabel: { fontSize: 16, fontWeight: '700' },
   audioButtons: { gap: 8 },

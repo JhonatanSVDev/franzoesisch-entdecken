@@ -3,6 +3,7 @@ import type { FreieAntwortExercise as FreieAntwortContent } from '@franzoesisch/
 import { useMemo, useState } from 'react';
 import { Text } from '../../ui/AppText';
 import { playAudioFile } from '../../audio/audioPlayback';
+import { useDifficultyBehavior } from '../../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { ListenButtons } from '../../ui/ListenButtons';
@@ -17,7 +18,9 @@ const text = germanTexts.speaking;
 
 export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { exercise: FreieAntwortContent; speakerName: string; onContinue: () => void }) {
   const appColors = useAppColors();
-  const [isExampleVisible, setIsExampleVisible] = useState(false);
+  const difficultyBehavior = useDifficultyBehavior();
+  // Entspannt: the example is open; Herausfordernd: no example (PRD v7 §3.3).
+  const [isExampleVisible, setIsExampleVisible] = useState(difficultyBehavior.areHintsOpenByDefault);
   const openAnswerRequest = useMemo(
     () => ({ question: exercise.question.sentence.cleanText, suggestedAnswer: exercise.suggestedAnswer.sentence.cleanText, noteForModel: exercise.noteForModel }),
     [exercise],
@@ -35,10 +38,12 @@ export function FreieAntwortExercise({ exercise, speakerName, onContinue }: { ex
         <MarkedSentenceView sentence={exercise.question.sentence} textSize="large" />
         <ListenButtons spokenSentence={exercise.question} normalLabel={text.listenToQuestion} />
       </Card>
-      <ButtonRow>
-        <ActionButton buttonLabel={isExampleVisible ? text.hideExample : text.showExample} iconName="eye-outline" onPress={() => setIsExampleVisible((wasVisible) => !wasVisible)} />
-      </ButtonRow>
-      {isExampleVisible ? (
+      {difficultyBehavior.areSuggestedAnswersHidden ? null : (
+        <ButtonRow>
+          <ActionButton buttonLabel={isExampleVisible ? text.hideExample : text.showExample} iconName="eye-outline" onPress={() => setIsExampleVisible((wasVisible) => !wasVisible)} />
+        </ButtonRow>
+      )}
+      {isExampleVisible && !difficultyBehavior.areSuggestedAnswersHidden ? (
         <HintBox>
           <MarkedSentenceView sentence={exercise.suggestedAnswer.sentence} />
           <ListenButtons spokenSentence={exercise.suggestedAnswer} />

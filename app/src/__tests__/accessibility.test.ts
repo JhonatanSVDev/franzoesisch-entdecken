@@ -52,6 +52,14 @@ const TEXT_PAIRS: [ColourName, ColourName][] = [
   ['masculine', 'paperBackground'],
   ['feminine', 'paperBackground'],
   ['silentLetters', 'paperBackground'],
+  ['boardText', 'boardBackground'],
+  ['boardTime', 'boardBackground'],
+  ['boardAlert', 'boardBackground'],
+  ['onPackageBand', 'packageBand'],
+  ['menuText', 'menuBackground'],
+  ['menuAccent', 'menuBackground'],
+  ['posterText', 'posterBackground'],
+  ['posterHighlight', 'posterBackground'],
 ];
 
 /** Outlines of buttons and choices and the liaison arc: non-text contrast (WCAG 1.4.11). */

@@ -1,0 +1,164 @@
+# Lección 3 — Beim Arzt. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: el médico no menciona dosis ni medicamentos concretos; es un consejo genérico para un
+# resfriado. «trente-huit cinq» es la forma oral habitual de decir 38,5 °C.
+id: ep04-l3
+order: 3
+titleGerman: "Beim Arzt"
+goalGerman: "Dem Arzt die Beschwerden erklären, seine Anweisungen mit il faut + Infinitiv verstehen und ein Blatt mit Hinweisen lesen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Consulta luminosa con una camilla y un escritorio de madera. El docteur Morel, unos 60 años, gafas en la punta de la nariz."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-wie-hoch-fieber
+      questionGerman: "Wie hoch ist Katrins Fieber?"
+      options: ["38,5 Grad", "37 Grad", "40 Grad"]
+    - id: hz-antibiotika
+      questionGerman: "Braucht Katrin Antibiotika?"
+      options: ["Nein", "Ja", "Vielleicht"]
+    # La pregunta extra de esta lección («Wie viel soll Katrin mindestens trinken?») va en el Lesen:
+    # el dato (1,5 litros) solo está en la hoja del médico, no en el diálogo.
+
+vocabularySituationGerman: "Gesundheit"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: qu-est-ce-qui-vous-amene
+    french: "Qu'e[st]-c[e] qui vou[s]‿amen[e] ?"
+    german: "Was führt Sie zu mir?"
+    example: "Bonjour, qu'e[st]-c[e] qui vou[s]‿amen[e] ?"
+  - id: prendre-sa-temperature
+    french: "prendr[e] sa températur[e]"
+    german: "Fieber messen"
+    example: "Vou[s]‿ave[z] pri[s] votr[e] températur[e] ?"
+  - id: trente-huit-cinq
+    french: "trent[e]-hui[t] cin[q]"
+    german: "38,5 (Grad)"
+    example: "J'ai trent[e]-hui[t] cin[q]."
+  - id: rien-de-grave
+    french: "Ce n'es[t] rien de grav[e]."
+    german: "Es ist nichts Schlimmes."
+    example: "Ne vou[s]‿inquiéte[z] pa[s], ce n'es[t] rien de grav[e]."
+  - id: il-faut
+    french: "Il fau[t]…"
+    german: "Man muss … / Sie müssen …"
+    example: "Il fau[t] boir[e] beaucou[p]."
+  - id: se-reposer
+    french: "se repose[r]"
+    german: "sich ausruhen"
+    example: "Il fau[t] vou[s] repose[r]."
+  - id: rester-au-chaud
+    french: "reste[r] au chau[d]"
+    german: "im Warmen bleiben"
+    example: "Reste[z] au chau[d]."
+  - id: je-peux-sortir
+    french: "Je peu[x] sorti[r] ?"
+    german: "Darf ich rausgehen?"
+    example: "Je peu[x] sorti[r] demain ?"
+
+dialogue:
+  - line: "@morel: Bonjour, madame Weber. Asseyez-vous. Qu'est-ce qui vous‿amène ?"
+    german: "Guten Tag, Frau Weber. Setzen Sie sich. Was führt Sie zu mir?"
+  - line: "@katrin: Bonjour, docteur. J'ai un rhume depuis quatre jours. J'ai mal à la gorge et, depuis‿hier, j'ai de la fièvre."
+    german: "Guten Tag, Herr Doktor. Ich bin seit vier Tagen erkältet. Ich habe Halsschmerzen und seit gestern Fieber."
+  - line: "@morel: Vous‿avez pris votre température ?"
+    german: "Haben Sie Fieber gemessen?"
+  - line: "@katrin: Oui, ce matin : trente-huit cinq."
+    german: "Ja, heute Morgen: 38,5."
+  - line: "@morel: Bon. Ouvrez la bouche, s'il vous plaît… Respirez profondément… Très bien."
+    german: "Gut. Öffnen Sie bitte den Mund … Tief einatmen … Sehr gut."
+  - line: "@morel: Ce n'est rien de grave, c'est‿un virus. Il faut vous reposer et boire beaucoup."
+    german: "Es ist nichts Schlimmes, es ist ein Virus. Sie müssen sich ausruhen und viel trinken."
+  - line: "@katrin: Il faut prendre des‿antibiotiques ?"
+    german: "Muss ich Antibiotika nehmen?"
+  - line: "@morel: Non, contre un virus, ça ne sert‿à rien. Prenez un médicament contre la fièvre si besoin, et restez au chaud."
+    german: "Nein, gegen ein Virus nützen die nichts. Nehmen Sie bei Bedarf ein fiebersenkendes Mittel und bleiben Sie im Warmen."
+  - line: "@katrin: Et je peux sortir ?"
+    german: "Und darf ich rausgehen?"
+  - line: "@morel: Restez‿à la maison deux ou trois jours. Si ça ne va pas mieux, revenez me voir."
+    german: "Bleiben Sie zwei oder drei Tage zu Hause. Wenn es nicht besser wird, kommen Sie wieder."
+
+microExplanation:
+  situationGerman: "Beim Arzt und in der Apotheke"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "„Il faut“ – was man tun muss"
+  bodyGerman: |-
+    *Il faut* + Infinitiv bedeutet „man muss“ oder, vom Arzt gesagt, „Sie müssen“:
+
+    - *Il faut boire beaucoup.* – Man muss viel trinken.
+    - *Il faut vous reposer.* – Sie müssen sich ausruhen.
+
+    *Il faut* verändert sich nie: Es gibt kein „je faut“ oder „tu faux“. Sehr praktisch!
+
+kurzGeuebt:
+  - id: kg-boire
+    sentence: "Il faut ___ beaucoup d'eau."
+    options: ["boire", "bois"]
+  - id: kg-faut
+    sentence: "Il ___ rester au chaud."
+    options: ["faut", "faux"]
+
+speaking:
+  - type: nachsprechen
+    id: reposer-et-boire
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il fau[t] vou[s] repose[r] e[t] boir[e] beaucou[p]."
+    german: "Sie müssen sich ausruhen und viel trinken."
+  - type: katrinsSatz
+    id: darf-ich-rausgehen
+    instructionGerman: "Frag den Arzt, ob du rausgehen darfst."
+    acceptedAnswers:
+      - "Je peux sortir ?"
+      - "Est-ce que je peux sortir ?"
+      - "Je peux aller me promener ?"
+    requiredWords: ["je peux"]
+  - type: freieAntwort
+    id: fragen-an-den-arzt
+    instructionGerman: "Antworte dem Arzt."   # REVISAR: el guion dice «Der Arzt fragt: …»
+    speaker: morel
+    question: "Vous‿avez des questions ?"
+    suggestedAnswer: "Oui, je peux prendre le train la semaine prochaine ?"
+    validExamples:
+      - "Non, merci, docteur."
+    noteForModel: "Any meaningful question for the doctor, or a polite «no, thank you», is correct. No medical advice in the feedback."
+
+lesen:
+  titleGerman: "Die Hinweise vom Arzt"
+  introGerman: "Der Arzt gibt Katrin ein Blatt mit:"   # REVISAR: introducción añadida
+  documentType: doctorAdvice
+  document: |
+    Cabinet du Dr Morel — Conseils
+
+    • Repos à la maison : 2 à 3 jours
+    • Boire au moins 1,5 litre d'eau par jour
+    • Médicament contre la fièvre si besoin (voir la notice)
+    • Revenir si la fièvre dure plus de 3 jours
+  glossary:
+    - { id: gl-repos, french: "repos", german: "die Ruhe" }
+    - { id: gl-au-moins, french: "au moins", german: "mindestens" }
+    - { id: gl-si-besoin, french: "si besoin", german: "bei Bedarf" }
+    - { id: gl-notice, french: "notice", german: "der Beipackzettel" }
+  questions:
+    - id: le-wie-lange-zu-hause
+      questionGerman: "Wie lange soll Katrin zu Hause bleiben?"
+      options: ["2 bis 3 Tage", "1 Tag", "Eine Woche"]
+    - id: le-wann-wiederkommen
+      questionGerman: "Wann soll sie wiederkommen?"
+      options: ["Wenn das Fieber länger als 3 Tage dauert", "Morgen", "Nie"]
+    - id: le-wie-viel-trinken
+      questionGerman: "Wie viel soll Katrin mindestens trinken?"
+      options: ["1,5 Liter pro Tag", "3 Liter", "0,5 Liter"]
+      challengeOnly: true
+
+miniGame:
+  type: kategorisieren
+  id: il-faut-oder-nicht
+  instructionGerman: "Il faut oder il ne faut pas? Was hilft bei einer Erkältung?"   # REVISAR: el guion dice «clasificar los consejos para un resfriado»
+  categories: ["il faut", "il ne faut pas"]
+  items:
+    - { text: "boire beaucoup", category: "il faut" }
+    - { text: "se reposer", category: "il faut" }
+    - { text: "rester au chaud", category: "il faut" }
+    - { text: "sortir sous la pluie", category: "il ne faut pas" }
+    - { text: "faire un marathon", category: "il ne faut pas" }

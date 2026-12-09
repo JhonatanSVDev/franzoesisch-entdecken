@@ -1,3 +1,4 @@
+import { describeDifficultyForModel } from './difficultyMode';
 import type { FeedbackPrompt, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
@@ -39,10 +40,12 @@ export function trimTranscriptForModel(learnerTranscript: string): string {
 
 export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRequest): string {
   const noteForModel = feedbackRequest.noteForModel?.trim().slice(0, MAXIMUM_NOTE_CHARACTERS);
+  const difficultyLine = describeDifficultyForModel(feedbackRequest.difficultyMode);
   return [
     `Character's question: ${feedbackRequest.characterQuestion}`,
     `Example answer (only an idea): ${feedbackRequest.suggestedAnswer}`,
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
+    ...(difficultyLine ? [difficultyLine] : []),
     `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
   ].join('\n');
 }

@@ -6,6 +6,8 @@
   "scripts": {
     "build-content": "tsx src/cli/build.ts",
     "publish-content": "tsx src/cli/publish.ts",
+    "serve-drafts": "tsx src/cli/serveDrafts.ts",
+    "check-voices": "tsx src/cli/checkVoices.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

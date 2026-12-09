@@ -44,7 +44,7 @@ vocabulary:
     german: "nebenan"
     example: "J'habit[e] à côté."
   - id: je-viens-de
-    french: "Je vien[s] d[e]…"
+    french: "Je vien[s] de…"
     german: "Ich komme aus …"
     example: "Je vien[s] d'Allemagn[e]."
   - id: bienvenue
@@ -63,11 +63,11 @@ dialogue:
     german: "Ja, hallo! Ich heiße Katrin. Ich wohne im zweiten Stock."
   - line: "@claire: Enchanté[e], Katrin ! Moi, c'es[t] Claire. J'habit[e] just[e] à côté."
     german: "Freut mich, Katrin! Ich bin Claire. Ich wohne gleich nebenan."
-  - line: "@katrin: Enchanté[e] ! Vous‿êt[es] d[e] Lyon ?"
+  - line: "@katrin: Enchanté[e] ! Vous‿êt[es] de Lyon ?"
     german: "Freut mich! Sind Sie aus Lyon?"
   - line: "@claire: Oui, je sui[s] lyonnais[e]. E[t] vou[s], vou[s] vene[z] d'où ?"
     german: "Ja, ich bin Lyonerin. Und Sie, woher kommen Sie?"
-  - line: "@katrin: Je vien[s] d'Allemagn[e], d[e] Munich."
+  - line: "@katrin: Je vien[s] d'Allemagn[e], de Munich."
     german: "Ich komme aus Deutschland, aus München."
   - line: "@claire: Ah, Munich ! C'est‿un[e] bell[e] vill[e]. Bienvenu[e] à Lyon !"
     german: "Ah, München! Eine schöne Stadt. Willkommen in Lyon!"
@@ -99,7 +99,7 @@ speaking:
   - type: nachsprechen
     id: vous-etes-de-lyon
     instructionGerman: "Hör zu und sprich nach. Achte auf die Liaison."
-    sentence: "Vous‿êt[es] d[e] Lyon ?"
+    sentence: "Vous‿êt[es] de Lyon ?"
     german: "Sind Sie aus Lyon?"
   - type: katrinsSatz
     id: aus-deutschland
@@ -108,6 +108,7 @@ speaking:
       - "Je viens d'Allemagne."
       - "Je suis allemande."
       - "Je viens de Munich, en Allemagne."
+      - "J'habite à Munich."
   - type: freieAntwort
     id: wie-heisst-du
     instructionGerman: "Antworte mit deinem Namen."

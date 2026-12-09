@@ -1,0 +1,50 @@
+# Episodio 6 — «Rendez-vous et coups de fil» (guion del 9 de diciembre de 2026). BORRADOR: falta la revisión
+# de hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel A2+ y marcado ligero.
+# Último episodio de la temporada 1: epílogo (la respuesta de Monsieur Garnier) y pantalla de fin de temporada.
+id: ep06
+order: 6
+titleFrench: "Rendez-vous et coups de fil"
+titleGerman: "Termine und Telefonate"   # REVISAR
+status: draft   # PRD v7.1 7.2: solo build de desarrollo, sin audio; «published» tras la revisión
+markupStyle: light
+lessonFiles:
+  - lesson-01-ein-termin-beim-friseur.yaml
+  - lesson-02-nachrichten-auf-dem-anrufbeantworter.yaml
+  - lesson-03-die-fete-des-lumieres.yaml
+  - lesson-04-noch-ein-monat-in-lyon.yaml
+closingCanDoGerman: "Du kannst jetzt: Termine vereinbaren, buchstabieren, Nachrichten verstehen und hinterlassen, über Pläne sprechen und eine formelle E-Mail schreiben."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte Monsieur Garnier, meinen Vermieter in Lyon. Ich bin Katrin, eine deutsche Frau, die seit ein paar Wochen in Lyon wohnt. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Ich rufe dich an und möchte fragen, ob ich einen Monat länger in der Wohnung bleiben kann.
+    - Sprich nur Französisch, höflich und mit „vous“, aber nicht zu schnell.
+    - Stell mir ein paar realistische Fragen (Datum, Miete, Schlüssel), immer nur eine auf einmal.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+    - Am Ende hilf mir, eine kurze formelle E-Mail zur Bestätigung zu schreiben.
+
+    Fang bitte an: Nimm den Anruf an.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, monsieur Garnier, c'est Katrin Weber.“."   # REVISAR: el guion no trae el consejo
+
+# Epílogo: al día siguiente llega la respuesta, que Katrin lee en pantalla (sin preguntas).
+epilogue:
+  titleGerman: "Die Antwort von Monsieur Garnier"   # REVISAR: título añadido
+  introGerman: "Am nächsten Tag kommt die Antwort:"   # REVISAR: traducido del guion («Al día siguiente llega la respuesta»)
+  documentType: email
+  senderName: "Pierre Garnier"
+  subject: "RE: Prolongation de ma location"   # REVISAR: el guion no trae asunto
+  document: |
+    Madame,
+
+    C'est avec plaisir. Votre location est prolongée jusqu'au 31 janvier.
+    Bon séjour à Lyon !
+
+    Cordialement,
+    Pierre Garnier
+  # REVISAR: el guion no trae palabras tocables para el epílogo; propuestas.
+  glossary:
+    - { id: gl-prolongee, french: "prolongée", german: "verlängert" }
+    - { id: gl-bon-sejour, french: "Bon séjour", german: "Einen schönen Aufenthalt" }
+seasonFinaleGerman: "Staffel 1 geschafft! Katrin bleibt in Lyon – und du bist dabei. Bald geht es weiter mit Staffel 2: „Leben in Lyon“."

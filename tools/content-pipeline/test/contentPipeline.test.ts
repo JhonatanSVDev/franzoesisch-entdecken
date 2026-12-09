@@ -1,13 +1,14 @@
-import { mkdtempSync, readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { contentManifestSchema, lessonSchema } from '@franzoesisch/content-schema';
+import { contentManifestSchema, episodeSchema, lessonSchema, placementTestSchema } from '@franzoesisch/content-schema';
 import type { SpeechRecognitionResult } from '@franzoesisch/speech-shared';
 import { AzureSpeechClient, type SpeechService } from '../src/azureSpeechClient';
 import { buildContent, ContentBuildError } from '../src/buildContent';
 import { sha256Hex } from '../src/contentManifest';
 import { buildPlaceholderSvg, renderSvgToPng, wrapText } from '../src/placeholderImage';
+import { draftFilePathForRequest, readDraftManifest } from '../src/draftServer';
 import { assertAllowedBucket, publishContent, type ContentStore } from '../src/publishContent';
 import { summarizeReferenceAssessment } from '../src/referenceCalibration';
 
@@ -18,9 +19,9 @@ const FAKE_PNG = new Uint8Array([137, 80, 78, 71]);
 class FakeSpeechService implements SpeechService {
   synthesizeCalls: { cleanText: string; voiceName: string; speed: string; audioFormat: string }[] = [];
   assessedReferences: string[] = [];
-  constructor(private readonly availableVoices: string[] = ['fr-FR-BrigitteNeural', 'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'fr-FR-YvesNeural']) {}
+  constructor(private readonly availableVoices: string[] = ['fr-FR-BrigitteNeural', 'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'fr-FR-YvesNeural', 'fr-FR-JacquelineNeural', 'fr-FR-ClaudeNeural']) {}
 
-  async synthesize(cleanText: string, voiceName: string, speed: 'normal' | 'slow', audioFormat: 'mp3' | 'wav') {
+  async synthesize(cleanText: string, voiceName: string, speed: 'normal' | 'slow' | 'natural', audioFormat: 'mp3' | 'wav') {
     this.synthesizeCalls.push({ cleanText, voiceName, speed, audioFormat });
     return new TextEncoder().encode(`${audioFormat}|${voiceName}|${speed}|${cleanText}`);
   }
@@ -40,10 +41,130 @@ class FakeSpeechService implements SpeechService {
 
 function createTemporaryFolders() {
   const temporaryRoot = mkdtempSync(join(tmpdir(), 'content-pipeline-'));
-  return { cacheRoot: join(temporaryRoot, 'cache'), outputRoot: join(temporaryRoot, 'publish'), temporaryRoot };
+  return { cacheRoot: join(temporaryRoot, 'cache'), outputRoot: join(temporaryRoot, 'publish'), draftOutputRoot: join(temporaryRoot, 'drafts'), temporaryRoot };
 }
 
-describe('buildContent (Episode 1, fake Azure)', () => {
+/** The French sentence only the fixture draft episode uses (so it has draft-only audio). */
+const DRAFT_ONLY_SENTENCE = 'Bonsoir, Katrin ! Vous avez des projets pour ce soir ?';
+
+/**
+ * Copies the real content and adds a draft "ep03": episode 2 with other ids, status draft and one
+ * changed dialogue line.
+ */
+function createContentWithDraftEpisode(temporaryRoot: string): string {
+  const contentCopy = join(temporaryRoot, 'content');
+  cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+  // Only the published episodes 1–2 stay; the test builds its own small draft «ep03» from episode 2,
+  // independent of the real drafts.
+  for (const episodeFolderName of readdirSync(join(contentCopy, 'episodes'))) {
+    if (episodeFolderName !== 'ep01' && episodeFolderName !== 'ep02') rmSync(join(contentCopy, 'episodes', episodeFolderName), { recursive: true, force: true });
+  }
+  const draftFolder = join(contentCopy, 'episodes', 'ep03');
+  cpSync(join(contentCopy, 'episodes', 'ep02'), draftFolder, { recursive: true });
+  const episodePath = join(draftFolder, 'episode.yaml');
+  writeFileSync(
+    episodePath,
+    readFileSync(episodePath, 'utf8').replace(/^id: ep02/m, 'id: ep03').replace(/^order: 2/m, 'order: 3').replace(/^status: published/m, 'status: draft'),
+  );
+  for (const lessonFileName of readdirSync(draftFolder).filter((fileName) => fileName.startsWith('lesson-'))) {
+    const lessonPath = join(draftFolder, lessonFileName);
+    let lessonText = readFileSync(lessonPath, 'utf8').replace(/^id: ep02-l/m, 'id: ep03-l');
+    if (lessonFileName.startsWith('lesson-01')) lessonText = lessonText.replace('@claire: Bonjour, Katrin ! Vous‿avez', '@claire: Bonsoir, Katrin ! Vous‿avez');
+    writeFileSync(lessonPath, lessonText);
+  }
+  return contentCopy;
+}
+
+describe('draft episodes (PRD v7.1 7.2)', () => {
+  it('never generates draft audio without --allow-draft, and keeps drafts out of content/build/publish', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithDraftEpisode(temporaryRoot);
+    const speechService = new FakeSpeechService();
+    const buildReport = await buildContent({ contentRoot, cacheRoot, outputRoot, draftOutputRoot, speechService, renderPng: () => FAKE_PNG });
+
+    expect(speechService.synthesizeCalls.some((call) => call.cleanText === DRAFT_ONLY_SENTENCE)).toBe(false);
+    expect(buildReport.draftEpisodeIds).toEqual(['ep03']);
+    expect(buildReport.missingDraftAudioCount).toBe(3);
+    expect(buildReport.draftAudioFileCount).toBe(0);
+
+    const publishedManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    expect(publishedManifest.episodes.map((episode) => episode.id)).toEqual(['ep01', 'ep02']);
+    expect(publishedManifest.isDraftPreview).toBeUndefined();
+    expect(publishedManifest.assets.some((asset) => asset.path.includes('ep03'))).toBe(false);
+    expect(publishedManifest.seasons[0]?.episodes.find((seasonEpisode) => seasonEpisode.episodeId === 'ep03')?.isPublished).toBe(false);
+
+    const draftManifest = readDraftManifest(draftOutputRoot);
+    expect(draftManifest.episodes.map((episode) => episode.id)).toEqual(['ep03']);
+    const draftEpisode = episodeSchema.parse(JSON.parse(readFileSync(join(draftOutputRoot, 'episodes/ep03/episode.json'), 'utf8')));
+    expect(draftEpisode.status).toBe('draft');
+    // No draft audio file exists: the development build reads these sentences with the phone's voice.
+    expect(draftManifest.assets.some((asset) => asset.path.startsWith('audio/'))).toBe(false);
+  });
+
+  it('--allow-draft (with --only) generates only the chosen draft audio, and only into content/build/drafts', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithDraftEpisode(temporaryRoot);
+    const speechService = new FakeSpeechService();
+    const buildReport = await buildContent({
+      contentRoot,
+      cacheRoot,
+      outputRoot,
+      draftOutputRoot,
+      allowDraftAudio: true,
+      onlyDraftSentencesContaining: 'bonsoir, katrin',
+      speechService,
+      renderPng: () => FAKE_PNG,
+    });
+    const draftSynthesizeCalls = speechService.synthesizeCalls.filter((call) => call.cleanText === DRAFT_ONLY_SENTENCE);
+    expect(draftSynthesizeCalls.map((call) => call.speed)).toEqual(['normal', 'slow', 'natural']);
+    expect(buildReport.draftAudioFileCount).toBe(3);
+
+    const draftAudioPaths = readDraftManifest(draftOutputRoot).assets.filter((asset) => asset.path.startsWith('audio/')).map((asset) => asset.path);
+    expect(draftAudioPaths).toHaveLength(3);
+    const publishedManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    expect(publishedManifest.assets.some((asset) => draftAudioPaths.includes(asset.path))).toBe(false);
+  });
+
+  it('refuses --allow-draft without a draft folder and --only without --allow-draft', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot } = createTemporaryFolders();
+    await expect(
+      buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, allowDraftAudio: true, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG }),
+    ).rejects.toThrow(/nunca va a content\/build\/publish/);
+    await expect(
+      buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, draftOutputRoot, onlyDraftSentencesContaining: 'Weber', speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG }),
+    ).rejects.toThrow(/--allow-draft/);
+  });
+
+  it('content:publish refuses the draft folder and any episode with status draft — nothing is uploaded', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithDraftEpisode(temporaryRoot);
+    await buildContent({ contentRoot, cacheRoot, outputRoot, draftOutputRoot, allowDraftAudio: true, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const contentStore = new InMemoryContentStore();
+    await expect(publishContent({ publishRoot: draftOutputRoot, store: contentStore })).rejects.toThrow(/borradores/);
+
+    // A draft episode smuggled into the publish folder is refused as well.
+    const publishedManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    const episodeTwoPath = join(outputRoot, 'episodes/ep02/episode.json');
+    writeFileSync(episodeTwoPath, readFileSync(episodeTwoPath, 'utf8').replace('"status": "published"', '"status": "draft"'));
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify(publishedManifest));
+    await expect(publishContent({ publishRoot: outputRoot, store: contentStore })).rejects.toThrow(/ep02 tiene status "draft"/);
+    expect(contentStore.uploadOrder).toEqual([]);
+  });
+
+  it('the draft server only serves the manifest and the files it lists', async () => {
+    const { cacheRoot, outputRoot, draftOutputRoot, temporaryRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithDraftEpisode(temporaryRoot);
+    await buildContent({ contentRoot, cacheRoot, outputRoot, draftOutputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const draftManifest = readDraftManifest(draftOutputRoot);
+    expect(draftFilePathForRequest(draftManifest, '/manifest.json')).toBe('manifest.json');
+    expect(draftFilePathForRequest(draftManifest, '/episodes/ep03/episode.json?x=1')).toBe('episodes/ep03/episode.json');
+    expect(draftFilePathForRequest(draftManifest, '/../publish/manifest.json')).toBeNull();
+    expect(draftFilePathForRequest(draftManifest, '/episodes/ep02/episode.json')).toBeNull();
+    expect(() => readDraftManifest(outputRoot)).toThrow(/no es un manifiesto de borradores/);
+  });
+});
+
+describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
   it('synthesizes every audio once, calibrates Nachsprechen and writes a consistent manifest', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     const speechService = new FakeSpeechService();
@@ -52,9 +173,9 @@ describe('buildContent (Episode 1, fake Azure)', () => {
     const mp3Calls = speechService.synthesizeCalls.filter((call) => call.audioFormat === 'mp3');
     expect(firstReport.synthesizedAudioCount).toBe(mp3Calls.length);
     expect(mp3Calls.some((call) => call.voiceName === 'fr-FR-HenriNeural' && call.cleanText.startsWith('Bonjour, madame !'))).toBe(true);
-    expect(new Set(mp3Calls.map((call) => call.speed))).toEqual(new Set(['normal', 'slow']));
+    expect(new Set(mp3Calls.map((call) => call.speed))).toEqual(new Set(['normal', 'slow', 'natural']));
     expect(speechService.assessedReferences).toContain('Ce matin, je suis allée à la boulangerie.');
-    expect(firstReport.calibratedSentenceCount).toBe(6);
+    expect(firstReport.calibratedSentenceCount).toBe(11);
 
     const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
     for (const asset of manifest.assets) {
@@ -95,8 +216,9 @@ describe('buildContent (Episode 1, fake Azure)', () => {
     const speechService = new FakeSpeechService();
     await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG });
     expect(speechService.synthesizeCalls.map((call) => `${call.speed}:${call.cleanText}`)).toEqual([
-      'normal:Ah, je comprends. Bonne nuit, Katrin, à demain !',
-      'slow:Ah, je comprends. Bonne nuit, Katrin, à demain !',
+      'normal:Ah, je comprends. Bonne soirée, Katrin, à demain !',
+      'slow:Ah, je comprends. Bonne soirée, Katrin, à demain !',
+      'natural:Ah, je comprends. Bonne soirée, Katrin, à demain !',
     ]);
   });
 
@@ -196,8 +318,8 @@ describe('publishContent', () => {
     const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
     expect(firstPublish.uploadedPaths).toHaveLength(manifest.assets.length);
-    expect(contentStore.uploadOrder.at(-1)).toBe('content/v1/manifest.json');
-    expect(contentStore.uploadOrder.every((objectKey) => objectKey.startsWith('content/v1/'))).toBe(true);
+    expect(contentStore.uploadOrder.at(-1)).toBe('content/v3/manifest.json');
+    expect(contentStore.uploadOrder.every((objectKey) => objectKey.startsWith('content/v3/'))).toBe(true);
 
     const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(secondPublish.uploadedPaths).toEqual([]);
@@ -211,11 +333,32 @@ describe('publishContent', () => {
 
     // A new APK only changes the release info (not contentVersion): the manifest must still go up.
     const uploadsBefore = contentStore.uploadOrder.length;
-    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...changedManifest, latestAppVersion: '1.1.0' }));
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...changedManifest, latestAppVersion: '9.9.0' }));
     const releasePublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(releasePublish.uploadedPaths).toEqual([]);
-    expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v1/manifest.json']);
-    expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}').latestAppVersion).toBe('1.1.0');
+    expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v3/manifest.json']);
+    expect(JSON.parse(contentStore.objects.get('content/v3/manifest.json') ?? '{}').latestAppVersion).toBe('9.9.0');
+  });
+
+  it('refreshes only the release info of the old content/v1 and content/v2 manifests, so older APKs show the update notice', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const localManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...localManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' }));
+    const contentStore = new InMemoryContentStore();
+    const legacyManifest = { schemaVersion: 2, contentVersion: 'old', latestAppVersion: '1.0.0', minAppVersion: '1.0.0', apkDownloadUrl: '', episodes: [], assets: [] };
+    contentStore.objects.set('content/v1/manifest.json', JSON.stringify(legacyManifest));
+    const appOneOneManifest = { ...legacyManifest, schemaVersion: 3, seasons: [] };
+    contentStore.objects.set('content/v2/manifest.json', JSON.stringify(appOneOneManifest));
+
+    const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    expect(firstPublish.legacyNoticeUpdated).toBe(true);
+    expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}')).toEqual({ ...legacyManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    expect(contentStore.uploadOrder.filter((objectKey) => objectKey.startsWith('content/v1/'))).toEqual(['content/v1/manifest.json']);
+    expect(JSON.parse(contentStore.objects.get('content/v2/manifest.json') ?? '{}')).toEqual({ ...appOneOneManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+
+    const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
+    expect(secondPublish.legacyNoticeUpdated).toBe(false);
   });
 
   it('refuses any bucket other than the app bucket — never bodyli-backups', async () => {

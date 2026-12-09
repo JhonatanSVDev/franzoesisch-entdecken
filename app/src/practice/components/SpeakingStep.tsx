@@ -1,11 +1,11 @@
-import type { Episode, SpeakingExercise } from '@franzoesisch/content-schema';
+import type { Character, SpeakingExercise } from '@franzoesisch/content-schema';
 import { FreieAntwortExercise } from './FreieAntwortExercise';
 import { KatrinsSatzExercise } from './KatrinsSatzExercise';
 import { NachsprechenExercise } from './NachsprechenExercise';
 
 /** key = exercise id: every exercise starts with a fresh attempt counter. */
-export function SpeakingStep({ exercise, episode, onContinue }: { exercise: SpeakingExercise; episode: Episode; onContinue: () => void }) {
-  const characterFor = (speakerId: string) => episode.characters.find((character) => character.id === speakerId);
+export function SpeakingStep({ exercise, characters, onContinue }: { exercise: SpeakingExercise; characters: readonly Character[]; onContinue: () => void }) {
+  const characterFor = (speakerId: string) => characters.find((character) => character.id === speakerId);
   switch (exercise.type) {
     case 'nachsprechen':
       return (

@@ -23,6 +23,7 @@ import {
 } from './languageModels/promptEvaluationCases';
 import { readProviderDailyUsage, todayAsIsoDate } from './languageModels/providerUsage';
 import { NOTHING_HEARD_FEEDBACK } from './languageModels/validateOpenAnswerFeedback';
+import { parseDifficultyMode } from './languageModels/difficultyMode';
 import { parseWritingRequest } from './languageModels/parseWritingRequest';
 import { assessWritingWithSafetyRules } from './languageModels/writingSafetyRules';
 import { buildRemoteAppConfig } from './remoteAppConfig';
@@ -67,15 +68,16 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
   });
 }
 
-/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel (feedbackLanguage is accepted but ignored: feedback is always German) */
+/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel and difficultyMode (feedbackLanguage is accepted but ignored: feedback is always German) */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
     request,
     ['question', 'suggestedAnswer'],
-    ['feedbackLanguage', 'noteForModel'],
+    ['feedbackLanguage', 'noteForModel', 'difficultyMode'],
   );
+  const difficultyMode = parseDifficultyMode(textFields.difficultyMode);
 
   const azureStartTime = Date.now();
   const { simplifiedResult } = await recognizeFrenchSpeech(environment, wavAudioBytes);
@@ -100,6 +102,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
         suggestedAnswer: textFields.suggestedAnswer ?? '',
         learnerTranscript: transcript,
         noteForModel: textFields.noteForModel,
+        ...(difficultyMode ? { difficultyMode } : {}),
       },
       { usageStore: environment.RATE_LIMIT_KV },
     );
@@ -123,7 +126,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
 }
 
 /**
- * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?}.
+ * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?, difficultyMode?}.
  * Same chain, JSON shape and neutral fallback as /assess-open; the text is cut to 300 characters.
  * Nothing is stored.
  */

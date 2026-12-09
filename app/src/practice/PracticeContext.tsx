@@ -5,8 +5,17 @@
 import { createContext, useCallback, useContext, type ReactNode } from 'react';
 import { recordAppError } from '../persistence/errorLogRepository';
 import { saveSpeakingAttempt, type PracticeContextName, type SpeakingAttemptToSave } from '../persistence/speakingAttemptRepository';
+import { useRecordPracticeToday } from '../streak/PracticeStreakContext';
 
 const PracticeContext = createContext<PracticeContextName>('lesson');
+
+/** Hears every judged speaking attempt (exercise id + result type); the level test scores the first one. */
+export type SpeakingResultListener = (exerciseId: string, resultType: string | null) => void;
+const SpeakingResultListenerContext = createContext<SpeakingResultListener | null>(null);
+
+export function SpeakingResultListenerProvider({ onSpeakingResult, children }: { onSpeakingResult: SpeakingResultListener; children: ReactNode }) {
+  return <SpeakingResultListenerContext.Provider value={onSpeakingResult}>{children}</SpeakingResultListenerContext.Provider>;
+}
 
 export function PracticeContextProvider({ practiceContext, children }: { practiceContext: PracticeContextName; children: ReactNode }) {
   return <PracticeContext.Provider value={practiceContext}>{children}</PracticeContext.Provider>;
@@ -17,12 +26,16 @@ export type SpeakingAttemptRecorder = (captureMode: SpeakingAttemptToSave['captu
 /** Returns a fire-and-forget function that stores one judged attempt of this exercise. */
 export function useSpeakingAttemptRecorder(exerciseId: string, exerciseType: string): SpeakingAttemptRecorder {
   const practiceContext = useContext(PracticeContext);
+  const recordPracticeToday = useRecordPracticeToday();
+  const onSpeakingResult = useContext(SpeakingResultListenerContext);
   return useCallback(
     (captureMode, resultType) => {
+      recordPracticeToday();
+      onSpeakingResult?.(exerciseId, resultType);
       saveSpeakingAttempt({ practiceContext, exerciseId, exerciseType, captureMode, resultType }).catch((saveError: unknown) =>
         recordAppError('speakingHistory', saveError),
       );
     },
-    [exerciseId, exerciseType, practiceContext],
+    [exerciseId, exerciseType, onSpeakingResult, practiceContext, recordPracticeToday],
   );
 }

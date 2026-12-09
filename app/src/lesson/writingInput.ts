@@ -59,3 +59,16 @@ export function insertWordAtSelection(currentText: string, selection: TextSelect
 export function hasWrittenSomething(writtenText: string): boolean {
   return /\p{L}/u.test(writtenText);
 }
+
+/** Where she writes (Schreiben «form»): only review and formal e-mail have a second field. */
+export type WritingFormKind = 'webForm' | 'review' | 'formalEmail';
+
+/**
+ * The text sent to the check: a review title or an e-mail subject goes first, labelled as in the form
+ * («Titre : …», «Objet : …»), like in the model answers. An empty title adds nothing.
+ */
+export function composeWrittenText(formKind: WritingFormKind | undefined, headingText: string, bodyText: string): string {
+  const trimmedHeading = headingText.trim();
+  if (trimmedHeading === '' || (formKind !== 'review' && formKind !== 'formalEmail')) return bodyText;
+  return formKind === 'review' ? `Titre : ${trimmedHeading}\n${bodyText}` : `Objet : ${trimmedHeading}\n\n${bodyText}`;
+}

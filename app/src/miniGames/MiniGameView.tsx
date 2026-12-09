@@ -1,10 +1,13 @@
 /**
- * The four mini games (PRD 4.6). onFinished(solvedWithoutHelp) is called once, when the game is
+ * The mini games (PRD 4.6; Kategorisieren, Reihenfolge and «Hör und tipp!» from episode 3). onFinished(solvedWithoutHelp) is called once, when the game is
  * solved; «Das kann ich schon» uses solvedWithoutHelp, the lesson only needs to know it is done.
  */
 import type { ChallengeItem, MiniGame } from '@franzoesisch/content-schema';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { useDifficultyBehavior } from '../difficulty/LessonDifficultyContext';
+import { questionsForDifficulty } from '../difficulty/difficultyRules';
+import { useFontScale } from '../settings/SettingsContext';
 import { Text } from '../ui/AppText';
 import { useSpokenSentencePlayer } from '../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../i18n/de';
@@ -20,11 +23,13 @@ import {
   EMPTY_MATCHING_STATE,
   isMatchingComplete,
   isSentenceBuiltCorrectly,
+  isSequenceInOrder,
+  isTypedAnswerCorrect,
   shuffleDifferently,
   tryMatchPair,
   type MatchingState,
 } from './miniGameLogic';
-import { createThemedStyles } from '../ui/ThemeContext';
+import { createThemedStyles, useAppColors } from '../ui/ThemeContext';
 
 const text = germanTexts.miniGame;
 
@@ -100,7 +105,7 @@ function SatzBauenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, 
   );
 }
 
-/** Multiple choice and «Hören und wählen»: one item after the other. */
+/** Multiple choice, «Hören und wählen» and Kategorisieren: one item after the other. */
 function ChoiceItemsGame({
   itemCount,
   renderPrompt,
@@ -108,6 +113,7 @@ function ChoiceItemsGame({
   correctIndexFor,
   onFinished,
   hint,
+  keepsOptionOrder = false,
 }: {
   itemCount: number;
   renderPrompt: (itemIndex: number, isItemSolved: boolean) => ReactNode;
@@ -115,11 +121,19 @@ function ChoiceItemsGame({
   correctIndexFor: (itemIndex: number) => number;
   onFinished: (solvedWithoutHelp: boolean) => void;
   hint?: string;
+  /** Kategorisieren: the categories stay in the same place for every item. */
+  keepsOptionOrder?: boolean;
 }) {
   const gameStyles = useGameStyles();
   const [itemIndex, setItemIndex] = useState(0);
   // Shuffled once per game: the correct answer is never always in the same place.
-  const [shuffledItems] = useState(() => Array.from({ length: itemCount }, (_item, shuffledItemIndex) => shuffleChoice(optionsFor(shuffledItemIndex), correctIndexFor(shuffledItemIndex))));
+  const [shuffledItems] = useState(() =>
+    Array.from({ length: itemCount }, (_item, shuffledItemIndex) =>
+      keepsOptionOrder
+        ? { options: [...optionsFor(shuffledItemIndex)], correctOptionIndex: correctIndexFor(shuffledItemIndex) }
+        : shuffleChoice(optionsFor(shuffledItemIndex), correctIndexFor(shuffledItemIndex)),
+    ),
+  );
   const shownOptions = shuffledItems[itemIndex]?.options ?? [];
   const shownCorrectIndex = shuffledItems[itemIndex]?.correctOptionIndex ?? -1;
   const [wrongOptionIndexes, setWrongOptionIndexes] = useState<number[]>([]);
@@ -256,6 +270,184 @@ function MultipleChoiceGame({ game, onFinished }: GameProps<Extract<MiniGameCont
   );
 }
 
+/** Kategorisieren: every item goes into one of the categories, which stay available. */
+function KategorisierenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'kategorisieren' }>>) {
+  const gameStyles = useGameStyles();
+  return (
+    <ChoiceItemsGame
+      itemCount={game.items.length}
+      hint={text.categorizeHint}
+      keepsOptionOrder
+      renderPrompt={(itemIndex) => {
+        const categoryItem = game.items[itemIndex];
+        return categoryItem ? (
+          <Text style={gameStyles.promptText} accessibilityLanguage="fr-FR">
+            {categoryItem.text}
+          </Text>
+        ) : null;
+      }}
+      optionsFor={() => game.categories}
+      correctIndexFor={(itemIndex) => game.items[itemIndex]?.categoryIndex ?? -1}
+      onFinished={onFinished}
+    />
+  );
+}
+
+/** Reihenfolge: like Satz bauen, with whole sentences as blocks; the order of the taps counts. */
+function ReihenfolgeGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'reihenfolge' }>>) {
+  const gameStyles = useGameStyles();
+  const shuffledSentences = useMemo(
+    () => shuffleDifferently(game.sentencesInOrder.map((sentenceText, sentenceIndex) => ({ sentenceText, sentenceIndex }))),
+    [game],
+  );
+  const [chosenSentenceIndexes, setChosenSentenceIndexes] = useState<number[]>([]);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isSolutionShown, setIsSolutionShown] = useState(false);
+  const hadWrongTryRef = useRef(false);
+
+  function checkOrder() {
+    const isInOrder = isSequenceInOrder(chosenSentenceIndexes, game.sentencesInOrder.length);
+    setIsCorrect(isInOrder);
+    if (isInOrder) onFinished(!hadWrongTryRef.current && !isSolutionShown);
+    else hadWrongTryRef.current = true;
+  }
+
+  return (
+    <>
+      <BodyText isMuted>{text.orderHint}</BodyText>
+      <View style={[gameStyles.builtSentence, isCorrect === true && gameStyles.correctBuiltSentence]}>
+        {chosenSentenceIndexes.length === 0 ? <Text style={gameStyles.builtSentenceText}> </Text> : null}
+        {chosenSentenceIndexes.map((sentenceIndex, position) => (
+          <Text key={sentenceIndex} style={gameStyles.orderedSentence} accessibilityLanguage="fr-FR">
+            {`${position + 1}. ${game.sentencesInOrder[sentenceIndex] ?? ''}`}
+          </Text>
+        ))}
+      </View>
+      <View style={gameStyles.choiceList}>
+        {shuffledSentences.map(({ sentenceText, sentenceIndex }) => {
+          const isUsed = chosenSentenceIndexes.includes(sentenceIndex);
+          return (
+            <Pressable
+              key={sentenceIndex}
+              accessibilityRole="button"
+              accessibilityLabel={sentenceText}
+              accessibilityLanguage="fr-FR"
+              accessibilityState={{ disabled: isUsed }}
+              disabled={isUsed || isCorrect === true}
+              onPress={() => {
+                setIsCorrect(null);
+                setChosenSentenceIndexes((previousIndexes) => [...previousIndexes, sentenceIndex]);
+              }}
+              style={[gameStyles.block, gameStyles.sentenceBlock, isUsed && gameStyles.usedBlock]}
+            >
+              <Text style={gameStyles.sentenceBlockText}>{sentenceText}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <ButtonRow>
+        <ActionButton buttonLabel={text.resetBlocks} iconName="refresh" isDisabled={isCorrect === true} onPress={() => { setChosenSentenceIndexes([]); setIsCorrect(null); }} />
+        <ActionButton buttonLabel={text.checkAnswer} iconName="checkmark-done" isDisabled={chosenSentenceIndexes.length !== game.sentencesInOrder.length || isCorrect === true} onPress={checkOrder} />
+        <ActionButton buttonLabel={text.showSolution} iconName="bulb-outline" onPress={() => setIsSolutionShown(true)} />
+      </ButtonRow>
+      {isCorrect === true ? <NoticeText>{text.orderCorrect}</NoticeText> : <FeedbackLine isCorrect={isCorrect} />}
+      {isSolutionShown && isCorrect !== true ? (
+        <View style={gameStyles.solutionList}>
+          {game.sentencesInOrder.map((sentenceText, sentenceIndex) => (
+            <Text key={sentenceIndex} style={gameStyles.orderedSentence} accessibilityLanguage="fr-FR">
+              {`${sentenceIndex + 1}. ${sentenceText}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * «Hör und tipp!»: a name is spelled out (or a phone number dictated) and she types it. Phone numbers
+ * appear only in «Herausfordernd», like the challengeOnly questions.
+ */
+function HoerUndTippGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'hoerUndTipp' }>>) {
+  const gameStyles = useGameStyles();
+  const appColors = useAppColors();
+  const fontScale = useFontScale();
+  const playSpokenSentence = useSpokenSentencePlayer();
+  const difficultyBehavior = useDifficultyBehavior();
+  const [shownItems] = useState(() => questionsForDifficulty(game.items, difficultyBehavior));
+  const [itemIndex, setItemIndex] = useState(0);
+  const [typedText, setTypedText] = useState('');
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isSolutionShown, setIsSolutionShown] = useState(false);
+  const hadHelpRef = useRef(false);
+  const typingItem = shownItems[itemIndex];
+  if (!typingItem) return null;
+  const isPhoneNumber = typingItem.answerKind === 'phoneNumber';
+
+  function checkTypedAnswer() {
+    if (!typingItem) return;
+    const isTypedCorrectly = isTypedAnswerCorrect(typedText, typingItem.answer, typingItem.answerKind);
+    setIsCorrect(isTypedCorrectly);
+    if (!isTypedCorrectly) hadHelpRef.current = true;
+    if (isTypedCorrectly && itemIndex === shownItems.length - 1) onFinished(!hadHelpRef.current);
+  }
+
+  return (
+    <>
+      <BodyText isMuted>{isPhoneNumber ? text.phoneNumberHint : text.spellingHint}</BodyText>
+      {shownItems.length > 1 ? <Text style={gameStyles.counter}>{text.itemCounter(itemIndex + 1, shownItems.length)}</Text> : null}
+      <ButtonRow>
+        <ActionButton buttonLabel={germanTexts.audio.listen} iconName="volume-high" buttonSize="big" onPress={() => void playSpokenSentence(typingItem.spoken, 'normal')} />
+        <ActionButton buttonLabel={germanTexts.audio.listenSlowly} iconName="hourglass-outline" onPress={() => void playSpokenSentence(typingItem.spoken, 'slow')} />
+      </ButtonRow>
+      <TextInput
+        key={itemIndex}
+        value={typedText}
+        onChangeText={(changedText) => {
+          setTypedText(changedText);
+          if (isCorrect === false) setIsCorrect(null);
+        }}
+        editable={isCorrect !== true}
+        keyboardType={isPhoneNumber ? 'phone-pad' : 'default'}
+        autoCapitalize={isPhoneNumber ? 'none' : 'words'}
+        autoCorrect={false}
+        accessibilityLabel={text.typedAnswerLabel}
+        placeholder={text.typedAnswerLabel}
+        placeholderTextColor={appColors.mutedText}
+        style={[gameStyles.typedInput, { fontSize: 22 * fontScale }, isCorrect === true && gameStyles.correctBuiltSentence]}
+      />
+      <BodyText isMuted>{isPhoneNumber ? text.phoneNumberDigitsHint : text.spellingCaseHint}</BodyText>
+      <ButtonRow>
+        <ActionButton buttonLabel={text.checkAnswer} iconName="checkmark-done" isHighlighted isDisabled={typedText.trim() === '' || isCorrect === true} onPress={checkTypedAnswer} />
+        <ActionButton
+          buttonLabel={text.showSolution}
+          iconName="bulb-outline"
+          onPress={() => {
+            hadHelpRef.current = true;
+            setIsSolutionShown(true);
+          }}
+        />
+      </ButtonRow>
+      <FeedbackLine isCorrect={isCorrect} />
+      {isSolutionShown || isCorrect === true ? (
+        <Text style={gameStyles.promptText} accessibilityLanguage="fr-FR">{`${text.solutionLabel}${typingItem.answer}`}</Text>
+      ) : null}
+      {isCorrect === true && itemIndex < shownItems.length - 1 ? (
+        <ActionButton
+          buttonLabel={germanTexts.lesson.continueButton}
+          iconName="arrow-forward"
+          onPress={() => {
+            setItemIndex((currentIndex) => currentIndex + 1);
+            setTypedText('');
+            setIsCorrect(null);
+            setIsSolutionShown(false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export function MiniGameView({ game, onFinished, showTitle = true }: { game: MiniGameContent; onFinished: (solvedWithoutHelp: boolean) => void; showTitle?: boolean }) {
   const gameStyles = useGameStyles();
   return (
@@ -266,6 +458,9 @@ export function MiniGameView({ game, onFinished, showTitle = true }: { game: Min
       {game.type === 'multipleChoice' ? <MultipleChoiceGame key={game.id} game={game} onFinished={onFinished} /> : null}
       {game.type === 'zuordnen' ? <ZuordnenGame key={game.id} game={game} onFinished={onFinished} /> : null}
       {game.type === 'hoerenUndWaehlen' ? <HoerenUndWaehlenGame key={game.id} game={game} onFinished={onFinished} /> : null}
+      {game.type === 'kategorisieren' ? <KategorisierenGame key={game.id} game={game} onFinished={onFinished} /> : null}
+      {game.type === 'reihenfolge' ? <ReihenfolgeGame key={game.id} game={game} onFinished={onFinished} /> : null}
+      {game.type === 'hoerUndTipp' ? <HoerUndTippGame key={game.id} game={game} onFinished={onFinished} /> : null}
     </>
   );
 }
@@ -291,6 +486,20 @@ const useGameStyles = createThemedStyles((appColors) => ({
   usedBlock: { opacity: 0.3 },
   blockText: { fontSize: 20, color: appColors.primary, fontWeight: '600' },
   choiceList: { gap: 10 },
+  promptText: { fontSize: 22, fontWeight: '700', color: appColors.text },
+  sentenceBlock: { alignItems: 'flex-start', paddingVertical: 10 },
+  sentenceBlockText: { fontSize: 19, color: appColors.primary, fontWeight: '600' },
+  orderedSentence: { fontSize: 19, lineHeight: 27, color: appColors.text },
+  solutionList: { gap: 4 },
+  typedInput: {
+    minHeight: MINIMUM_TOUCH_SIZE + 8,
+    borderWidth: 2,
+    borderColor: appColors.controlBorder,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    backgroundColor: appColors.cardBackground,
+    color: appColors.text,
+  },
   matchColumns: { flexDirection: 'row', gap: 10 },
   matchColumn: { flex: 1, gap: 10 },
 }));

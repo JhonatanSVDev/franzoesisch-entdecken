@@ -9,6 +9,8 @@ import * as Speech from 'expo-speech';
 import { fetchSpeechAudioFile, type SpeechSpeed } from '../api/workerClient';
 
 export type { SpeechSpeed };
+/** Prepared content files also exist at native speed («Herausfordernd», PRD v7 §3.3). */
+export type ContentSpeechSpeed = SpeechSpeed | 'natural';
 
 export type PlaybackEnd = 'finished' | 'interrupted';
 
@@ -35,7 +37,7 @@ function endCurrentPlayback(playbackEnd: PlaybackEnd): void {
  * Plays a local audio file and resolves when it ends or another sound interrupts it.
  * isFrenchVoice: content and TTS audio follow the «Hörtempo» setting; the learner's own recording does not.
  */
-export function playAudioFile(audioFileUri: string, isFrenchVoice = false): Promise<PlaybackEnd> {
+export function playAudioFile(audioFileUri: string, isFrenchVoice = false, extraRateFactor = 1): Promise<PlaybackEnd> {
   playbackRequestCounter++;
   Speech.stop();
   endCurrentPlayback('interrupted');
@@ -46,15 +48,16 @@ export function playAudioFile(audioFileUri: string, isFrenchVoice = false): Prom
     audioPlayer.addListener('playbackStatusUpdate', (playbackStatus) => {
       if (playbackStatus.didJustFinish && currentAudioPlayer === audioPlayer) endCurrentPlayback('finished');
     });
-    if (isFrenchVoice && listeningSpeedFactor !== 1) audioPlayer.setPlaybackRate(listeningSpeedFactor, 'high');
+    const playbackRate = isFrenchVoice ? Math.max(0.5, listeningSpeedFactor * extraRateFactor) : 1;
+    if (playbackRate !== 1) audioPlayer.setPlaybackRate(playbackRate, 'high');
     audioPlayer.play();
   });
 }
 
-/** Device voice is ONLY the offline fallback (PRD 6.4): ~90 % / ~70 % of native speed. */
-export const DEVICE_SPEECH_RATE_BY_SPEED: Record<SpeechSpeed, number> = { normal: 0.85, slow: 0.65 };
+/** Device voice is ONLY the offline fallback (PRD 6.4): ~90 % / ~70 % / 100 % of native speed. */
+export const DEVICE_SPEECH_RATE_BY_SPEED: Record<ContentSpeechSpeed, number> = { normal: 0.85, slow: 0.65, natural: 1 };
 
-function speakWithDeviceVoice(frenchText: string, speechSpeed: SpeechSpeed): Promise<PlaybackEnd> {
+function speakWithDeviceVoice(frenchText: string, speechSpeed: ContentSpeechSpeed, extraRateFactor = 1): Promise<PlaybackEnd> {
   return new Promise<PlaybackEnd>((resolvePlayback) => {
     finishCurrentPlayback = resolvePlayback;
     // Speech events arrive asynchronously: a late "stopped" of an older utterance must not end a newer sound.
@@ -63,7 +66,7 @@ function speakWithDeviceVoice(frenchText: string, speechSpeed: SpeechSpeed): Pro
     };
     Speech.speak(frenchText, {
       language: 'fr-FR',
-      rate: DEVICE_SPEECH_RATE_BY_SPEED[speechSpeed] * listeningSpeedFactor,
+      rate: DEVICE_SPEECH_RATE_BY_SPEED[speechSpeed] * listeningSpeedFactor * extraRateFactor,
       onDone: () => endIfStillCurrent('finished'),
       onStopped: () => endIfStillCurrent('interrupted'),
       onError: () => endIfStillCurrent('interrupted'),
@@ -81,10 +84,19 @@ export interface PlaybackReport {
  * Plays prepared content audio. contentFileUri is null when the file is not on the phone (should
  * not happen after a complete download); then the device voice reads fallbackText.
  */
-export async function playContentAudio(contentFileUri: string | null, fallbackText: string, speechSpeed: SpeechSpeed): Promise<PlaybackReport> {
-  if (contentFileUri) return { audioSource: 'contentFile', playbackEnd: await playAudioFile(contentFileUri, true), fallbackReason: null };
+export async function playContentAudio(
+  contentFileUri: string | null,
+  fallbackText: string,
+  speechSpeed: ContentSpeechSpeed,
+  extraRateFactor = 1,
+): Promise<PlaybackReport> {
+  if (contentFileUri) return { audioSource: 'contentFile', playbackEnd: await playAudioFile(contentFileUri, true, extraRateFactor), fallbackReason: null };
   stopAllPlayback();
-  return { audioSource: 'deviceFallback', playbackEnd: await speakWithDeviceVoice(fallbackText, speechSpeed), fallbackReason: 'content file missing' };
+  return {
+    audioSource: 'deviceFallback',
+    playbackEnd: await speakWithDeviceVoice(fallbackText, speechSpeed, extraRateFactor),
+    fallbackReason: 'content file missing',
+  };
 }
 
 /**

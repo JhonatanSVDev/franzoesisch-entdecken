@@ -1,75 +1,139 @@
 /**
- * Home: the episode as an expedition (progress, lessons as numbered stations) and the tiles for
- * review, «Mein Wortschatz», «Meine Grammatik», «Mit KI üben» and settings (one big button per row). Status is always text + symbol, never colour alone.
+ * Home (PRD v7): the soft streak, the current episode with its lessons, every season with its
+ * episodes («Bald verfügbar» for the ones still being written), and the tool tiles (review, «Mein
+ * Wortschatz», «Meine Grammatik», «Mit KI üben», settings). Status is always text + symbol.
  */
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 import { AppUpdateNoticeCard } from '../src/content/AppUpdateNoticeCard';
 import { useContent, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
-import { describeEpisodeCompletion } from '../src/episode/episodeClosing';
+import { EpisodeHeroCard } from '../src/episode/components/EpisodeHeroCard';
+import { EpisodeLessonList } from '../src/episode/components/EpisodeLessonList';
+import { buildSeasonOverviews, selectCurrentEpisodeId, type SeasonEpisodeOverview, type SeasonEpisodeStatus } from '../src/episode/seasonOverview';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
-import { describeLessonStatus, type LessonDisplayStatus } from '../src/lesson/lessonSteps';
 import { useTodayReviewCount } from '../src/review/useTodayReviewCount';
-import { ActionButton } from '../src/ui/ActionButton';
+import { isWarmUpOffered } from '../src/placement/placementRecommendation';
+import { useSettings } from '../src/settings/SettingsContext';
+import { usePracticeStreak } from '../src/streak/PracticeStreakContext';
+import type { PracticeStreak } from '../src/streak/practiceStreak';
+import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { ActionTile } from '../src/ui/ActionTile';
 import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
+import { DraftBadge } from '../src/ui/DraftBadge';
 import { Text } from '../src/ui/AppText';
-import { Card, Eyebrow, Heading, HeroCard, NoticeText, ProgressBar, Screen } from '../src/ui/Screen';
+import { BodyText, Card, Eyebrow, Heading, HeroCard, NoticeText, Screen } from '../src/ui/Screen';
 import { appFonts } from '../src/ui/theme';
 import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
 
 const text = germanTexts.home;
 
-const STATUS_TEXT: Record<LessonDisplayStatus, string> = {
-  notStarted: text.lessonNotStarted,
-  inProgress: text.lessonInProgress,
-  completed: text.lessonCompleted,
-  skipped: text.lessonSkipped,
-};
-/** Never colour alone: every status also has its own icon and a text. */
-const STATUS_ICON: Record<LessonDisplayStatus, AppIconName> = {
-  notStarted: 'ellipse-outline',
-  inProgress: 'time-outline',
+const EPISODE_STATUS_ICON: Record<SeasonEpisodeStatus, AppIconName> = {
   completed: 'checkmark-circle',
-  skipped: 'checkmark-done-circle',
-};
-const BUTTON_ICON: Record<LessonDisplayStatus, AppIconName> = {
-  notStarted: 'play',
-  inProgress: 'play-forward',
-  completed: 'refresh',
-  skipped: 'refresh',
+  inProgress: 'time-outline',
+  notStarted: 'ellipse-outline',
+  comingSoon: 'hourglass-outline',
 };
 
-function lessonButtonLabel(displayStatus: LessonDisplayStatus): string {
-  if (displayStatus === 'inProgress') return text.continueLesson;
-  return displayStatus === 'completed' || displayStatus === 'skipped' ? text.repeatLesson : text.startLesson;
+function episodeStatusText(episodeOverview: SeasonEpisodeOverview): string {
+  if (episodeOverview.status === 'completed') return text.episodeStatusCompleted;
+  if (episodeOverview.status === 'inProgress') return text.episodeStatusInProgress(episodeOverview.finishedLessonCount, episodeOverview.lessonCount);
+  if (episodeOverview.status === 'comingSoon') return text.episodeStatusComingSoon;
+  return text.episodeStatusNotStarted;
 }
 
-/** Round "station" with the lesson number; a finished lesson shows a check instead. */
-function LessonMedallion({ lessonOrder, isFinished }: { lessonOrder: number; isFinished: boolean }) {
+function streakText(practiceStreak: PracticeStreak): string {
+  if (practiceStreak.state === 'practicedToday') return text.streakPracticedToday(practiceStreak.practiceDayCount);
+  if (practiceStreak.state === 'openToday') return text.streakOpenToday(practiceStreak.practiceDayCount);
+  if (practiceStreak.state === 'paused') return text.streakPaused(practiceStreak.practiceDayCount);
+  return text.streakNone;
+}
+
+/** Soft streak: a number and a kind sentence, never a warning. */
+function StreakCard() {
   const homeStyles = useHomeStyles();
   const appColors = useAppColors();
+  const { practiceStreak } = usePracticeStreak();
   return (
-    <View style={[homeStyles.medallion, isFinished && homeStyles.finishedMedallion]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {isFinished ? (
-        <AppIcon iconName="checkmark" iconSize={26} iconColor={appColors.onAccentText} />
-      ) : (
-        <Text style={homeStyles.medallionNumber}>{String(lessonOrder)}</Text>
-      )}
+    <View style={homeStyles.streak} accessible accessibilityLabel={`${streakText(practiceStreak)} ${text.streakExplanation}`}>
+      <AppIcon iconName={practiceStreak.state === 'practicedToday' ? 'flame' : 'flame-outline'} iconSize={30} iconColor={appColors.primary} />
+      <View style={homeStyles.streakTexts}>
+        <Text style={homeStyles.streakText}>{streakText(practiceStreak)}</Text>
+        {practiceStreak.state !== 'none' ? <Text style={homeStyles.streakHint}>{text.streakExplanation}</Text> : null}
+      </View>
     </View>
+  );
+}
+
+/** First start (PRD v7 3.3): the optional level test, until she takes it or says «Nein, danke». */
+function PlacementOfferCard() {
+  const router = useRouter();
+  const { updateSetting } = useSettings();
+  return (
+    <HeroCard>
+      <Eyebrow iconName="compass">{germanTexts.placement.homeOfferTitle}</Eyebrow>
+      <BodyText>{germanTexts.placement.homeOfferText}</BodyText>
+      <ButtonRow>
+        <ActionButton buttonLabel={germanTexts.placement.homeOfferDecline} iconName="close" onPress={() => updateSetting('placementOfferState', 'declined')} />
+        <ActionButton buttonSize="big" buttonLabel={germanTexts.placement.homeOfferStart} iconName="play" onPress={() => router.push('/placement')} />
+      </ButtonRow>
+    </HeroCard>
+  );
+}
+
+function SeasonEpisodeRow({ episodeOverview, isCurrent }: { episodeOverview: SeasonEpisodeOverview; isCurrent: boolean }) {
+  const homeStyles = useHomeStyles();
+  const appColors = useAppColors();
+  const router = useRouter();
+  const { appSettings } = useSettings();
+  const { seasonEpisode, status } = episodeOverview;
+  const isComingSoon = status === 'comingSoon';
+  const statusText = episodeStatusText(episodeOverview);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isComingSoon }}
+      accessibilityLabel={text.episodeRowAccessibility(seasonEpisode.order, seasonEpisode.titleGerman, statusText)}
+      disabled={isComingSoon}
+      onPress={() => router.push({ pathname: '/episode/[episodeId]', params: { episodeId: seasonEpisode.episodeId } })}
+      style={({ pressed }) => [homeStyles.episodeRow, isCurrent && homeStyles.currentEpisodeRow, isComingSoon && homeStyles.comingSoonRow, pressed && homeStyles.pressedRow]}
+    >
+      <Text style={[homeStyles.episodeNumber, isComingSoon && homeStyles.comingSoonText]}>{String(seasonEpisode.order)}</Text>
+      <View style={homeStyles.episodeRowTexts}>
+        <Text accessibilityLanguage="fr-FR" style={[homeStyles.episodeRowTitle, isComingSoon && homeStyles.comingSoonText]}>
+          {seasonEpisode.titleFrench}
+        </Text>
+        <Text style={homeStyles.episodeRowSubtitle}>{`${seasonEpisode.titleGerman} · ${seasonEpisode.level}`}</Text>
+        <View style={homeStyles.episodeStatusRow}>
+          <AppIcon iconName={EPISODE_STATUS_ICON[status]} iconSize={18} iconColor={status === 'completed' ? appColors.goodWordText : appColors.mutedText} />
+          <Text style={[homeStyles.episodeStatus, status === 'completed' && homeStyles.completedStatus]}>{statusText}</Text>
+          {episodeOverview.isWarmUp && isWarmUpOffered(appSettings.learnerLevel) ? <Text style={homeStyles.warmUpBadge}>{text.warmUpLabel}</Text> : null}
+        </View>
+        {episodeOverview.isDraft ? <DraftBadge /> : null}
+      </View>
+      {isComingSoon ? null : <AppIcon iconName="chevron-forward" iconSize={22} iconColor={appColors.mutedText} />}
+    </Pressable>
   );
 }
 
 export default function HomeScreen() {
   const homeStyles = useHomeStyles();
-  const appColors = useAppColors();
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { progressByLessonId } = useLessonProgress();
   const todayReviewCount = useTodayReviewCount();
   const { appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice } = useContent();
+  const { appSettings } = useSettings();
+
+  const seasonOverviews = useMemo(
+    () => buildSeasonOverviews(contentLibrary.manifest.seasons, contentLibrary.episodes, progressByLessonId),
+    [contentLibrary, progressByLessonId],
+  );
+  const currentEpisodeId = selectCurrentEpisodeId(seasonOverviews, appSettings.startEpisodeId || null);
+  const isPlacementOffered = contentLibrary.placementTest !== null && appSettings.placementOfferState === 'open';
+  const currentEpisode = contentLibrary.episodes.find(({ episode }) => episode.id === currentEpisodeId);
 
   return (
     <Screen>
@@ -81,63 +145,33 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {contentLibrary.episodes.map(({ episode, lessons }) => {
-        const episodeCompletion = describeEpisodeCompletion(episode.lessonIds, progressByLessonId);
-        return (
-          <View key={episode.id} style={homeStyles.episode}>
-            <HeroCard>
-              <Eyebrow iconName="compass">{text.episodeLabel(episode.order)}</Eyebrow>
-              <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={homeStyles.episodeTitle}>
-                {episode.titleFrench}
-              </Text>
-              <Text style={homeStyles.episodeSubtitle}>{episode.titleGerman}</Text>
-              <ProgressBar progressFraction={episodeCompletion.finishedLessonCount / Math.max(1, episodeCompletion.lessonCount)} />
-              <Text style={homeStyles.episodeProgress}>{text.episodeProgress(episodeCompletion.finishedLessonCount, episodeCompletion.lessonCount)}</Text>
-              {episodeCompletion.isComplete ? (
-                <>
-                  <View style={homeStyles.completedRow}>
-                    <AppIcon iconName="trophy" iconSize={24} iconColor={appColors.primary} />
-                    <Text style={homeStyles.episodeCompleted}>{text.episodeCompleted}</Text>
-                  </View>
-                  <ActionButton
-                    buttonLabel={text.showEpisodeClosing}
-                    iconName="ribbon"
-                    onPress={() => router.push({ pathname: '/episode/[episodeId]', params: { episodeId: episode.id } })}
-                  />
-                </>
-              ) : null}
-            </HeroCard>
+      {isPlacementOffered ? <PlacementOfferCard /> : null}
 
-            {lessons.map((lesson) => {
-              const lessonProgress = progressByLessonId.get(lesson.id);
-              const displayStatus = describeLessonStatus(lessonProgress?.status, lessonProgress?.resumeStepKey);
-              const isFinished = displayStatus === 'completed' || displayStatus === 'skipped';
-              return (
-                <Card key={lesson.id}>
-                  <View style={homeStyles.lessonHeader}>
-                    <LessonMedallion lessonOrder={lesson.order} isFinished={isFinished} />
-                    <View style={homeStyles.lessonTexts}>
-                      <Text style={homeStyles.lessonLabel}>{text.lessonLabel(lesson.order).toUpperCase()}</Text>
-                      <Text style={homeStyles.lessonTitle}>{lesson.titleGerman}</Text>
-                    </View>
-                  </View>
-                  <View style={homeStyles.statusRow}>
-                    <AppIcon iconName={STATUS_ICON[displayStatus]} iconSize={18} iconColor={isFinished ? appColors.goodWordText : appColors.mutedText} />
-                    <Text style={[homeStyles.status, isFinished && homeStyles.finishedStatus]}>{STATUS_TEXT[displayStatus]}</Text>
-                  </View>
-                  <ActionButton
-                    buttonSize={isFinished ? 'normal' : 'big'}
-                    buttonLabel={lessonButtonLabel(displayStatus)}
-                    iconName={BUTTON_ICON[displayStatus]}
-                    accessibilityLabel={text.lessonButtonAccessibility(lessonButtonLabel(displayStatus), lesson.titleGerman)}
-                    onPress={() => router.push({ pathname: '/lesson/[lessonId]', params: { lessonId: lesson.id } })}
-                  />
-                </Card>
-              );
-            })}
-          </View>
-        );
-      })}
+      <StreakCard />
+
+      {currentEpisode ? (
+        <View style={homeStyles.currentEpisode}>
+          <Heading>{text.currentEpisodeTitle}</Heading>
+          <EpisodeHeroCard episode={currentEpisode.episode} />
+          <EpisodeLessonList lessons={currentEpisode.lessons} />
+        </View>
+      ) : null}
+
+      <Heading>{text.allEpisodesTitle}</Heading>
+      {seasonOverviews.map(({ season, episodes }) => (
+        <Card key={season.id}>
+          <Text accessibilityRole="header" style={homeStyles.seasonTitle}>
+            {text.seasonTitle(season.order, season.titleGerman)}
+          </Text>
+          {episodes.map((episodeOverview) => (
+            <SeasonEpisodeRow
+              key={episodeOverview.seasonEpisode.episodeId}
+              episodeOverview={episodeOverview}
+              isCurrent={episodeOverview.seasonEpisode.episodeId === currentEpisodeId}
+            />
+          ))}
+        </Card>
+      ))}
 
       <Heading>{text.toolsTitle}</Heading>
       <View style={homeStyles.tiles}>
@@ -147,37 +181,54 @@ export default function HomeScreen() {
         <ActionTile tileLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push('/ai-practice')} />
         <ActionTile tileLabel={text.settingsButton} iconName="settings-outline" onPress={() => router.push('/settings')} />
       </View>
-      <DebugPanel extraLines={[`contentVersion ${contentLibrary.contentVersion}`]} />
+      <DebugPanel extraLines={[`contentVersion ${contentLibrary.contentVersion} · current ${currentEpisodeId ?? '-'}`]} />
     </Screen>
   );
 }
 
 const useHomeStyles = createThemedStyles((appColors) => ({
-  episode: { gap: 14 },
   freshContent: { gap: 8 },
-  episodeTitle: { fontFamily: appFonts.display, fontSize: 30, lineHeight: 38, color: appColors.titleText },
-  episodeSubtitle: { fontSize: 18, color: appColors.mutedText, marginTop: -4 },
-  episodeProgress: { fontSize: 18, color: appColors.mutedText },
-  completedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  episodeCompleted: { fontSize: 20, fontWeight: '700', color: appColors.goodWordText },
-  lessonHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  lessonTexts: { flex: 1, gap: 2 },
-  medallion: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+  streak: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
     backgroundColor: appColors.heroBackground,
-    borderWidth: 2,
-    borderColor: appColors.primary,
   },
-  finishedMedallion: { backgroundColor: appColors.primary },
-  medallionNumber: { fontFamily: appFonts.display, fontSize: 22, color: appColors.titleText },
-  lessonLabel: { fontSize: 16, fontWeight: '800', letterSpacing: 1.2, color: appColors.primary },
-  lessonTitle: { fontSize: 21, fontWeight: '700', color: appColors.text },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { fontSize: 18, color: appColors.mutedText, flexShrink: 1 },
-  finishedStatus: { color: appColors.goodWordText, fontWeight: '600' },
+  streakTexts: { flex: 1, gap: 2 },
+  streakText: { fontSize: 19, fontWeight: '700', color: appColors.text },
+  streakHint: { fontSize: 16, color: appColors.mutedText },
+  currentEpisode: { gap: 14 },
+  seasonTitle: { fontFamily: appFonts.displaySemiBold, fontSize: 22, color: appColors.titleText, marginBottom: 4 },
+  episodeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 64,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+  },
+  currentEpisodeRow: { borderWidth: 2, borderColor: appColors.primary },
+  comingSoonRow: { opacity: 0.75 },
+  pressedRow: { backgroundColor: appColors.heroBackground },
+  episodeNumber: { fontFamily: appFonts.display, fontSize: 24, width: 32, textAlign: 'center', color: appColors.titleText },
+  episodeRowTexts: { flex: 1, gap: 2 },
+  episodeRowTitle: { fontSize: 20, fontWeight: '700', color: appColors.text },
+  episodeRowSubtitle: { fontSize: 17, color: appColors.mutedText },
+  comingSoonText: { color: appColors.mutedText },
+  episodeStatusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  episodeStatus: { fontSize: 17, color: appColors.mutedText },
+  completedStatus: { color: appColors.goodWordText, fontWeight: '600' },
+  warmUpBadge: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: appColors.primary,
+    borderWidth: 1,
+    borderColor: appColors.primary,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+  },
   tiles: { gap: 12 },
 }));

@@ -1,0 +1,147 @@
+# Lección 2 — Einen Arzttermin machen. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: @secretaire es la secretaria del consultorio (voz femenina secundaria). El apellido
+# «Weber» es inventado para Katrin. Con la tarjeta sanitaria europea (en Alemania, en el reverso de la tarjeta
+# del seguro), la consulta se paga y luego se reembolsa; no hace falta explicarlo en la app.
+id: ep04-l2
+order: 2
+titleGerman: "Einen Arzttermin machen"
+goalGerman: "Am Telefon einen Termin vereinbaren, sagen, seit wann man Beschwerden hat (depuis + Präsens), und eine Verabredung per SMS absagen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Tres días después. Katrin en el sofá, con mantas y pañuelos, llama con el móvil al consultorio del docteur Morel."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-seit-wann
+      questionGerman: "Seit wann ist Katrin erkältet?"
+      options: ["Seit drei Tagen", "Seit gestern", "Seit einer Woche"]
+    - id: hz-wann-termin
+      questionGerman: "Wann ist der Termin?"
+      options: ["Morgen um 10:15", "Heute um 16:40", "Nächste Woche"]
+    - id: hz-mitbringen
+      questionGerman: "Was soll Katrin zum Termin mitbringen?"
+      options: ["Ihre Krankenversicherungskarte", "Ein Rezept", "Ihren Pass"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Gesundheit"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: prendre-rendez-vous
+    french: "prendr[e] rendez-vou[s]"
+    german: "einen Termin vereinbaren"
+    example: "Je voudrai[s] prendr[e] rendez-vou[s]."
+  - id: le-cabinet-medical
+    french: "{m:le cabine[t] médical}"
+    german: "die Arztpraxis"
+    example: "Cabine[t] du docteur Morel, bonjour."
+  - id: depuis-trois-jours
+    french: "depui[s] troi[s] jour[s]"
+    german: "seit drei Tagen"
+    example: "J'ai un rhum[e] depui[s] troi[s] jour[s]."
+  - id: un-peu-de-fievre
+    french: "un peu de fièvr[e]"
+    german: "etwas Fieber"
+    example: "Maintenan[t], j'ai un peu de fièvr[e]."
+  - id: ca-vous-arrange
+    french: "Ça vou[s]‿arrang[e] ?"
+    german: "Passt Ihnen das?"
+    example: "Demain à 10 h 15, ça vou[s]‿arrang[e] ?"
+  - id: la-carte-europeenne
+    french: "{f:la cart[e] européenn[e] d'assuranc[e] maladi[e]}"
+    german: "die Europäische Krankenversicherungskarte"
+    example: "N'oublie[z] pa[s] votr[e] cart[e]."
+  - id: annuler
+    french: "annule[r]"
+    german: "absagen"
+    example: "Je dois annule[r] mercredi."
+
+dialogue:
+  - line: "@secretaire: Cabinet du docteur Morel, bonjour."
+    german: "Praxis Dr. Morel, guten Tag."
+  - line: "@katrin: Bonjour, madame. Je voudrais prendre rendez-vous avec le docteur Morel, s'il vous plaît."
+    german: "Guten Tag. Ich möchte bitte einen Termin bei Dr. Morel."
+  - line: "@secretaire: Oui. C'est pour quoi ?"
+    german: "Ja. Worum geht es?"
+  - line: "@katrin: J'ai un rhume depuis trois jours, et maintenant j'ai un peu de fièvre."
+    german: "Ich bin seit drei Tagen erkältet, und jetzt habe ich etwas Fieber."
+  - line: "@secretaire: Vous‿êtes déjà patiente chez nous ?"
+    german: "Sind Sie schon Patientin bei uns?"
+  - line: "@katrin: Non, je suis allemande. Je suis à Lyon pour quelques semaines."
+    german: "Nein, ich bin Deutsche. Ich bin für ein paar Wochen in Lyon."
+  - line: "@secretaire: Pas de problème. Le docteur peut vous voir demain à 10 h 15 ou à 16 h 40."
+    german: "Kein Problem. Der Doktor kann Sie morgen um 10:15 oder um 16:40 sehen."
+  - line: "@katrin: Demain à 10 h 15, c'est parfait."
+    german: "Morgen um 10:15, das ist perfekt."
+  - line: "@secretaire: Votre nom, s'il vous plaît ?"
+    german: "Ihr Name, bitte?"
+  - line: "@katrin: Katrin Weber."
+    german: "Katrin Weber."
+  - line: "@secretaire: Très bien, madame Weber. N'oubliez pas votre carte européenne d'assurance maladie."
+    german: "Sehr gut, Frau Weber. Vergessen Sie Ihre Europäische Krankenversicherungskarte nicht."
+
+microExplanation:
+  situationGerman: "Seit wann?"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "„depuis“ = „seit“ – genau wie im Deutschen!"
+  bodyGerman: |-
+    Zum Glück funktioniert *depuis* wie das deutsche „seit“: mit **Präsens**, weil es noch andauert.
+
+    - *Ich bin seit drei Tagen erkältet.* → *J'ai un rhume **depuis** trois jours.*
+    - *Ich wohne seit einer Woche in Lyon.* → *J'habite à Lyon **depuis** une semaine.*
+
+    Achtung: Nicht *j'ai eu un rhume depuis* – das wäre falsch.
+
+kurzGeuebt:
+  - id: kg-ai-depuis
+    sentence: "J'___ un rhume depuis trois jours."
+    options: ["ai", "ai eu"]
+  - id: kg-depuis
+    sentence: "J'habite à Lyon ___ trois semaines."
+    options: ["depuis", "dans"]
+
+speaking:
+  - type: nachsprechen
+    id: rendez-vous-docteur-morel
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] prendr[e] rendez-vou[s] avec le docteur Morel."
+    german: "Ich möchte einen Termin bei Dr. Morel."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: seit-drei-tagen-erkaeltet
+    instructionGerman: "Sag, dass du seit drei Tagen erkältet bist."
+    acceptedAnswers:
+      - "J'ai un rhume depuis trois jours."
+      - "Je suis enrhumée depuis trois jours."
+    requiredWords: ["depuis trois jours"]
+  - type: freieAntwort
+    id: welcher-tag
+    instructionGerman: "Antworte der Sekretärin."   # REVISAR: el guion dice «Die Sekretärin fragt: …»
+    speaker: secretaire
+    question: "Quel jour vous‿arrange ?"
+    suggestedAnswer: "Demain matin, si possible."
+    validExamples:
+      - "Jeudi après-midi."
+      - "Le plus tôt possible."
+    noteForModel: "Any meaningful day or time for a doctor's appointment is correct."
+
+schreiben:
+  id: museum-absagen
+  titleGerman: "Den Museumsbesuch absagen"
+  receivedMessage:
+    from: claire
+    text: "Coucou Katrin ! On va toujours au musée des Confluences mercredi ? Claire"
+  taskGerman: "Antworte Claire: Sag, dass du krank bist und morgen zum Arzt gehst, und schlag einen anderen Tag vor."
+  modelAnswers:
+    - "Désolée, Claire, j'ai un gros rhume. Je vais chez le médecin demain. On peut aller au musée la semaine prochaine ?"
+  helpBlocks: ["Désolée", "j'ai un gros rhume", "je vais chez le médecin", "la semaine prochaine", "On peut … ?"]
+  noteForModel: "A short SMS to a friend (tu): she is ill, goes to the doctor tomorrow and suggests another day for the museum. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: zuordnen
+  id: seit-wann
+  instructionGerman: "Seit wann? Verbinde Deutsch und Französisch."   # REVISAR: el guion solo dice «Seit wann?»
+  pairs:
+    - { left: "seit gestern", right: "depuis hier" }
+    - { left: "seit drei Tagen", right: "depuis trois jours" }
+    - { left: "seit einer Woche", right: "depuis une semaine" }
+    - { left: "seit heute Morgen", right: "depuis ce matin" }

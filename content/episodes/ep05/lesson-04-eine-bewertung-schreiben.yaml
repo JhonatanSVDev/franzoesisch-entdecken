@@ -1,0 +1,158 @@
+# Lección 4 — Eine Bewertung schreiben. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Nota de producción: «c'était» se presenta como bloque fijo («Es war»); el imparfait se explica en la
+# Temporada 2. Liaisons opcionales («C'était un peu», «tu as aimé», «pas aimé») sin marcar; se deciden al
+# escuchar el audio.
+id: ep05-l4
+order: 4
+titleGerman: "Eine Bewertung schreiben"
+goalGerman: "Ein Erlebnis bewerten mit c'était + Adjektiv und j'ai adoré / je n'ai pas aimé, und eine kurze Bewertung schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "La mañana siguiente. Katrin desayuna en la cocina; suena el móvil: es Claire."
+
+hoerenZuerst:
+  instructionGerman: "Hör dir das Gespräch an. Noch ohne Text!"
+  questions:
+    - id: hz-was-schlaegt-claire-vor
+      questionGerman: "Was schlägt Claire vor?"
+      options: ["Eine Bewertung im Internet schreiben", "Noch einmal ins Restaurant gehen", "Sophie anrufen"]
+    - id: hz-wie-viele-sterne
+      questionGerman: "Wie viele Sterne gibt Katrin?"
+      options: ["Fünf", "Vier", "Drei"]
+    - id: hz-nicht-so-gut
+      questionGerman: "Was fand Katrin nicht so gut?"
+      options: ["Es war ein bisschen laut", "Das Essen war kalt", "Es war zu teuer"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Restaurant"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: un-avis
+    french: "{m:un‿avi[s]}"
+    german: "eine Bewertung, eine Meinung"
+    example: "J'écri[s] un‿avi[s] en lign[e]."
+  - id: c-etait-delicieux
+    french: "C'étai[t] délicieu[x] !"
+    german: "Es war köstlich!"
+    example: "La quenell[e], c'étai[t] délicieu[x] !"
+  - id: j-ai-adore
+    french: "J'ai adoré…"
+    german: "Ich fand … großartig."
+    example: "J'ai adoré l'ambianc[e]."
+  - id: l-accueil-chaleureux
+    french: "L'accueil étai[t] chaleureu[x]."
+    german: "Der Empfang war herzlich."
+    example: "L'accueil étai[t] trè[s] chaleureu[x]."
+  - id: un-peu-bruyant
+    french: "un peu bruyan[t]"
+    german: "ein bisschen laut"
+    example: "C'étai[t] un peu bruyan[t]."
+  - id: rapport-qualite-prix
+    french: "le rappor[t] qualité-pri[x]"
+    german: "das Preis-Leistungs-Verhältnis"
+    example: "Trè[s] bon rappor[t] qualité-pri[x]."
+  - id: je-recommande
+    french: "Je recommand[e] !"
+    german: "Ich empfehle es!"
+    example: "Je recommand[e] Chez Paulett[e] !"
+  - id: une-etoile
+    french: "{f:un[e] étoil[e]}"
+    german: "ein Stern"
+    example: "Je donn[e] cinq étoil[es]."
+
+dialogue:
+  - line: "@claire: Allô, Katrin ? Merci encore pour hier soir ! C'était vraiment super."
+    german: "Hallo, Katrin? Nochmals danke für gestern Abend! Es war wirklich super."
+  - line: "@katrin: Oui, c'était une très belle soirée !"
+    german: "Ja, es war ein sehr schöner Abend!"
+  - line: "@claire: Tu sais, tu devrais écrire un‿avis sur Internet. Sophie serait contente."
+    german: "Weißt du, du solltest eine Bewertung im Internet schreiben. Sophie würde sich freuen."
+  - line: "@katrin: Un‿avis… en français ? C'est difficile !"
+    german: "Eine Bewertung … auf Französisch? Das ist schwierig!"
+  - line: "@claire: Mais non ! Qu'est-ce que tu as aimé ?"
+    german: "Ach was! Was hat dir gefallen?"
+  - line: "@katrin: J'ai adoré la quenelle. Et l'accueil était très chaleureux."
+    german: "Die Quenelle fand ich großartig. Und der Empfang war sehr herzlich."
+  - line: "@claire: Tu vois ! Et qu'est-ce que tu n'as pas aimé ?"
+    german: "Siehst du! Und was hat dir nicht gefallen?"
+  - line: "@katrin: Hmm… C'était un peu bruyant. Mais le rapport qualité-prix était très bon."
+    german: "Hm … Es war ein bisschen laut. Aber das Preis-Leistungs-Verhältnis war sehr gut."
+  - line: "@claire: Parfait, c'est déjà ton‿avis ! Tu donnes combien d'étoiles ?"
+    german: "Perfekt, das ist schon deine Bewertung! Wie viele Sterne gibst du?"
+  - line: "@katrin: Cinq étoiles, bien sûr ! Je l'écris tout de suite."
+    german: "Fünf Sterne, natürlich! Ich schreibe sie sofort."
+
+microExplanation:
+  situationGerman: "Etwas bewerten"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Etwas bewerten: c'était und j'ai adoré"
+  bodyGerman: |-
+    Für eine Meinung über etwas Vergangenes brauchst du nur zwei Bausteine:
+
+    - ***C'était** + Adjektiv* – Es war …: *C'était délicieux. C'était un peu bruyant.*
+    - ***J'ai adoré / J'ai bien aimé / Je n'ai pas aimé** + Sache* – Ich fand … toll / gut / nicht gut.
+
+    *C'était* ist die Vergangenheit von *c'est*. Lern es einfach als festen Block, wie „es war“.
+
+kurzGeuebt:
+  - id: kg-c-etait
+    sentence: "Hier soir, ___ délicieux."
+    options: ["c'était", "c'est"]
+  - id: kg-ai-adore
+    sentence: "J'___ adoré la quenelle."
+    options: ["ai", "suis"]
+
+speaking:
+  - type: nachsprechen
+    id: accueil-chaleureux
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "L'accueil étai[t] trè[s] chaleureu[x]."
+    german: "Der Empfang war sehr herzlich."
+  - type: katrinsSatz
+    id: was-am-besten-gefallen
+    instructionGerman: "Sag Claire, was dir am besten gefallen hat."
+    acceptedAnswers:
+      - "J'ai adoré la quenelle."
+      - "J'ai adoré l'ambiance."
+      - "J'ai beaucoup aimé la quenelle, c'était délicieux."
+    requiredWords: ["j'ai"]
+    openEvaluation: true   # REVISAR: es una preferencia personal; vale cualquier «j'ai adoré / j'ai aimé + algo»
+  - type: freieAntwort
+    id: oft-ins-restaurant
+    instructionGerman: "Antworte Claire."   # REVISAR: el guion dice «Claire fragt: …»
+    speaker: claire
+    question: "Et en Allemagne, tu vas souvent au restaurant ?"
+    suggestedAnswer: "Non, pas souvent. Je cuisine beaucoup à la maison."
+    validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
+      - "Oui, une fois par semaine, avec mes amies."
+    noteForModel: "Any meaningful answer about how often she goes to restaurants in Germany is correct."
+
+schreiben:
+  id: deine-bewertung
+  titleGerman: "Deine Bewertung"
+  form:
+    kind: review
+    formTitle: "Lyon Gourmand — Votre avis sur « Chez Paulette »"
+    starCount: 5
+    titleFieldLabel: "Titre"
+    textFieldLabel: "Votre avis"
+  taskGerman: "Schreib einen Titel und 2–3 Sätze: Was hat dir gefallen, was weniger, und empfiehlst du das Restaurant?"
+  modelAnswers:
+    - |-
+      Titre : Un vrai bouchon lyonnais !
+      J'ai adoré la quenelle et l'accueil était très chaleureux. C'était un peu bruyant, mais le rapport qualité-prix est très bon. Je recommande !
+  helpBlocks: ["J'ai adoré", "l'accueil était", "très chaleureux", "C'était un peu bruyant", "mais", "Je recommande !"]
+  noteForModel: "A short online restaurant review with a title: what she liked, what less, and whether she recommends it. Any meaningful review is correct; the stars are not assessed."   # REVISAR: nota redactada a partir de la tarea
+
+miniGame:
+  type: kategorisieren
+  id: lob-oder-kritik
+  instructionGerman: "Lob oder Kritik?"
+  categories: ["Lob (+)", "Kritik (−)"]
+  items:
+    - { text: "délicieux", category: "Lob (+)" }
+    - { text: "bruyant", category: "Kritik (−)" }
+    - { text: "chaleureux", category: "Lob (+)" }
+    - { text: "trop cher", category: "Kritik (−)" }
+    - { text: "copieux", category: "Lob (+)" }
+    - { text: "froid", category: "Kritik (−)" }
