@@ -55,7 +55,7 @@ vocabulary:
   - id: annuler
     french: "annule[r]"
     german: "absagen"
-    example: "Je dois annule[r] mercredi."
+    example: "Je dois annule[r] mon rende[z]-vou[s] de mercredi."
 
 dialogue:
   - line: "@secretaire: Cabinet du docteur Morel, bonjour."

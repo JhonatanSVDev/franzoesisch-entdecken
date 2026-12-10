@@ -81,8 +81,8 @@ dialogue:
     german: "Ja, wir haben Fisch und einen Gemüseauflauf. Auf welchen Namen?"
   - line: "@katrin: Weber. W-E-B-E-R."
     german: "Weber. W-E-B-E-R."
-  - line: "@sophie: Très bien, madame Weber. Samedi, dix-neuf heures trente, deux personnes. Vous pouvez aussi ajouter vos demandes sur notre site. À samedi !"
-    german: "Sehr gut, Frau Weber. Samstag, 19:30, zwei Personen. Sie können Ihre Wünsche auch auf unserer Website angeben. Bis Samstag!"
+  - line: "@sophie: Très bien, madame Weber. Samedi, dix-neuf heures trente, deux personnes. Si vous avez d'autres demandes, vous pouvez aussi les préciser sur notre site. À samedi !"
+    german: "Sehr gut, Frau Weber. Samstag, 19:30, zwei Personen. Wenn Sie noch andere Wünsche haben, können Sie sie auch auf unserer Website angeben. Bis Samstag!"
 
 microExplanation:
   situationGerman: "Höflich fragen"   # REVISAR: situación para «Meine Grammatik»

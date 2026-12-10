@@ -67,7 +67,7 @@ dialogue:
     german: "Oh, Claire, das ist so lieb! Komm rein, komm rein."
   - line: "@claire: Alors, qu'est-ce qu'il a dit, le médecin ?"
     german: "Und, was hat der Arzt gesagt?"
-  - line: "@katrin: Que ce n'est rien de grave. Il faut juste me reposer."
+  - line: "@katrin: Que ce n'est rien de grave. Je dois juste me reposer."
     german: "Dass es nichts Schlimmes ist. Ich muss mich nur ausruhen."
   - line: "@claire: Tu vois ! Tu devrais rester au lit aujourd'hui."
     german: "Siehst du! Du solltest heute im Bett bleiben."

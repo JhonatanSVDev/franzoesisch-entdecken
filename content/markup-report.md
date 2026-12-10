@@ -8,7 +8,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 ## Resumen
 
 - Archivos revisados: 30 (episodios 1, 2, 3, 4, 5, 6)
-- Formas con letras mudas: 311
+- Formas con letras mudas: 312
 - Liaisons distintas: 52
 - Grupos con género: 74
 - Inconsistencias: 0 de letras mudas, 0 de género
@@ -259,6 +259,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `quatr[e]-vin[gts]` | 1 | 1 |
 | ☐ | `quelqu[e]` | 2 | 2 |
 | ☐ | `quenell[e]` | 4 | 5 |
+| ☐ | `quinz[e]` | 3 | 6 |
 | ☐ | `racont[e]` | 2 | 3 |
 | ☐ | `rappele[z]-moi` | 2 | 6 |
 | ☐ | `rappor[t]` | 2 | 5 |
@@ -266,7 +267,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `regarde[r]` | 1 | 4 |
 | ☐ | `remerci[e]` | 2 | 6 |
 | ☐ | `remplacemen[t]` | 1 | 3 |
-| ☐ | `rende[z]-vou[s]` | 6 | 4, 6 |
+| ☐ | `rende[z]-vou[s]` | 7 | 4, 6 |
 | ☐ | `répéte[r]` | 3 | 3 |
 | ☐ | `repose[r]` | 3 | 4 |
 | ☐ | `réserve[r]` | 3 | 5 |
@@ -307,7 +308,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `trai[n]` | 6 | 2, 3 |
 | ☐ | `traverse[r]` | 1 | 3 |
 | ☐ | `traverse[z]` | 2 | 3 |
-| ☐ | `trent[e]` | 4 | 1, 6 |
+| ☐ | `trent[e]` | 1 | 1 |
 | ☐ | `trent[e]-huit` | 2 | 4 |
 | ☐ | `trè[s]` | 11 | 1, 2, 5 |
 | ☐ | `troi[s]` | 2 | 4 |
@@ -381,14 +382,14 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `vous‿arrange` | 3 | 4 |
 | ☐ | `vous‿auriez` | 4 | 5 |
 | ☐ | `vous‿avez` | 21 | 1, 2, 3, 4, 5, 6 |
-| ☐ | `vous‿écris` | 6 | 6 |
+| ☐ | `vous‿écris` | 5 | 6 |
 | ☐ | `vous‿en` | 2 | 2 |
-| ☐ | `vous‿envoie` | 2 | 6 |
+| ☐ | `vous‿envoie` | 3 | 6 |
 | ☐ | `vous‿êtes` | 7 | 1, 3, 4, 6 |
 | ☐ | `vous‿inquiétez` | 1 | 4 |
 | ☐ | `vous‿inviter` | 1 | 2 |
 | ☐ | `vous‿irez` | 1 | 6 |
-| ☐ | `vous‿y` | 2 | 3 |
+| ☐ | `vous‿y` | 1 | 3 |
 
 ### 1c. Género
 

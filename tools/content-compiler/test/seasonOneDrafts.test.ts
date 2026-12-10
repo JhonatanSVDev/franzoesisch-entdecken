@@ -61,7 +61,7 @@ describe('Episodes 3–6 drafts (content/episodes/ep03–ep06)', () => {
     const acceptedAnswerCounts = allLessons.map((lesson) =>
       lesson.speaking.flatMap((exercise) => (exercise.type === 'katrinsSatz' ? [exercise.acceptedAnswers.length] : [])).join(','),
     );
-    expect(acceptedAnswerCounts).toEqual(['3', '3', '4', '2', '2', '2', '3', '3', '3', '3', '3', '3', '1', '3', '3', '3']);
+    expect(acceptedAnswerCounts).toEqual(['3', '3', '5', '2', '2', '2', '3', '3', '3', '3', '3', '3', '1', '3', '3', '3']);
     const katrinsSatzExercises = allLessons.flatMap((lesson) => lesson.speaking.filter((exercise) => exercise.type === 'katrinsSatz'));
     const referenceExercises = katrinsSatzExercises.filter((exercise) => exercise.evaluation === 'reference');
     expect(referenceExercises.map((exercise) => [exercise.id, exercise.acceptedAnswers])).toEqual([['ep06-l1/weber-buchstabieren', ['Double V, E, B, E, R.']]]);

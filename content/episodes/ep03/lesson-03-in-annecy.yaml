@@ -1,6 +1,6 @@
 # Lección 3 — In Annecy. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
 # Nota de producción: @office es la empleada de la oficina de turismo (voz femenina secundaria). Los barcos
-# salen del quai Napoléon-III y el Palais de l'Île está en el casco antiguo. La lluvia prepara el resfriado
+# salen del quai Napoléon III y el Palais de l'Île está en el casco antiguo. La lluvia prepara el resfriado
 # del Episodio 4.
 id: ep03-l3
 order: 3
@@ -66,7 +66,7 @@ dialogue:
     german: "Guten Tag, willkommen in Annecy! Kann ich Ihnen helfen?"
   - line: "@katrin: Bonjour ! Je voudrais faire une promenade en bateau sur le lac. C'est possible aujourd'hui ?"
     german: "Guten Tag! Ich möchte eine Bootsfahrt auf dem See machen. Geht das heute?"
-  - line: "@office: Oui, il y a un tour du lac à 14 heures. Le bateau part du quai Napoléon-III."
+  - line: "@office: Oui, il y a un tour du lac à 14 heures. Le bateau part du quai Napoléon III."
     german: "Ja, um 14 Uhr gibt es eine Rundfahrt. Das Schiff fährt am Quai Napoléon III ab."
   - line: "@katrin: Et le quai, c'est loin d'ici ?"
     german: "Und ist der Anleger weit von hier?"
@@ -76,12 +76,12 @@ dialogue:
     german: "Ich gehe über die Brücke … und dann geradeaus. Und wie kommt man in die Altstadt?"
   - line: "@office: Elle est juste derrière, vous‿y êtes presque ! Ne manquez pas le Palais de l'Île."
     german: "Die ist gleich dahinter, Sie sind fast schon da! Verpassen Sie nicht den Palais de l'Île."
-  - line: "@katrin: Super ! Et il va pleuvoir cet après-midi ?"
-    german: "Super! Und wird es heute Nachmittag regnen?"
+  - line: "@katrin: Super ! Vous savez s'il va pleuvoir cet après-midi ?"
+    german: "Super! Wissen Sie, ob es heute Nachmittag regnet?"
   - line: "@office: Un peu, peut-être. Prenez un parapluie !"
     german: "Vielleicht ein bisschen. Nehmen Sie einen Regenschirm mit!"
-  - line: "@katrin: Merci pour tous les conseils !"
-    german: "Danke für all die Tipps!"
+  - line: "@katrin: Merci pour tous vos conseils !"
+    german: "Danke für all Ihre Tipps!"
 
 microExplanation:
   situationGerman: "Nach dem Weg fragen"   # REVISAR: situación para «Meine Grammatik»
@@ -116,6 +116,7 @@ speaking:
       - "Pour aller à la gare, c'est par où ?"
       - "La gare, c'est loin ?"
       - "Comment je vais à la gare ?"
+      - "Comment on va à la gare ?"
       - "La gare routière, c'est où ?"
     requiredWords: ["gare"]
   - type: freieAntwort
@@ -137,7 +138,7 @@ lesen:
 
     Départs : 10 h 30 · 14 h 00 · 16 h 30
     Adulte : 19,50 € · Senior (65 ans et +) : 17,50 €
-    Départ : quai Napoléon-III
+    Départ : quai Napoléon III
     Billetterie fermée 15 minutes avant le départ
   glossary:
     - { id: gl-duree, french: "durée", german: "die Dauer" }

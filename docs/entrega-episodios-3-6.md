@@ -59,6 +59,15 @@ Confirmado sin cambios: `c'e[st]`, `fi[l]s`, géneros (74/74), Ep. 3 completo, �
 
 Pendiente de oído (solo con el audio): «W» como «double vé», «Genève» deletreado (è), ausencia de liaison en «tu as aimé» / «pas aimé».
 
+### Segunda ronda: guiones completos (10 dic. 2026)
+
+El revisor leyó `docs/guiones-revision-ep03-06.md` y aprobó voces y pronunciación. Aplicado (los códigos son los de ese documento):
+
+- Correcciones: «Je dois juste me reposer» (E4-L4-D4), «annuler mon rendez-vous de mercredi» (E4-L2), «Comment on va à la gare ?» como respuesta aceptada más (E3-L3), «quai Napoléon III» (E3-L3), «gare de la Part-Dieu» (E6-L3-D2).
+- Naturalidad: «je rentre ce soir», «Il y a un retour à 18 h 26», «Et pour les quais, on y va par où ?» (E3-L1); «Vous pouvez parler plus lentement… ?», «Pour y aller, c'est par là» (E3-L2); «Vous savez s'il va pleuvoir… ?», «tous vos conseils» (E3-L3); «Qu'est-ce que je peux faire pour vous ?» en la farmacia (E4-L1-D1); «Si vous avez d'autres demandes…» (E5-L1-D11); Claire pide también la cervelle de canut, coherente con «2 × Menu» de la cuenta (E5-L2-D6); «rien pris au dessert» y «C'était trop bon, mais je n'avais plus faim !» (E5-L3); «couper les pointes» (E6-L1); «elle ne peut pas venir jeudi», «Je vous envoie un e-mail» (E6-L2); «c'est décidé» (E6-L4).
+- Continuidad (revisión propia): el Ep. 1 dice «un appartement pour quatre semaines» y Katrin llega como tarde a mediados de noviembre, así que el alquiler del Ep. 6 termina el **15 de diciembre** (no el 31) y se prolonga hasta el **15 de enero** (mensaje de Garnier, correo, preguntas, vocabulario y epílogo).
+- Sin cambios, por decisión propia: «sirop pour la toux» (igual de habitual que «contre»), «C'est pour quoi ?» de la secretaria (habitual al teléfono), la terraza en noviembre (está en vocabulario, ejercicios y correo; hay terrazas con calefacción y la escena las sienta junto a la ventana), «Ah bon ? Qu'est-ce qui ne va pas ?» de la camarera, y lo que el propio revisor da por válido en A2 (futur simple, «en plat principal», «Bon séjour»).
+
 ---
 
 ## A. Pasos manuales (en este orden, desde la raíz del repositorio)

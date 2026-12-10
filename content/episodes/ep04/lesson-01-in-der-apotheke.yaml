@@ -60,8 +60,8 @@ vocabulary:
     example: "de[s] pastill[es] pour la gorg[e]"
 
 dialogue:
-  - line: "@emilie: Bonjour, madame. Qu'est-ce qui ne va pas ?"
-    german: "Guten Tag. Was fehlt Ihnen?"
+  - line: "@emilie: Bonjour, madame. Qu'est-ce que je peux faire pour vous ?"
+    german: "Guten Tag. Was kann ich für Sie tun?"
   - line: "@katrin: Bonjour. J'ai mal à la gorge et je tousse un peu. Je crois que j'ai pris froid."
     german: "Guten Tag. Ich habe Halsschmerzen und huste ein bisschen. Ich glaube, ich habe mich erkältet."
   - line: "@emilie: Vous‿avez de la fièvre ?"

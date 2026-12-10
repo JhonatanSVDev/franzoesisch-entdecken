@@ -19,7 +19,7 @@ hoerenZuerst:
       options: ["Der Termin muss verschoben werden", "Katrin hat den Termin vergessen", "Der Salon ist geschlossen"]
     - id: hz-was-garnier
       questionGerman: "Was möchte Monsieur Garnier wissen?"
-      options: ["Ob Katrin am 31. Dezember auszieht", "Ob Katrin die Miete bezahlt hat", "Wann Katrins Tochter kommt"]
+      options: ["Ob Katrin am 15. Dezember auszieht", "Ob Katrin die Miete bezahlt hat", "Wann Katrins Tochter kommt"]
     - id: hz-warum-nicht-donnerstag
       questionGerman: "Warum kann Katrin am Donnerstag nicht zum Friseur?"
       options: ["Die Friseurin ist krank", "Der Salon ist geschlossen", "Katrin hat keine Zeit"]
@@ -47,7 +47,7 @@ vocabulary:
   - id: la-location
     french: "{f:la location}"
     german: "die Miete, der Mietvertrag"
-    example: "Votr[e] location se termin[e] le trent[e] et un décembr[e]."
+    example: "Votr[e] location se termin[e] le quinz[e] décembr[e]."
   - id: laissez-moi-un-message
     french: "Laisse[z]-moi un messag[e]."
     german: "Hinterlassen Sie mir eine Nachricht."
@@ -65,19 +65,19 @@ dialogue:
   - line: "@annonce: Vous‿avez deux nouveaux messages."
     german: "Sie haben zwei neue Nachrichten."
     audioEffect: phone
-  - line: "@nadia: Bonjour, madame Weber, c'est Nadia du Salon Rose. Je suis désolée, notre coiffeuse est malade jeudi. Est-ce que vous pourriez venir vendredi quatre, à quatorze heures ? Merci de me confirmer par SMS. Bonne journée !"
-    german: "Guten Tag, Frau Weber, hier ist Nadia vom Salon Rose. Es tut mir leid, unsere Friseurin ist am Donnerstag krank. Könnten Sie am Freitag, den 4., um 14 Uhr kommen? Bitte bestätigen Sie mir per SMS. Einen schönen Tag!"
+  - line: "@nadia: Bonjour, madame Weber, c'est Nadia du Salon Rose. Je suis désolée, notre coiffeuse est malade, elle ne peut pas venir jeudi. Est-ce que vous pourriez venir vendredi quatre, à quatorze heures ? Merci de me confirmer par SMS. Bonne journée !"
+    german: "Guten Tag, Frau Weber, hier ist Nadia vom Salon Rose. Es tut mir leid, unsere Friseurin ist krank und kann am Donnerstag nicht kommen. Könnten Sie am Freitag, den 4., um 14 Uhr kommen? Bitte bestätigen Sie mir per SMS. Einen schönen Tag!"
     audioEffect: phone
-  - line: "@garnier: Bonjour, madame Weber, ici Pierre Garnier, votre propriétaire. Votre location se termine le trente et un décembre. Est-ce que vous partez à cette date ? Rappelez-moi ou écrivez-moi, s'il vous plaît. Merci, au revoir."
-    german: "Guten Tag, Frau Weber, hier ist Pierre Garnier, Ihr Vermieter. Ihr Mietvertrag endet am 31. Dezember. Reisen Sie an diesem Datum ab? Bitte rufen Sie mich zurück oder schreiben Sie mir. Danke, auf Wiederhören."
+  - line: "@garnier: Bonjour, madame Weber, ici Pierre Garnier, votre propriétaire. Votre location se termine le quinze décembre. Est-ce que vous partez à cette date ? Rappelez-moi ou écrivez-moi, s'il vous plaît. Merci, au revoir."
+    german: "Guten Tag, Frau Weber, hier ist Pierre Garnier, Ihr Vermieter. Ihr Mietvertrag endet am 15. Dezember. Reisen Sie an diesem Datum ab? Bitte rufen Sie mich zurück oder schreiben Sie mir. Danke, auf Wiederhören."
     audioEffect: phone
-  - line: "@katrin: Oh là là… le trente et un décembre ! Je n'ai pas envie de partir…"
-    german: "Oje … der 31. Dezember! Ich habe keine Lust abzureisen …"
+  - line: "@katrin: Oh là là… le quinze décembre ! Je n'ai pas envie de partir…"
+    german: "Oje … der 15. Dezember! Ich habe keine Lust abzureisen …"
   - line: "@garnier: Vous‿êtes bien chez Pierre Garnier. Je ne suis pas disponible. Laissez-moi un message après le bip."
     german: "Sie sind verbunden mit Pierre Garnier. Ich bin nicht erreichbar. Hinterlassen Sie mir eine Nachricht nach dem Signalton."
     audioEffect: phone
-  - line: "@katrin: Bonjour, monsieur Garnier, c'est Katrin Weber. Merci pour votre message. Je vous‿écris un‿e-mail cette semaine. Au revoir !"
-    german: "Guten Tag, Herr Garnier, hier ist Katrin Weber. Danke für Ihre Nachricht. Ich schreibe Ihnen diese Woche eine E-Mail. Auf Wiederhören!"
+  - line: "@katrin: Bonjour, monsieur Garnier, c'est Katrin Weber. Merci pour votre message. Je vous‿envoie un‿e-mail cette semaine. Au revoir !"
+    german: "Guten Tag, Herr Garnier, hier ist Katrin Weber. Danke für Ihre Nachricht. Ich schicke Ihnen diese Woche eine E-Mail. Auf Wiederhören!"
 
 microExplanation:
   situationGerman: "Am Telefon"   # REVISAR: situación para «Meine Grammatik»

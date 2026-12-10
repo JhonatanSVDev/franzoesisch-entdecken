@@ -21,7 +21,7 @@ hoerenZuerst:
       options: ["Mit „Bonjour Monsieur“", "Mit „Salut !“", "Mit „Coucou !“"]
     - id: hz-bis-wann-bleiben
       questionGerman: "Bis wann möchte Katrin in Lyon bleiben?"
-      options: ["Bis zum 31. Januar", "Bis zum 31. Dezember", "Bis Ende Februar"]
+      options: ["Bis zum 15. Januar", "Bis zum 15. Dezember", "Bis Ende Februar"]
       challengeOnly: true
 
 vocabularySituationGerman: "Formelle E-Mail"   # REVISAR: situación para «Mein Wortschatz»
@@ -47,10 +47,10 @@ vocabulary:
     french: "prolonge[r] ma location"
     german: "meinen Mietvertrag verlängern"
     example: "Serait-il possibl[e] de prolonge[r] ma location ?"
-  - id: jusqu-au-31-janvier
-    french: "jusqu'au trent[e] et un janvie[r]"
-    german: "bis zum 31. Januar"
-    example: "Je voudrai[s] reste[r] jusqu'au trent[e] et un janvie[r]."
+  - id: jusqu-au-15-janvier
+    french: "jusqu'au quinz[e] janvie[r]"
+    german: "bis zum 15. Januar"
+    example: "Je voudrai[s] reste[r] jusqu'au quinz[e] janvie[r]."
   - id: je-vous-remercie
     french: "Je vou[s] remerci[e] par avanc[e]."
     german: "Vielen Dank im Voraus."
@@ -61,16 +61,16 @@ vocabulary:
     example: "Cordialemen[t], Katrin Weber"
 
 dialogue:
-  - line: "@katrin: Claire, j'ai décidé : je reste un mois de plus !"
-    german: "Claire, ich habe mich entschieden: Ich bleibe einen Monat länger!"
+  - line: "@katrin: Claire, c'est décidé : je reste un mois de plus !"
+    german: "Claire, es ist entschieden: Ich bleibe einen Monat länger!"
   - line: "@claire: C'est génial ! Tu as écrit à monsieur Garnier ?"
     german: "Das ist genial! Hast du Monsieur Garnier geschrieben?"
   - line: "@katrin: Pas encore. Un e-mail formel en français… tu m'aides ?"
     german: "Noch nicht. Eine formelle E-Mail auf Französisch … hilfst du mir?"
   - line: "@claire: Bien sûr. On commence par « Bonjour Monsieur », pas par « Salut » !"
     german: "Klar. Man fängt mit „Bonjour Monsieur“ an, nicht mit „Salut“!"
-  - line: "@katrin: D'accord. « Bonjour Monsieur Garnier, je vous‿écris pour vous demander si je peux rester jusqu'au trente et un janvier. »"
-    german: "Okay. „Sehr geehrter Herr Garnier, ich schreibe Ihnen, um Sie zu fragen, ob ich bis zum 31. Januar bleiben kann.“"
+  - line: "@katrin: D'accord. « Bonjour Monsieur Garnier, je vous‿écris pour vous demander si je peux rester jusqu'au quinze janvier. »"
+    german: "Okay. „Sehr geehrter Herr Garnier, ich schreibe Ihnen, um Sie zu fragen, ob ich bis zum 15. Januar bleiben kann.“"
   - line: "@claire: Très bien. Et pour être plus polie : « Serait-il possible de… ? »"
     german: "Sehr gut. Und um höflicher zu sein: „Wäre es möglich, … ?“"
   - line: "@katrin: « Serait-il possible de prolonger ma location d'un mois ? »"
@@ -136,21 +136,21 @@ schreiben:
     kind: formalEmail
     recipientName: "Pierre Garnier"
     subjectFieldLabel: "Objet"
-  taskGerman: "Schreib eine kurze, formelle E-Mail. Bitte Monsieur Garnier, deinen Mietvertrag bis zum 31. Januar zu verlängern."
+  taskGerman: "Schreib eine kurze, formelle E-Mail. Bitte Monsieur Garnier, deinen Mietvertrag bis zum 15. Januar zu verlängern."
   modelAnswers:
     - |-
       Objet : Prolongation de ma location
 
       Bonjour Monsieur Garnier,
 
-      Je vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?
+      Je vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 15 janvier ?
 
       Je vous remercie par avance.
 
       Cordialement,
       Katrin Weber
-  helpBlocks: ["Bonjour Monsieur Garnier,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 31 janvier", "Je vous remercie par avance.", "Cordialement,"]
-  noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  helpBlocks: ["Bonjour Monsieur Garnier,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 15 janvier", "Je vous remercie par avance.", "Cordialement,"]
+  noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 15 January. Any meaningful polite e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
   # El Worker se lo pasa al modelo: si falta el saludo o la despedida formal, esa es la única corrección.
   writingCriteria: "Formal register: «vous», a formal greeting such as «Monsieur» or «Bonjour Monsieur», a formal closing such as «Cordialement» or «Bien cordialement»; no «Salut», no «Bisous», no «tu»."
 

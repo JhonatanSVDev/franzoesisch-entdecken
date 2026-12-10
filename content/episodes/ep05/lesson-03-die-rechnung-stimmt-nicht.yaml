@@ -83,10 +83,10 @@ dialogue:
     german: "Kann ich mit Karte zahlen?"
   - line: "@sophie: Bien sûr. Ça vous a plu ?"
     german: "Natürlich. Hat es Ihnen geschmeckt?"
-  - line: "@katrin: C'était délicieux ! Mais mon amie n'a rien mangé au dessert."
-    german: "Es war köstlich! Aber meine Freundin hat beim Nachtisch nichts gegessen."
-  - line: "@claire: Je n'avais plus faim, c'était trop bon ! … Bravo, Katrin. Tu ne parles plus comme une touriste !"
-    german: "Ich hatte keinen Hunger mehr, es war zu gut! … Bravo, Katrin. Du redest nicht mehr wie eine Touristin!"
+  - line: "@katrin: C'était délicieux ! Mais mon amie n'a rien pris au dessert."
+    german: "Es war köstlich! Aber meine Freundin hat keinen Nachtisch genommen."
+  - line: "@claire: C'était trop bon, mais je n'avais plus faim ! … Bravo, Katrin. Tu ne parles plus comme une touriste !"
+    german: "Es war so lecker, aber ich hatte keinen Hunger mehr! … Bravo, Katrin. Du redest nicht mehr wie eine Touristin!"
 
 microExplanation:
   situationGerman: "Etwas verneinen"   # REVISAR: situación para «Meine Grammatik»

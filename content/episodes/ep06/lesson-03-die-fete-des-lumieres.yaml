@@ -64,7 +64,7 @@ vocabulary:
 dialogue:
   - line: "@claire: Alors, ta fille arrive quand ?"
     german: "Und, wann kommt deine Tochter?"
-  - line: "@katrin: Samedi ! Elle arrivera à la gare Part-Dieu à midi, et elle restera jusqu'à mercredi."
+  - line: "@katrin: Samedi ! Elle arrivera à la gare de la Part-Dieu à midi, et elle restera jusqu'à mercredi."
     german: "Samstag! Sie kommt um 12 Uhr am Bahnhof Part-Dieu an und bleibt bis Mittwoch."
   - line: "@claire: Super ! Et qu'est-ce que vous ferez ?"
     german: "Super! Und was werdet ihr machen?"

@@ -133,7 +133,7 @@ speaking:
     instructionGerman: "Antworte Nadia."   # REVISAR: el guion dice «Nadia fragt: …»
     speaker: nadia
     question: "Qu'est-ce que vous voulez comme coupe ?"
-    suggestedAnswer: "Juste couper un peu, s'il vous plaît."
+    suggestedAnswer: "Juste couper les pointes, s'il vous plaît."
     validExamples:   # REVISAR: el guion dice «vale cualquier respuesta con sentido»; ejemplo añadido
       - "Une coupe courte, s'il vous plaît."
     noteForModel: "Any meaningful answer about the haircut she wants is correct."
