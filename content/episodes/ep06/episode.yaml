@@ -5,7 +5,7 @@ id: ep06
 order: 6
 titleFrench: "Rendez-vous et coups de fil"
 titleGerman: "Termine und Telefonate"   # REVISAR
-status: draft   # PRD v7.1 7.2: solo build de desarrollo, sin audio; «published» tras la revisión
+status: published   # PRD v7.1 7.2: publicado tras la revisión nativa (10 dic. 2026)
 markupStyle: light
 lessonFiles:
   - lesson-01-ein-termin-beim-friseur.yaml

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -37,8 +37,13 @@ class SpellingAwareSpeechService implements SpeechService {
 async function buildDraftAudioContaining(onlyText: string, speechService: SpeechService) {
   const temporaryRoot = mkdtempSync(join(tmpdir(), 'spelling-phone-'));
   const draftOutputRoot = join(temporaryRoot, 'drafts');
+  // Episode 6 is published; a copy turns it back into a draft so its audio goes to the draft build.
+  const contentRoot = join(temporaryRoot, 'content');
+  cpSync(REAL_CONTENT_ROOT, contentRoot, { recursive: true, filter: (sourcePath) => !sourcePath.includes(join('content', 'build')) });
+  const episodeSixPath = join(contentRoot, 'episodes', 'ep06', 'episode.yaml');
+  writeFileSync(episodeSixPath, readFileSync(episodeSixPath, 'utf8').replace(/^status: published/m, 'status: draft'));
   await buildContent({
-    contentRoot: REAL_CONTENT_ROOT,
+    contentRoot,
     cacheRoot: join(temporaryRoot, 'cache'),
     outputRoot: join(temporaryRoot, 'publish'),
     draftOutputRoot,

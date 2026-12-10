@@ -47,6 +47,16 @@ function createTemporaryFolders() {
 /** The French sentence only the fixture draft episode uses (so it has draft-only audio). */
 const DRAFT_ONLY_SENTENCE = 'Bonsoir, Katrin ! Vous avez des projets pour ce soir ?';
 
+/** A copy of the real content with only the published Episodes 1 and 2, so the fake Azure only needs their voices. */
+function createContentWithEpisodesOneAndTwo(): string {
+  const contentCopy = join(mkdtempSync(join(tmpdir(), 'episodes-one-two-')), 'content');
+  cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+  for (const episodeFolderName of readdirSync(join(contentCopy, 'episodes'))) {
+    if (episodeFolderName !== 'ep01' && episodeFolderName !== 'ep02') rmSync(join(contentCopy, 'episodes', episodeFolderName), { recursive: true, force: true });
+  }
+  return contentCopy;
+}
+
 /**
  * Copies the real content and adds a draft "ep03": episode 2 with other ids, status draft and one
  * changed dialogue line.
@@ -199,10 +209,11 @@ describe('draft episodes (PRD v7.1 7.2)', () => {
 });
 
 describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
+  const EPISODES_ONE_AND_TWO = createContentWithEpisodesOneAndTwo();
   it('synthesizes every audio once, calibrates Nachsprechen and writes a consistent manifest', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     const speechService = new FakeSpeechService();
-    const firstReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG, now: new Date('2026-12-04T12:00:00Z') });
+    const firstReport = await buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG, now: new Date('2026-12-04T12:00:00Z') });
 
     const mp3Calls = speechService.synthesizeCalls.filter((call) => call.audioFormat === 'mp3');
     expect(firstReport.synthesizedAudioCount).toBe(mp3Calls.length);
@@ -229,21 +240,21 @@ describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
 
   it('second build uses only the cache and produces the same content version', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
-    const firstReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const firstReport = await buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const secondService = new FakeSpeechService();
-    const secondReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: secondService, renderPng: () => FAKE_PNG });
+    const secondReport = await buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService: secondService, renderPng: () => FAKE_PNG });
     expect(secondService.synthesizeCalls).toEqual([]);
     expect(secondReport.cachedAudioCount).toBe(firstReport.synthesizedAudioCount);
     expect(secondReport.contentVersion).toBe(firstReport.contentVersion);
     // and without Azure at all, everything still builds from the cache
-    const offlineReport = await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG });
+    const offlineReport = await buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG });
     expect(offlineReport.contentVersion).toBe(firstReport.contentVersion);
   });
 
   it('only regenerates the audio of a changed sentence', async () => {
     const { cacheRoot, outputRoot, temporaryRoot } = createTemporaryFolders();
     const contentCopy = join(temporaryRoot, 'content');
-    cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+    cpSync(EPISODES_ONE_AND_TWO, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
     await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const lessonPath = join(contentCopy, 'episodes/ep01/lesson-04-der-erste-tag.yaml');
     writeFileSync(lessonPath, readFileSync(lessonPath, 'utf8').replace('@claire: Je compren[ds].', '@claire: Ah, je compren[ds].'));
@@ -259,7 +270,7 @@ describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
   it('uses a final illustration when it exists', async () => {
     const { cacheRoot, outputRoot, temporaryRoot } = createTemporaryFolders();
     const contentCopy = join(temporaryRoot, 'content');
-    cpSync(REAL_CONTENT_ROOT, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
+    cpSync(EPISODES_ONE_AND_TWO, contentCopy, { recursive: true, filter: (sourcePath) => !sourcePath.includes(`${join('content', 'build')}`) });
     mkdirSync(join(contentCopy, 'illustrations'), { recursive: true });
     writeFileSync(join(contentCopy, 'illustrations', 'ep01-l1-scene.webp'), 'final-art');
     await buildContent({ contentRoot: contentCopy, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
@@ -270,9 +281,9 @@ describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
 
   it('fails clearly without Azure credentials and an empty cache, and on a voice Azure does not offer', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
-    await expect(buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG })).rejects.toThrow(/tools\/\.env\.local/);
+    await expect(buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService: null, renderPng: () => FAKE_PNG })).rejects.toThrow(/tools\/\.env\.local/);
     await expect(
-      buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(['fr-FR-DeniseNeural']), renderPng: () => FAKE_PNG }),
+      buildContent({ contentRoot: EPISODES_ONE_AND_TWO, cacheRoot, outputRoot, speechService: new FakeSpeechService(['fr-FR-DeniseNeural']), renderPng: () => FAKE_PNG }),
     ).rejects.toThrow(ContentBuildError);
   });
 });
@@ -346,7 +357,7 @@ class InMemoryContentStore implements ContentStore {
 describe('publishContent', () => {
   it('uploads everything the first time, manifest last; nothing the second time; only changes afterwards', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
-    await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const contentStore = new InMemoryContentStore();
 
     const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
@@ -376,7 +387,7 @@ describe('publishContent', () => {
 
   it('refreshes only the release info of the old content/v1 and content/v2 manifests, so older APKs show the update notice', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
-    await buildContent({ contentRoot: REAL_CONTENT_ROOT, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const localManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
     writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...localManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' }));
     const contentStore = new InMemoryContentStore();

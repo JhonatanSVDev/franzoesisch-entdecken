@@ -3,24 +3,24 @@ import { describe, expect, it } from 'vitest';
 import type { Lesson } from '@franzoesisch/content-schema';
 import { compileContent } from '../src/compileContent';
 
-/** Episodes 3–6 (season 1): the 16 script files, still drafts until the native review. */
-describe('Episodes 3–6 drafts (content/episodes/ep03–ep06)', () => {
+/** Episodes 3–6 (season 1): the 16 script files, published after the native review (10 Dec 2026). */
+describe('Episodes 3–6 (content/episodes/ep03–ep06)', () => {
   const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
-  const draftById = new Map(compileResult.draftEpisodes.map((loadedEpisode) => [loadedEpisode.episode.id, loadedEpisode]));
-  const lessonsOf = (episodeId: string): Lesson[] => draftById.get(episodeId)?.lessons ?? [];
+  const episodeById = new Map(compileResult.episodes.map((loadedEpisode) => [loadedEpisode.episode.id, loadedEpisode]));
+  const lessonsOf = (episodeId: string): Lesson[] => episodeById.get(episodeId)?.lessons ?? [];
   const allLessons = ['ep03', 'ep04', 'ep05', 'ep06'].flatMap(lessonsOf);
 
-  it('compiles all 16 lessons as drafts, without errors or warnings, and never as published audio', () => {
+  it('compiles all 16 lessons as published, without errors or warnings, with their audio in the published build', () => {
     expect(compileResult.diagnostics).toEqual([]);
     expect(compileResult.warnings).toEqual([]);
     expect(allLessons).toHaveLength(16);
     for (const episodeId of ['ep03', 'ep04', 'ep05', 'ep06']) {
-      expect(draftById.get(episodeId)?.episode).toMatchObject({ status: 'draft', seasonId: 's1', markupStyle: 'light' });
+      expect(episodeById.get(episodeId)?.episode).toMatchObject({ status: 'published', seasonId: 's1', markupStyle: 'light' });
       expect(lessonsOf(episodeId).map((lesson) => lesson.id)).toEqual([1, 2, 3, 4].map((lessonOrder) => `${episodeId}-l${lessonOrder}`));
     }
-    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02']);
-    const publishedAudioPaths = new Set(compileResult.audioJobs.map((audioJob) => audioJob.path));
-    expect(compileResult.draftAudioJobs.some((draftAudioJob) => publishedAudioPaths.has(draftAudioJob.path))).toBe(false);
+    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']);
+    expect(compileResult.draftEpisodes).toEqual([]);
+    expect(compileResult.draftAudioJobs).toEqual([]);
   });
 
   it('keeps the seven steps: one extra Herausfordernd question, two Kurz geübt, a Freie Antwort in every lesson', () => {
@@ -80,16 +80,16 @@ describe('Episodes 3–6 drafts (content/episodes/ep03–ep06)', () => {
   });
 
   it('ends the season with Monsieur Garnier\'s e-mail and the season finale; only episode 6 has them', () => {
-    const lastEpisode = draftById.get('ep06')?.episode;
+    const lastEpisode = episodeById.get('ep06')?.episode;
     expect(lastEpisode?.epilogue).toMatchObject({ documentType: 'email', senderName: expect.stringContaining('Garnier') });
     expect(lastEpisode?.epilogue?.glossary.length).toBeGreaterThan(0);
     expect(lastEpisode?.seasonFinaleGerman).toContain('Staffel 1');
-    for (const episodeId of ['ep03', 'ep04', 'ep05']) expect(draftById.get(episodeId)?.episode.epilogue).toBeUndefined();
+    for (const episodeId of ['ep03', 'ep04', 'ep05']) expect(episodeById.get(episodeId)?.episode.epilogue).toBeUndefined();
   });
 
   it('every «Mit KI üben» prompt has the level gap and every closing lists what she can do now', () => {
     for (const episodeId of ['ep03', 'ep04', 'ep05', 'ep06']) {
-      const episode = draftById.get(episodeId)?.episode;
+      const episode = episodeById.get(episodeId)?.episode;
       expect(episode?.aiPractice.promptGerman).toContain('[dein Niveau]');
       expect(episode?.closingCanDoGerman.length).toBeGreaterThanOrEqual(3);
     }

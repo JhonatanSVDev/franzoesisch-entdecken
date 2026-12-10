@@ -15,28 +15,16 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 
 ## Tus pasos pendientes (resumen)
 
-Lo que solo puedes hacer tú, en orden. El detalle de cada uno está en las secciones A–C.
+**Estado (10 dic. 2026):** revisión nativa aplicada (dos rondas), audio de los Ep. 3–6 generado y escuchado, y los **Ep. 3–6 pasados a publicados** (`status: published`). `content/build/publish` ya tiene los 6 episodios (2530 archivos, 2475 audios). Lo que falta, en orden:
 
-**Ahora (para probar):**
+1. **Redesplegar el Worker** (A1). Lleva `/content/v3`, `writingCriteria` y la espera de 9 s de Schreiben:
+   `cd worker; npx wrangler deploy`
+2. **Compilar la APK release 1.2.0** y comprobar el icono nuevo (A4).
+3. **Publicar el contenido** (A5): `npm run content:publish -- --dry-run` y después `npm run content:publish`. Sube los 6 episodios con su audio y avisa a las APK 1.1.x de la versión nueva. `content/build/publish` ya está listo (si cambias algo, `npm run content:build`).
+4. **Pasar la APK** a la persona (Drive o WhatsApp). Al abrirla con conexión descarga los Ep. 3–6.
+5. *(Opcional)* **Enviarme los 3 JSON de «Weber»** (Ep. 6 L1: bien, con una letra mal y «Weber» como palabra; panel de depuración → «Compartir JSON completo»), para afinar los umbrales del deletreo.
 
-1. **Instalar la build de desarrollo** como app aparte, «Französisch (Dev)», sin tocar la release ni su progreso (A3). Antes, cierra todo lo que tenga abierta la carpeta `app/android` (Android Studio, el Explorador, una terminal situada ahí); si no, `prebuild` falla con `EBUSY`. `prebuild` aplica el icono nuevo y vuelve a crear `local.properties` solo:
-   `cd app; npx expo prebuild -p android --no-install`
-   `cd app; npx expo run:android --device --app-id com.franzoesischentdecken.app.dev`
-2. **Redesplegar el Worker** (A1): `cd worker; npx wrangler deploy`.
-3. **Recorrer la checklist** de la build de desarrollo (B), con el servidor de borradores y `adb reverse`.
-4. **Enviarme los 3 JSON de «Weber»** (Ep. 6 L1): bien, con una letra mal y «Weber» como palabra (panel de depuración → «Compartir JSON completo»). Con ellos ajusto los umbrales.
-
-**Para entregar la 1.2.0 (cuando la prueba esté bien):**
-
-5. **Compilar la APK release** y comprobar el icono nuevo y «Bald verfügbar» en los Ep. 3–6 (A4).
-6. **Publicar** con `npm run content:publish` (A5). Lleva las correcciones de marcado de los Ep. 1–2 y avisa a las APK 1.1.x de la versión nueva.
-7. **Pasar la APK** a la persona (Drive o WhatsApp).
-
-**Revisión nativa (cuando puedas):**
-
-8. ~~Enviar al revisor nativo~~ — **hecho** (informe v2 del 10 dic. 2026; correcciones aplicadas, ver «Revisión nativa aplicada» más abajo). Falta que un nativo **escuche** el audio y lea los diálogos completos (C4).
-9. Cuando yo genere el audio de los borradores, **escucharlo** en la app Dev y decidir voces y liaisons opcionales (C4).
-10. **Publicar** otra vez (C7). Los Ep. 3–6 llegan solos a la app, sin APK nueva ni cable.
+La sección C (después de la revisión nativa) ya está hecha hasta el paso 6; solo queda su paso 7, que es el paso 3 de esta lista.
 
 ---
 
