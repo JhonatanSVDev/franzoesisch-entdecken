@@ -18,7 +18,7 @@ hoerenZuerst:
       options: ["Sie bleibt einen Monat länger", "Sie fährt nach Hause", "Sie sucht eine neue Wohnung"]
     - id: hz-wie-beginnt-email
       questionGerman: "Wie beginnt man eine formelle E-Mail?"
-      options: ["Mit „Monsieur,“", "Mit „Salut !“", "Mit „Coucou !“"]
+      options: ["Mit „Bonjour Monsieur“", "Mit „Salut !“", "Mit „Coucou !“"]
     - id: hz-bis-wann-bleiben
       questionGerman: "Bis wann möchte Katrin in Lyon bleiben?"
       options: ["Bis zum 31. Januar", "Bis zum 31. Dezember", "Bis Ende Februar"]
@@ -67,9 +67,9 @@ dialogue:
     german: "Das ist genial! Hast du Monsieur Garnier geschrieben?"
   - line: "@katrin: Pas encore. Un e-mail formel en français… tu m'aides ?"
     german: "Noch nicht. Eine formelle E-Mail auf Französisch … hilfst du mir?"
-  - line: "@claire: Bien sûr. On commence par « Monsieur », pas par « Salut » !"
-    german: "Klar. Man fängt mit „Monsieur“ an, nicht mit „Salut“!"
-  - line: "@katrin: D'accord. « Monsieur, je vous‿écris pour vous demander si je peux rester jusqu'au trente et un janvier. »"
+  - line: "@claire: Bien sûr. On commence par « Bonjour Monsieur », pas par « Salut » !"
+    german: "Klar. Man fängt mit „Bonjour Monsieur“ an, nicht mit „Salut“!"
+  - line: "@katrin: D'accord. « Bonjour Monsieur Garnier, je vous‿écris pour vous demander si je peux rester jusqu'au trente et un janvier. »"
     german: "Okay. „Sehr geehrter Herr Garnier, ich schreibe Ihnen, um Sie zu fragen, ob ich bis zum 31. Januar bleiben kann.“"
   - line: "@claire: Très bien. Et pour être plus polie : « Serait-il possible de… ? »"
     german: "Sehr gut. Und um höflicher zu sein: „Wäre es möglich, … ?“"
@@ -88,13 +88,13 @@ microExplanation:
   bodyGerman: |-
     | Deutsch | Français |
     | --- | --- |
-    | Sehr geehrter Herr Garnier, | Monsieur, |
+    | Sehr geehrter Herr Garnier, | Bonjour Monsieur Garnier, |
     | ich schreibe Ihnen, weil … | Je vous écris pour … |
     | Wäre es möglich, … ? | Serait-il possible de … ? |
     | Vielen Dank im Voraus. | Je vous remercie par avance. |
     | Mit freundlichen Grüßen | Cordialement, |
 
-    Tipp: Nach *Monsieur,* geht es im Französischen mit einem **Großbuchstaben** weiter, im Deutschen nach der Anrede klein.
+    Tipp: Nach *Bonjour Monsieur Garnier,* geht es im Französischen mit einem **Großbuchstaben** weiter, im Deutschen nach der Anrede klein.
 
 kurzGeuebt:
   - id: kg-monsieur
@@ -141,7 +141,7 @@ schreiben:
     - |-
       Objet : Prolongation de ma location
 
-      Monsieur,
+      Bonjour Monsieur Garnier,
 
       Je vous écris pour vous demander si je peux rester un mois de plus. Serait-il possible de prolonger ma location jusqu'au 31 janvier ?
 
@@ -149,7 +149,7 @@ schreiben:
 
       Cordialement,
       Katrin Weber
-  helpBlocks: ["Monsieur,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 31 janvier", "Je vous remercie par avance.", "Cordialement,"]
+  helpBlocks: ["Bonjour Monsieur Garnier,", "Je vous écris pour", "Serait-il possible de", "prolonger ma location", "jusqu'au 31 janvier", "Je vous remercie par avance.", "Cordialement,"]
   noteForModel: "A short formal e-mail to her landlord: she asks to extend her rental until 31 January. Any meaningful polite e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
   # El Worker se lo pasa al modelo: si falta el saludo o la despedida formal, esa es la única corrección.
   writingCriteria: "Formal register: «vous», a formal greeting such as «Monsieur» or «Bonjour Monsieur», a formal closing such as «Cordialement» or «Bien cordialement»; no «Salut», no «Bisous», no «tu»."
@@ -160,7 +160,7 @@ miniGame:
   instructionGerman: "Formell oder locker?"
   categories: ["formell", "locker"]
   items:
-    - { text: "Monsieur,", category: "formell" }
+    - { text: "Bonjour Monsieur,", category: "formell" }
     - { text: "Coucou !", category: "locker" }
     - { text: "Cordialement", category: "formell" }
     - { text: "Bisous !", category: "locker" }

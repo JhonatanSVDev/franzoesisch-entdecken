@@ -60,7 +60,7 @@ vocabulary:
   - id: tenez
     french: "Tenez."
     german: "Bitte schön (beim Geben)."
-    example: "Tenez, voilà di[x] euro[s]."
+    example: "Tenez, voilà di[x]‿euro[s]."
 
 dialogue:
   - line: "@roux: Bonjour, mesdames ! Qu'est-ce que je vous mets ?"

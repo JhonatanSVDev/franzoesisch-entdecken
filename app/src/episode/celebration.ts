@@ -1,6 +1,6 @@
 /**
- * Season finale (PRD v7.1): a mild celebration — a few stars rise and fade once, no sound, no
- * flashing. Positions are fixed (not random) so the animation looks the same every time.
+ * Season finale (PRD v7.1): a mild celebration — a few stars rise once and then rest in an arc, no
+ * sound, no flashing. Positions are fixed (not random) so the animation looks the same every time.
  */
 export interface CelebrationStar {
   /** Horizontal position in percent of the width. */
@@ -24,4 +24,17 @@ export function celebrationStars(starCount = CELEBRATION_STAR_COUNT): Celebratio
     driftPoints: ((starIndex % 5) - 2) * 9,
     colorIndex: starIndex % CELEBRATION_COLOR_COUNT,
   }));
+}
+
+/** Top offset (points) of a resting star: a loose arc inside the 130-point area. */
+export function restingStarTop(starIndex: number): number {
+  return 20 + ((starIndex * 23) % 70);
+}
+
+/**
+ * Still stars when Android asks for less motion, and also once the rise is over: the stars stay
+ * instead of fading out and leaving an empty area above «Ende der Staffel».
+ */
+export function showsRestingStars(isMotionReduced: boolean, hasFinishedRising: boolean): boolean {
+  return isMotionReduced || hasFinishedRising;
 }

@@ -75,7 +75,7 @@ dialogue:
     german: "Ja, aber mir ist ein bisschen langweilig …"
   - line: "@claire: Tu pourrais regarder un film français. Ça te ferait du bien… et c'est bon pour ton français !"
     german: "Du könntest einen französischen Film schauen. Das würde dir guttun … und es ist gut für dein Französisch!"
-  - line: "@katrin: Bonne idée ! Tu connais‿un bon film ?"
+  - line: "@katrin: Bonne idée ! Tu connais un bon film ?"
     german: "Gute Idee! Kennst du einen guten Film?"
   - line: "@claire: « Amélie Poulain », bien sûr ! Et tu devrais boire du thé au miel."
     german: "„Die fabelhafte Welt der Amélie“ natürlich! Und du solltest Tee mit Honig trinken."

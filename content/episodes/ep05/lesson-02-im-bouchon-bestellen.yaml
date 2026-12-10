@@ -56,9 +56,9 @@ vocabulary:
     german: "eine Karaffe Leitungswasser"
     example: "Un[e] caraf[e] d'eau, s'il vou[s] plaî[t]."
   - id: je-vais-essayer
-    french: "Je vai[s]‿essaye[r]."
+    french: "Je vai[s] essaye[r]."
     german: "Ich probiere es."
-    example: "D'accor[d], je vai[s]‿essaye[r] !"
+    example: "D'accor[d], je vai[s] essaye[r] !"
 
 dialogue:
   - line: "@sophie: Bonsoir, mesdames ! Vous‿avez choisi ?"
@@ -77,10 +77,10 @@ dialogue:
     german: "Eine Quenelle … was ist das genau?"
   - line: "@sophie: C'est‿une spécialité lyonnaise, une sorte de mousse de poisson, avec une sauce aux‿écrevisses. C'est délicieux !"
     german: "Eine Lyoner Spezialität, eine Art Fischmousse mit Flusskrebssauce. Köstlich!"
-  - line: "@katrin: D'accord, je vais‿essayer. Et comme boisson, une carafe d'eau et deux verres de vin blanc, s'il vous plaît."
+  - line: "@katrin: D'accord, je vais essayer. Et comme boisson, une carafe d'eau et deux verres de vin blanc, s'il vous plaît."
     german: "In Ordnung, ich probiere es. Und zu trinken eine Karaffe Wasser und zwei Gläser Weißwein, bitte."
-  - line: "@sophie: Très bien. Pour le dessert, je vous laisse regarder plus tard."
-    german: "Sehr gern. Das Dessert schauen Sie sich dann später an."
+  - line: "@sophie: Très bien. Pour le dessert, on verra plus tard."
+    german: "Sehr gern. Beim Dessert schauen wir dann später."
 
 microExplanation:
   situationGerman: "Bestellen"   # REVISAR: situación para «Meine Grammatik»
@@ -146,13 +146,13 @@ lesen:
     DESSERTS
     Tarte aux pralines · Île flottante · Fromage du jour
 
-    Entrée + plat + dessert : 32 € — Carafe d'eau offerte
+    Entrée + plat + dessert : 32 € — Carafe d'eau sur demande
   # REVISAR: el guion no trae palabras tocables para la carta; propuestas.
   glossary:
     - { id: gl-lardons, french: "lardons", german: "die Speckwürfel" }
     - { id: gl-oeuf-poche, french: "œuf poché", german: "das pochierte Ei" }
     - { id: gl-ecrevisses, french: "écrevisses", german: "die Flusskrebse" }
-    - { id: gl-offerte, french: "offerte", german: "gratis, aufs Haus" }
+    - { id: gl-sur-demande, french: "sur demande", german: "auf Wunsch" }
   questions:
     - id: le-vegetarisch
       questionGerman: "Welches Hauptgericht ist vegetarisch?"

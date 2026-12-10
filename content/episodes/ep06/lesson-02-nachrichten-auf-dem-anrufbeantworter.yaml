@@ -46,7 +46,7 @@ vocabulary:
     example: "Monsieu[r] Garnie[r], c'e[st] mon propriétair[e]."
   - id: la-location
     french: "{f:la location}"
-    german: "das Mietverhältnis"
+    german: "die Miete, der Mietvertrag"
     example: "Votr[e] location se termin[e] le trent[e] et un décembr[e]."
   - id: laissez-moi-un-message
     french: "Laisse[z]-moi un messag[e]."
@@ -69,7 +69,7 @@ dialogue:
     german: "Guten Tag, Frau Weber, hier ist Nadia vom Salon Rose. Es tut mir leid, unsere Friseurin ist am Donnerstag krank. Könnten Sie am Freitag, den 4., um 14 Uhr kommen? Bitte bestätigen Sie mir per SMS. Einen schönen Tag!"
     audioEffect: phone
   - line: "@garnier: Bonjour, madame Weber, ici Pierre Garnier, votre propriétaire. Votre location se termine le trente et un décembre. Est-ce que vous partez à cette date ? Rappelez-moi ou écrivez-moi, s'il vous plaît. Merci, au revoir."
-    german: "Guten Tag, Frau Weber, hier ist Pierre Garnier, Ihr Vermieter. Ihr Mietverhältnis endet am 31. Dezember. Reisen Sie an diesem Datum ab? Bitte rufen Sie mich zurück oder schreiben Sie mir. Danke, auf Wiederhören."
+    german: "Guten Tag, Frau Weber, hier ist Pierre Garnier, Ihr Vermieter. Ihr Mietvertrag endet am 31. Dezember. Reisen Sie an diesem Datum ab? Bitte rufen Sie mich zurück oder schreiben Sie mir. Danke, auf Wiederhören."
     audioEffect: phone
   - line: "@katrin: Oh là là… le trente et un décembre ! Je n'ai pas envie de partir…"
     german: "Oje … der 31. Dezember! Ich habe keine Lust abzureisen …"

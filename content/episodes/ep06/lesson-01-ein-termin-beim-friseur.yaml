@@ -162,7 +162,7 @@ lesen:
 miniGame:
   type: hoerUndTipp
   id: hoer-und-tipp
-  instructionGerman: "Hör und tipp! Ein Name wird buchstabiert. Schreib ihn."   # REVISAR: instrucción redactada a partir del guion
+  instructionGerman: "Hör und tipp! Hör gut zu und schreib, was du hörst."   # REVISAR: instrucción redactada a partir del guion; genérica porque en «Herausfordernd» el último ítem es un teléfono
   items:
     - answer: "Lyon"
     - answer: "Claire"

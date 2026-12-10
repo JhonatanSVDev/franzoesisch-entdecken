@@ -1,4 +1,4 @@
-import { celebrationStars } from '../episode/celebration';
+import { celebrationStars, restingStarTop, showsRestingStars } from '../episode/celebration';
 import { deviceFallbackTextFor } from '../audio/deviceFallbackText';
 import { lessonSourcesById } from '../library/learnerLibrary';
 import { isDepartureAlert, isSectionHeading, isTotalLine, splitIntoColumns } from '../lesson/documentLayout';
@@ -98,5 +98,15 @@ describe('season finale celebration', () => {
       expect(star.sizePoints).toBeGreaterThanOrEqual(18);
     }
     expect(celebrationStars()).toEqual(stars);
+  });
+
+  it('keeps the stars after the rise instead of leaving an empty area', () => {
+    expect(showsRestingStars(false, false)).toBe(false); // rising
+    expect(showsRestingStars(false, true)).toBe(true); // risen: they rest
+    expect(showsRestingStars(true, false)).toBe(true); // «Animationen entfernen»: still from the start
+    for (let starIndex = 0; starIndex < 14; starIndex += 1) {
+      expect(restingStarTop(starIndex)).toBeGreaterThanOrEqual(20);
+      expect(restingStarTop(starIndex) + 31).toBeLessThanOrEqual(130); // largest star inside the area
+    }
   });
 });

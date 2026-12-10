@@ -49,7 +49,7 @@ vocabulary:
   - id: le-nez-qui-coule
     french: "J'ai le ne[z] qui coul[e]."
     german: "Mir läuft die Nase."
-    example: "J'ai le ne[z] qui coul[e] depui[s]‿hier."
+    example: "J'ai le ne[z] qui coul[e] depui[s] hier."
   - id: l-ordonnance
     french: "{f:l'ordonnanc[e]}"
     german: "das Rezept (vom Arzt)"
@@ -70,7 +70,7 @@ dialogue:
     german: "Nein, ich glaube nicht. Aber mir läuft die Nase und ich bin sehr müde."
   - line: "@emilie: Ça ressemble à un rhume. Depuis quand‿avez-vous ces symptômes ?"
     german: "Das klingt nach einer Erkältung. Seit wann haben Sie diese Beschwerden?"
-  - line: "@katrin: Depuis‿hier soir. J'ai pris la pluie à Annecy…"
+  - line: "@katrin: Depuis hier soir. J'ai pris la pluie à Annecy…"
     german: "Seit gestern Abend. Ich bin in Annecy in den Regen gekommen …"
   - line: "@emilie: Je vous conseille ces pastilles pour la gorge et un sirop pour la toux."
     german: "Ich empfehle Ihnen diese Halstabletten und einen Hustensaft."

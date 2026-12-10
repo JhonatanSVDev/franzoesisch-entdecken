@@ -9,7 +9,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 
 - Archivos revisados: 30 (episodios 1, 2, 3, 4, 5, 6)
 - Formas con letras mudas: 311
-- Liaisons distintas: 61
+- Liaisons distintas: 52
 - Grupos con género: 74
 - Inconsistencias: 0 de letras mudas, 0 de género
 - Avisos para revisar: 0
@@ -28,7 +28,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `alle[r]-retour` | 3 | 3 |
 | ☐ | `alle[z]` | 1 | 2 |
 | ☐ | `alor[s]` | 3 | 1, 3 |
-| ☐ | `amen[e]` | 2 | 4 |
+| ☐ | `amèn[e]` | 2 | 4 |
 | ☐ | `annule[r]` | 2 | 4 |
 | ☐ | `an[s]` | 5 | 1 |
 | ☐ | `appartemen[t]` | 1 | 1 |
@@ -308,7 +308,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `traverse[r]` | 1 | 3 |
 | ☐ | `traverse[z]` | 2 | 3 |
 | ☐ | `trent[e]` | 4 | 1, 6 |
-| ☐ | `trent[e]-hui[t]` | 2 | 4 |
+| ☐ | `trent[e]-huit` | 2 | 4 |
 | ☐ | `trè[s]` | 11 | 1, 2, 5 |
 | ☐ | `troi[s]` | 2 | 4 |
 | ☐ | `tro[p]` | 2 | 4 |
@@ -343,18 +343,16 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `c'est‿une` | 2 | 1, 5 |
 | ☐ | `cet‿après-midi` | 3 | 1 |
 | ☐ | `cinquante-cinq‿ans` | 3 | 1 |
-| ☐ | `connais‿un` | 1 | 4 |
 | ☐ | `d'un‿incident` | 1 | 3 |
 | ☐ | `dans‿un` | 2 | 1 |
-| ☐ | `depuis‿hier` | 3 | 4 |
 | ☐ | `des‿antibiotiques` | 1 | 4 |
 | ☐ | `des‿enfants` | 2 | 1 |
 | ☐ | `deux‿heures` | 2 | 3 |
+| ☐ | `dix‿euros` | 1 | 2 |
 | ☐ | `dix‿heures` | 2 | 6 |
 | ☐ | `en‿entrée` | 3 | 5 |
 | ☐ | `ils‿habitent` | 1 | 1 |
 | ☐ | `les‿illuminations` | 3 | 6 |
-| ☐ | `minutes‿à` | 1 | 3 |
 | ☐ | `mon‿amie` | 2 | 5 |
 | ☐ | `n'en‿ai` | 3 | 2 |
 | ☐ | `nous‿avons` | 1 | 5 |
@@ -362,12 +360,8 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `on‿apprend` | 1 | 1 |
 | ☐ | `on‿ira` | 5 | 6 |
 | ☐ | `on‿y` | 2 | 2, 3 |
-| ☐ | `pouvez‿aussi` | 1 | 5 |
 | ☐ | `quand‿avez-vous` | 1 | 4 |
 | ☐ | `quand‿il` | 4 | 6 |
-| ☐ | `restez‿à` | 1 | 4 |
-| ☐ | `sert‿à` | 1 | 4 |
-| ☐ | `suis‿allée` | 5 | 1 |
 | ☐ | `ton‿avis` | 1 | 5 |
 | ☐ | `tout‿âge` | 1 | 1 |
 | ☐ | `trois‿euros` | 1 | 1 |
@@ -377,16 +371,13 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `un‿avis` | 4 | 5 |
 | ☐ | `un‿e-mail` | 2 | 6 |
 | ☐ | `un‿employé` | 1 | 3 |
-| ☐ | `vais‿essayer` | 3 | 5 |
-| ☐ | `veux‿un` | 1 | 3 |
 | ☐ | `vingt‿et` | 1 | 5 |
 | ☐ | `vingt‿heures` | 3 | 5 |
 | ☐ | `vous‿acceptez` | 3 | 2 |
 | ☐ | `vous‿aider` | 1 | 3 |
 | ☐ | `vous‿aimez` | 1 | 2 |
 | ☐ | `vous‿allez` | 5 | 2 |
-| ☐ | `vous‿amene` | 2 | 4 |
-| ☐ | `vous‿amène` | 1 | 4 |
+| ☐ | `vous‿amène` | 3 | 4 |
 | ☐ | `vous‿arrange` | 3 | 4 |
 | ☐ | `vous‿auriez` | 4 | 5 |
 | ☐ | `vous‿avez` | 21 | 1, 2, 3, 4, 5, 6 |

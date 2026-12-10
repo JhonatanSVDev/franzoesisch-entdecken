@@ -1,12 +1,13 @@
 /**
- * Stars that rise and fade once above the season finale. With «reduce motion» switched on in
- * Android they simply stand still. Decorative only: hidden from TalkBack.
+ * Stars that rise once above the season finale and then rest in a loose arc (they used to fade
+ * out and leave an empty area). With «reduce motion» switched on in Android they stand still in
+ * that arc from the start. Decorative only: hidden from TalkBack.
  */
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import { AppIcon } from '../../ui/AppIcon';
 import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
-import { CELEBRATION_RISE_MILLISECONDS, celebrationStars } from '../celebration';
+import { CELEBRATION_RISE_MILLISECONDS, celebrationStars, restingStarTop, showsRestingStars } from '../celebration';
 
 const CELEBRATION_HEIGHT = 130;
 const STARS = celebrationStars();
@@ -18,6 +19,7 @@ export function SeasonFinaleCelebration() {
   // Created once; Animated.Value is mutable on purpose and never replaced.
   const [progressValues] = useState(() => STARS.map(() => new Animated.Value(0)));
   const [isMotionReduced, setIsMotionReduced] = useState<boolean | null>(null);
+  const [hasFinishedRising, setHasFinishedRising] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -42,8 +44,14 @@ export function SeasonFinaleCelebration() {
         }),
       ),
     );
-    riseAnimation.start();
-    return () => riseAnimation.stop();
+    let isMounted = true;
+    riseAnimation.start(({ finished }) => {
+      if (finished && isMounted) setHasFinishedRising(true);
+    });
+    return () => {
+      isMounted = false;
+      riseAnimation.stop();
+    };
   }, [isMotionReduced, progressValues]);
 
   if (isMotionReduced === null) return <View style={celebrationStyles.area} />;
@@ -52,10 +60,10 @@ export function SeasonFinaleCelebration() {
     <View style={celebrationStyles.area} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {STARS.map((star, starIndex) => {
         const starColor = starColors[star.colorIndex] ?? appColors.primary;
-        if (isMotionReduced) {
+        if (showsRestingStars(isMotionReduced, hasFinishedRising)) {
           // Still picture: the stars rest in a loose arc.
           return (
-            <View key={starIndex} style={[celebrationStyles.star, { left: `${star.leftPercent}%`, top: 20 + ((starIndex * 23) % 70) }]}>
+            <View key={starIndex} style={[celebrationStyles.star, { left: `${star.leftPercent}%`, top: restingStarTop(starIndex) }]}>
               <AppIcon iconName="star" iconSize={star.sizePoints} iconColor={starColor} />
             </View>
           );

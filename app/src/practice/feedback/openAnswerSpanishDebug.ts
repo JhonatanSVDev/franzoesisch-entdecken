@@ -9,6 +9,7 @@ const FIXED_WORKER_MESSAGE_TRANSLATIONS: Readonly<Record<string, string>> = {
   'Schön, dass du etwas auf Französisch gesagt hast!': '¡Qué bien que hayas dicho algo en francés!',
   'Schön, dass du auf Französisch geantwortet hast! Jedes Sprechen bringt dich weiter.':
     '¡Qué bien que hayas respondido en francés! Cada vez que hablas avanzas.',
+  'Schön, dass du auf Französisch geschrieben hast! Jeder Text bringt dich weiter.': '¡Qué bien que hayas escrito en francés! Cada texto te hace avanzar.',
   'Ich habe dich leider nicht gut gehört. Versuch es gern noch einmal – ganz in Ruhe!':
     'Por desgracia no te he oído bien. Inténtalo otra vez, con calma.',
 };

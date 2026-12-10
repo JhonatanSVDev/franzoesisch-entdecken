@@ -34,9 +34,30 @@ Lo que solo puedes hacer tú, en orden. El detalle de cada uno está en las secc
 
 **Revisión nativa (cuando puedas):**
 
-8. **Enviar al revisor nativo** `content/markup-report.md` y los `content/episodes/ep03`–`ep06/REVIEW.md`. El revisor marca ☐ → ☑ cada forma correcta y responde las preguntas. Tráeme sus respuestas: las correcciones las aplico yo.
+8. ~~Enviar al revisor nativo~~ — **hecho** (informe v2 del 10 dic. 2026; correcciones aplicadas, ver «Revisión nativa aplicada» más abajo). Falta que un nativo **escuche** el audio y lea los diálogos completos (C4).
 9. Cuando yo genere el audio de los borradores, **escucharlo** en la app Dev y decidir voces y liaisons opcionales (C4).
 10. **Publicar** otra vez (C7). Los Ep. 3–6 llegan solos a la app, sin APK nueva ni cable.
+
+---
+
+## Revisión nativa aplicada (informe v2, 10 dic. 2026)
+
+Contrastado con los YAML antes de cambiar nada. Aplicado:
+
+| Qué | Dónde | Cambio |
+|---|---|---|
+| Tilde | Ep. 4 L3 | `amen[e]` → `amèn[e]` (2×) |
+| «huit» ante pausa decimal | Ep. 4 L3 | `trent[e]-hui[t] cinq` → `trent[e]-huit cinq` (2×) |
+| Liaison obligatoria que faltaba | Ep. 2 L2 | `di[x] euro[s]` → `di[x]‿euro[s]` (revisión propia) |
+| Liaisons opcionales desmarcadas | Ep. 1, 3, 4, 5 | `suis allée`, `minutes à`, `veux un`, `connais un`, `vais essayer` (pedidas por el revisor) y `depuis hier`, `pouvez aussi`, `restez à`, `sert à` (el revisor las daba por aceptables, pero la convención marca solo las obligatorias) |
+| Carta | Ep. 5 L2 (Lesen) | «Carafe d'eau offerte» → «Carafe d'eau sur demande» (palabra tocable «sur demande» = «auf Wunsch») |
+| Camarera | Ep. 5 L2 | «je vous laisse regarder plus tard» → «on verra plus tard» |
+| Saludo del correo | Ep. 6 L4 + epílogo | «Monsieur,» → «Bonjour Monsieur Garnier,» (diálogo, modelo, bloques de ayuda, tabla, pregunta, minijuego); respuesta: «Bonjour Madame Weber,» |
+| Alemán | Ep. 6 L2 | «Mietverhältnis» → «Mietvertrag» / «die Miete, der Mietvertrag» |
+
+Confirmado sin cambios: `c'e[st]`, `fi[l]s`, géneros (74/74), Ep. 3 completo, «Pastilles Gorge Douce» (ya con estilo de prospecto), «location» frente a «bail», fechas de la Fête des Lumières 2026. La hija de Katrin no tiene nombre en Ep. 1–2 («ma fille», 30 años): coherente.
+
+Pendiente de oído (solo con el audio): «W» como «double vé», «Genève» deletreado (è), ausencia de liaison en «tu as aimé» / «pas aimé».
 
 ---
 
@@ -44,7 +65,7 @@ Lo que solo puedes hacer tú, en orden. El detalle de cada uno está en las secc
 
 ### 1. Redesplegar el Worker
 
-Hace falta por `/content/v3` (lo lee la app 1.2.0), `writingCriteria` (correo formal del Ep. 6 L4) y el recorte de 200 + 100 caracteres en `/assess-writing`. No hay secretos nuevos.
+Hace falta por `/content/v3` (lo lee la app 1.2.0), `writingCriteria` (correo formal del Ep. 6 L4), el recorte de 200 + 100 caracteres en `/assess-writing` y el tiempo de espera de 9 s para Schreiben (con 4 s, 1 de cada 6 correos formales caía en la respuesta neutra). No hay secretos nuevos.
 
 ```powershell
 cd worker; npm test

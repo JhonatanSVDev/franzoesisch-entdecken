@@ -7,6 +7,7 @@
  */
 import type { OpenAnswerFeedback } from './feedbackLanguageModel';
 import { runLanguageModelChain, type LanguageModelChainLink, type LanguageModelChainOptions, type LanguageModelChainOutcome } from './languageModelChain';
+import { NEUTRAL_FALLBACK_FEEDBACK } from './validateOpenAnswerFeedback';
 import { isRepetitionOfQuestion } from './openAnswerSafetyRules';
 import { buildWritingPrompt, trimWrittenTextForModel, type WritingFeedbackRequest } from './writingPrompt';
 
@@ -60,6 +61,19 @@ export function applyWritingSafetyRules(feedback: OpenAnswerFeedback, writingReq
   return feedback;
 }
 
+/**
+ * Time per model for a written text. Longer than for speaking (4 s): the prompt carries the task,
+ * the model answers and the criteria, and Workers AI needs 2–4.5 s for a formal e-mail (measured on
+ * 10 Dec 2026: 1 of 6 calls went past 4 s and fell back to the neutral praise). The app waits 12 s.
+ */
+export const WRITING_PROVIDER_TIMEOUT_MILLISECONDS = 9000;
+
+/** The neutral fallback, worded for writing («geschrieben»), not for speaking. */
+export const WRITING_FALLBACK_FEEDBACK: OpenAnswerFeedback = {
+  ...NEUTRAL_FALLBACK_FEEDBACK,
+  praiseGerman: 'Schön, dass du auf Französisch geschrieben hast! Jeder Text bringt dich weiter.',
+};
+
 /** Rule 1 before the chain, rules 2–3 after it. languageModelProvider "rules" = answered without a model. */
 export async function assessWritingWithSafetyRules(
   chainLinks: readonly LanguageModelChainLink[],
@@ -77,7 +91,10 @@ export async function assessWritingWithSafetyRules(
       totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
     };
   }
-  const chainOutcome = await runLanguageModelChain(chainLinks, buildWritingPrompt(trimmedRequest), chainOptions);
-  if (chainOutcome.usedFallbackFeedback) return chainOutcome;
+  const chainOutcome = await runLanguageModelChain(chainLinks, buildWritingPrompt(trimmedRequest), {
+    timeoutMilliseconds: WRITING_PROVIDER_TIMEOUT_MILLISECONDS,
+    ...chainOptions,
+  });
+  if (chainOutcome.usedFallbackFeedback) return { ...chainOutcome, feedback: WRITING_FALLBACK_FEEDBACK };
   return { ...chainOutcome, feedback: applyWritingSafetyRules(chainOutcome.feedback, trimmedRequest) };
 }

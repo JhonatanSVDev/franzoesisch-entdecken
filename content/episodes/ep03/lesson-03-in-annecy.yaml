@@ -70,7 +70,7 @@ dialogue:
     german: "Ja, um 14 Uhr gibt es eine Rundfahrt. Das Schiff fährt am Quai Napoléon III ab."
   - line: "@katrin: Et le quai, c'est loin d'ici ?"
     german: "Und ist der Anleger weit von hier?"
-  - line: "@office: Non, c'est à dix minutes‿à pied. Vous traversez le pont, puis vous continuez tout droit le long du canal."
+  - line: "@office: Non, c'est à dix minutes à pied. Vous traversez le pont, puis vous continuez tout droit le long du canal."
     german: "Nein, zehn Minuten zu Fuß. Sie gehen über die Brücke und dann geradeaus am Kanal entlang."
   - line: "@katrin: Je traverse le pont… et je continue tout droit. Et la vieille ville, on‿y va comment ?"
     german: "Ich gehe über die Brücke … und dann geradeaus. Und wie kommt man in die Altstadt?"

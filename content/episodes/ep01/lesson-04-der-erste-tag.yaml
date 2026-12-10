@@ -25,7 +25,7 @@ vocabulary:
   - id: ce-matin
     french: "ce matin"
     german: "heute Morgen"
-    example: "Ce matin, je suis‿allé[e] à la boulangeri[e]."
+    example: "Ce matin, je suis allé[e] à la boulangeri[e]."
   - id: cet-apres-midi
     french: "cet‿aprè[s]-midi"
     german: "heute Nachmittag"
@@ -35,9 +35,9 @@ vocabulary:
     german: "ich habe gekauft"
     example: "J'ai acheté {m:deu[x] croissan[ts]}."
   - id: je-suis-allee
-    french: "je suis‿allé[e]"
+    french: "je suis allé[e]"
     german: "ich bin gegangen"
-    example: "Je suis‿allé[e] au marché."
+    example: "Je suis allé[e] au marché."
   - id: j-ai-mange
     french: "j'ai mangé"
     german: "ich habe gegessen"
@@ -58,7 +58,7 @@ vocabulary:
 dialogue:
   - line: "@claire: Bonsoir, Katrin ! Alor[s], cett[e] premièr[e] journé[e] ?"
     german: "Guten Abend, Katrin! Na, wie war der erste Tag?"
-  - line: "@katrin: Trè[s] bien ! Ce matin, je suis‿allé[e] à {f:la boulangeri[e]}."
+  - line: "@katrin: Trè[s] bien ! Ce matin, je suis allé[e] à {f:la boulangeri[e]}."
     german: "Sehr gut! Heute Morgen war ich in der Bäckerei."
   - line: "@claire: Che[z] Monsieu[r] Laurent ? Il e[st] sympa, hein ?"
     german: "Bei Monsieur Laurent? Er ist nett, oder?"
@@ -100,7 +100,7 @@ speaking:
   - type: nachsprechen
     id: ce-matin-boulangerie
     instructionGerman: "Hör zu und sprich nach."
-    sentence: "Ce matin, je suis‿allé[e] à la boulangeri[e]."
+    sentence: "Ce matin, je suis allé[e] à la boulangeri[e]."
     german: "Heute Morgen war ich in der Bäckerei."
   - type: katrinsSatz
     id: was-gekauft

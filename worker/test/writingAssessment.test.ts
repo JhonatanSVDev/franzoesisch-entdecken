@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseWritingRequest } from '../src/languageModels/parseWritingRequest';
 import {
   buildWritingEvaluationRequest,
@@ -17,8 +17,15 @@ import {
   WRITTEN_TEXT_HEAD_CHARACTERS,
   WRITTEN_TEXT_TAIL_CHARACTERS,
 } from '../src/languageModels/writingPrompt';
-import { applyWritingSafetyRules, assessWritingWithSafetyRules, differsOnlyByTypingDetails, MESSAGE_COPIED_PRAISE } from '../src/languageModels/writingSafetyRules';
-import { answerStep, failStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
+import {
+  applyWritingSafetyRules,
+  assessWritingWithSafetyRules,
+  differsOnlyByTypingDetails,
+  MESSAGE_COPIED_PRAISE,
+  WRITING_FALLBACK_FEEDBACK,
+  WRITING_PROVIDER_TIMEOUT_MILLISECONDS,
+} from '../src/languageModels/writingSafetyRules';
+import { answerStep, failStep, hangStep, InMemoryUsageStore, ScriptedLanguageModel } from './testDoubles';
 
 const options = () => ({ usageStore: new InMemoryUsageStore(), timeoutMilliseconds: 50, retryDelayMilliseconds: 1 });
 const chainWith = (languageModel: ScriptedLanguageModel) => [{ languageModel, dailyRequestLimit: null }];
@@ -168,7 +175,47 @@ describe('assessWritingWithSafetyRules', () => {
     const mockedProvider = new ScriptedLanguageModel('workersAi', [failStep('Workers AI: 4006 daily free allocation used up')]);
     const chainOutcome = await assessWritingWithSafetyRules(chainWith(mockedProvider), buildWritingEvaluationRequest(WRITING_EVALUATION_CASES[0]!), options());
     expect(chainOutcome.usedFallbackFeedback).toBe(true);
-    expect(chainOutcome.feedback).toEqual(NEUTRAL_FALLBACK_FEEDBACK);
+    expect(chainOutcome.feedback).toEqual(WRITING_FALLBACK_FEEDBACK);
+    expect(chainOutcome.feedback.praiseGerman).toContain('geschrieben');
+    expect(chainOutcome.feedback.praiseGerman).not.toContain('Sprechen');
+    expect({ ...chainOutcome.feedback, praiseGerman: NEUTRAL_FALLBACK_FEEDBACK.praiseGerman }).toEqual(NEUTRAL_FALLBACK_FEEDBACK);
+  });
+});
+
+describe('time limit for written texts (formal e-mail measured at 2–4.5 s on Workers AI)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const slowModelAnswering = (rawFeedback: unknown, delayMilliseconds: number) => ({
+    providerName: 'workersAi' as const,
+    generateFeedback: () => new Promise<{ rawFeedback: unknown; tokenUsage: null }>((resolve) => setTimeout(() => resolve({ rawFeedback, tokenUsage: null }), delayMilliseconds)),
+  });
+
+  it('waits longer than the 4 s of speaking: an answer after 5 s is used', async () => {
+    vi.useFakeTimers();
+    const slowModel = slowModelAnswering(WELL_BEHAVED_ANSWERS['writing: correct'], 5000);
+    const pendingOutcome = assessWritingWithSafetyRules([{ languageModel: slowModel, dailyRequestLimit: null }], buildWritingEvaluationRequest(WRITING_EVALUATION_CASES[0]!), {
+      usageStore: new InMemoryUsageStore(),
+      retryDelayMilliseconds: 1,
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    const chainOutcome = await pendingOutcome;
+    expect(chainOutcome.usedFallbackFeedback).toBe(false);
+    expect(WRITING_PROVIDER_TIMEOUT_MILLISECONDS).toBeGreaterThan(5000);
+    expect(WRITING_PROVIDER_TIMEOUT_MILLISECONDS).toBeLessThan(12_000); // the app gives up after 12 s
+  });
+
+  it('still gives up after the writing time limit', async () => {
+    vi.useFakeTimers();
+    const pendingOutcome = assessWritingWithSafetyRules(chainWith(new ScriptedLanguageModel('workersAi', [hangStep()])), buildWritingEvaluationRequest(WRITING_EVALUATION_CASES[0]!), {
+      usageStore: new InMemoryUsageStore(),
+      retryDelayMilliseconds: 1,
+    });
+    await vi.advanceTimersByTimeAsync(WRITING_PROVIDER_TIMEOUT_MILLISECONDS + 10);
+    const chainOutcome = await pendingOutcome;
+    expect(chainOutcome.usedFallbackFeedback).toBe(true);
+    expect(chainOutcome.providerFailures[0]?.reason).toContain(`timeout after ${WRITING_PROVIDER_TIMEOUT_MILLISECONDS} ms`);
   });
 });
 
