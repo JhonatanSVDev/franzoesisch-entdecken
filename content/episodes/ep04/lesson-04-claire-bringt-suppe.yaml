@@ -32,9 +32,9 @@ vocabulary:
     german: "eine selbstgemachte Suppe"
     example: "Je t'ai apporté un[e] soup[e]."
   - id: c-est-trop-gentil
-    french: "C'es[t] tro[p] genti[l] !"
+    french: "C'e[st] tro[p] genti[l] !"
     german: "Das ist so lieb!"
-    example: "Oh, Clair[e], c'es[t] tro[p] genti[l] !"
+    example: "Oh, Clair[e], c'e[st] tro[p] genti[l] !"
   - id: tu-devrais
     french: "Tu devrai[s]…"
     german: "Du solltest …"

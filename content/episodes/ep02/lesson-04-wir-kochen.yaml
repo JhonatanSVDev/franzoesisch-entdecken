@@ -53,7 +53,7 @@ vocabulary:
   - id: le-lac
     french: "{m:le lac}"
     german: "der See"
-    example: "Le lac es[t] magnifiqu[e]."
+    example: "Le lac e[st] magnifiqu[e]."
   - id: sante
     french: "Santé !"
     german: "Prost! / Zum Wohl!"

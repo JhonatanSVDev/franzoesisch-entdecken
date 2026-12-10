@@ -41,7 +41,7 @@ vocabulary:
   - id: un-rhume
     french: "{m:un rhum[e]}"
     german: "eine Erkältung, ein Schnupfen"
-    example: "C'es[t] un rhum[e]."
+    example: "C'e[st] un rhum[e]."
   - id: la-fievre
     french: "{f:la fièvr[e]}"
     german: "das Fieber"

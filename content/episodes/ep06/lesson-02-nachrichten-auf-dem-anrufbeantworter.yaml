@@ -43,7 +43,7 @@ vocabulary:
   - id: le-proprietaire
     french: "{m:le propriétair[e]}"
     german: "der Vermieter"
-    example: "Monsieu[r] Garnie[r], c'es[t] mon propriétair[e]."
+    example: "Monsieu[r] Garnie[r], c'e[st] mon propriétair[e]."
   - id: la-location
     french: "{f:la location}"
     german: "das Mietverhältnis"

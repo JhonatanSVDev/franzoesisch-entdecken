@@ -37,9 +37,9 @@ vocabulary:
     german: "das Schiff, das Boot"
     example: "Le bateau par[t] à 14 heur[es]."
   - id: c-est-loin
-    french: "C'es[t] loin d'ici ?"
+    french: "C'e[st] loin d'ici ?"
     german: "Ist es weit von hier?"
-    example: "Le lac, c'es[t] loin d'ici ?"
+    example: "Le lac, c'e[st] loin d'ici ?"
   - id: a-pied
     french: "à pie[d]"
     german: "zu Fuß"
@@ -55,7 +55,7 @@ vocabulary:
   - id: la-vieille-ville
     french: "{f:la vieill[e] vill[e]}"
     german: "die Altstadt"
-    example: "La vieill[e] vill[e] es[t] just[e] derrièr[e]."
+    example: "La vieill[e] vill[e] e[st] just[e] derrièr[e]."
   - id: le-parapluie
     french: "{m:le parapluie}"
     german: "der Regenschirm"

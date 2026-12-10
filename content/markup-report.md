@@ -8,11 +8,11 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 ## Resumen
 
 - Archivos revisados: 30 (episodios 1, 2, 3, 4, 5, 6)
-- Formas con letras mudas: 315
+- Formas con letras mudas: 311
 - Liaisons distintas: 61
 - Grupos con género: 74
-- Inconsistencias: 4 de letras mudas, 0 de género
-- Avisos para revisar: 2
+- Inconsistencias: 0 de letras mudas, 0 de género
+- Avisos para revisar: 0
 - Hablantes que no están en characters.json: 0
 
 ## 1. Palabras marcadas
@@ -58,7 +58,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `boulangeri[e]` | 5 | 1 |
 | ☐ | `broche[t]` | 1 | 5 |
 | ☐ | `bruyan[t]` | 2 | 5 |
-| ☐ | `c'es[t]` | 21 | 1, 2, 3, 4, 5, 6 |
+| ☐ | `c'e[st]` | 21 | 1, 2, 3, 4, 5, 6 |
 | ☐ | `c'étai[t]` | 5 | 3, 5 |
 | ☐ | `cabine[t]` | 2 | 4 |
 | ☐ | `café[s]` | 1 | 5 |
@@ -71,7 +71,6 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `che[z]` | 1 | 1 |
 | ☐ | `chocola[t]` | 2 | 1 |
 | ☐ | `chos[e]` | 2 | 2 |
-| ☐ | `cin[q]` | 2 | 4 |
 | ☐ | `cinquant[e]-cinq` | 3 | 1 |
 | ☐ | `clair[e]` | 5 | 1, 4, 5 |
 | ☐ | `comm[e]` | 2 | 5 |
@@ -130,7 +129,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `envoi[e]` | 1 | 6 |
 | ☐ | `épele[r]` | 2 | 6 |
 | ☐ | `essaye[r]` | 2 | 5 |
-| ☐ | `es[t]` | 7 | 1, 2, 3 |
+| ☐ | `e[st]` | 7 | 1, 2, 3 |
 | ☐ | `e[t]` | 13 | 1, 2, 4 |
 | ☐ | `étag[e]` | 2 | 1 |
 | ☐ | `étai[t]` | 3 | 5 |
@@ -210,8 +209,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `monsieu[r]` | 2 | 1, 6 |
 | ☐ | `mûr[es]` | 1 | 2 |
 | ☐ | `n'a[s]` | 2 | 5 |
-| ☐ | `n'e[st]` | 2 | 5 |
-| ☐ | `n'es[t]` | 2 | 4 |
+| ☐ | `n'e[st]` | 4 | 4, 5 |
 | ☐ | `n'êt[es]` | 1 | 1 |
 | ☐ | `n'oubli[e]` | 2 | 6 |
 | ☐ | `n'oublie[z]` | 1 | 4 |
@@ -258,7 +256,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `qualité-pri[x]` | 2 | 5 |
 | ☐ | `quan[d]` | 3 | 6 |
 | ☐ | `quatr[e]` | 1 | 1 |
-| ☐ | `quatre-vin[gts]` | 1 | 1 |
+| ☐ | `quatr[e]-vin[gts]` | 1 | 1 |
 | ☐ | `quelqu[e]` | 2 | 2 |
 | ☐ | `quenell[e]` | 4 | 5 |
 | ☐ | `racont[e]` | 2 | 3 |
@@ -268,8 +266,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `regarde[r]` | 1 | 4 |
 | ☐ | `remerci[e]` | 2 | 6 |
 | ☐ | `remplacemen[t]` | 1 | 3 |
-| ☐ | `rende[z]-vou[s]` | 3 | 6 |
-| ☐ | `rendez-vou[s]` | 3 | 4 |
+| ☐ | `rende[z]-vou[s]` | 6 | 4, 6 |
 | ☐ | `répéte[r]` | 3 | 3 |
 | ☐ | `repose[r]` | 3 | 4 |
 | ☐ | `réserve[r]` | 3 | 5 |
@@ -288,7 +285,6 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `soiré[e]` | 4 | 1 |
 | ☐ | `son[t]` | 1 | 2 |
 | ☐ | `sorti[e]` | 2 | 3 |
-| ☐ | `sorti[r]` | 2 | 4 |
 | ☐ | `soup[e]` | 2 | 4 |
 | ☐ | `sucré[es]` | 1 | 2 |
 | ☐ | `sui[s]` | 7 | 1, 3 |
@@ -486,55 +482,13 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 
 La misma palabra marcada de formas distintas. Decide cuál es la buena; las demás se corrigen a mano en el YAML.
 
-### `cinq`
-
-- ☐ `cinq` — 3× (`cinquant[e]-cinq ×3`)
-  - episodes/ep01/lesson-02-plaudern-mit-claire.yaml:45: `J'ai cinquant[e]-cinq‿an[s].`
-  - episodes/ep01/lesson-02-plaudern-mit-claire.yaml:70: `@katrin: Merci, mai[s] je sui[s] encor[e] débutant[e]. J'ai cinquant[e]-cinq‿an[s] e[t] j…`
-  - episodes/ep01/lesson-02-plaudern-mit-claire.yaml:99: `J'ai cinquant[e]-cinq‿an[s].`
-- ☐ `cin[q]` — 2× (`cin[q] ×2`)
-  - episodes/ep04/lesson-03-beim-arzt.yaml:37: `trent[e]-hui[t] cin[q]`
-  - episodes/ep04/lesson-03-beim-arzt.yaml:39: `J'ai trent[e]-hui[t] cin[q].`
-
-### `est`
-
-- ☐ `es[t]` — 30× (`c'es[t] ×21`, `es[t] ×7`, `n'es[t] ×2`)
-  - episodes/ep01/lesson-01-ankunft.yaml:37: `C'es[t] {f:ma voisin[e]}.`
-  - episodes/ep01/lesson-01-ankunft.yaml:55: `C'es[t] trè[s] genti[l].`
-  - episodes/ep01/lesson-01-ankunft.yaml:57: `Merci, c'es[t] trè[s] genti[l] !`
-  - episodes/ep01/lesson-01-ankunft.yaml:64: `@claire: Enchanté[e], Katrin ! Moi, c'es[t] Claire. J'habit[e] just[e] à côté.`
-- ☐ `e[st]` — 9× (`qu'e[st]-c[e] ×7`, `n'e[st] ×2`)
-  - episodes/ep01/lesson-03-in-der-baeckerei.yaml:63: `@laurent: Bonjour, madam[e] ! Qu'e[st]-c[e] que je vou[s] ser[s] ?`
-  - episodes/ep02/lesson-02-beim-gemuesestand.yaml:29: `Qu'e[st]-c[e] que je vou[s] me[ts] ?`
-  - episodes/ep02/lesson-02-beim-gemuesestand.yaml:31: `Bonjour ! Qu'e[st]-c[e] que je vou[s] me[ts] ?`
-  - episodes/ep04/lesson-03-beim-arzt.yaml:29: `Qu'e[st]-c[e] qui vou[s]‿amen[e] ?`
-
-### `quatre`
-
-- ☐ `quatr[e]` — 1× (`quatr[e] ×1`)
-  - episodes/ep01/lesson-02-plaudern-mit-claire.yaml:62: `@katrin: Je rest[e] un moi[s]. J'ai {m:un‿appartemen[t]} pour quatr[e] semain[es].`
-- ☐ `quatre` — 1× (`quatre-vin[gts] ×1`)
-  - episodes/ep01/lesson-03-in-der-baeckerei.yaml:75: `@laurent: Ça fai[t] trois‿euro[s] quatre-vin[gts]. Vou[s] n'êt[es] pa[s] d'ici, vou[s] ?`
-
-### `rendez`
-
-- ☐ `rendez` — 3× (`rendez-vou[s] ×3`)
-  - episodes/ep04/lesson-02-einen-arzttermin-machen.yaml:32: `prendr[e] rendez-vou[s]`
-  - episodes/ep04/lesson-02-einen-arzttermin-machen.yaml:34: `Je voudrai[s] prendr[e] rendez-vou[s].`
-  - episodes/ep04/lesson-02-einen-arzttermin-machen.yaml:107: `Je voudrai[s] prendr[e] rendez-vou[s] avec le docteur Morel.`
-- ☐ `rende[z]` — 3× (`rende[z]-vou[s] ×3`)
-  - episodes/ep06/lesson-01-ein-termin-beim-friseur.yaml:32: `prendr[e] rende[z]-vou[s]`
-  - episodes/ep06/lesson-01-ein-termin-beim-friseur.yaml:34: `Je voudrai[s] prendr[e] rende[z]-vou[s].`
-  - episodes/ep06/lesson-01-ein-termin-beim-friseur.yaml:121: `Je voudrai[s] prendr[e] rende[z]-vou[s] pour un[e] coup[e].`
+Ninguna.
 
 ## 3. Avisos para revisar
 
 Heurísticas: pueden ser falsos avisos. Revisar, no corregir automáticamente.
 
-### r final muda en palabras en -ir (2)
-
-- ☐ «sorti[r]»: en -ir la r se pronuncia (partir, venir, plaisir) — episodes/ep04/lesson-03-beim-arzt.yaml:57: `Je peu[x] sorti[r] ?`
-- ☐ «sorti[r]»: en -ir la r se pronuncia (partir, venir, plaisir) — episodes/ep04/lesson-03-beim-arzt.yaml:59: `Je peu[x] sorti[r] demain ?`
+Ninguno.
 
 ## 4. Hablantes que no están en `characters.json`
 

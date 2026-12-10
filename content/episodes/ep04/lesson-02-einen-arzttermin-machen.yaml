@@ -29,9 +29,9 @@ vocabularySituationGerman: "Gesundheit"   # REVISAR: situación para «Mein Wort
 
 vocabulary:
   - id: prendre-rendez-vous
-    french: "prendr[e] rendez-vou[s]"
+    french: "prendr[e] rende[z]-vou[s]"
     german: "einen Termin vereinbaren"
-    example: "Je voudrai[s] prendr[e] rendez-vou[s]."
+    example: "Je voudrai[s] prendr[e] rende[z]-vou[s]."
   - id: le-cabinet-medical
     french: "{m:le cabine[t] médical}"
     german: "die Arztpraxis"
@@ -104,7 +104,7 @@ speaking:
   - type: nachsprechen
     id: rendez-vous-docteur-morel
     instructionGerman: "Hör zu und sprich nach."
-    sentence: "Je voudrai[s] prendr[e] rendez-vou[s] avec le docteur Morel."
+    sentence: "Je voudrai[s] prendr[e] rende[z]-vou[s] avec le docteur Morel."
     german: "Ich möchte einen Termin bei Dr. Morel."   # REVISAR: traducción añadida
   - type: katrinsSatz
     id: seit-drei-tagen-erkaeltet

@@ -40,9 +40,9 @@ vocabulary:
     german: "Wäre das möglich?"
     example: "Ver[s] vingt‿heur[es], ce serai[t] possibl[e] ?"
   - id: c-est-complet
-    french: "C'es[t] comple[t]."
+    french: "C'e[st] comple[t]."
     german: "Es ist ausgebucht."
-    example: "Désolé[e], c'es[t] comple[t]."
+    example: "Désolé[e], c'e[st] comple[t]."
   - id: vous-auriez
     french: "Vou[s]‿aurie[z]… ?"
     german: "Hätten Sie …?"
@@ -56,9 +56,9 @@ vocabulary:
     german: "Sie isst kein Fleisch."
     example: "Mon‿amie ne mang[e] pa[s] de viand[e]."
   - id: a-quel-nom
-    french: "C'es[t]‿à quel nom ?"
+    french: "C'e[st]‿à quel nom ?"
     german: "Auf welchen Namen?"
-    example: "La réservation, c'es[t]‿à quel nom ?"
+    example: "La réservation, c'e[st]‿à quel nom ?"
 
 dialogue:
   - line: "@sophie: Chez Paulette, bonjour !"

@@ -33,7 +33,7 @@ vocabulary:
   - id: doux-fort
     french: "dou[x] / for[t]"
     german: "mild / kräftig"
-    example: "Il es[t] plu[s] dou[x]."
+    example: "Il e[st] plu[s] dou[x]."
   - id: plus-que
     french: "plu[s] … que"
     german: "mehr … als"
@@ -45,7 +45,7 @@ vocabulary:
   - id: meilleur
     french: "meilleur"
     german: "besser / der beste"
-    example: "C'es[t] le meilleur !"
+    example: "C'e[st] le meilleur !"
   - id: je-prefere
     french: "Je préfèr[e]…"
     german: "Ich mag lieber …"
@@ -103,7 +103,7 @@ speaking:
   - type: nachsprechen
     id: plus-doux-que-le-comte
     instructionGerman: "Hör zu und sprich nach."
-    sentence: "Il es[t] plu[s] dou[x] que le comté."
+    sentence: "Il e[st] plu[s] dou[x] que le comté."
     german: "Er ist milder als der Comté."   # REVISAR: traducción añadida
   - type: katrinsSatz
     id: welcher-kaese

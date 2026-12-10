@@ -8,7 +8,8 @@
     "android": "expo run:android",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/cinzel": "^0.4.2",

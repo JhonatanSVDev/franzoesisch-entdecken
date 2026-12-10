@@ -34,7 +34,7 @@ vocabulary:
   - id: supprime
     french: "supprimé"
     german: "gestrichen, fällt aus"
-    example: "Le trai[n] es[t] supprimé."
+    example: "Le trai[n] e[st] supprimé."
   - id: le-car-de-remplacement
     french: "{m:le car de remplacemen[t]}"
     german: "der Ersatzbus"
@@ -54,7 +54,7 @@ vocabulary:
   - id: valable
     french: "valabl[e]"
     german: "gültig"
-    example: "Votr[e] bille[t] es[t] valabl[e]."
+    example: "Votr[e] bille[t] e[st] valabl[e]."
   - id: la-sortie
     french: "{f:la sorti[e]}"
     german: "der Ausgang"

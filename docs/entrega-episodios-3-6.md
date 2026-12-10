@@ -13,6 +13,33 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 
 ---
 
+## Tus pasos pendientes (resumen)
+
+Lo que solo puedes hacer tú, en orden. El detalle de cada uno está en las secciones A–C.
+
+**Ahora (para probar):**
+
+1. **Instalar la build de desarrollo** como app aparte, «Französisch (Dev)», sin tocar la release ni su progreso (A3). Antes, cierra todo lo que tenga abierta la carpeta `app/android` (Android Studio, el Explorador, una terminal situada ahí); si no, `prebuild` falla con `EBUSY`. `prebuild` aplica el icono nuevo y vuelve a crear `local.properties` solo:
+   `cd app; npx expo prebuild -p android --no-install`
+   `cd app; npx expo run:android --device --app-id com.franzoesischentdecken.app.dev`
+2. **Redesplegar el Worker** (A1): `cd worker; npx wrangler deploy`.
+3. **Recorrer la checklist** de la build de desarrollo (B), con el servidor de borradores y `adb reverse`.
+4. **Enviarme los 3 JSON de «Weber»** (Ep. 6 L1): bien, con una letra mal y «Weber» como palabra (panel de depuración → «Compartir JSON completo»). Con ellos ajusto los umbrales.
+
+**Para entregar la 1.2.0 (cuando la prueba esté bien):**
+
+5. **Compilar la APK release** y comprobar el icono nuevo y «Bald verfügbar» en los Ep. 3–6 (A4).
+6. **Publicar** con `npm run content:publish` (A5). Lleva las correcciones de marcado de los Ep. 1–2 y avisa a las APK 1.1.x de la versión nueva.
+7. **Pasar la APK** a la persona (Drive o WhatsApp).
+
+**Revisión nativa (cuando puedas):**
+
+8. **Enviar al revisor nativo** `content/markup-report.md` y los `content/episodes/ep03`–`ep06/REVIEW.md`. El revisor marca ☐ → ☑ cada forma correcta y responde las preguntas. Tráeme sus respuestas: las correcciones las aplico yo.
+9. Cuando yo genere el audio de los borradores, **escucharlo** en la app Dev y decidir voces y liaisons opcionales (C4).
+10. **Publicar** otra vez (C7). Los Ep. 3–6 llegan solos a la app, sin APK nueva ni cable.
+
+---
+
 ## A. Pasos manuales (en este orden, desde la raíz del repositorio)
 
 ### 1. Redesplegar el Worker
@@ -48,8 +75,12 @@ cd app; npx expo prebuild -p android
 ```
 
 ```powershell
-cd app; npx expo run:android --device
+cd app; npx expo run:android --device --app-id com.franzoesischentdecken.app.dev
 ```
+
+`expo prebuild` vuelve a escribir `app/android/local.properties` con la CMake más nueva del SDK (plugin `withWindowsCMake`), así que ya no falla con «Filename longer than 260 characters».
+
+La build de desarrollo se instala como **otra app**, «Französisch (Dev)» (`com.franzoesischentdecken.app.dev`), junto a la release: no hace falta desinstalar nada ni se pierde el progreso. Por eso `run:android` lleva `--app-id`.
 
 Comprobar la versión nativa (debe decir `versionCode 3` y `versionName "1.2.0"`):
 
@@ -99,7 +130,7 @@ adb pair IP:PUERTO_DE_VINCULACION
 adb connect IP:PUERTO
 ```
 
-Después funcionan igual `adb reverse`, `adb install` y `npx expo run:android --device`.
+Después funcionan igual `adb reverse`, `adb install` y `npx expo run:android --device --app-id com.franzoesischentdecken.app.dev`.
 
 ---
 
@@ -155,7 +186,7 @@ En la **build de release 1.2.0**:
 
 ## C. Después de la revisión nativa (por episodio)
 
-1. **Aplicar las correcciones** en los YAML: respuestas de `REVIEW.md`, comentarios «REVISAR» (quitarlos al resolverlos) e inconsistencias y avisos de `content/markup-report.md` (p. ej. `c'es[t]` / `n'e[st]`, `rendez-vou[s]` / `rende[z]-vou[s]`, `sorti[r]`). Volver a generar el informe hasta que solo quede lo que el revisor dé por bueno:
+1. **Aplicar las correcciones** en los YAML: respuestas de `REVIEW.md`, comentarios «REVISAR» (quitarlos al resolverlos) y las formas de `content/markup-report.md` que el revisor marque como incorrectas (las 4 inconsistencias y los 2 avisos iniciales ya están corregidos). Volver a generar el informe hasta que solo quede lo que el revisor dé por bueno:
 
    ```powershell
    npm run content:markup-report

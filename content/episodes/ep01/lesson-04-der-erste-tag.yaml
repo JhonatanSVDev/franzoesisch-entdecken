@@ -60,7 +60,7 @@ dialogue:
     german: "Guten Abend, Katrin! Na, wie war der erste Tag?"
   - line: "@katrin: Trè[s] bien ! Ce matin, je suis‿allé[e] à {f:la boulangeri[e]}."
     german: "Sehr gut! Heute Morgen war ich in der Bäckerei."
-  - line: "@claire: Che[z] Monsieu[r] Laurent ? Il es[t] sympa, hein ?"
+  - line: "@claire: Che[z] Monsieu[r] Laurent ? Il e[st] sympa, hein ?"
     german: "Bei Monsieur Laurent? Er ist nett, oder?"
   - line: "@katrin: Oui, trè[s] sympa ! J'ai acheté {f:un[e] baguett[e]} e[t] {m:deu[x] croissan[ts]}."
     german: "Ja, sehr nett! Ich habe ein Baguette und zwei Croissants gekauft."

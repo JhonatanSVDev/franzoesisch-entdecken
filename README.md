@@ -371,10 +371,10 @@ adb devices
 ### Development build (para iterar)
 
 ```powershell
-cd app; npx expo run:android --device
+cd app; npx expo run:android --device --app-id com.franzoesischentdecken.app.dev
 ```
 
-La primera compilación tarda varios minutos. Instala la app en el móvil y arranca Metro. Los cambios en JS/TS se recargan al instante; solo hay que recompilar si cambian dependencias nativas o `app.json`. Si cambias `.env`, reinicia Metro.
+La build de desarrollo se instala como otra app, «Französisch (Dev)» (`com.franzoesischentdecken.app.dev`, plugin `withDevelopmentApplicationId`), junto a la APK release, sin desinstalar nada; por eso lleva `--app-id`. En Windows, `prebuild` vuelve a crear `android/local.properties` con la CMake más nueva del SDK (plugin `withWindowsCMake`). La primera compilación tarda varios minutos. Instala la app en el móvil y arranca Metro. Los cambios en JS/TS se recargan al instante; solo hay que recompilar si cambian dependencias nativas o `app.json`. Si cambias `.env`, reinicia Metro.
 
 **Episodios en borrador** (solo en esta build, con la etiqueta «Entwurf»): `npm run content:build`, luego `npm run content:serve-drafts` y `adb reverse tcp:8790 tcp:8790`. Detalles en `content/README.md`, «Episodios en borrador». Opcional en `app/.env`: `EXPO_PUBLIC_DRAFT_CONTENT_URL` (por defecto `http://localhost:8790`).
 

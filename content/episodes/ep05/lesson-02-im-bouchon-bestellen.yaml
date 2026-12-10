@@ -48,9 +48,9 @@ vocabulary:
     german: "Was empfiehlst du mir?"
     example: "Clair[e], qu'e[st]-c[e] que tu me conseill[es] ?"
   - id: c-est-quoi-exactement
-    french: "C'es[t] quoi, exactemen[t] ?"
+    french: "C'e[st] quoi, exactemen[t] ?"
     german: "Was ist das genau?"
-    example: "Un[e] quenell[e], c'es[t] quoi, exactemen[t] ?"
+    example: "Un[e] quenell[e], c'e[st] quoi, exactemen[t] ?"
   - id: une-carafe-d-eau
     french: "{f:un[e] caraf[e] d'eau}"
     german: "eine Karaffe Leitungswasser"

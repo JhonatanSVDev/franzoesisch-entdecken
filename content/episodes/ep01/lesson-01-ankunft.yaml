@@ -34,7 +34,7 @@ vocabulary:
   - id: la-voisine
     french: "{f:la voisin[e]}"
     german: "die Nachbarin"
-    example: "C'es[t] {f:ma voisin[e]}."
+    example: "C'e[st] {f:ma voisin[e]}."
   - id: l-etage
     french: "{m:l'étag[e]}"
     german: "das Stockwerk"
@@ -52,16 +52,16 @@ vocabulary:
     german: "Willkommen!"
     example: "Bienvenu[e] à Lyon !"
   - id: c-est-tres-gentil
-    french: "C'es[t] trè[s] genti[l]."
+    french: "C'e[st] trè[s] genti[l]."
     german: "Das ist sehr nett."
-    example: "Merci, c'es[t] trè[s] genti[l] !"
+    example: "Merci, c'e[st] trè[s] genti[l] !"
 
 dialogue:
   - line: "@claire: Bonjour ! Vous‿êt[es] {f:la nouvell[e] voisin[e]} ?"
     german: "Hallo! Sind Sie die neue Nachbarin?"
   - line: "@katrin: Oui, bonjour ! Je m'appell[e] Katrin. J'habit[e] au deuxièm[e] étag[e]."
     german: "Ja, hallo! Ich heiße Katrin. Ich wohne im zweiten Stock."
-  - line: "@claire: Enchanté[e], Katrin ! Moi, c'es[t] Claire. J'habit[e] just[e] à côté."
+  - line: "@claire: Enchanté[e], Katrin ! Moi, c'e[st] Claire. J'habit[e] just[e] à côté."
     german: "Freut mich, Katrin! Ich bin Claire. Ich wohne gleich nebenan."
   - line: "@katrin: Enchanté[e] ! Vous‿êt[es] de Lyon ?"
     german: "Freut mich! Sind Sie aus Lyon?"
@@ -71,7 +71,7 @@ dialogue:
     german: "Ich komme aus Deutschland, aus München."
   - line: "@claire: Ah, Munich ! C'est‿un[e] bell[e] vill[e]. Bienvenu[e] à Lyon !"
     german: "Ah, München! Eine schöne Stadt. Willkommen in Lyon!"
-  - line: "@katrin: Merci beaucou[p] ! C'es[t] trè[s] genti[l]."
+  - line: "@katrin: Merci beaucou[p] ! C'e[st] trè[s] genti[l]."
     german: "Vielen Dank! Das ist sehr nett."
 
 microExplanation:

@@ -47,9 +47,9 @@ vocabulary:
     german: "Sonst noch etwas?"
     example: "Avec ceci, madam[e] ?"
   - id: c-est-tout
-    french: "C'es[t] tou[t]."
+    french: "C'e[st] tou[t]."
     german: "Das ist alles."
-    example: "C'es[t] tou[t], merci."
+    example: "C'e[st] tou[t], merci."
   - id: ca-fait-combien
     french: "Ça fai[t] combien ?"
     german: "Was macht das?"
@@ -70,9 +70,9 @@ dialogue:
     german: "Äh … ein Baguette Tradition, bitte. Und zwei Croissants."
   - line: "@laurent: Trè[s] bien. Avec ceci ?"
     german: "Sehr gern. Sonst noch etwas?"
-  - line: "@katrin: C'es[t] tou[t], merci. Ça fai[t] combien ?"
+  - line: "@katrin: C'e[st] tou[t], merci. Ça fai[t] combien ?"
     german: "Das ist alles, danke. Was macht das?"
-  - line: "@laurent: Ça fai[t] trois‿euro[s] quatre-vin[gts]. Vou[s] n'êt[es] pa[s] d'ici, vou[s] ?"
+  - line: "@laurent: Ça fai[t] trois‿euro[s] quatr[e]-vin[gts]. Vou[s] n'êt[es] pa[s] d'ici, vou[s] ?"
     german: "Das macht drei Euro achtzig. Sie sind nicht von hier, oder?"
   - line: "@katrin: Non, je sui[s] allemand[e]. J'habit[e] à côté pour un moi[s]."
     german: "Nein, ich bin Deutsche. Ich wohne einen Monat hier um die Ecke."

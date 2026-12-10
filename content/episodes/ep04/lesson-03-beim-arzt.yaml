@@ -34,13 +34,13 @@ vocabulary:
     german: "Fieber messen"
     example: "Vou[s]‿ave[z] pri[s] votr[e] températur[e] ?"
   - id: trente-huit-cinq
-    french: "trent[e]-hui[t] cin[q]"
+    french: "trent[e]-hui[t] cinq"
     german: "38,5 (Grad)"
-    example: "J'ai trent[e]-hui[t] cin[q]."
+    example: "J'ai trent[e]-hui[t] cinq."
   - id: rien-de-grave
-    french: "Ce n'es[t] rien de grav[e]."
+    french: "Ce n'e[st] rien de grav[e]."
     german: "Es ist nichts Schlimmes."
-    example: "Ne vou[s]‿inquiéte[z] pa[s], ce n'es[t] rien de grav[e]."
+    example: "Ne vou[s]‿inquiéte[z] pa[s], ce n'e[st] rien de grav[e]."
   - id: il-faut
     french: "Il fau[t]…"
     german: "Man muss … / Sie müssen …"
@@ -54,9 +54,9 @@ vocabulary:
     german: "im Warmen bleiben"
     example: "Reste[z] au chau[d]."
   - id: je-peux-sortir
-    french: "Je peu[x] sorti[r] ?"
+    french: "Je peu[x] sortir ?"
     german: "Darf ich rausgehen?"
-    example: "Je peu[x] sorti[r] demain ?"
+    example: "Je peu[x] sortir demain ?"
 
 dialogue:
   - line: "@morel: Bonjour, madame Weber. Asseyez-vous. Qu'est-ce qui vous‿amène ?"

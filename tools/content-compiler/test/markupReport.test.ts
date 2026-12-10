@@ -140,15 +140,15 @@ describe('markup report of the real content (Episodes 1–6)', () => {
   const characters = JSON.parse(readFileSync(resolve(episodesRoot, '../characters.json'), 'utf8')) as { id: string }[];
   const markupReport = buildMarkupReport(sourceFiles, new Set(characters.map((character) => character.id)));
 
-  it("covers the six episodes, knows every speaker and finds the inconsistency c'es[t] / n'e[st] / qu'e[st]", () => {
+  it('covers the six episodes and knows every speaker', () => {
     expect(markupReport.episodeIds).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']);
     expect(markupReport.unknownSpeakers).toEqual([]);
-    expect(
-      markupReport.inconsistentMarkings
-        .find((inconsistency) => inconsistency.plainWord === 'est')
-        ?.variants.map((variant) => variant.marking)
-        .sort(),
-    ).toEqual(['e[st]', 'es[t]']);
-    expect(markupReport.warnings.filter((warning) => warning.warningKind === 'invalidMarkup' || warning.warningKind === 'unclosedBracket')).toEqual([]);
+  });
+
+  it('has no inconsistencies or warnings left after the corrections (est = e[st], rende[z]-vous, quatr[e]-vingts, cinq, sortir)', () => {
+    expect(markupReport.inconsistentMarkings).toEqual([]);
+    expect(markupReport.inconsistentGenders).toEqual([]);
+    expect(markupReport.warnings).toEqual([]);
+    expect(markupReport.silentLetterForms.some((entry) => entry.markedForm.endsWith('es[t]'))).toBe(false);
   });
 });

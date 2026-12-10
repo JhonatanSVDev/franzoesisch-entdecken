@@ -12,7 +12,7 @@
       "package": "com.franzoesischentdecken.app",
       "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F2ECDA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -56,6 +56,8 @@
       "expo-notifications",
       "./plugins/withAndroidBackupRules",
       "./plugins/withReleaseSigning",
+      "./plugins/withDevelopmentApplicationId",
+      "./plugins/withWindowsCMake",
       "expo-font"
     ],
     "experiments": {
