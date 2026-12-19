@@ -15,7 +15,7 @@ import { setContentVersionForErrorLog } from '../persistence/errorLogRepository'
 import { useSettings } from '../settings/SettingsContext';
 import { decideAppUpdateNotice, releaseInfoOf, type AppUpdateNotice, type ReleaseInfo } from './appUpdate';
 import { contentFileUriFor, loadContentLibrary, mergeDraftEpisodes, type ContentLibrary, type ContentLibraryOptions, type DraftContent } from './contentLibrary';
-import { parseManifestText, synchronizeContent, type ContentSyncResult } from './contentSync';
+import { createSingleFlightRunner, parseManifestText, synchronizeContent, type ContentSyncResult } from './contentSync';
 import { ARE_DRAFT_EPISODES_INCLUDED, loadDraftContent } from './draftContent';
 import { draftServerContentSource, expoDraftFileStore } from './expoDraftContentStorage';
 import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
@@ -130,7 +130,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, [addDebugLogEntry]);
 
   /** hasActiveContent: pass it when the state was set in the same tick (the ref is only updated on render). */
-  const runSync = useCallback(async (hasActiveContent?: boolean, checkOptions: CheckForNewContentOptions = {}): Promise<ContentSyncResult> => {
+  const runSyncNow = useCallback(async (hasActiveContent?: boolean, checkOptions: CheckForNewContentOptions = {}): Promise<ContentSyncResult> => {
     const hadContent = hasActiveContent ?? loadStateRef.current.status === 'ready';
     if (!hadContent) setLoadState({ status: 'loading' });
     const syncStartTime = Date.now();
@@ -168,6 +168,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     }
     return syncResult;
   }, [addDebugLogEntry, refreshDraftContent]);
+
+  // The start sync and «Nach neuen Lektionen suchen» share one running sync (two at once delete each other's downloads).
+  const singleSyncRunnerRef = useRef(createSingleFlightRunner<ContentSyncResult>());
+  const runSync = useCallback(
+    (hasActiveContent?: boolean, checkOptions?: CheckForNewContentOptions): Promise<ContentSyncResult> =>
+      singleSyncRunnerRef.current(() => runSyncNow(hasActiveContent, checkOptions)),
+    [runSyncNow],
+  );
 
   // Waits for the settings (the Wi-Fi option), then shows what is on the phone and checks for news once.
   const hasStartedRef = useRef(false);

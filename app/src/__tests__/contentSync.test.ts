@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import { CONTENT_SCHEMA_VERSION, type ContentManifest } from '@franzoesisch/content-schema';
 import { loadContentLibrary } from '../content/contentLibrary';
 import {
+  createSingleFlightRunner,
   selectMissingAssets,
   selectUnreferencedFiles,
   storedFileNameFor,
@@ -279,5 +280,34 @@ describe('content sync (PRD 6.8)', () => {
     expect(storedFileNameFor({ path: 'audio/X.MP3', sha256: 'ab' })).toBe('ab.mp3');
     expect(selectMissingAssets(manifest, new Set([storedFileNameFor(firstAsset)]))).toHaveLength(4);
     expect(selectUnreferencedFiles(manifest, [storedFileNameFor(firstAsset), 'old.mp3', '.x.part'])).toEqual(['old.mp3', '.x.part']);
+  });
+});
+
+describe('one sync at a time (a second sync would delete the running downloads)', () => {
+  it('gives a call during a running sync the result of that sync instead of starting a second one', async () => {
+    const runOneSyncAtATime = createSingleFlightRunner<string>();
+    let finishRunningSync: (syncOutcome: string) => void = () => undefined;
+    const startedSyncs: string[] = [];
+    const firstCall = runOneSyncAtATime(() => {
+      startedSyncs.push('start sync');
+      return new Promise<string>((resolveSync) => {
+        finishRunningSync = resolveSync;
+      });
+    });
+    const secondCall = runOneSyncAtATime(async () => {
+      startedSyncs.push('button sync');
+      return 'button result';
+    });
+    finishRunningSync('updated');
+    await expect(firstCall).resolves.toBe('updated');
+    await expect(secondCall).resolves.toBe('updated');
+    expect(startedSyncs).toEqual(['start sync']);
+  });
+
+  it('starts a new sync once the previous one has finished, also after a failure', async () => {
+    const runOneSyncAtATime = createSingleFlightRunner<string>();
+    await expect(runOneSyncAtATime(() => Promise.reject(new Error('offline')))).rejects.toThrow('offline');
+    await expect(runOneSyncAtATime(async () => 'first')).resolves.toBe('first');
+    await expect(runOneSyncAtATime(async () => 'second')).resolves.toBe('second');
   });
 });

@@ -116,6 +116,23 @@ async function validateStructuredFiles(manifest: ContentManifest, fileStore: Con
   }
 }
 
+/**
+ * Runs one sync at a time. A second sync while one is running would clean up the files the first one is
+ * still downloading (they are not in the active manifest yet) and both would fail: a call during a running
+ * sync gets that sync's result instead (e.g. «Nach neuen Lektionen suchen» right after the start).
+ */
+export function createSingleFlightRunner<TaskResult>(): (startTask: () => Promise<TaskResult>) => Promise<TaskResult> {
+  let runningTask: Promise<TaskResult> | null = null;
+  return (startTask) => {
+    if (runningTask) return runningTask;
+    const startedTask = startTask().finally(() => {
+      runningTask = null;
+    });
+    runningTask = startedTask;
+    return startedTask;
+  };
+}
+
 export async function synchronizeContent(options: ContentSyncOptions): Promise<ContentSyncResult> {
   const { fileStore, contentSource, computeSha256 } = options;
   const activeManifest = parseManifestText(await fileStore.readActiveManifestText());
