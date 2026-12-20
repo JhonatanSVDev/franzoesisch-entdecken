@@ -5,11 +5,12 @@
  */
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, Share, View } from 'react-native';
+import { Alert, Pressable, Share } from 'react-native';
 import { formatMegabytes } from '../src/content/appUpdate';
 import type { ContentSyncResult } from '../src/content/contentSync';
 import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
+import { OnOffRow } from '../src/ui/OnOffRow';
 import { DifficultyChooser } from '../src/difficulty/DifficultyChooser';
 import { describeDevice } from '../src/errors/deviceDescription';
 import { buildErrorReportText, MAXIMUM_REPORTED_ERRORS } from '../src/errors/errorReport';
@@ -20,6 +21,7 @@ import { appVersionText, readRecentErrors, recordAppError } from '../src/persist
 import type { AppSettings } from '../src/persistence/settingsRepository';
 import { requestReminderPermission } from '../src/reminder/dailyReminder';
 import { formatReminderTime, shiftReminderMinutes } from '../src/reminder/reminderTime';
+import { askToResetProgress } from '../src/settings/resetProgressConfirmation';
 import { useSettings } from '../src/settings/SettingsContext';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
 import { Text } from '../src/ui/AppText';
@@ -72,23 +74,6 @@ function describeSyncResult(syncResult: ContentSyncResult): string {
     default:
       return germanTexts.content.downloadFailed;
   }
-}
-
-function OnOffRow({ labelText, isOn, onToggle }: { labelText: string; isOn: boolean; onToggle: () => void }) {
-  const settingsStyles = useSettingsStyles();
-  return (
-    <View style={settingsStyles.row}>
-      <Text style={settingsStyles.label}>{labelText}</Text>
-      <ActionButton
-        buttonLabel={isOn ? text.on : text.off}
-        iconName={isOn ? 'toggle' : 'toggle-outline'}
-        accessibilityLabel={`${labelText}: ${isOn ? text.on : text.off}`}
-        isHighlighted={isOn}
-        isSelected={isOn}
-        onPress={onToggle}
-      />
-    </View>
-  );
 }
 
 export default function SettingsScreen() {
@@ -175,20 +160,16 @@ export default function SettingsScreen() {
   }
 
   function confirmResetProgress() {
-    Alert.alert(text.resetProgressConfirmTitle, text.resetProgressConfirmMessage, [
-      { text: text.cancel, style: 'cancel' },
-      {
-        text: text.confirm,
-        style: 'destructive',
-        onPress: () => {
-          void resetAllProgress();
-          // The level test starts over too (its results are deleted with the progress).
-          updateSetting('placementOfferState', 'open');
-          updateSetting('learnerLevel', '');
-          updateSetting('startEpisodeId', '');
-        },
+    askToResetProgress(
+      (titleText, messageText, buttons) => Alert.alert(titleText, messageText, buttons),
+      () => {
+        void resetAllProgress();
+        // The level test starts over too (its results are deleted with the progress).
+        updateSetting('placementOfferState', 'open');
+        updateSetting('learnerLevel', '');
+        updateSetting('startEpisodeId', '');
       },
-    ]);
+    );
   }
 
   const chooseSetting =
@@ -212,18 +193,12 @@ export default function SettingsScreen() {
         <Text style={settingsStyles.label}>{text.listeningSpeed}</Text>
         <OptionChoice optionLabels={text.listeningSpeeds} chosenValue={appSettings.listeningSpeed} onChoose={chooseSetting('listeningSpeed')} />
         <BodyText isMuted>{text.listeningSpeedHint}</BodyText>
-        <OnOffRow
-          labelText={text.showTranslationByDefault}
-          isOn={appSettings.showTranslationByDefault}
-          onToggle={() => updateSetting('showTranslationByDefault', !appSettings.showTranslationByDefault)}
-        />
       </Card>
 
       <Card>
         <SectionHeader iconName="school">{text.sectionLearning}</SectionHeader>
         <Text style={settingsStyles.label}>{text.learningPace}</Text>
         <OptionChoice optionLabels={text.learningPaces} chosenValue={appSettings.learningPace} onChoose={chooseSetting('learningPace')} />
-        <BodyText isMuted>{text.learningPaceHint}</BodyText>
         <Text style={settingsStyles.label}>{germanTexts.difficulty.settingsTitle}</Text>
         <DifficultyChooser
           chosenMode={appSettings.difficultyMode}
@@ -308,7 +283,7 @@ export default function SettingsScreen() {
             </ButtonRow>
           </Card>
           <ActionButton buttonLabel={text.resetProgress} iconName="trash" onPress={confirmResetProgress} />
-          <DebugPanel />
+          <DebugPanel location="settings" />
         </>
       ) : null}
     </Screen>

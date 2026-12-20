@@ -135,7 +135,7 @@ function PlacementScreenContent() {
         {recommendation.isRecommendedEpisodeComingSoon ? <NoticeText>{text.comingSoonNote}</NoticeText> : null}
         {showsWarmUpNote && !recommendation.isRecommendedEpisodeComingSoon ? <BodyText>{text.warmUpNote}</BodyText> : null}
         <BodyText isMuted>{text.changeLaterNote}</BodyText>
-        <DebugPanel extraLines={[`placement ${recommendation.estimatedLevel} · passed ${recommendation.passedLevels.join(',')} · ${JSON.stringify(answers)}`]} />
+        <DebugPanel location="practice" extraLines={[`placement ${recommendation.estimatedLevel} · passed ${recommendation.passedLevels.join(',')} · ${JSON.stringify(answers)}`]} />
       </Screen>
     );
   }
@@ -203,7 +203,7 @@ function PlacementScreenContent() {
           onContinue={() => goToNextItem('skipped')}
         />
       ) : null}
-      <DebugPanel extraLines={[`placement ${currentItem?.id ?? '-'} (${currentItem?.level ?? '-'}) · ${JSON.stringify(answers)}`]} />
+      <DebugPanel location="practice" extraLines={[`placement ${currentItem?.id ?? '-'} (${currentItem?.level ?? '-'}) · ${JSON.stringify(answers)}`]} />
     </Screen>
   );
 }

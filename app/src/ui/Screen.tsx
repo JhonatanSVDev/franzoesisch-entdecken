@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -6,14 +6,40 @@ import { Text } from './AppText';
 import { appFonts } from './theme';
 import { createThemedStyles, useAppColors } from './ThemeContext';
 
+/** Space kept above an element the screen scrolls to (e.g. the dialogue line that is playing). */
+const SCROLL_TARGET_TOP_MARGIN = 24;
+
+export interface ScreenScroll {
+  /** Scrolls the page so that the element starts near the top. Does nothing outside a Screen. */
+  scrollToElement: (elementRef: RefObject<ComponentRef<typeof View> | null>) => void;
+}
+
+const ScreenScrollContext = createContext<ScreenScroll>({ scrollToElement: () => undefined });
+
+export function useScreenScroll(): ScreenScroll {
+  return useContext(ScreenScrollContext);
+}
+
 /** Scrollable page with the app's background and an optional fixed footer (e.g. the big «Weiter»). */
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const screenStyles = useScreenStyles();
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollToElement = useCallback((elementRef: RefObject<ComponentRef<typeof View> | null>) => {
+    const scrollView = scrollViewRef.current;
+    const scrollContent = scrollView?.getInnerViewRef();
+    if (!scrollView || !scrollContent || !elementRef.current) return;
+    elementRef.current.measureLayout(scrollContent, (_elementX, elementY) => {
+      scrollView.scrollTo({ y: Math.max(0, elementY - SCROLL_TARGET_TOP_MARGIN), animated: true });
+    });
+  }, []);
+  const screenScroll = useMemo<ScreenScroll>(() => ({ scrollToElement }), [scrollToElement]);
   return (
     <SafeAreaView style={screenStyles.safeArea} edges={['bottom', 'left', 'right']}>
-      <ScrollView contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
+      <ScreenScrollContext.Provider value={screenScroll}>
+        <ScrollView ref={scrollViewRef} contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      </ScreenScrollContext.Provider>
       {footer ? <View style={screenStyles.footer}>{footer}</View> : null}
     </SafeAreaView>
   );

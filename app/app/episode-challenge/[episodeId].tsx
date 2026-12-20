@@ -143,7 +143,7 @@ function EpisodeChallengeContent() {
           />
         </PracticeContextProvider>
       ) : null}
-      <DebugPanel extraLines={[`warm-up ${loadedEpisode.episode.id} · results ${JSON.stringify(itemResults)}`]} />
+      <DebugPanel location="practice" extraLines={[`warm-up ${loadedEpisode.episode.id} · results ${JSON.stringify(itemResults)}`]} />
     </Screen>
   );
 }

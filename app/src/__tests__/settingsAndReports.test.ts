@@ -2,6 +2,7 @@ jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }));
 jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0', nativeBuildVersion: '7' }));
 
 import { buildErrorReportText } from '../errors/errorReport';
+import { germanTexts } from '../i18n/de';
 import { describeError } from '../persistence/errorLogRepository';
 import {
   DAILY_REVIEW_LIMIT_BY_PACE,
@@ -39,7 +40,7 @@ describe('settings', () => {
     expect(isValidSettingValue('dailyReminderMinutes', 1439)).toBe(true);
     expect(isValidSettingValue('dailyReminderMinutes', 1440)).toBe(false);
     expect(isValidSettingValue('dailyReminderMinutes', 12.5)).toBe(false);
-    expect(isValidSettingValue('showTranslationByDefault', 'yes')).toBe(false);
+    expect(isValidSettingValue('showsAllDialogueTranslationsInNormal', 'yes')).toBe(false);
   });
 
   it('uses the debug day offset only in debug mode', () => {
@@ -89,5 +90,20 @@ describe('error report (PRD 6.7)', () => {
   it('says so when there is nothing to report', () => {
     const reportText = buildErrorReportText([], { appVersion: '1', contentVersion: null, deviceDescription: 'x', generatedAt: new Date(0) });
     expect(reportText).toContain('Keine Fehler gespeichert.');
+  });
+});
+
+describe('settings texts in «Lernen»', () => {
+  it('names the daily review choice by its limits, not «Tempo» or «Entspannt»', () => {
+    expect(germanTexts.settings.learningPace).toBe('Wiederholungen pro Tag');
+    expect(germanTexts.settings.learningPaces).toEqual({
+      entspannt: `Weniger (bis ${DAILY_REVIEW_LIMIT_BY_PACE.entspannt})`,
+      zuegig: `Mehr (bis ${DAILY_REVIEW_LIMIT_BY_PACE.zuegig})`,
+    });
+    expect(Object.values(germanTexts.settings.learningPaces).join(' ')).not.toMatch(/Entspannt|Zügig|Tempo/);
+  });
+
+  it('describes Herausfordernd with line-by-line translation', () => {
+    expect(germanTexts.difficulty.descriptions.challenging).toBe('Natürliches Tempo, Übersetzung nur einzeln, ohne Beispielantwort, eine Frage mehr.');
   });
 });

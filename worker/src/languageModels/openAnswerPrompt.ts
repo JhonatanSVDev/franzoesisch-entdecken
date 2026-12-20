@@ -1,5 +1,5 @@
 import { describeDifficultyForModel } from './difficultyMode';
-import type { FeedbackPrompt, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
+import type { FeedbackJsonSchema, FeedbackPrompt, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
 export const MAXIMUM_TRANSCRIPT_CHARACTERS = 500;
@@ -8,8 +8,8 @@ export const MAXIMUM_TRANSCRIPT_CHARACTERS = 500;
  * Written in English (models follow English instructions best), output strictly German.
  * Kept compact on purpose (cost). Three cases decide the result (test 3: the model was too strict).
  */
-export function buildOpenAnswerSystemInstruction(): string {
-  return `You are a warm French teacher for a German-speaking adult learner (about 55, level A1+).
+export function buildOpenAnswerSystemInstruction(includeSpanishDebug = false): string {
+  return withSpanishDebugRule(`You are a warm French teacher for a German-speaking adult learner (about 55, level A1+).
 You get a character's question, an example answer and the learner's spoken answer as transcribed by speech recognition.
 
 Decide between exactly three cases:
@@ -25,7 +25,20 @@ Rules:
 - At most ONE correction. No style remarks, never correct valid variants, never invent errors.
 - LANGUAGE: praiseGerman and correctionGerman must be written ONLY in simple, friendly GERMAN — not a single Spanish or English word. French is allowed only inside quotation marks „…“ and in correctedSentence. Never use the word „falsch". No grades, no percentages.
 - praiseGerman: praise something concrete (max. 15 words). correctionGerman: the one error in one friendly sentence (max. 20 words) or null. correctedSentence: the learner's own sentence corrected, in French, or null.
-Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`;
+Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`, includeSpanishDebug);
+}
+
+/**
+ * Developer debug only (the app's test mode): asked for ONLY when the app sends includeSpanishDebug,
+ * so the learner's normal requests keep the short prompt and cost nothing extra.
+ */
+export const SPANISH_DEBUG_RULE = `DEVELOPER DEBUG (never shown to the learner): also add "praiseSpanishDebug" (praiseGerman translated faithfully into Spanish) and "correctionSpanishDebug" (correctionGerman translated into Spanish, or null). praiseGerman and correctionGerman stay German.`;
+const SPANISH_DEBUG_JSON_FIELDS = ', "praiseSpanishDebug": string, "correctionSpanishDebug": string|null}';
+
+export function withSpanishDebugRule(systemInstruction: string, includeSpanishDebug: boolean): string {
+  if (!includeSpanishDebug) return systemInstruction;
+  const instructionWithFields = systemInstruction.replace(/\}$/u, SPANISH_DEBUG_JSON_FIELDS);
+  return `${instructionWithFields}\n${SPANISH_DEBUG_RULE}`;
 }
 
 /** The note comes from our own lesson files; the cap only keeps the prompt (and the cost) small. */
@@ -51,7 +64,12 @@ export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRe
 }
 
 export function buildOpenAnswerPrompt(feedbackRequest: OpenAnswerFeedbackRequest): FeedbackPrompt {
-  return { systemInstruction: buildOpenAnswerSystemInstruction(), userMessage: buildOpenAnswerUserMessage(feedbackRequest) };
+  const includeSpanishDebug = feedbackRequest.includeSpanishDebug === true;
+  return {
+    systemInstruction: buildOpenAnswerSystemInstruction(includeSpanishDebug),
+    userMessage: buildOpenAnswerUserMessage(feedbackRequest),
+    jsonSchema: feedbackJsonSchema(includeSpanishDebug),
+  };
 }
 
 /**
@@ -70,3 +88,17 @@ export const OPEN_ANSWER_JSON_SCHEMA = {
   required: ['isMeaningfulAnswer', 'praiseGerman', 'correctionGerman', 'correctedSentence', 'resultType'],
   additionalProperties: false,
 } as const;
+
+/** The normal schema, plus the two Spanish fields only when the test mode asked for them. */
+export function feedbackJsonSchema(includeSpanishDebug: boolean): FeedbackJsonSchema {
+  if (!includeSpanishDebug) return OPEN_ANSWER_JSON_SCHEMA;
+  return {
+    ...OPEN_ANSWER_JSON_SCHEMA,
+    properties: {
+      ...OPEN_ANSWER_JSON_SCHEMA.properties,
+      praiseSpanishDebug: { type: 'string' },
+      correctionSpanishDebug: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    },
+    required: [...OPEN_ANSWER_JSON_SCHEMA.required, 'praiseSpanishDebug', 'correctionSpanishDebug'],
+  };
+}

@@ -42,9 +42,9 @@ vocabulary:
     german: "langsam, auf kleiner Flamme"
     example: "pendan[t] un[e] heur[e], doucemen[t]"
   - id: le-train
-    french: "{m:le trai[n]}"
+    french: "{m:le train}"
     german: "der Zug"
-    example: "Je vai[s] prendr[e] le trai[n]."
+    example: "Je vai[s] prendr[e] le train."
   - id: le-billet
     # El guion trae «{m:le bille`\[t\]}» (escape de Markdown); corregido a {m:le bille[t]}.
     french: "{m:le bille[t]}"
@@ -106,7 +106,7 @@ speaking:
   - type: nachsprechen
     id: demain-le-train
     instructionGerman: "Hör zu und sprich nach."
-    sentence: "Demain, je vai[s] prendr[e] le trai[n] pour Annecy."
+    sentence: "Demain, je vai[s] prendr[e] le train pour Annecy."
     german: "Morgen fahre ich mit dem Zug nach Annecy."   # REVISAR: traducción añadida
   - type: katrinsSatz
     id: was-machst-du-morgen

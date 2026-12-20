@@ -48,5 +48,6 @@ export function parseWritingRequest(requestBody: unknown): WritingFeedbackReques
     ...(noteForModel ? { noteForModel } : {}),
     ...(writingCriteria ? { writingCriteria } : {}),
     ...(difficultyMode ? { difficultyMode } : {}),
+    ...(requestFields.includeSpanishDebug === true ? { includeSpanishDebug: true } : {}),
   };
 }

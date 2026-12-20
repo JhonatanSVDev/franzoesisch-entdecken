@@ -9,8 +9,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { assessOpenAnswer, type OpenAnswerRequest, type OpenAnswerResultType } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
+import { spanishDebugRequestFields } from '../debug/debugVisibility';
 import { useLessonDifficultyMode } from '../difficulty/LessonDifficultyContext';
 import { germanTexts } from '../i18n/de';
+import { useIsDebugMode } from '../settings/SettingsContext';
 import { useAppConfig } from './AppConfigContext';
 import { useSpeakingAttemptRecorder } from './PracticeContext';
 import { findMissingRequiredWords } from './katrinsSatzEvaluation';
@@ -34,6 +36,8 @@ export interface ShownOpenFeedback {
   showContinueButton: boolean;
   /** The answer fits (used by «Das kann ich schon»): perfekt/fast/neutral online, enough words offline. */
   isAcceptableAnswer: boolean;
+  /** Test mode only: the model's Spanish translation of its own German text. */
+  spanishDebugTranslations?: Readonly<Record<string, string>>;
 }
 
 export function useOpenAnswerAttempt(
@@ -46,6 +50,7 @@ export function useOpenAnswerAttempt(
   const recordSpeakingAttempt = useSpeakingAttemptRecorder(exerciseIdentity.exerciseId, exerciseIdentity.exerciseType);
   const { addDebugLogEntry } = useDebugLog();
   const difficultyMode = useLessonDifficultyMode();
+  const isDebugMode = useIsDebugMode();
   const [shownFeedback, setShownFeedback] = useState<ShownOpenFeedback | null>(null);
   const judgedAttemptCountRef = useRef(0);
   const lastEncouragementNumberRef = useRef<number | null>(null);
@@ -97,6 +102,7 @@ export function useOpenAnswerAttempt(
       const assessmentOutcome = await assessOpenAnswer(capturedAttempt.recording.fileUri, {
         ...openAnswerRequest,
         ...(difficultyMode ? { difficultyMode } : {}),
+        ...spanishDebugRequestFields(isDebugMode),
       });
       addDebugLogEntry({
         cardName: `${exerciseLabel} · online`,
@@ -133,11 +139,12 @@ export function useOpenAnswerAttempt(
         showSuggestedAnswerForComparison: false,
         offlineNotice: null,
         isAcceptableAnswer: responseBody.resultType !== 'nochmalZusammen',
+        ...(responseBody.spanishDebug ? { spanishDebugTranslations: responseBody.spanishDebug } : {}),
         ...countJudgedAttempt(responseBody.resultType),
       });
       recordSpeakingAttempt('online', responseBody.resultType);
     },
-    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, difficultyMode, exerciseLabel, openAnswerRequest, recordSpeakingAttempt, requiredWords],
+    [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, difficultyMode, exerciseLabel, isDebugMode, openAnswerRequest, recordSpeakingAttempt, requiredWords],
   );
 
   const speechAttempt = useSpeechAttempt(exerciseLabel, evaluateAttempt);

@@ -30,6 +30,8 @@ export interface OpenAnswerAssessmentResponse {
   languageModelProvider?: string | null;
   languageModelMs?: number;
   providerFailures?: { provider: string; reason: string; attempts: number; milliseconds: number }[];
+  /** Test mode only: German feedback text → Spanish translation by the model (for the developer). */
+  spanishDebug?: Record<string, string>;
 }
 
 export type WorkerFailureKind = 'notConfigured' | 'network' | 'timeout' | 'httpError' | 'invalidResponse';
@@ -44,6 +46,11 @@ export type WorkerCallOutcome<ResponseBody> =
       rawResponseBody: unknown;
       latencyMilliseconds: number;
     };
+
+/** Values the debug panel must never show (see debug/redactSecrets). */
+export function secretsHiddenFromDebug(): string[] {
+  return [appSharedToken];
+}
 
 export function isWorkerConfigured(): boolean {
   return workerBaseUrl.startsWith('https://') && appSharedToken.length > 0;
@@ -234,14 +241,22 @@ export interface OpenAnswerRequest {
   noteForModel?: string;
   /** Lesson difficulty (PRD v7 §3.3); omitted outside lessons. */
   difficultyMode?: DifficultyMode;
+  /** Only in the test mode: the model also translates its feedback into Spanish (debug/debugVisibility). */
+  includeSpanishDebug?: true;
+}
+
+/** Form fields of POST /assess-open. */
+export function openAnswerTextFields(openAnswerRequest: OpenAnswerRequest): Record<string, string> {
+  const textFields: Record<string, string> = { question: openAnswerRequest.question, suggestedAnswer: openAnswerRequest.suggestedAnswer };
+  if (openAnswerRequest.noteForModel) textFields.noteForModel = openAnswerRequest.noteForModel;
+  if (openAnswerRequest.difficultyMode) textFields.difficultyMode = openAnswerRequest.difficultyMode;
+  if (openAnswerRequest.includeSpanishDebug) textFields.includeSpanishDebug = '1';
+  return textFields;
 }
 
 /** Feedback is always German (the Worker enforces it). */
 export function assessOpenAnswer(wavFileUri: string, openAnswerRequest: OpenAnswerRequest) {
-  const textFields: Record<string, string> = { question: openAnswerRequest.question, suggestedAnswer: openAnswerRequest.suggestedAnswer };
-  if (openAnswerRequest.noteForModel) textFields.noteForModel = openAnswerRequest.noteForModel;
-  if (openAnswerRequest.difficultyMode) textFields.difficultyMode = openAnswerRequest.difficultyMode;
-  return postAudioToWorker('/assess-open', wavFileUri, textFields, isOpenAnswerAssessmentResponse);
+  return postAudioToWorker('/assess-open', wavFileUri, openAnswerTextFields(openAnswerRequest), isOpenAnswerAssessmentResponse);
 }
 
 export interface WritingAssessmentRequest {
@@ -253,6 +268,8 @@ export interface WritingAssessmentRequest {
   /** From the lesson (Ep. 6 L4: formal register, greeting, closing); a missing greeting or closing is then the only correction. */
   writingCriteria?: string;
   difficultyMode?: DifficultyMode;
+  /** Only in the test mode: the model also translates its feedback into Spanish. */
+  includeSpanishDebug?: true;
 }
 
 /** Same feedback fields as the open spoken answer, without a transcript (the text is the learner's own). */

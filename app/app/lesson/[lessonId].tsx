@@ -17,7 +17,7 @@ import { LessonScoreSheet, speakingScoreOf } from '../../src/difficulty/lessonSc
 import { readRecentFinishedLessonRuns, saveFinishedLessonRun } from '../../src/persistence/lessonRunRepository';
 import { SpeakingResultListenerProvider } from '../../src/practice/PracticeContext';
 import { useSettings } from '../../src/settings/SettingsContext';
-import { spanishDebugLabels } from '../../src/debug/spanishDebugTexts';
+import { debugPanelLabels } from '../../src/debug/debugPanelLabels';
 import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
 import { recordAppError } from '../../src/persistence/errorLogRepository';
@@ -94,6 +94,8 @@ function LessonScreenContent() {
   const [vocabularyCardIndex, setVocabularyCardIndex] = useState(0);
   const { appSettings, updateSetting } = useSettings();
   const [lessonDifficultyMode, setLessonDifficultyMode] = useState<DifficultyMode>(appSettings.difficultyMode);
+  /** «Hörtempo» is the default for new lessons: the lesson keeps the value it started with. */
+  const [lessonListeningSpeed] = useState(appSettings.listeningSpeed);
   /** The chooser is offered when the lesson starts from the beginning, until she moves on. */
   const [isDifficultyChooserOffered] = useState(stepIndex === 0);
   const [difficultyProposal, setDifficultyProposal] = useState<DifficultyProposal | null>(null);
@@ -275,7 +277,7 @@ function LessonScreenContent() {
   }
 
   return (
-    <LessonDifficultyProvider difficultyMode={lessonDifficultyMode} onScoredItem={recordScoredItem}>
+    <LessonDifficultyProvider difficultyMode={lessonDifficultyMode} lessonListeningSpeed={lessonListeningSpeed} onScoredItem={recordScoredItem}>
       <SpeakingResultListenerProvider onSpeakingResult={recordSpeakingScore}>
     <Screen
       footer={
@@ -342,10 +344,11 @@ function LessonScreenContent() {
         </View>
       )}
       <DebugPanel
+        location="practice"
         extraLines={[
           `step ${currentStep?.stepKey ?? '-'} · lesson ${lesson.id} · content ${contentLibrary.contentVersion}`,
-          `dificultad ${lessonDifficultyMode} · puntuación ${JSON.stringify(scoreSheet.summarize())}`,
-          ...(currentStep?.kind === 'scene' || currentStep?.kind === 'hoerenZuerst' ? [`${spanishDebugLabels.sceneDescription}: ${lesson.scene.description}`] : []),
+          `${debugPanelLabels.difficulty} ${lessonDifficultyMode} · ${debugPanelLabels.score} ${JSON.stringify(scoreSheet.summarize())}`,
+          ...(currentStep?.kind === 'scene' || currentStep?.kind === 'hoerenZuerst' ? [`${debugPanelLabels.sceneDescription}: ${lesson.scene.description}`] : []),
         ]}
       />
     </Screen>

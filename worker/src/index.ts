@@ -68,14 +68,18 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
   });
 }
 
-/** POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel and difficultyMode (feedbackLanguage is accepted but ignored: feedback is always German) */
+/**
+ * POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel,
+ * difficultyMode and includeSpanishDebug ("1" only in the app's test mode). feedbackLanguage is
+ * accepted but ignored: feedback is always German.
+ */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
   await requireDailyBudget(environment);
   const handlerStartTime = Date.now();
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
     request,
     ['question', 'suggestedAnswer'],
-    ['feedbackLanguage', 'noteForModel', 'difficultyMode'],
+    ['feedbackLanguage', 'noteForModel', 'difficultyMode', 'includeSpanishDebug'],
   );
   const difficultyMode = parseDifficultyMode(textFields.difficultyMode);
 
@@ -103,6 +107,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
         learnerTranscript: transcript,
         noteForModel: textFields.noteForModel,
         ...(difficultyMode ? { difficultyMode } : {}),
+        ...(textFields.includeSpanishDebug === '1' ? { includeSpanishDebug: true } : {}),
       },
       { usageStore: environment.RATE_LIMIT_KV },
     );
@@ -126,7 +131,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
 }
 
 /**
- * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?, writingCriteria?, difficultyMode?}.
+ * POST /assess-writing — JSON {taskGerman, receivedMessage?, modelAnswers[], learnerText, noteForModel?, writingCriteria?, difficultyMode?, includeSpanishDebug?}.
  * Same chain, JSON shape and neutral fallback as /assess-open; the model sees at most 300 characters
  * of the text (the first 200 and the last 100).
  * Nothing is stored.

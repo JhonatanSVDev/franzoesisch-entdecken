@@ -25,7 +25,8 @@ export function OpenFeedbackView({ shownFeedback, suggestedAnswer, onContinue }:
         continueButtonLabel={text.continueButton}
         onContinue={onContinue}
       />
-      <DebugTranslation germanMessage={shownFeedback.praiseMessage} />
+      <DebugTranslation germanMessage={shownFeedback.praiseMessage} modelSpanishTranslations={shownFeedback.spanishDebugTranslations} />
+      <DebugTranslation germanMessage={shownFeedback.correctionMessage} modelSpanishTranslations={shownFeedback.spanishDebugTranslations} />
       {shownFeedback.encouragement ? (
         <DebugTranslation germanMessage={shownFeedback.encouragement.message} templateNumber={shownFeedback.encouragement.templateNumber} />
       ) : null}

@@ -1,5 +1,6 @@
 import { describeDifficultyForModel, type LearnerDifficultyMode } from './difficultyMode';
 import type { FeedbackPrompt } from './feedbackLanguageModel';
+import { feedbackJsonSchema, withSpanishDebugRule } from './openAnswerPrompt';
 
 /** Spend protection (PRD v6 «Schreiben»): at most this many characters of the learner's text reach any model. */
 export const MAXIMUM_WRITTEN_TEXT_CHARACTERS = 300;
@@ -25,6 +26,8 @@ export interface WritingFeedbackRequest {
   writingCriteria?: string;
   /** Lesson difficulty chosen by the learner (PRD v7 §3.3); absent = normal. */
   difficultyMode?: LearnerDifficultyMode;
+  /** Only while the app's test mode is on: the model also translates its German text into Spanish. */
+  includeSpanishDebug?: boolean;
 }
 
 /**
@@ -56,8 +59,8 @@ export function buildWritingCriteriaLine(writingCriteria: string): string {
  * English instructions (models follow them best), learner-facing output only in German. Same JSON
  * shape as the open spoken answer, so validation and the app's feedback card are shared.
  */
-export function buildWritingSystemInstruction(): string {
-  return `You are a warm French teacher for a German-speaking adult learner (about 55, level A1+).
+export function buildWritingSystemInstruction(includeSpanishDebug = false): string {
+  return withSpanishDebugRule(`You are a warm French teacher for a German-speaking adult learner (about 55, level A1+).
 The learner TYPED a short French text on a phone for a writing task. You get the task, maybe the message she answers, example answers and her text.
 
 Decide between exactly three cases:
@@ -73,7 +76,7 @@ Rules:
 - At most ONE correction. No style remarks, never correct valid variants, never invent errors.
 - LANGUAGE: praiseGerman and correctionGerman must be written ONLY in simple, friendly GERMAN — not a single Spanish or English word. French is allowed only inside quotation marks „…“ and in correctedSentence. Never use the word „falsch". No grades, no percentages.
 - praiseGerman: praise something concrete in her text (max. 15 words). correctionGerman: the one error in one friendly sentence (max. 20 words) or null. correctedSentence: her sentence that contains the error, corrected, in French, or null.
-Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`;
+Reply ONLY with JSON: {"isMeaningfulAnswer": boolean, "praiseGerman": string, "correctionGerman": string|null, "correctedSentence": string|null, "resultType": "perfekt"|"fast"|"nochmalZusammen"}`, includeSpanishDebug);
 }
 
 export function buildWritingUserMessage(writingRequest: WritingFeedbackRequest): string {
@@ -94,5 +97,10 @@ export function buildWritingUserMessage(writingRequest: WritingFeedbackRequest):
 }
 
 export function buildWritingPrompt(writingRequest: WritingFeedbackRequest): FeedbackPrompt {
-  return { systemInstruction: buildWritingSystemInstruction(), userMessage: buildWritingUserMessage(writingRequest) };
+  const includeSpanishDebug = writingRequest.includeSpanishDebug === true;
+  return {
+    systemInstruction: buildWritingSystemInstruction(includeSpanishDebug),
+    userMessage: buildWritingUserMessage(writingRequest),
+    jsonSchema: feedbackJsonSchema(includeSpanishDebug),
+  };
 }

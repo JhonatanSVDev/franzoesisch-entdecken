@@ -233,7 +233,7 @@ function ReviewScreenContent() {
             ))}
           </Card>
         ) : null}
-        <DebugPanel extraLines={[`today ${screenState.today} · limit ${dailyLimit} · items ${screenState.totalItemCount}`]} />
+        <DebugPanel location="practice" extraLines={[`today ${screenState.today} · limit ${dailyLimit} · items ${screenState.totalItemCount}`]} />
       </Screen>
     );
   }
@@ -259,6 +259,7 @@ function ReviewScreenContent() {
         </View>
         {saveFailed ? <NoticeText>{text.saveFailed}</NoticeText> : null}
         <DebugPanel
+          location="practice"
           extraLines={[
             `${reviewCard.itemState.itemId} · box ${reviewCard.itemState.box} · ${reviewCard.exerciseType} · due ${reviewCard.itemState.dueDay} · outcome ${currentOutcome ?? '-'}`,
           ]}

@@ -8,7 +8,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 ## Resumen
 
 - Archivos revisados: 30 (episodios 1, 2, 3, 4, 5, 6)
-- Formas con letras mudas: 312
+- Formas con letras mudas: 311
 - Liaisons distintas: 52
 - Grupos con género: 74
 - Inconsistencias: 0 de letras mudas, 0 de género
@@ -305,7 +305,6 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `touss[e]` | 2 | 4 |
 | ☐ | `tousse[r]` | 1 | 4 |
 | ☐ | `tou[t]` | 11 | 1, 2, 3, 4, 5 |
-| ☐ | `trai[n]` | 6 | 2, 3 |
 | ☐ | `traverse[r]` | 1 | 3 |
 | ☐ | `traverse[z]` | 2 | 3 |
 | ☐ | `trent[e]` | 1 | 1 |
@@ -438,7 +437,7 @@ Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.).
 | ☐ | `le propriétair[e]` | m. | 1 | 6 |
 | ☐ | `le répondeur` | m. | 1 | 6 |
 | ☐ | `le thé au miel` | m. | 1 | 4 |
-| ☐ | `le trai[n]` | m. | 1 | 2 |
+| ☐ | `le train` | m. | 1 | 2 |
 | ☐ | `le vieu[x] lyon` | m. | 1 | 1 |
 | ☐ | `les pastill[es]` | f. | 1 | 4 |
 | ☐ | `ma voisin[e]` | f. | 1 | 1 |

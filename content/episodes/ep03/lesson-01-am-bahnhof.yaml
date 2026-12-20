@@ -37,7 +37,7 @@ vocabulary:
   - id: la-voie
     french: "{f:la voi[e]}"
     german: "das Gleis"
-    example: "Le trai[n] par[t] de la voi[e] G."
+    example: "Le train par[t] de la voi[e] G."
   - id: le-depart
     french: "{m:le dépar[t]}"
     german: "die Abfahrt"
@@ -45,7 +45,7 @@ vocabulary:
   - id: il-met-combien
     french: "Il me[t] combien de tem[ps] ?"
     german: "Wie lange braucht er?"
-    example: "Le trai[n] me[t] deu[x]‿heur[es]."
+    example: "Le train me[t] deu[x]‿heur[es]."
   - id: ca-vous-va
     french: "Ça vou[s] va ?"
     german: "Passt Ihnen das?"

@@ -18,11 +18,14 @@ let currentAudioPlayer: AudioPlayer | null = null;
 let finishCurrentPlayback: ((playbackEnd: PlaybackEnd) => void) | null = null;
 /** Increases on every new playback request, so a slow download never plays over a newer sound. */
 let playbackRequestCounter = 0;
-/** Settings → «Hörtempo»: 1 = as recorded; below 1 slows every French voice down (pitch kept). */
-let listeningSpeedFactor = 1;
+/**
+ * Settings → «Hörtempo» for French text without a prepared file (speakFrench at normal speed). Prepared
+ * content files get their rate from playbackSpeed.ts with every call; the slow speed is never slowed further.
+ */
+let textWithoutFilePlaybackRate = 1;
 
 export function setListeningSpeedFactor(speedFactor: number): void {
-  listeningSpeedFactor = Math.min(1, Math.max(0.5, speedFactor));
+  textWithoutFilePlaybackRate = Math.min(1, Math.max(0.5, speedFactor));
 }
 
 function endCurrentPlayback(playbackEnd: PlaybackEnd): void {
@@ -35,9 +38,10 @@ function endCurrentPlayback(playbackEnd: PlaybackEnd): void {
 
 /**
  * Plays a local audio file and resolves when it ends or another sound interrupts it.
- * isFrenchVoice: content and TTS audio follow the «Hörtempo» setting; the learner's own recording does not.
+ * playbackRate: 1 = as recorded (the learner's own recording always); below 1 slows the voice down and
+ * keeps its pitch (expo-audio on Android: PlaybackParameters(rate, pitch 1) while shouldCorrectPitch).
  */
-export function playAudioFile(audioFileUri: string, isFrenchVoice = false, extraRateFactor = 1): Promise<PlaybackEnd> {
+export function playAudioFile(audioFileUri: string, playbackRate = 1): Promise<PlaybackEnd> {
   playbackRequestCounter++;
   Speech.stop();
   endCurrentPlayback('interrupted');
@@ -48,8 +52,10 @@ export function playAudioFile(audioFileUri: string, isFrenchVoice = false, extra
     audioPlayer.addListener('playbackStatusUpdate', (playbackStatus) => {
       if (playbackStatus.didJustFinish && currentAudioPlayer === audioPlayer) endCurrentPlayback('finished');
     });
-    const playbackRate = isFrenchVoice ? Math.max(0.5, listeningSpeedFactor * extraRateFactor) : 1;
-    if (playbackRate !== 1) audioPlayer.setPlaybackRate(playbackRate, 'high');
+    if (playbackRate !== 1) {
+      audioPlayer.shouldCorrectPitch = true;
+      audioPlayer.setPlaybackRate(playbackRate, 'high');
+    }
     audioPlayer.play();
   });
 }
@@ -57,7 +63,7 @@ export function playAudioFile(audioFileUri: string, isFrenchVoice = false, extra
 /** Device voice is ONLY the offline fallback (PRD 6.4): ~90 % / ~70 % / 100 % of native speed. */
 export const DEVICE_SPEECH_RATE_BY_SPEED: Record<ContentSpeechSpeed, number> = { normal: 0.85, slow: 0.65, natural: 1 };
 
-function speakWithDeviceVoice(frenchText: string, speechSpeed: ContentSpeechSpeed, extraRateFactor = 1): Promise<PlaybackEnd> {
+function speakWithDeviceVoice(frenchText: string, speechSpeed: ContentSpeechSpeed, playbackRate = 1): Promise<PlaybackEnd> {
   return new Promise<PlaybackEnd>((resolvePlayback) => {
     finishCurrentPlayback = resolvePlayback;
     // Speech events arrive asynchronously: a late "stopped" of an older utterance must not end a newer sound.
@@ -66,7 +72,7 @@ function speakWithDeviceVoice(frenchText: string, speechSpeed: ContentSpeechSpee
     };
     Speech.speak(frenchText, {
       language: 'fr-FR',
-      rate: DEVICE_SPEECH_RATE_BY_SPEED[speechSpeed] * listeningSpeedFactor * extraRateFactor,
+      rate: DEVICE_SPEECH_RATE_BY_SPEED[speechSpeed] * playbackRate,
       onDone: () => endIfStillCurrent('finished'),
       onStopped: () => endIfStillCurrent('interrupted'),
       onError: () => endIfStillCurrent('interrupted'),
@@ -88,13 +94,13 @@ export async function playContentAudio(
   contentFileUri: string | null,
   fallbackText: string,
   speechSpeed: ContentSpeechSpeed,
-  extraRateFactor = 1,
+  playbackRate = 1,
 ): Promise<PlaybackReport> {
-  if (contentFileUri) return { audioSource: 'contentFile', playbackEnd: await playAudioFile(contentFileUri, true, extraRateFactor), fallbackReason: null };
+  if (contentFileUri) return { audioSource: 'contentFile', playbackEnd: await playAudioFile(contentFileUri, playbackRate), fallbackReason: null };
   stopAllPlayback();
   return {
     audioSource: 'deviceFallback',
-    playbackEnd: await speakWithDeviceVoice(fallbackText, speechSpeed, extraRateFactor),
+    playbackEnd: await speakWithDeviceVoice(fallbackText, speechSpeed, playbackRate),
     fallbackReason: 'content file missing',
   };
 }
@@ -105,17 +111,19 @@ export async function playContentAudio(
  */
 export async function speakFrench(frenchText: string, speechSpeed: SpeechSpeed, voiceName: string): Promise<PlaybackReport> {
   const thisPlaybackRequest = ++playbackRequestCounter;
+  // The slow version is always played as generated (🐢); only the normal one follows «Hörtempo».
+  const playbackRate = speechSpeed === 'slow' ? 1 : textWithoutFilePlaybackRate;
   Speech.stop();
   endCurrentPlayback('interrupted');
   try {
     const speechAudio = await fetchSpeechAudioFile({ text: frenchText, voice: voiceName, speed: speechSpeed, format: 'mp3' });
     if (thisPlaybackRequest !== playbackRequestCounter) return { audioSource: 'azureNeural', playbackEnd: 'interrupted', fallbackReason: null };
-    return { audioSource: 'azureNeural', playbackEnd: await playAudioFile(speechAudio.fileUri, true), fallbackReason: null };
+    return { audioSource: 'azureNeural', playbackEnd: await playAudioFile(speechAudio.fileUri, playbackRate), fallbackReason: null };
   } catch (speechError) {
     if (thisPlaybackRequest !== playbackRequestCounter) return { audioSource: 'deviceFallback', playbackEnd: 'interrupted', fallbackReason: null };
     return {
       audioSource: 'deviceFallback',
-      playbackEnd: await speakWithDeviceVoice(frenchText, speechSpeed),
+      playbackEnd: await speakWithDeviceVoice(frenchText, speechSpeed, playbackRate),
       fallbackReason: speechError instanceof Error ? speechError.message : String(speechError),
     };
   }

@@ -22,21 +22,22 @@ const FIXED_APP_MESSAGE_TRANSLATIONS: Readonly<Record<string, string>> = {
   'Gut gelesen! Schreib jetzt deine eigene Antwort.': '¡Bien leído! Ahora escribe tu propia respuesta.',
 };
 
-/** Spanish line for a German message shown to the learner (fixed texts only; free model text is marked as such). */
-export function translateMessageForDebug(germanMessage: string, templateNumber?: number | null): string {
+/**
+ * Spanish line for a German message shown to the learner: fixed texts from the tables here; free model
+ * text from the model's own translation (asked for only in the test mode), else marked as untranslated.
+ */
+export function translateMessageForDebug(
+  germanMessage: string,
+  templateNumber?: number | null,
+  modelSpanishTranslations?: Readonly<Record<string, string>>,
+): string {
   if (templateNumber) return translateFeedbackForDebug(templateNumber, germanMessage) ?? '—';
-  return FIXED_APP_MESSAGE_TRANSLATIONS[germanMessage] ?? translateOpenAnswerMessageForDebug(germanMessage) ?? FREE_MODEL_TEXT_MARKER;
+  return (
+    FIXED_APP_MESSAGE_TRANSLATIONS[germanMessage] ??
+    translateOpenAnswerMessageForDebug(germanMessage) ??
+    modelSpanishTranslations?.[germanMessage.trim()] ??
+    FREE_MODEL_TEXT_MARKER
+  );
 }
 
-export const spanishDebugLabels = {
-  panelTitle: 'Debug (solo pruebas)',
-  noEntries: 'Sin entradas todavía.',
-  shareFullJson: 'Compartir JSON completo',
-  mode: 'modo',
-  latency: 'latencia',
-  failed: 'ERROR',
-  contentVersion: 'versión de contenido',
-  workerConfigured: 'Worker configurado',
-  sceneDescription: 'Descripción de la escena (para el ilustrador)',
-  translationOfGoal: 'Objetivo (alemán, ver arriba)',
-};
+

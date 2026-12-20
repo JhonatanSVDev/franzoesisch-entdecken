@@ -11,11 +11,13 @@ export type LearningPace = 'entspannt' | 'zuegig';
 export interface AppSettings {
   /** Hidden Spanish debug mode: 7 taps on the version in the settings. */
   isDebugModeEnabled: boolean;
-  /** PRD 3.3: the German translation in the dialogue is visible or hidden by default. */
-  showTranslationByDefault: boolean;
+  /** PRD 3.3, «Normal»: her last choice of «Alle Übersetzungen zeigen» above the dialogue (off at first). */
+  showsAllDialogueTranslationsInNormal: boolean;
+  /** The one-time notice «Die Übersetzung ist jetzt versteckt …» was shown. */
+  hasSeenHiddenTranslationNotice: boolean;
   /** PRD 9: on top of the system text size. */
   fontSizeLevel: FontSizeLevel;
-  /** Slows every French voice down a little more (both the normal and the slow audio). */
+  /** «Hörtempo»: default speed of ▶ for new lessons (playbackSpeed.ts); 🐢 is not affected. */
   listeningSpeed: ListeningSpeed;
   /** PRD 3.3: how many reviews a day (entspannt 12, zügig 20 — the PRD maximum). */
   learningPace: LearningPace;
@@ -57,7 +59,8 @@ export type PlacementOfferState = 'open' | 'declined' | 'taken';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   isDebugModeEnabled: false,
-  showTranslationByDefault: true,
+  showsAllDialogueTranslationsInNormal: false,
+  hasSeenHiddenTranslationNotice: false,
   fontSizeLevel: 'normal',
   listeningSpeed: 'normal',
   learningPace: 'entspannt',
@@ -90,7 +93,8 @@ const isWholeNumberBetween = (minimum: number, maximum: number) => (storedValue:
 
 const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unknown) => storedValue is AppSettings[SettingKey] } = {
   isDebugModeEnabled: isBoolean,
-  showTranslationByDefault: isBoolean,
+  showsAllDialogueTranslationsInNormal: isBoolean,
+  hasSeenHiddenTranslationNotice: isBoolean,
   fontSizeLevel: isOneOf<FontSizeLevel>(['normal', 'gross', 'sehrGross']),
   listeningSpeed: isOneOf<ListeningSpeed>(['normal', 'etwasLangsamer', 'langsam']),
   learningPace: isOneOf<LearningPace>(['entspannt', 'zuegig']),
@@ -147,7 +151,6 @@ export async function writeAppSetting<SettingKey extends keyof AppSettings>(sett
 // ---------- derived values ----------
 
 export const FONT_SCALE_BY_LEVEL: Record<FontSizeLevel, number> = { normal: 1, gross: 1.2, sehrGross: 1.4 };
-export const LISTENING_SPEED_FACTOR: Record<ListeningSpeed, number> = { normal: 1, etwasLangsamer: 0.9, langsam: 0.8 };
 export const DAILY_REVIEW_LIMIT_BY_PACE: Record<LearningPace, number> = { entspannt: 12, zuegig: 20 };
 
 /** The debug day offset only counts while the debug mode is on. */

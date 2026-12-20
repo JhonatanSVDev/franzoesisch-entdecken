@@ -30,6 +30,20 @@ function fallbackPraiseFor(isMeaningfulAnswer: boolean): string {
 }
 
 /**
+ * Test mode only: German text → Spanish translation from the optional *SpanishDebug fields. Never part
+ * of the validity check (a missing or odd translation does not cost the learner her feedback).
+ */
+export function readSpanishDebugTranslations(feedbackFields: Record<string, unknown>, correctionGerman: string | null): Record<string, string> | undefined {
+  const translations: Record<string, string> = {};
+  const praiseGerman = typeof feedbackFields.praiseGerman === 'string' ? feedbackFields.praiseGerman.trim() : '';
+  const praiseSpanish = readOptionalText(feedbackFields.praiseSpanishDebug);
+  const correctionSpanish = readOptionalText(feedbackFields.correctionSpanishDebug);
+  if (praiseGerman && praiseSpanish) translations[praiseGerman] = praiseSpanish;
+  if (correctionGerman && correctionSpanish) translations[correctionGerman] = correctionSpanish;
+  return Object.keys(translations).length > 0 ? translations : undefined;
+}
+
+/**
  * Strictly checks the LLM JSON and fixes small inconsistencies so the app always receives
  * something coherent:
  * - not meaningful → resultType "nochmalZusammen" and no correction;
@@ -84,9 +98,11 @@ export function validateOpenAnswerFeedback(candidateFeedback: unknown): Feedback
     resultType = 'perfekt';
   }
 
+  const spanishDebug = readSpanishDebugTranslations(feedbackFields, correctionGerman);
   return {
     isValid: true,
     feedback: {
+      ...(spanishDebug ? { spanishDebug } : {}),
       isMeaningfulAnswer,
       praiseGerman: hasRealWords(feedbackFields.praiseGerman) ? feedbackFields.praiseGerman.trim() : fallbackPraiseFor(isMeaningfulAnswer),
       correctionGerman: finalCorrection,

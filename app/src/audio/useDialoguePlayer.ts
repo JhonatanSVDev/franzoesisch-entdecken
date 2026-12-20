@@ -1,65 +1,105 @@
 /**
- * Plays a dialogue line by line (one MP3 per line, PRD 6.4): the whole conversation or one line,
- * normal or slow. Used by «Dialog» (with text) and «Hören zuerst» (without text).
+ * Plays a dialogue line by line (one MP3 per line, PRD 6.4): one line, or the whole conversation with
+ * pause and continue (rules in wholeDialoguePlayback). Used by «Dialog» (with text) and «Hören zuerst»
+ * (without text).
  */
 import type { DialogueLine } from '@franzoesisch/content-schema';
 import { useEffect, useRef, useState } from 'react';
 import { stopAllPlayback, type PlaybackEnd } from './audioPlayback';
 import { useSpokenSentencePlayer } from './useSpokenSentencePlayer';
+import { createWholeDialoguePlayback, IDLE_WHOLE_DIALOGUE, type WholeDialoguePlayback, type WholeDialogueStatus } from './wholeDialoguePlayback';
 
 export type SpeechSpeed = 'normal' | 'slow';
 
 export interface DialoguePlayer {
   playingLineIndex: number | null;
+  wholeDialogueStatus: WholeDialogueStatus;
+  /** The line the whole dialogue continues from while paused (stays highlighted). */
+  pausedLineIndex: number | null;
   isPlayingWholeDialogue: boolean;
   /** True once the whole dialogue was played to the end at least once. */
   hasHeardWholeDialogue: boolean;
   playLine: (lineIndex: number, speechSpeed: SpeechSpeed) => Promise<PlaybackEnd>;
   playWholeDialogue: (speechSpeed: SpeechSpeed) => Promise<void>;
+  pauseWholeDialogue: () => void;
+  resumeWholeDialogue: () => Promise<void>;
   stopDialogue: () => void;
 }
 
 export function useDialoguePlayer(dialogueLines: readonly DialogueLine[]): DialoguePlayer {
   const playSpokenSentence = useSpokenSentencePlayer();
-  const [playingLineIndex, setPlayingLineIndex] = useState<number | null>(null);
-  const [isPlayingWholeDialogue, setIsPlayingWholeDialogue] = useState(false);
-  const [hasHeardWholeDialogue, setHasHeardWholeDialogue] = useState(false);
-  const wholeDialogueRunRef = useRef(0);
+  const [singleLineIndex, setSingleLineIndex] = useState<number | null>(null);
+  const [wholeDialogue, setWholeDialogue] = useState(IDLE_WHOLE_DIALOGUE);
+  const wholeDialogueSpeedRef = useRef<SpeechSpeed>('normal');
+  // Read through refs inside the playback object, so it always plays the current lines and speed.
+  const playSpokenSentenceRef = useRef(playSpokenSentence);
+  const dialogueLinesRef = useRef(dialogueLines);
+  useEffect(() => {
+    playSpokenSentenceRef.current = playSpokenSentence;
+    dialogueLinesRef.current = dialogueLines;
+  }, [playSpokenSentence, dialogueLines]);
 
-  useEffect(() => () => stopAllPlayback(), []);
+  // Created on the first tap (only event handlers and effects touch it, never the render).
+  const wholeDialoguePlaybackRef = useRef<WholeDialoguePlayback | null>(null);
+  function wholeDialoguePlayback(): WholeDialoguePlayback {
+    wholeDialoguePlaybackRef.current ??= createWholeDialoguePlayback({
+      get lineCount() {
+        return dialogueLinesRef.current.length;
+      },
+      playLine: async (lineIndex) => {
+        const dialogueLine = dialogueLinesRef.current[lineIndex];
+        if (!dialogueLine) return 'interrupted';
+        const playbackReport = await playSpokenSentenceRef.current(dialogueLine.spoken, wholeDialogueSpeedRef.current);
+        return playbackReport.playbackEnd;
+      },
+      stopAudio: stopAllPlayback,
+      onChange: setWholeDialogue,
+    });
+    return wholeDialoguePlaybackRef.current;
+  }
+
+  useEffect(
+    () => () => {
+      wholeDialoguePlaybackRef.current?.stop();
+      stopAllPlayback();
+    },
+    [],
+  );
 
   async function playLine(lineIndex: number, speechSpeed: SpeechSpeed): Promise<PlaybackEnd> {
     const dialogueLine = dialogueLines[lineIndex];
     if (!dialogueLine) return 'interrupted';
-    setPlayingLineIndex(lineIndex);
+    wholeDialoguePlayback().stop();
+    setSingleLineIndex(lineIndex);
     const playbackReport = await playSpokenSentence(dialogueLine.spoken, speechSpeed);
-    setPlayingLineIndex((currentIndex) => (currentIndex === lineIndex ? null : currentIndex));
+    setSingleLineIndex((currentIndex) => (currentIndex === lineIndex ? null : currentIndex));
     return playbackReport.playbackEnd;
   }
 
-  async function playWholeDialogue(speechSpeed: SpeechSpeed) {
-    const thisRun = ++wholeDialogueRunRef.current;
-    setIsPlayingWholeDialogue(true);
-    let wasInterrupted = false;
-    for (let lineIndex = 0; lineIndex < dialogueLines.length; lineIndex++) {
-      const playbackEnd = await playLine(lineIndex, speechSpeed);
-      if (playbackEnd === 'interrupted' || thisRun !== wholeDialogueRunRef.current) {
-        wasInterrupted = true;
-        break;
-      }
-    }
-    if (thisRun === wholeDialogueRunRef.current) {
-      setIsPlayingWholeDialogue(false);
-      if (!wasInterrupted) setHasHeardWholeDialogue(true);
-    }
+  function playWholeDialogue(speechSpeed: SpeechSpeed): Promise<void> {
+    wholeDialoguePlayback().stop();
+    setSingleLineIndex(null);
+    wholeDialogueSpeedRef.current = speechSpeed;
+    return wholeDialoguePlayback().start();
   }
 
   function stopDialogue() {
-    wholeDialogueRunRef.current++;
+    wholeDialoguePlayback().stop();
     stopAllPlayback();
-    setIsPlayingWholeDialogue(false);
-    setPlayingLineIndex(null);
+    setSingleLineIndex(null);
   }
 
-  return { playingLineIndex, isPlayingWholeDialogue, hasHeardWholeDialogue, playLine, playWholeDialogue, stopDialogue };
+  const isPlayingWholeDialogue = wholeDialogue.status === 'playing';
+  return {
+    playingLineIndex: isPlayingWholeDialogue ? wholeDialogue.currentLineIndex : singleLineIndex,
+    wholeDialogueStatus: wholeDialogue.status,
+    pausedLineIndex: wholeDialogue.status === 'paused' ? wholeDialogue.currentLineIndex : null,
+    isPlayingWholeDialogue,
+    hasHeardWholeDialogue: wholeDialogue.hasPlayedToTheEnd,
+    playLine,
+    playWholeDialogue,
+    pauseWholeDialogue: () => wholeDialoguePlayback().pause(),
+    resumeWholeDialogue: () => wholeDialoguePlayback().resume(),
+    stopDialogue,
+  };
 }

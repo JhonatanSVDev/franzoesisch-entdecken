@@ -1,8 +1,6 @@
 import {
   behaviorOf,
-  chooseSentenceAudio,
   DIFFICULTY_BEHAVIOR,
-  initialTranslationVisibility,
   MINIMUM_SCORED_ITEMS_PER_RUN,
   questionsForDifficulty,
   suggestDifficultyChange,
@@ -11,27 +9,15 @@ import {
 } from '../difficulty/difficultyRules';
 import { LessonScoreSheet, speakingScoreOf } from '../difficulty/lessonScore';
 
-const SENTENCE_AUDIO = { normal: 'audio/n.mp3', slow: 'audio/s.mp3', natural: 'audio/x.mp3' };
-
 function lessonRun(difficultyMode: DifficultyMode, day: number, firstTryCorrectCount: number, scoredItemCount = 10): FinishedLessonRun {
   return { difficultyMode, finishedAt: `2026-12-${String(day).padStart(2, '0')}T10:00:00.000Z`, scoredItemCount, firstTryCorrectCount };
 }
 
 describe('what each difficulty changes (PRD v7 §3.3)', () => {
-  it('plays the natural file in Herausfordernd, a slower normal file in Entspannt, and the slow file for «langsam»', () => {
-    expect(chooseSentenceAudio(SENTENCE_AUDIO, 'normal', DIFFICULTY_BEHAVIOR.challenging)).toEqual({ audioPath: 'audio/x.mp3', fileSpeed: 'natural', rateFactor: 1 });
-    expect(chooseSentenceAudio(SENTENCE_AUDIO, 'normal', DIFFICULTY_BEHAVIOR.normal)).toEqual({ audioPath: 'audio/n.mp3', fileSpeed: 'normal', rateFactor: 1 });
-    expect(chooseSentenceAudio(SENTENCE_AUDIO, 'normal', DIFFICULTY_BEHAVIOR.relaxed).rateFactor).toBeLessThan(1);
-    for (const difficultyMode of ['relaxed', 'normal', 'challenging'] as const) {
-      expect(chooseSentenceAudio(SENTENCE_AUDIO, 'slow', DIFFICULTY_BEHAVIOR[difficultyMode]).audioPath).toBe('audio/s.mp3');
-    }
-  });
-
-  it('shows the translation in Entspannt, follows the setting in Normal and hides it in Herausfordernd', () => {
-    expect(initialTranslationVisibility(DIFFICULTY_BEHAVIOR.relaxed, false)).toBe(true);
-    expect(initialTranslationVisibility(DIFFICULTY_BEHAVIOR.normal, false)).toBe(false);
-    expect(initialTranslationVisibility(DIFFICULTY_BEHAVIOR.normal, true)).toBe(true);
-    expect(initialTranslationVisibility(DIFFICULTY_BEHAVIOR.challenging, true)).toBe(false);
+  it('maps each mode to its translation mode (PRD 3.3)', () => {
+    expect(DIFFICULTY_BEHAVIOR.relaxed.translationMode).toBe('visible');
+    expect(DIFFICULTY_BEHAVIOR.normal.translationMode).toBe('hiddenWithShowAllSwitch');
+    expect(DIFFICULTY_BEHAVIOR.challenging.translationMode).toBe('hiddenLineByLine');
   });
 
   it('shows challengeOnly questions only in Herausfordernd; outside lessons it behaves like Normal', () => {

@@ -16,11 +16,15 @@ export interface OpenAnswerFeedbackRequest {
   noteForModel?: string;
   /** Lesson difficulty chosen by the learner (PRD v7 §3.3); absent = normal. */
   difficultyMode?: LearnerDifficultyMode;
+  /** Only while the app's test mode is on: the model also translates its German text into Spanish. */
+  includeSpanishDebug?: boolean;
 }
 
 /**
- * Learner-facing text is ALWAYS German (test 3: the model mixed in Spanish). A Spanish debug
- * translation is made by the app, never by the language model. isMeaningfulAnswer is null only in
+ * Learner-facing text is ALWAYS German (test 3: the model mixed in Spanish). Fixed texts are translated
+ * for the debug view by the app; the model's own text only when the app asks (includeSpanishDebug,
+ * test mode on): spanishDebug then maps each German text to its Spanish translation and is never
+ * shown to the learner. isMeaningfulAnswer is null only in
  * the neutral fallback. exampleSuggestion: the French suggested answer offered as an idea when the
  * answer was not meaningful (the app shows it with its own fixed German sentence).
  */
@@ -31,6 +35,8 @@ export interface OpenAnswerFeedback {
   correctedSentence: string | null;
   resultType: FeedbackResultType;
   exampleSuggestion: string | null;
+  /** Developer debug only (see above): German text → Spanish translation. Absent unless requested. */
+  spanishDebug?: Record<string, string>;
 }
 
 export interface TokenUsage {
@@ -51,7 +57,11 @@ export interface ProviderFeedbackResult {
 export interface FeedbackPrompt {
   systemInstruction: string;
   userMessage: string;
+  /** Structured-output schema; absent = OPEN_ANSWER_JSON_SCHEMA (without the Spanish debug fields). */
+  jsonSchema?: FeedbackJsonSchema;
 }
+
+export type FeedbackJsonSchema = Record<string, unknown>;
 
 /**
  * Any LLM provider (Workers AI, Claude, Gemini…) implements this. Validation, retries, timeouts,

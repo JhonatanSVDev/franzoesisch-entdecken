@@ -123,7 +123,7 @@ function ChallengeScreenContent() {
           />
         </PracticeContextProvider>
       ) : null}
-      <DebugPanel extraLines={[`challenge ${foundLesson.lesson.id} · results ${JSON.stringify(itemResults)}`]} />
+      <DebugPanel location="practice" extraLines={[`challenge ${foundLesson.lesson.id} · results ${JSON.stringify(itemResults)}`]} />
     </Screen>
   );
 }

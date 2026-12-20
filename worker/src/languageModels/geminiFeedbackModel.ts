@@ -48,7 +48,7 @@ export class GeminiFeedbackModel implements FeedbackLanguageModel {
       contents: [{ role: 'user', parts: [{ text: feedbackPrompt.userMessage }] }],
       generationConfig: {
         responseMimeType: 'application/json',
-        responseJsonSchema: OPEN_ANSWER_JSON_SCHEMA,
+        responseJsonSchema: feedbackPrompt.jsonSchema ?? OPEN_ANSWER_JSON_SCHEMA,
         maxOutputTokens: MAXIMUM_OUTPUT_TOKENS,
       },
     };

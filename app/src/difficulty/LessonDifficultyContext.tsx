@@ -4,9 +4,12 @@
  * nothing is scored.
  */
 import { createContext, useContext, type ReactNode } from 'react';
+import type { ListeningSpeed } from '../persistence/settingsRepository';
 import { behaviorOf, type DifficultyBehavior, type DifficultyMode } from './difficultyRules';
 
 const LessonDifficultyContext = createContext<DifficultyMode | null>(null);
+/** The «Hörtempo» the lesson started with: changing the setting meanwhile only affects new lessons. */
+const LessonListeningSpeedContext = createContext<ListeningSpeed | null>(null);
 
 export type ScoredItemRecorder = (itemId: string, wasFirstTryCorrect: boolean) => void;
 const ScoredItemRecorderContext = createContext<ScoredItemRecorder | null>(null);
@@ -15,18 +18,27 @@ const ignoreScoredItem: ScoredItemRecorder = () => undefined;
 
 export function LessonDifficultyProvider({
   difficultyMode,
+  lessonListeningSpeed,
   onScoredItem,
   children,
 }: {
   difficultyMode: DifficultyMode;
+  lessonListeningSpeed: ListeningSpeed;
   onScoredItem: ScoredItemRecorder;
   children: ReactNode;
 }) {
   return (
     <LessonDifficultyContext.Provider value={difficultyMode}>
-      <ScoredItemRecorderContext.Provider value={onScoredItem}>{children}</ScoredItemRecorderContext.Provider>
+      <LessonListeningSpeedContext.Provider value={lessonListeningSpeed}>
+        <ScoredItemRecorderContext.Provider value={onScoredItem}>{children}</ScoredItemRecorderContext.Provider>
+      </LessonListeningSpeedContext.Provider>
     </LessonDifficultyContext.Provider>
   );
+}
+
+/** null outside a lesson (then the setting applies). */
+export function useLessonListeningSpeed(): ListeningSpeed | null {
+  return useContext(LessonListeningSpeedContext);
 }
 
 /** null outside a lesson. */

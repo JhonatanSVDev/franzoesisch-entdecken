@@ -210,7 +210,8 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
             correctionMessage={checkState.feedback.correctionGerman}
             correctedSentence={checkState.feedback.correctedSentence}
           />
-          <DebugTranslation germanMessage={checkState.feedback.praiseGerman} />
+          <DebugTranslation germanMessage={checkState.feedback.praiseGerman} modelSpanishTranslations={checkState.feedback.spanishDebug} />
+          <DebugTranslation germanMessage={checkState.feedback.correctionGerman} modelSpanishTranslations={checkState.feedback.spanishDebug} />
           {checkState.feedback.exampleSuggestion ? (
             <Text style={schreibenStyles.suggestion}>{`${text.writingSuggestionHint} „${checkState.feedback.exampleSuggestion}“`}</Text>
           ) : null}

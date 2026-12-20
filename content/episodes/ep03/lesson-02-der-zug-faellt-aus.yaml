@@ -34,7 +34,7 @@ vocabulary:
   - id: supprime
     french: "supprimé"
     german: "gestrichen, fällt aus"
-    example: "Le trai[n] e[st] supprimé."
+    example: "Le train e[st] supprimé."
   - id: le-car-de-remplacement
     french: "{m:le car de remplacemen[t]}"
     german: "der Ersatzbus"

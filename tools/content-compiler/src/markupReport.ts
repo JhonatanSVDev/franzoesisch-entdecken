@@ -3,7 +3,8 @@
  * sentence by sentence.
  *  1. marked words: silent letters, liaisons and gender groups, with occurrences and episodes;
  *  2. inconsistencies: the same word marked in different ways (c'es[t] / n'e[st]) — listed, never fixed;
- *  3. heuristic warnings to check: unclosed brackets, ‿ before a consonant, silent r of -ir words, ‿ after «et»;
+ *  3. heuristic warnings to check: unclosed brackets, ‿ before a consonant, silent r of -ir words, ‿ after «et»,
+ *     n/m marked silent right after a vowel (it belongs to a nasal vowel: «train», not «trai[n]»);
  *  4. speakers that are not in characters.json.
  * Pure: the caller reads the files (content/scripts/markup-report.ts).
  */
@@ -48,7 +49,7 @@ export interface InconsistentGender {
   variants: { gender: 'm' | 'f'; groups: string[]; locations: SourceLocation[] }[];
 }
 
-export type MarkupWarningKind = 'unclosedBracket' | 'invalidMarkup' | 'liaisonBeforeConsonant' | 'silentRAfterI' | 'liaisonAfterEt';
+export type MarkupWarningKind = 'unclosedBracket' | 'invalidMarkup' | 'liaisonBeforeConsonant' | 'silentRAfterI' | 'liaisonAfterEt' | 'nasalMarkedSilent';
 
 export interface MarkupWarning {
   warningKind: MarkupWarningKind;
@@ -140,6 +141,17 @@ export function comparableWordParts(markedWord: string): string[] {
 }
 
 /** Bracket balance of the raw text: a "[" without "]" or a "]" without "[". */
+/**
+ * Heuristic: a bracket that starts with n or m right after a vowel («trai[n]», «bie[n]», «no[m]»). That
+ * n/m is not a silent letter but part of the nasal vowel (in, on, an, en…), so it is written unmarked.
+ * Only a warning: rare true silent letters exist («auto[m]ne»).
+ */
+const NASAL_MARKED_SILENT_PATTERN = /[aeiouyàâäéèêëîïôöûùü]\[[nm]/u;
+
+export function marksNasalConsonantSilent(markedWord: string): boolean {
+  return NASAL_MARKED_SILENT_PATTERN.test(markedWord);
+}
+
 export function findUnbalancedBracket(markedText: string): string | null {
   let isInsideBracket = false;
   for (const character of markedText) {
@@ -293,6 +305,9 @@ export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], know
             variants.set(markedPart, variant);
             markingsByPlainPart.set(plainPart, variants);
           }
+          if (marksNasalConsonantSilent(markedWord)) {
+            warnings.push({ warningKind: 'nasalMarkedSilent', detail: `«${markedWord}»: la n/m tras vocal forma la nasal, no es muda (train, bien)`, location });
+          }
           if (/i\[r\]$/.test(markedWord)) {
             warnings.push({ warningKind: 'silentRAfterI', detail: `«${markedWord}»: en -ir la r se pronuncia (partir, venir, plaisir)`, location });
           }
@@ -386,6 +401,7 @@ const WARNING_TITLES: Record<MarkupWarningKind, string> = {
   liaisonBeforeConsonant: '‿ delante de consonante',
   silentRAfterI: 'r final muda en palabras en -ir',
   liaisonAfterEt: '‿ después de «et»',
+  nasalMarkedSilent: 'n/m de una vocal nasal marcada como muda',
 };
 
 const episodeNumbers = (episodeIds: readonly string[]): string => episodeIds.map((episodeId) => String(Number(episodeId.replace(/\D/g, '')))).join(', ');

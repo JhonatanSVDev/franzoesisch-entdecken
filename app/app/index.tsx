@@ -181,7 +181,7 @@ export default function HomeScreen() {
         <ActionTile tileLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push('/ai-practice')} />
         <ActionTile tileLabel={text.settingsButton} iconName="settings-outline" onPress={() => router.push('/settings')} />
       </View>
-      <DebugPanel extraLines={[`contentVersion ${contentLibrary.contentVersion} · current ${currentEpisodeId ?? '-'}`]} />
+      <DebugPanel location="home" extraLines={[`contentVersion ${contentLibrary.contentVersion} · current ${currentEpisodeId ?? '-'}`]} />
     </Screen>
   );
 }

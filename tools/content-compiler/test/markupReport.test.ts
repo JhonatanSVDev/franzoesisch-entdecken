@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildMarkupReport, comparableWordParts, findUnbalancedBracket, genderedNounOf, renderMarkupReportMarkdown, type MarkupSourceFile } from '../src/markupReport';
+import {
+  buildMarkupReport,
+  comparableWordParts,
+  findUnbalancedBracket,
+  genderedNounOf,
+  marksNasalConsonantSilent,
+  renderMarkupReportMarkdown,
+  type MarkupSourceFile,
+} from '../src/markupReport';
 
 const KNOWN_CHARACTERS = new Set(['katrin', 'claire', 'laurent']);
 
@@ -104,6 +112,26 @@ describe('markup report (fixture with inconsistencies)', () => {
       ]),
     );
     expect(markupReport.warnings).toHaveLength(5);
+  });
+
+  it('warns when the n/m of a nasal vowel is marked silent («trai[n]»), not for real silent letters', () => {
+    for (const nasalMarkedSilent of ['trai[n]', 'bie[n]', 'no[m]', 'prochai[n]', 'u[n]']) expect(marksNasalConsonantSilent(nasalMarkedSilent)).toBe(true);
+    for (const correctMarking of ['train', 'bien', 'son[t]', 'parl[ent]', 'fon[t]', 'an[s]', "c'es[t]", 'grand[s]']) expect(marksNasalConsonantSilent(correctMarking)).toBe(false);
+
+    const nasalReport = buildMarkupReport(
+      [
+        {
+          relativePath: 'episodes/ep03/lesson-01.yaml',
+          episodeId: 'ep03',
+          sourceText: ['vocabulary:', '  - { french: "{m:le trai[n]}", german: "der Zug", example: "Le train par[t] de la voi[e] G." }'].join('\n'),
+        },
+      ],
+      KNOWN_CHARACTERS,
+    );
+    expect(nasalReport.warnings.map((warning) => `${warning.warningKind} ${warning.detail}`)).toEqual([
+      'nasalMarkedSilent «trai[n]»: la n/m tras vocal forma la nasal, no es muda (train, bien)',
+    ]);
+    expect(renderMarkupReportMarkdown(nasalReport)).toContain('n/m de una vocal nasal marcada como muda (1)');
   });
 
   it('ignores German texts, also with «[…]» placeholders', () => {

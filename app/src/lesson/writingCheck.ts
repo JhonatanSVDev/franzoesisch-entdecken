@@ -7,6 +7,7 @@
 import type { Lesson } from '@franzoesisch/content-schema';
 import type { WorkerCallOutcome, WritingAssessmentRequest, WritingAssessmentResponse } from '../api/workerClient';
 import { germanTexts } from '../i18n/de';
+import { spanishDebugRequestFields } from '../debug/debugVisibility';
 import type { DifficultyMode } from '../persistence/settingsRepository';
 
 /** Body of POST /assess-writing: the task, the examples and the lesson's own hints for the model. */
@@ -14,6 +15,7 @@ export function buildWritingAssessmentRequest(
   schreiben: NonNullable<Lesson['schreiben']>,
   writtenText: string,
   difficultyMode: DifficultyMode | null | undefined,
+  isDebugMode = false,
 ): WritingAssessmentRequest {
   return {
     taskGerman: schreiben.taskGerman,
@@ -23,6 +25,7 @@ export function buildWritingAssessmentRequest(
     ...(schreiben.noteForModel ? { noteForModel: schreiben.noteForModel } : {}),
     ...(schreiben.writingCriteria ? { writingCriteria: schreiben.writingCriteria } : {}),
     ...(difficultyMode ? { difficultyMode } : {}),
+    ...spanishDebugRequestFields(isDebugMode),
   };
 }
 

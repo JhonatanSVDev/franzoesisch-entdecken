@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { setListeningSpeedFactor } from '../audio/audioPlayback';
+import { IS_RELEASE_BUILD } from '../buildVariant';
+import { settingsAtStartup } from '../debug/debugVisibility';
+import { LISTENING_SPEED_FACTOR } from '../difficulty/playbackSpeed';
 import { recordAppError } from '../persistence/errorLogRepository';
 import {
   DEFAULT_APP_SETTINGS,
   effectiveDayOffset,
   FONT_SCALE_BY_LEVEL,
-  LISTENING_SPEED_FACTOR,
   readAppSettings,
   writeAppSetting,
   type AppSettings,
@@ -29,7 +31,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     let isStillMounted = true;
     readAppSettings()
       .then((storedSettings) => {
-        if (isStillMounted) setAppSettings(storedSettings);
+        // Release: the test mode always starts off, even if it was on last time (7 taps turn it on again).
+        if (isStillMounted) setAppSettings(settingsAtStartup(storedSettings, IS_RELEASE_BUILD));
       })
       .catch((readError: unknown) => recordAppError('settings', readError))
       .finally(() => {

@@ -87,7 +87,7 @@ export class WorkersAiFeedbackModel implements FeedbackLanguageModel {
       ],
       max_tokens: outputTokenBudgetForModel(this.workersAiModelName),
       temperature: 0.2,
-      response_format: { type: 'json_schema', json_schema: OPEN_ANSWER_JSON_SCHEMA },
+      response_format: { type: 'json_schema', json_schema: feedbackPrompt.jsonSchema ?? OPEN_ANSWER_JSON_SCHEMA },
     };
     let workersAiOutput: unknown;
     try {

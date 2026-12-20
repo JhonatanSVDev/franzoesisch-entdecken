@@ -2,26 +2,26 @@
  * Difficulty modes (PRD v7 §3.3). Pure rules, no React: what each mode changes in a lesson, and the
  * soft auto-adjust proposal after two lessons in a row.
  *
- * | Mode           | Audio                      | Translation | Speaking / writing                                   |
- * | Entspannt      | slower (normal file × 0.9) | visible     | hints and examples open, help blocks                 |
- * | Normal         | normal file (−10 %)        | setting     | as in the script                                     |
- * | Herausfordernd | natural file (0 %)         | hidden      | no suggested answer, longer answers, extra question  |
+ * | Mode           | Audio                      | Translation                  | Speaking / writing                                   |
+ * | Entspannt      | slower (normal file × 0.9) | visible                      | hints and examples open, help blocks                 |
+ * | Normal         | normal file (−10 %)        | hidden, switch + line by line | as in the script                                     |
+ * | Herausfordernd | natural file (0 %)         | hidden, line by line only    | no suggested answer, longer answers, extra question  |
+ * (translation rules in translationVisibility.ts)
  */
-import type { ComprehensionQuestion, SentenceAudio } from '@franzoesisch/content-schema';
+import type { ComprehensionQuestion } from '@franzoesisch/content-schema';
 import type { DifficultyMode } from '../persistence/settingsRepository';
+import type { TranslationMode } from './translationVisibility';
 
 export type { DifficultyMode };
 
 export const DIFFICULTY_MODES: readonly DifficultyMode[] = ['relaxed', 'normal', 'challenging'];
 
-export type TranslationDefault = 'visible' | 'fromSettings' | 'hidden';
-
 export interface DifficultyBehavior {
-  /** Which prepared file the main («normal») listen button plays; «langsam» always plays the slow file. */
+  /** Which prepared file the main ▶ button plays; 🐢 always plays the slow file (playbackSpeed.ts). */
   mainAudioFile: 'normal' | 'natural';
-  /** Extra playback rate on top of «Hörtempo» for the main button (Entspannt slows it a little more). */
+  /** Multiplies the lesson's «Hörtempo» for ▶ (Entspannt a little slower); never below ×0.8 in total. */
   mainAudioRateFactor: number;
-  translationDefault: TranslationDefault;
+  translationMode: TranslationMode;
   /** Katrins Satz hint and the Freie Antwort example are already open. */
   areHintsOpenByDefault: boolean;
   /** No hint/example buttons, no Schreiben help blocks and no model answer before checking. */
@@ -33,7 +33,7 @@ export const DIFFICULTY_BEHAVIOR: Record<DifficultyMode, DifficultyBehavior> = {
   relaxed: {
     mainAudioFile: 'normal',
     mainAudioRateFactor: 0.9,
-    translationDefault: 'visible',
+    translationMode: 'visible',
     areHintsOpenByDefault: true,
     areSuggestedAnswersHidden: false,
     showsChallengeOnlyQuestions: false,
@@ -41,7 +41,7 @@ export const DIFFICULTY_BEHAVIOR: Record<DifficultyMode, DifficultyBehavior> = {
   normal: {
     mainAudioFile: 'normal',
     mainAudioRateFactor: 1,
-    translationDefault: 'fromSettings',
+    translationMode: 'hiddenWithShowAllSwitch',
     areHintsOpenByDefault: false,
     areSuggestedAnswersHidden: false,
     showsChallengeOnlyQuestions: false,
@@ -49,7 +49,7 @@ export const DIFFICULTY_BEHAVIOR: Record<DifficultyMode, DifficultyBehavior> = {
   challenging: {
     mainAudioFile: 'natural',
     mainAudioRateFactor: 1,
-    translationDefault: 'hidden',
+    translationMode: 'hiddenLineByLine',
     areHintsOpenByDefault: false,
     areSuggestedAnswersHidden: true,
     showsChallengeOnlyQuestions: true,
@@ -59,27 +59,6 @@ export const DIFFICULTY_BEHAVIOR: Record<DifficultyMode, DifficultyBehavior> = {
 /** Outside a lesson (review, challenges, level test) everything behaves like «Normal». */
 export function behaviorOf(difficultyMode: DifficultyMode | null): DifficultyBehavior {
   return DIFFICULTY_BEHAVIOR[difficultyMode ?? 'normal'];
-}
-
-export type RequestedSpeed = 'normal' | 'slow';
-
-export interface ChosenAudio {
-  audioPath: string;
-  /** The speed of the chosen file (for the device-voice fallback). */
-  fileSpeed: keyof SentenceAudio;
-  rateFactor: number;
-}
-
-export function chooseSentenceAudio(sentenceAudio: SentenceAudio, requestedSpeed: RequestedSpeed, behavior: DifficultyBehavior): ChosenAudio {
-  if (requestedSpeed === 'slow') return { audioPath: sentenceAudio.slow, fileSpeed: 'slow', rateFactor: 1 };
-  const fileSpeed = behavior.mainAudioFile;
-  return { audioPath: sentenceAudio[fileSpeed], fileSpeed, rateFactor: behavior.mainAudioRateFactor };
-}
-
-export function initialTranslationVisibility(behavior: DifficultyBehavior, showTranslationByDefault: boolean): boolean {
-  if (behavior.translationDefault === 'visible') return true;
-  if (behavior.translationDefault === 'hidden') return false;
-  return showTranslationByDefault;
 }
 
 /** The extra «Herausfordernd» questions only appear in that mode. */

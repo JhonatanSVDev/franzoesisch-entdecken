@@ -41,7 +41,7 @@ export class ClaudeFeedbackModel implements FeedbackLanguageModel {
         model: this.claudeModelName,
         max_tokens: CLAUDE_MAXIMUM_OUTPUT_TOKENS,
         thinking: { type: 'disabled' },
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: OPEN_ANSWER_JSON_SCHEMA } },
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: feedbackPrompt.jsonSchema ?? OPEN_ANSWER_JSON_SCHEMA } },
         system: feedbackPrompt.systemInstruction,
         messages: [{ role: 'user', content: feedbackPrompt.userMessage }],
       });
