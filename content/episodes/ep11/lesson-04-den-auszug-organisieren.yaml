@@ -1,0 +1,177 @@
+# Lección 4 — Den Auszug organisieren. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Llamada de teléfono: las réplicas de Garnier llevan audioEffect: phone; las de Katrin, sin filtro.
+# Notas de producción en ../REVIEW.md («[IBAN]» es un marcador fijo; la app no pide datos bancarios reales).
+id: ep11-l4
+order: 4
+titleGerman: "Den Auszug organisieren"
+goalGerman: "Den Auszug am Telefon organisieren (Übergabe, Schlüssel, Kaution) und eine formelle E-Mail mit festen Bestätigungsformeln schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Jueves 7 de enero por la tarde. Katrin, en casa, rodeada de cajas a medio hacer. Suena el móvil: «P. Garnier»."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wann-uebergabe
+      questionGerman: "Wann ist die Wohnungsübergabe?"
+      options: ["Donnerstag, 14. Januar, um 10 Uhr", "Freitag, 15. Januar", "Montag, 11. Januar"]
+    - id: hz-kaution
+      questionGerman: "Wie bekommt Katrin die Kaution zurück?"
+      options: ["Per Überweisung, innerhalb von zwei Wochen", "In bar bei der Übergabe", "Per Scheck"]
+    - id: hz-drei-schluessel
+      questionGerman: "Welche drei Schlüssel muss Katrin zurückgeben?"
+      options: ["Wohnung, Briefkasten, Hauschip", "Wohnung, Keller, Garage", "Nur den Wohnungsschlüssel"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Wohnung"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: l-etat-des-lieux
+    french: "{m:l'éta[t] de[s] lieu[x]}"
+    german: "die Wohnungsübergabe mit Protokoll"
+    example: "On fai[t] l'éta[t] de[s] lieu[x] jeudi."
+  - id: verifier-ensemble
+    french: "vérifie[r] ensembl[e]"
+    german: "gemeinsam prüfen"
+    example: "On vérifi[e] ensembl[e] l'appartemen[t]."
+  - id: je-vous-les-rends
+    french: "Je vou[s] le[s] ren[ds]."
+    german: "Ich gebe sie Ihnen zurück."
+    example: "Le[s] clé[s] ? Je vou[s] le[s] ren[ds] jeudi."
+  - id: la-boite-aux-lettres
+    french: "{f:la boît[e] au[x] lettr[es]}"
+    german: "der Briefkasten"
+    example: "La clé de la boît[e] au[x] lettr[es], aussi."
+  - id: le-depot-de-garantie
+    french: "{m:le dépô[t] de garanti[e]}"
+    german: "die Kaution"
+    example: "Je vou[s] rembours[e] le dépô[t] de garanti[e]."
+  - id: par-virement
+    french: "par viremen[t]"
+    german: "per Überweisung"
+    example: "Je vou[s] le rembours[e] par viremen[t]."
+  - id: les-coordonnees-bancaires
+    french: "{f:le[s] coordonné[es] bancair[es]}"
+    german: "die Bankverbindung"
+    example: "Vou[s] pouve[z] m'envoye[r] vo[s] coordonné[es] bancair[es] ?"
+  - id: je-vous-l-ecris-ce-soir
+    french: "Je vou[s] l'écri[s] ce soir."
+    german: "Ich schreibe es Ihnen heute Abend."
+    example: "L'e-mail ? Je vou[s] l'écri[s] ce soir."
+
+dialogue:
+  - line: "@garnier: Allô, madame Weber ? Pierre Garnier. Je vous‿appelle pour votre départ, le quinze."
+    german: "Hallo, Frau Weber? Pierre Garnier. Ich rufe wegen Ihrer Abreise am 15. an."
+    audioEffect: phone
+  - line: "@katrin: Bonjour monsieur Garnier ! Oui, justement, je voulais vous‿en parler."
+    german: "Guten Tag, Herr Garnier! Ja, genau darüber wollte ich mit Ihnen sprechen."
+  - line: "@garnier: On peut faire l'état des lieux le jeudi quatorze, à dix‿heures ?"
+    german: "Können wir die Wohnungsübergabe am Donnerstag, den 14., um zehn machen?"
+    audioEffect: phone
+  - line: "@katrin: L'état des lieux ? Qu'est-ce que c'est, exactement ?"
+    german: "Die État des lieux? Was ist das genau?"
+  - line: "@garnier: On vérifie ensemble l'appartement : les murs, les meubles, les‿appareils… On compare avec le document de votre arrivée."
+    german: "Wir prüfen gemeinsam die Wohnung: Wände, Möbel, Geräte … Wir vergleichen alles mit dem Protokoll von Ihrem Einzug."
+    audioEffect: phone
+  - line: "@katrin: D'accord. Et les clés, je vous les rends à ce moment-là ?"
+    german: "In Ordnung. Und die Schlüssel, gebe ich sie Ihnen dann zurück?"
+  - line: "@garnier: Oui, vous me les donnerez jeudi. Toutes les clés : l'appartement, la boîte aux lettres et le badge de l'immeuble."
+    german: "Ja, die geben Sie mir am Donnerstag. Alle Schlüssel: Wohnung, Briefkasten und den Chip für das Haus."
+    audioEffect: phone
+  - line: "@katrin: Et pour le dépôt de garantie ?"
+    german: "Und die Kaution?"
+  - line: "@garnier: Si tout‿est en bon‿état, je vous le rembourse par virement, sous quinze jours."
+    german: "Wenn alles in gutem Zustand ist, überweise ich sie Ihnen innerhalb von zwei Wochen zurück."
+    audioEffect: phone
+  - line: "@katrin: Très bien. Vous‿avez besoin de mes coordonnées bancaires ?"
+    german: "Sehr gut. Brauchen Sie meine Bankverbindung?"
+  - line: "@garnier: Oui. Vous pouvez me les‿envoyer par e-mail ? Avec la date et l'heure de l'état des lieux, pour confirmer."
+    german: "Ja. Können Sie sie mir per E-Mail schicken? Mit Datum und Uhrzeit der Übergabe, zur Bestätigung."
+    audioEffect: phone
+  - line: "@katrin: Bien sûr, je vous l'écris ce soir."
+    german: "Natürlich, ich schreibe sie Ihnen heute Abend."
+  - line: "@garnier: Parfait. Et le chauffage, tout va bien maintenant ?"
+    german: "Perfekt. Und die Heizung, ist jetzt alles in Ordnung?"
+    audioEffect: phone
+  - line: "@katrin: Très bien ! Karim a changé la pièce lundi. Il fait vingt degrés !"
+    german: "Sehr gut! Karim hat das Teil am Montag ausgetauscht. Es sind zwanzig Grad!"
+
+microExplanation:
+  situationGerman: "Formelle E-Mails"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Feste Formeln für formelle E-Mails"
+  bodyGerman: |-
+    Zu *Bonjour Monsieur …* und *Cordialement* (Episode 6) kommen jetzt vier nützliche Bausteine:
+
+    | Französisch | Deutsch |
+    | --- | --- |
+    | *Suite à notre conversation téléphonique, …* | Bezugnehmend auf unser Telefonat … |
+    | *Je vous confirme …* | Hiermit bestätige ich Ihnen … |
+    | *Vous trouverez ci-dessous …* | Unten finden Sie … |
+    | *Je reste à votre disposition pour toute question.* | Für Fragen stehe ich Ihnen gern zur Verfügung. |
+
+kurzGeuebt:
+  - id: kg-suite-a
+    sentence: "___ notre conversation, je vous confirme le rendez-vous."
+    options: ["Suite à", "Après de"]
+  - id: kg-disposition
+    sentence: "Je reste à votre ___ pour toute question."
+    options: ["disposition", "service"]
+
+speaking:
+  - type: nachsprechen
+    id: si-tout-est-en-bon-etat
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Si tou[t]‿e[st] en bon‿éta[t], je vou[s] le rembours[e] par viremen[t]."
+    german: "Wenn alles in gutem Zustand ist, überweise ich sie Ihnen zurück."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: schluessel-bei-uebergabe
+    instructionGerman: "Frag, ob du ihm die Schlüssel bei der Übergabe zurückgibst."
+    acceptedAnswers:
+      - "Et les clés, je vous les rends à ce moment-là ?"
+      - "Je vous rends les clés jeudi ?"
+      - "Je vous les donne jeudi ?"
+  - type: freieAntwort
+    id: aime-l-appartement
+    instructionGerman: "Antworte Monsieur Garnier (zwei Sätze)."
+    speaker: garnier
+    question: "Et vous avez aimé l'appartement ?"
+    suggestedAnswer: "Oui, beaucoup. Il est bien situé et très calme… sauf quand le chauffage tombe en panne !"
+    validExamples:
+      - "Oui, beaucoup. Il est bien situé et très calme… sauf quand le chauffage tombe en panne !"
+    noteForModel: "Any meaningful answer is correct; she talks to her landlord, so «vous» is expected. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: e-mail-an-garnier
+  titleGerman: "E-Mail an Monsieur Garnier"
+  form:
+    kind: formalEmail
+    recipientName: "Pierre Garnier"
+    subjectFieldLabel: "Objet"
+  taskGerman: "Bestätige die Übergabe am Donnerstag, 14. Januar, um 10 Uhr, und dass du dann alle Schlüssel zurückgibst. Schreib, dass deine Bankverbindung unten steht. Benutze mindestens zwei der neuen Formeln."
+  modelAnswers:
+    - |-
+      Objet : État des lieux du 14 janvier
+
+      Bonjour Monsieur Garnier,
+
+      Suite à notre conversation téléphonique, je vous confirme l'état des lieux le jeudi 14 janvier à 10 h. Je vous rendrai toutes les clés à ce moment-là.
+      Vous trouverez ci-dessous mes coordonnées bancaires pour le remboursement du dépôt de garantie.
+      [IBAN]
+
+      Je reste à votre disposition pour toute question.
+      Cordialement,
+      Katrin Weber
+  helpBlocks: ["Suite à notre conversation téléphonique,", "je vous confirme", "Je vous rendrai toutes les clés", "Vous trouverez ci-dessous", "mes coordonnées bancaires", "Je reste à votre disposition", "Cordialement,"]
+  noteForModel: "A formal e-mail to her landlord: she confirms the handover on Thursday 14 January at 10, says she will return all the keys then, and that her bank details are below. «[IBAN]» is a fixed placeholder: never ask for real bank details. Any meaningful e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Formal register: «vous», «Bonjour Monsieur Garnier», a formal closing such as «Cordialement». At least two of the fixed formulas are asked: «Suite à notre conversation téléphonique», «Je vous confirme», «Vous trouverez ci-dessous», «Je reste à votre disposition»."
+
+miniGame:
+  type: zuordnen
+  id: welche-formel-wofuer
+  instructionGerman: "Welche Formel wofür? Verbinde die Paare."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Suite à notre conversation…", right: "sich auf ein Gespräch beziehen" }
+    - { left: "Je vous confirme…", right: "etwas bestätigen" }
+    - { left: "Vous trouverez ci-dessous…", right: "auf Informationen hinweisen" }
+    - { left: "Je reste à votre disposition.", right: "Hilfe anbieten" }
+    - { left: "Cordialement", right: "sich verabschieden" }

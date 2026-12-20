@@ -13,5 +13,14 @@
   { "id": "garnier", "displayName": "Monsieur Garnier", "voiceName": "fr-FR-MauriceNeural", "alternativeVoiceName": "fr-FR-AlainNeural" },
   { "id": "annonce", "displayName": "Durchsage", "voiceName": "fr-FR-YvetteNeural", "alternativeVoiceName": "fr-FR-VivienneMultilingualNeural" },
   { "id": "office", "displayName": "Touristeninformation", "voiceName": "fr-FR-JosephineNeural", "alternativeVoiceName": "fr-FR-CoralieNeural" },
-  { "id": "secretaire", "displayName": "Sekretärin", "voiceName": "fr-FR-CelesteNeural", "alternativeVoiceName": "fr-FR-YvetteNeural" }
+  { "id": "secretaire", "displayName": "Sekretärin", "voiceName": "fr-FR-CelesteNeural", "alternativeVoiceName": "fr-FR-VivienneMultilingualNeural" },
+  { "id": "martin", "displayName": "Madame Martin", "voiceName": "fr-FR-VivienneMultilingualNeural", "alternativeVoiceName": "fr-FR-JacquelineNeural" },
+  { "id": "karim", "displayName": "Karim", "voiceName": "fr-FR-JeromeNeural", "alternativeVoiceName": "fr-FR-AlainNeural" },
+  { "id": "julien", "displayName": "Julien", "voiceName": "fr-FR-RemyMultilingualNeural", "alternativeVoiceName": "fr-FR-ClaudeNeural" },
+  { "id": "lea", "displayName": "Léa", "voiceName": "fr-FR-CoralieNeural", "alternativeVoiceName": "fr-FR-EloiseNeural" },
+  { "id": "vendeuse", "displayName": "Verkäuferin", "voiceName": "fr-FR-CelesteNeural", "alternativeVoiceName": "fr-FR-JosephineNeural" },
+  { "id": "bernadette", "displayName": "Bernadette", "voiceName": "fr-FR-JosephineNeural", "alternativeVoiceName": "fr-FR-CelesteNeural" },
+  { "id": "petit", "displayName": "Monsieur Petit", "voiceName": "fr-FR-HenriNeural", "alternativeVoiceName": "fr-FR-LucienMultilingualNeural" },
+  { "id": "lefevre", "displayName": "Madame Lefèvre", "voiceName": "fr-FR-CoralieNeural", "alternativeVoiceName": "fr-FR-JosephineNeural" },
+  { "id": "noah", "displayName": "Noah", "voiceName": "fr-FR-EloiseNeural", "voicePitch": "-8%" }
 ]

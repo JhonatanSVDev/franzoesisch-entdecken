@@ -1,0 +1,27 @@
+# Episodio 10 — «Quand j'étais jeune…» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión de
+# hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel B1 y marcado ligero.
+# Fechas: martes 29 de diciembre – viernes 1 de enero (documento de los Episodios 10–12).
+id: ep10
+order: 10
+titleFrench: "Quand j'étais jeune…"
+titleGerman: "Als ich jung war …"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-claires-fotoalbum.yaml
+  - lesson-02-madame-martin-erzaehlt.yaml
+  - lesson-03-silvester-bei-katrin.yaml
+  - lesson-04-neujahr-auf-fourviere.yaml
+closingCanDoGerman: "Du kannst jetzt: von früher erzählen, Erinnerungen beschreiben, Imperfekt und passé composé unterscheiden und Neujahrswünsche schreiben."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte eine ältere Dame aus Lyon, meine Nachbarin. Wir trinken zusammen einen Tee und erzählen uns Erinnerungen. Ich bin Katrin, eine deutsche Frau. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, langsam und freundlich, mit „vous“.
+    - Erzähl mir kurz von deiner Jugend in Lyon und frag mich dann nach meiner Kindheit (wo ich wohnte, was ich sonntags machte, eine besondere Erinnerung), immer nur eine Frage auf einmal.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler. Achte besonders auf Imperfekt und passé composé.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Zeig mir ein altes Foto und erzähl, wann es gemacht wurde.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Oh, c'est une belle photo ! C'était en quelle année ?“."   # REVISAR: el guion no trae el consejo

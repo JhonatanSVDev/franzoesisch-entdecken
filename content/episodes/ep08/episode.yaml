@@ -1,0 +1,27 @@
+# Episodio 8 — «Le réveillon chez Claire» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión
+# de hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel A2+ → B1 y marcado ligero.
+id: ep08
+order: 8
+titleFrench: "Le réveillon chez Claire"
+titleGerman: "Heiligabend bei Claire"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-eine-einladung-zu-weihnachten.yaml
+  - lesson-02-auf-dem-weihnachtsmarkt.yaml
+  - lesson-03-der-heiligabend.yaml
+  - lesson-04-weihnachtsmorgen.yaml
+closingCanDoGerman: "Du kannst jetzt: eine Einladung annehmen, ein Geschenk kaufen, Komplimente machen, deine Meinung sagen und Dinge und Orte mit qui, que und où beschreiben."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte Julien, den Sohn meiner französischen Nachbarin. Wir sitzen an Heiligabend zusammen am Tisch in Lyon. Ich bin Katrin, eine deutsche Frau. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich und freundlich, mit „vous“.
+    - Frag mich nach meiner Meinung: über das Essen, über Lyon, über Weihnachten in Deutschland. Immer nur eine Frage auf einmal.
+    - Erzähl auch ein bisschen von dir, damit es ein echtes Gespräch wird.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler. Achte besonders auf qui, que, où und „je trouve que“.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Du reichst mir die Austern und fragst, ob ich schon einmal welche gegessen habe.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonsoir, Julien ! Je trouve que le repas est délicieux.“."   # REVISAR: el guion no trae el consejo

@@ -1,6 +1,6 @@
 # Temporadas y episodios (PRD v7, 3.1). Los episodios sin carpeta en content/episodes
 # aparecen en la app como «Bald verfügbar». Títulos franceses y alemanes de los
-# episodios 3–12: propuestas a partir de la tabla del PRD — REVISAR con hablante nativa.
+# episodios 3–6: propuestas a partir de la tabla del PRD; 7–12: de los guiones de la temporada 2.
 seasons:
   - id: s1
     order: 1
@@ -17,9 +17,10 @@ seasons:
     order: 2
     titleGerman: "Leben in Lyon"
     episodes:
-      - { order: 7, id: ep07, titleFrench: "Le chauffage ne marche pas", titleGerman: "Die Heizung geht nicht", level: A2+ }  # REVISAR
-      - { order: 8, id: ep08, titleFrench: "Dîner chez Claire", titleGerman: "Abendessen bei Claire", level: A2+ }  # REVISAR
-      - { order: 9, id: ep09, titleFrench: "Une journée à Annecy", titleGerman: "Ein Tag in Annecy", level: B1 }  # REVISAR
-      - { order: 10, id: ep10, titleFrench: "Quand j'étais jeune…", titleGerman: "Als ich jung war …", level: B1 }  # REVISAR
-      - { order: 11, id: ep11, titleFrench: "La poste et la banque", titleGerman: "Post und Bank", level: B1 }  # REVISAR
-      - { order: 12, id: ep12, titleFrench: "Au revoir, Lyon !", titleGerman: "Auf Wiedersehen, Lyon!", level: B1 }  # REVISAR
+      # Episodios 7–12: títulos franceses de los guiones del 19 de diciembre de 2026; alemanes confirmados.
+      - { order: 7, id: ep07, titleFrench: "Il fait froid !", titleGerman: "Es ist kalt!", level: A2+ }
+      - { order: 8, id: ep08, titleFrench: "Le réveillon chez Claire", titleGerman: "Heiligabend bei Claire", level: A2+ }
+      - { order: 9, id: ep09, titleFrench: "Une journée à Pérouges", titleGerman: "Ein Tag in Pérouges", level: B1 }
+      - { order: 10, id: ep10, titleFrench: "Quand j'étais jeune…", titleGerman: "Als ich jung war …", level: B1 }
+      - { order: 11, id: ep11, titleFrench: "La Poste et la banque", titleGerman: "Post und Bank", level: B1 }
+      - { order: 12, id: ep12, titleFrench: "Au revoir, Lyon", titleGerman: "Auf Wiedersehen, Lyon", level: B1 }

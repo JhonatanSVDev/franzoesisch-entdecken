@@ -1,0 +1,161 @@
+# Lección 4 — Neujahr auf Fourvière. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (repaso de todos los tiempos; «Il fait un froid de canard»).
+id: ep10-l4
+order: 4
+titleGerman: "Neujahr auf Fourvière"
+goalGerman: "Mit allen Zeiten Bilanz über den Aufenthalt ziehen, mit dem Futur Vorsätze formulieren und formelle Neujahrswünsche schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Viernes 1 de enero de 2027, mediodía. Explanada de la basílica de Fourvière, aire helado y cielo limpio. Abajo, los tejados rojos, los dos ríos y, al fondo, los Alpes nevados."
+
+hoerenZuerst:
+  questions:
+    - id: hz-am-anfang
+      questionGerman: "Wie war Katrin am Anfang?"
+      options: ["Ein bisschen schüchtern, sie sprach sehr leise", "Sehr laut", "Immer müde"]
+    - id: hz-claire-lernen
+      questionGerman: "Was will Claire 2027 lernen?"
+      options: ["Deutsch", "Italienisch", "Kochen"]
+    - id: hz-was-sieht-man
+      questionGerman: "Was sieht man heute von Fourvière aus?"
+      options: ["Die Alpen", "Das Meer", "Paris"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Silvester"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: a-nos-pieds
+    french: "à no[s] pied[s]"
+    german: "zu unseren Füßen"
+    example: "Tou[t] Lyon à no[s] pied[s] !"
+  - id: je-ne-connaissais-personne
+    french: "Je ne connaissai[s] personn[e]."
+    german: "Ich kannte niemanden."
+    example: "Au débu[t], je ne connaissai[s] personn[e]."
+  - id: timide
+    french: "timid[e]"
+    german: "schüchtern"
+    example: "Tu étai[s] un peu timid[e]."
+  - id: faire-des-fautes
+    french: "fair[e] de[s] faut[es]"
+    german: "Fehler machen"
+    example: "J'avai[s] peur de fair[e] de[s] faut[es]."
+  - id: une-bonne-resolution
+    french: "{f:un[e] bonn[e] résolution}"
+    german: "ein guter Vorsatz"
+    example: "Tu a[s] de bonne[s] résolution[s] ?"
+  - id: je-continuerai
+    french: "Je continuerai…"
+    german: "Ich werde weitermachen …"
+    example: "Je continuerai le françai[s] tou[s] le[s] jour[s]."
+  - id: tu-viendrais-en-allemagne
+    french: "Tu viendrai[s] en‿Allemagn[e] ?"
+    german: "Würdest du nach Deutschland kommen?"
+    example: "C'e[st] vrai ? Tu viendrai[s] en‿Allemagn[e] ?"
+  - id: un-froid-de-canard
+    french: "Il fai[t] un froi[d] de canar[d] !"
+    german: "Es ist eiskalt! (wörtlich: eine Entenkälte)"
+    example: "Vite, entron[s] : il fai[t] un froi[d] de canar[d] !"
+
+dialogue:
+  - line: "@claire: Voilà, tout Lyon à nos pieds ! On voit même les‿Alpes, aujourd'hui."
+    german: "Da, ganz Lyon zu unseren Füßen! Heute sieht man sogar die Alpen."
+  - line: "@katrin: C'est magnifique… Tu sais, quand je suis arrivée en novembre, je ne connaissais personne ici."
+    german: "Wunderschön … Weißt du, als ich im November ankam, kannte ich hier niemanden."
+  - line: "@claire: Et moi, je me souviens de toi, les premiers jours : tu étais un peu timide, et tu parlais tout doucement !"
+    german: "Und ich erinnere mich an dich in den ersten Tagen: Du warst ein bisschen schüchtern und hast ganz leise gesprochen!"
+  - line: "@katrin: C'est vrai ! J'avais peur de faire des fautes. Maintenant, je parle avec tout le monde."
+    german: "Stimmt! Ich hatte Angst, Fehler zu machen. Jetzt rede ich mit allen."
+  - line: "@claire: Même avec le technicien de la chaudière !"
+    german: "Sogar mit dem Heizungstechniker!"
+  - line: "@katrin: Surtout avec lui ! Ha ha… Cette année, j'ai appris beaucoup de choses."
+    german: "Vor allem mit ihm! Haha … Dieses Jahr habe ich viel gelernt."
+  - line: "@claire: Et pour 2027, tu as de bonnes résolutions ?"
+    german: "Und hast du gute Vorsätze für 2027?"
+  - line: "@katrin: Oui. Je continuerai le français tous les jours. Et je reviendrai à Lyon, c'est sûr."
+    german: "Ja. Ich werde jeden Tag weiter Französisch lernen. Und ich komme nach Lyon zurück, ganz sicher."
+  - line: "@claire: Moi, j'apprendrai l'allemand ! Comme ça, quand je viendrai te voir, je pourrai parler avec ta fille."
+    german: "Ich lerne Deutsch! Dann kann ich mit deiner Tochter reden, wenn ich dich besuchen komme."
+  - line: "@katrin: Tu viendrais en‿Allemagne ? Ce serait génial !"
+    german: "Du würdest nach Deutschland kommen? Das wäre toll!"
+  - line: "@claire: Bien sûr ! Bon, on‿entre dans la basilique ? Il fait un froid de canard !"
+    german: "Klar! Gut, gehen wir in die Basilika? Es ist eiskalt!"
+  - line: "@katrin: Allez, on‿y va. Et après, je t'invite à boire un chocolat chaud."
+    german: "Los, gehen wir. Und danach lade ich dich auf eine heiße Schokolade ein."
+
+microExplanation:
+  situationGerman: "Alle Zeiten"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Alle Zeiten auf einen Blick"
+  bodyGerman: |-
+    In diesem kurzen Gespräch benutzt Katrin alles, was sie gelernt hat:
+
+    | Zeit | Wofür? | Beispiel |
+    | --- | --- | --- |
+    | Imperfekt | wie es war | *je ne connaissais personne* |
+    | passé composé | was passiert ist | *je suis arrivée*, *j'ai appris* |
+    | Präsens | wie es jetzt ist | *je parle avec tout le monde* |
+    | Futur | was sein wird | *je reviendrai à Lyon* |
+    | Konditional | was sein könnte | *ce serait génial* |
+
+kurzGeuebt:
+  - id: kg-connaissais
+    sentence: "Quand je suis arrivée, je ne ___ personne."
+    options: ["connaissais", "ai connu"]
+  - id: kg-reviendrai
+    sentence: "L'année prochaine, je ___ à Lyon."
+    options: ["reviendrai", "revenais"]
+
+speaking:
+  - type: nachsprechen
+    id: quand-je-suis-arrivee
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Quan[d] je sui[s] arrivé[e], je ne connaissai[s] personn[e] ici."
+    german: "Als ich ankam, kannte ich hier niemanden."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: gute-vorsaetze
+    instructionGerman: "Nenne deine guten Vorsätze: jeden Tag Französisch und zurück nach Lyon kommen."
+    acceptedAnswers:
+      - "Je continuerai le français tous les jours et je reviendrai à Lyon."
+      - "Je vais continuer le français tous les jours."
+      - "Je reviendrai à Lyon, c'est sûr."
+  - type: freieAntwort
+    id: qu-est-ce-qui-a-change
+    instructionGerman: "Antworte Claire (zwei bis drei Sätze, verschiedene Zeiten)."
+    speaker: claire
+    question: "Qu'est-ce qui a changé pour toi depuis ton arrivée ?"
+    suggestedAnswer: "Avant, j'avais peur de parler. Maintenant, je parle avec tout le monde. Et j'ai trouvé une amie : toi !"
+    validExamples:
+      - "Avant, j'avais peur de parler. Maintenant, je parle avec tout le monde. Et j'ai trouvé une amie : toi !"
+    noteForModel: "Any meaningful answer is correct. Two or three sentences with different tenses are asked; praise a good mix of tenses. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: neujahrswuensche-an-garnier
+  titleGerman: "Neujahrswünsche an Monsieur Garnier"
+  introGerman: "In Frankreich schickt man Neujahrswünsche (les vœux) den ganzen Januar lang, auch an Vermieter, Kollegen und Nachbarn."   # «Nota cultural en la app» del guion
+  form:
+    kind: card
+    cardStyle: greetingCard
+  taskGerman: "Schreib Monsieur Garnier eine kurze, formelle Neujahrskarte (3–4 Sätze): Wünsch ihm ein gutes neues Jahr, sag, dass dein Aufenthalt sehr schön ist, und bedank dich für die schnelle Hilfe bei der Heizung."
+  modelAnswers:
+    - |-
+      Bonjour Monsieur Garnier,
+      Je vous présente mes meilleurs vœux pour cette nouvelle année. Mon séjour dans votre appartement se passe très bien. Merci encore pour votre aide rapide quand le chauffage est tombé en panne.
+      Cordialement,
+      Katrin Weber
+  helpBlocks: ["Je vous présente mes meilleurs vœux", "pour cette nouvelle année", "Mon séjour", "se passe très bien", "Merci encore pour", "quand le chauffage est tombé en panne", "Cordialement,"]
+  noteForModel: "A short formal New Year card to her landlord: New Year wishes, her stay is going very well, and thanks for the quick help with the heating. Any meaningful card with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Formal register: «vous», a formal greeting such as «Monsieur» or «Bonjour Monsieur Garnier», a formal closing such as «Cordialement» or «Bien cordialement»; no «Salut», no «Bisous», no «tu»."
+
+miniGame:
+  type: reihenfolge
+  id: katrins-zeitreise
+  instructionGerman: "Katrins Zeitreise: Bring in die richtige Reihenfolge, was Katrin seit ihrer Ankunft erlebt hat."   # REVISAR: el guion solo da el título
+  sentencesInOrder:
+    - "Elle est arrivée à Lyon."
+    - "Elle est allée à Annecy."
+    - "Elle a été malade."
+    - "Elle a invité Claire au restaurant."
+    - "Sa fille est venue pour la Fête des Lumières."
+    - "Le chauffage est tombé en panne."
+    - "Elle a fêté Noël chez Claire."

@@ -21,7 +21,7 @@ describe('episode status draft / published (PRD v7.1 7.2)', () => {
 
     expect(compileResult.diagnostics).toEqual([]);
     expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep03', 'ep04', 'ep05', 'ep06']);
-    expect(compileResult.draftEpisodes.map(({ episode }) => [episode.id, episode.status])).toEqual([['ep02', 'draft']]);
+    expect(compileResult.draftEpisodes.map(({ episode }) => [episode.id, episode.status])).toContainEqual(['ep02', 'draft']);
     const seasonEpisodes = compileResult.seasons.flatMap((season) => season.episodes);
     expect(seasonEpisodes.find((seasonEpisode) => seasonEpisode.episodeId === 'ep02')?.isPublished).toBe(false);
     // Draft audio is listed apart; a sentence episode 1 also uses stays published audio.
@@ -48,6 +48,7 @@ describe('episode status draft / published (PRD v7.1 7.2)', () => {
       'ep05',
       'ep06',
     ]);
-    expect(compileResult.draftEpisodes).toEqual([]);
+    // Season 2 (Ep. 7–12) is still a draft; nothing of season 1 is.
+    expect(compileResult.draftEpisodes.map(({ episode }) => episode.seasonId)).not.toContain('s1');
   });
 });

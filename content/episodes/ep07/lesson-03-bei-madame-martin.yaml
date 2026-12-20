@@ -1,0 +1,179 @@
+# Lección 3 — Bei Madame Martin. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (Madame Martin: voz nueva, femenina mayor y cálida).
+id: ep07-l3
+order: 3
+titleGerman: "Bei Madame Martin"
+goalGerman: "Einer Nachbarin Hilfe anbieten, mit dem Imperativ Ratschläge geben und die Pronomen im Imperativ richtig stellen (Appelez-le !, Ne la donnez à personne !)."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Jueves por la tarde. Katrin sube al tercero y llama a la puerta de Madame Martin, una señora de unos 80 años con chal de lana. Huele a chocolate."
+
+hoerenZuerst:
+  questions:
+    - id: hz-warum-nicht-selbst
+      questionGerman: "Warum ruft Madame Martin Karim nicht selbst an?"
+      options: ["Ihr Mann hört schlecht und telefoniert nicht gern", "Sie hat kein Telefon", "Sie kennt Karim nicht"]
+    - id: hz-was-bekommt
+      questionGerman: "Was bekommt Katrin von Madame Martin?"
+      options: ["Selbstgemachte Pralinen", "Ein Rezeptbuch", "Einen Schal"]
+    - id: hz-welcher-stock
+      questionGerman: "In welchem Stock wohnen die Martins?"
+      options: ["Im dritten, linke Tür", "Im zweiten, rechte Tür", "Im Erdgeschoss"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Nachbarn"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: la-voisine
+    french: "{f:la voisin[e]}"
+    german: "die Nachbarin"
+    example: "Je sui[s] la voisin[e] du deuxièm[e]."
+  - id: tomber-en-panne
+    french: "tombe[r] en pann[e]"
+    german: "kaputtgehen"
+    example: "Le chauffag[e] e[st] tombé en pann[e]."
+  - id: tiede
+    french: "tièd[e]"
+    german: "lauwarm"
+    example: "Le[s] radiateur[s] son[t] tièd[es]."
+  - id: appelez-le
+    french: "Appele[z]-le !"
+    german: "Rufen Sie ihn an!"
+    example: "Karim e[st] trè[s] bien : appele[z]-le !"
+  - id: dites-lui-que
+    french: "Dite[s]-lui que…"
+    german: "Sagen Sie ihm, dass …"
+    example: "Dite[s]-lui que c'e[st] au troisièm[e]."
+  - id: il-entend-mal
+    french: "Il enten[d] mal."
+    german: "Er hört schlecht."
+    example: "Mon mari enten[d] mal."
+  - id: merci-mille-fois
+    french: "Merci mill[e] foi[s] !"
+    german: "Tausend Dank!"
+    example: "Oh, merci mill[e] foi[s] !"
+  - id: ne-la-donnez-a-personne
+    french: "Ne la donne[z] à personn[e] !"
+    german: "Geben Sie es niemandem!"
+    example: "La recett[e] ? Ne la donne[z] à personn[e] !"
+
+dialogue:
+  - line: "@katrin: Bonsoir, madame. Je suis Katrin, la voisine du deuxième."
+    german: "Guten Abend. Ich bin Katrin, die Nachbarin aus dem zweiten Stock."
+  - line: "@martin: Ah, bonsoir ! La dame allemande ! Entrez, il fait meilleur ici que dans l'escalier."
+    german: "Ah, guten Abend! Die deutsche Dame! Kommen Sie rein, hier ist es wärmer als im Treppenhaus."
+  - line: "@katrin: Justement, je voulais vous demander : vous‿avez du chauffage ? Chez moi, il est tombé en panne hier."
+    german: "Genau deshalb wollte ich Sie fragen: Haben Sie Heizung? Bei mir ist sie gestern ausgefallen."
+  - line: "@martin: Chez nous aussi, ça ne marche pas bien. Les radiateurs sont tièdes. Mon mari porte deux pulls !"
+    german: "Bei uns geht sie auch nicht richtig. Die Heizkörper sind lauwarm. Mein Mann trägt zwei Pullover!"
+  - line: "@katrin: Le technicien est venu chez moi ce matin. Il s'appelle Karim, il est très bien. Appelez-le !"
+    german: "Der Techniker war heute Morgen bei mir. Er heißt Karim, er ist sehr gut. Rufen Sie ihn an!"
+  - line: "@martin: Vous‿avez son numéro ?"
+    german: "Haben Sie seine Nummer?"
+  - line: "@katrin: Oui, je vais l'écrire sur un papier."
+    german: "Ja, ich schreibe sie auf einen Zettel."
+  - line: "@martin: Merci. Mais vous savez, mon mari n'aime pas téléphoner. Il entend mal."
+    german: "Danke. Aber wissen Sie, mein Mann telefoniert nicht gern. Er hört schlecht."
+  - line: "@katrin: Alors je peux lui téléphoner pour vous, si vous voulez."
+    german: "Dann kann ich ihn für Sie anrufen, wenn Sie möchten."
+  - line: "@martin: Oh, vous‿êtes adorable ! Dites-lui que c'est au troisième, porte gauche."
+    german: "Oh, Sie sind ein Schatz! Sagen Sie ihm, dass es im dritten Stock ist, linke Tür."
+  - line: "@katrin: D'accord… Voilà, il passe demain à dix‿heures."
+    german: "In Ordnung … So, er kommt morgen um zehn."
+  - line: "@martin: Merci mille fois ! Prenez un chocolat, je les fais moi-même pour Noël."
+    german: "Tausend Dank! Nehmen Sie eine Praline, die mache ich selbst für Weihnachten."
+  - line: "@katrin: Mmh, délicieux ! Vous me donnerez la recette ?"
+    german: "Mmh, köstlich! Geben Sie mir das Rezept?"
+  - line: "@martin: Avec plaisir… mais ne la donnez à personne, c'est un secret de famille !"
+    german: "Gern … aber geben Sie es niemandem, das ist ein Familiengeheimnis!"
+
+microExplanation:
+  situationGerman: "Pronomen im Imperativ"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Pronomen bei Aufforderungen"
+  bodyGerman: |-
+    Du kennst schon *Rappelez-moi !* aus Episode 6. Genauso geht es mit *le, la, lui, leur*:
+
+    - **Bejaht:** das Pronomen steht **nach** dem Verb, mit Bindestrich: *Appelez-**le** !* · *Dites-**lui** !*
+    - **Verneint:** es steht wieder **davor**: *Ne **la** donnez à personne !* · *Ne **lui** dites pas !*
+
+kurzGeuebt:
+  - id: kg-appelez-le
+    sentence: "Karim est très bien : appelez-___ !"
+    options: ["le", "lui"]
+  - id: kg-ne-la-donnez
+    sentence: "La recette ? Ne ___ donnez à personne !"
+    options: ["la", "le"]
+
+speaking:
+  - type: nachsprechen
+    id: dites-lui-troisieme
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Dite[s]-lui que c'e[st] au troisièm[e], port[e] gauch[e]."
+    german: "Sagen Sie ihm, dass es im dritten Stock ist, linke Tür."
+  - type: katrinsSatz
+    id: fuer-sie-anrufen
+    instructionGerman: "Biete Madame Martin an, Karim für sie anzurufen."
+    acceptedAnswers:
+      - "Je peux lui téléphoner pour vous."
+      - "Je peux l'appeler pour vous, si vous voulez."
+      - "Si vous voulez, je lui téléphone."
+  - type: freieAntwort
+    id: pour-noel
+    instructionGerman: "Antworte Madame Martin (zwei Sätze)."
+    speaker: martin
+    question: "Et vous, qu'est-ce que vous faites pour Noël ?"
+    suggestedAnswer: "Ma voisine Claire m'a invitée pour le réveillon. Je suis très contente !"
+    validExamples:
+      - "Ma voisine Claire m'a invitée pour le réveillon. Je suis très contente !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Der Aushang im Treppenhaus"
+  introGerman: "Das hat Katrin im Treppenhaus gelesen, bevor sie bei Madame Martin geklopft hat:"   # REVISAR: el guion pide presentarlo como algo que Katrin leyó al subir
+  documentType: notice
+  document: |
+    AVIS AUX RÉSIDENTS — Vague de froid
+
+    Météo-France annonce des températures jusqu'à –8 °C cette semaine.
+    Quelques conseils :
+    • Fermez bien la porte de l'immeuble derrière vous.
+    • Ne bouchez pas les grilles d'aération.
+    • Ne laissez pas les radiateurs électriques allumés quand vous sortez.
+    • Pensez à vos voisins âgés : frappez à leur porte et proposez-leur votre aide.
+
+    En cas de panne de chauffage, contactez votre propriétaire ou le syndic :
+    Régie Saint-Jean — 04 72 00 00 00
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-vague-de-froid, french: "Vague de froid", german: "Kältewelle" }
+    - { id: gl-bouchez, french: "Ne bouchez pas", german: "Verstopfen Sie nicht" }
+    - { id: gl-grilles-aeration, french: "les grilles d'aération", german: "die Lüftungsgitter" }
+    - { id: gl-ages, french: "âgés", german: "älter, betagt" }
+    - { id: gl-syndic, french: "le syndic", german: "die Hausverwaltung" }
+  questions:
+    - id: le-haustuer
+      questionGerman: "Was soll man mit der Haustür machen?"
+      options: ["Sie gut hinter sich schließen", "Sie offen lassen", "Sie nur nachts abschließen"]
+    - id: le-warum-geklopft
+      questionGerman: "Warum hat Katrin wohl bei Madame Martin geklopft?"
+      options: ["Der Aushang empfiehlt, an ältere Nachbarn zu denken", "Sie brauchte Zucker", "Madame Martin hatte sie eingeladen"]
+
+miniGame:
+  type: multipleChoice
+  id: wohin-mit-dem-pronomen
+  # REVISAR: el guion pide ordenar las palabras; aquí se elige el orden correcto entre dos (opción incorrecta añadida).
+  instructionGerman: "Wohin mit dem Pronomen? Wähle die richtige Reihenfolge."
+  items:
+    - prompt: "Appelez / le"
+      options: ["Appelez-le !", "Le appelez !"]
+      correctOption: 0
+    - prompt: "Ne / lui / dites / pas"
+      options: ["Ne dites-lui pas !", "Ne lui dites pas !"]
+      correctOption: 1
+    - prompt: "Donnez / moi / la recette"
+      options: ["Donnez-moi la recette !", "Me donnez la recette !"]
+      correctOption: 0
+    - prompt: "Ne / la / donnez / à personne"
+      options: ["Ne donnez-la à personne !", "Ne la donnez à personne !"]
+      correctOption: 1

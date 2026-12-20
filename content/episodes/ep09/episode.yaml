@@ -1,0 +1,27 @@
+# Episodio 9 — «Une journée à Pérouges» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión
+# de hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel B1 y marcado ligero.
+id: ep09
+order: 9
+titleFrench: "Une journée à Pérouges"
+titleGerman: "Ein Tag in Pérouges"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-ein-ausflug-wird-geplant.yaml
+  - lesson-02-planaenderung-am-bahnhof.yaml
+  - lesson-03-im-mittelalterlichen-dorf.yaml
+  - lesson-04-traeume-im-zug.yaml
+closingCanDoGerman: "Du kannst jetzt: einen Ausflug planen, den Wetterbericht verstehen, Pläne spontan ändern und über Träume sprechen: Si j'avais …, je serais …"
+aiPractice:
+  promptGerman: |-
+    Spiel bitte meine französische Freundin Claire aus Lyon. Wir sitzen im Zug und träumen ein bisschen. Ich bin Katrin, eine deutsche Frau, die gerade zwei Monate in Lyon verbringt. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, locker und mit „tu“.
+    - Stell mir Fragen wie „Qu'est-ce que tu ferais si … ?“ (wenn du im Lotto gewinnen würdest, wenn du in Frankreich wohnen würdest, wenn du zwanzig wärst …), immer nur eine auf einmal.
+    - Antworte auch selbst auf deine Fragen, damit es ein echtes Gespräch wird.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler. Achte besonders auf „si“ + Imperfekt und das Konditional.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Frag mich, ob mir der Tag in Pérouges gefallen hat.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Oui, énormément ! Si je pouvais, je reviendrais au printemps.“."   # REVISAR: el guion no trae el consejo

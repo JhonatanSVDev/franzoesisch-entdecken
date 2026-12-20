@@ -1,0 +1,191 @@
+# Lección 1 — Die Heizung ist kaputt. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Llamada de teléfono: las réplicas de Monsieur Garnier llevan audioEffect: phone; las de Katrin, sin filtro.
+# Notas de producción en ../REVIEW.md.
+id: ep07-l1
+order: 1
+titleGerman: "Die Heizung ist kaputt"
+goalGerman: "Eine Panne am Telefon beschreiben, einfache Anweisungen verstehen und le / la / les benutzen, um ein Ding nicht zu wiederholen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Miércoles 16 de diciembre, 7 de la mañana. Katrin, con gorro de lana y bufanda dentro de casa, toca un radiador frío y llama a Monsieur Garnier."
+
+hoerenZuerst:
+  questions:
+    - id: hz-seit-wann
+      questionGerman: "Seit wann funktioniert die Heizung nicht?"
+      options: ["Seit gestern Abend", "Seit einer Woche", "Seit heute Morgen"]
+    - id: hz-heute-nacht
+      questionGerman: "Was soll Katrin heute Nacht benutzen?"
+      options: ["Einen Elektroheizkörper", "Eine Wärmflasche", "Den Backofen"]
+    - id: hz-wo-therme
+      questionGerman: "Wo steht die Therme?"
+      options: ["Im Küchenschrank", "Im Flur", "Im Bad"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Panne in der Wohnung"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-chauffage
+    french: "{m:le chauffag[e]}"
+    german: "die Heizung"
+    example: "Le chauffag[e] ne march[e] plu[s]."
+  - id: le-radiateur
+    french: "{m:le radiateur}"
+    german: "der Heizkörper"
+    example: "Le[s] radiateur[s] son[t] froi[ds]."
+  - id: la-chaudiere
+    french: "{f:la chaudièr[e]}"
+    german: "die Therme, der Heizkessel"
+    example: "La chaudièr[e] e[st] dan[s] le placar[d]."
+  - id: ca-clignote
+    french: "Ça clignot[e]."
+    german: "Es blinkt."
+    example: "Il y a un[e] lumièr[e] roug[e] qui clignot[e]."
+  - id: eteindre-rallumer
+    french: "éteindr[e] / rallume[r]"
+    german: "ausschalten / wieder einschalten"
+    example: "Vou[s] pouve[z] l'éteindr[e] et la rallume[r] ?"
+  - id: ca-ne-change-rien
+    french: "Ça ne chang[e] rien."
+    german: "Das ändert nichts."
+    example: "Je l'ai fai[t] deu[x] foi[s] : ça ne chang[e] rien."
+  - id: je-vais-geler
+    french: "Je vai[s] gele[r] !"
+    german: "Ich werde erfrieren!"
+    example: "Cett[e] nui[t], je vai[s] gele[r] !"
+  - id: en-attendant
+    french: "en‿attendan[t]"
+    german: "in der Zwischenzeit"
+    example: "Utilise[z] ce radiateur en‿attendan[t]."
+
+dialogue:
+  - line: "@katrin: Allô, monsieur Garnier ? Bonjour, c'est Katrin Weber."
+    german: "Hallo, Herr Garnier? Guten Tag, hier ist Katrin Weber."
+  - line: "@garnier: Ah, bonjour madame Weber ! Vous‿allez bien ?"
+    german: "Ah, guten Tag, Frau Weber! Geht es Ihnen gut?"
+    audioEffect: phone
+  - line: "@katrin: Pas vraiment… Il fait très froid dans l'appartement. Le chauffage ne marche plus."
+    german: "Nicht wirklich … Es ist sehr kalt in der Wohnung. Die Heizung funktioniert nicht mehr."
+  - line: "@garnier: Ah bon ? Depuis quand ?"
+    german: "Ach ja? Seit wann?"
+    audioEffect: phone
+  - line: "@katrin: Depuis hier soir. Les radiateurs sont complètement froids."
+    german: "Seit gestern Abend. Die Heizkörper sind ganz kalt."
+  - line: "@garnier: Vous‿avez regardé la chaudière ? Elle est dans le placard de la cuisine."
+    german: "Haben Sie sich die Therme angeschaut? Sie ist im Schrank in der Küche."
+    audioEffect: phone
+  - line: "@katrin: Oui, je l'ai regardée. Il y a une petite lumière rouge qui clignote."
+    german: "Ja, ich habe sie mir angeschaut. Da blinkt ein kleines rotes Licht."
+  - line: "@garnier: D'accord. Vous pouvez l'éteindre et la rallumer ?"
+    german: "In Ordnung. Können Sie sie aus- und wieder einschalten?"
+    audioEffect: phone
+  - line: "@katrin: Je l'ai déjà fait deux fois. Ça ne change rien."
+    german: "Das habe ich schon zweimal gemacht. Es ändert nichts."
+  - line: "@garnier: Bon. J'appelle le technicien et je vous rappelle."
+    german: "Gut. Ich rufe den Techniker an und melde mich wieder."
+    audioEffect: phone
+  - line: "@garnier: Madame Weber ? Le technicien passera demain matin. Il s'appelle Karim."
+    german: "Frau Weber? Der Techniker kommt morgen früh. Er heißt Karim."
+    audioEffect: phone
+  - line: "@katrin: Demain ? Mais cette nuit, je vais geler !"
+    german: "Morgen? Aber heute Nacht werde ich erfrieren!"
+  - line: "@garnier: Il y a un radiateur électrique dans le placard de l'entrée. Vous pouvez l'utiliser en‿attendant."
+    german: "Im Schrank im Flur steht ein Elektroheizkörper. Den können Sie in der Zwischenzeit benutzen."
+    audioEffect: phone
+  - line: "@katrin: Ah, très bien. Je le cherche tout de suite. Merci !"
+    german: "Ah, sehr gut. Ich hole ihn sofort. Danke!"
+
+microExplanation:
+  situationGerman: "Pronomen le, la, les"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "le, la, les: Dinge nicht wiederholen"
+  bodyGerman: |-
+    Statt das Wort zu wiederholen, nimmt man ein kurzes Pronomen. Es steht **vor dem Verb**, wie *me* und *vous*, die du schon kennst:
+
+    - *La chaudière ? Je **la** regarde.* – Die Therme? Ich schaue sie mir an.
+    - *Le radiateur ? Je **le** cherche.* – Den Heizkörper? Ich hole ihn.
+    - *Les radiateurs ? Je **les** touche : ils sont froids.*
+
+    Vor Vokal wird *le / la* zu **l'**: *Je l'ai regardée.* Mit zwei Verben steht es vor dem Infinitiv: *Vous pouvez l'éteindre ?*
+
+    **Achtung:** Es zählt das französische Geschlecht. *La chaudière* ist weiblich, also *la*, auch wenn es im Deutschen „der Kessel“ heißt.
+
+kurzGeuebt:
+  - id: kg-la-chaudiere
+    sentence: "La chaudière ? Je ___ regarde."
+    options: ["la", "le"]
+  - id: kg-le-radiateur
+    sentence: "Le radiateur électrique ? Vous pouvez ___ utiliser."
+    options: ["l'", "lui"]
+
+speaking:
+  - type: nachsprechen
+    id: le-chauffage-ne-marche-plus
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Le chauffag[e] ne march[e] plu[s] depui[s] hier soir."
+    german: "Die Heizung funktioniert seit gestern Abend nicht mehr."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: schon-zweimal
+    instructionGerman: "Sag Monsieur Garnier, dass du die Therme schon zweimal aus- und eingeschaltet hast."
+    acceptedAnswers:
+      - "Je l'ai déjà fait deux fois."
+      - "Je l'ai déjà éteinte et rallumée deux fois."
+      - "Je l'ai déjà éteinte et rallumée."
+  - type: freieAntwort
+    id: tout-va-bien
+    instructionGerman: "Antworte Monsieur Garnier (zwei Sätze)."
+    speaker: garnier
+    question: "Et à part ça, tout va bien dans l'appartement ?"
+    suggestedAnswer: "Oui, tout va bien. L'appartement est très agréable, mais aujourd'hui, il fait froid !"
+    validExamples:
+      - "Oui, tout va bien. L'appartement est très agréable, mais aujourd'hui, il fait froid !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die Nachricht von Monsieur Garnier"
+  introGerman: "Am Abend schreibt Monsieur Garnier:"   # REVISAR: introducción añadida
+  documentType: message
+  senderName: "Pierre Garnier"
+  document: |
+    Bonjour Madame Weber,
+    Le technicien, Karim Benali, passera demain, jeudi 17/12, entre 8 h et 12 h. Il vous appellera 30 minutes avant d'arriver. Merci de lui ouvrir la porte de l'immeuble (code : 4721B).
+    Le radiateur électrique est dans le placard de l'entrée, à côté de l'aspirateur. Ne le laissez pas allumé la nuit, s'il vous plaît.
+    Bonne soirée,
+    Pierre Garnier
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-passera, french: "passera", german: "wird vorbeikommen" }
+    - { id: gl-immeuble, french: "la porte de l'immeuble", german: "die Haustür" }
+    - { id: gl-aspirateur, french: "l'aspirateur", german: "der Staubsauger" }
+    - { id: gl-allume, french: "allumé", german: "eingeschaltet" }
+  questions:
+    - id: le-wann-techniker
+      questionGerman: "Wann kommt der Techniker?"
+      options: ["Donnerstag zwischen 8 und 12 Uhr", "Mittwoch am Abend", "Donnerstag am Nachmittag"]
+    - id: le-woher-weiss
+      questionGerman: "Woher weiß Katrin, dass Karim gleich kommt?"
+      options: ["Er ruft eine halbe Stunde vorher an", "Er klingelt zweimal", "Er schickt eine E-Mail"]
+
+miniGame:
+  type: multipleChoice
+  id: le-la-oder-les
+  instructionGerman: "le, la oder les? Wähle das Pronomen."   # REVISAR: el guion solo da el título; opciones añadidas
+  items:
+    - prompt: "La porte ? Je ___ ferme."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 1
+    - prompt: "Le radiateur ? Je ___ allume."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 2
+    - prompt: "Les clés ? Je ___ cherche."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 3
+    - prompt: "Le technicien ? Je ___ attends."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 2
+    - prompt: "Les fenêtres ? Je ___ ferme."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 3
+    - prompt: "La lumière rouge ? Je ___ vois."
+      options: ["le", "la", "l'", "les"]
+      correctOption: 1

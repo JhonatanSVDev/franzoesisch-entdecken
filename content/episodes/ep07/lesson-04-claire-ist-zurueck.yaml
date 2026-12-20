@@ -1,0 +1,156 @@
+# Lección 4 — Claire ist zurück. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («très lyonnais», liaisons opcionales sin marcar).
+id: ep07-l4
+order: 4
+titleGerman: "Claire ist zurück"
+goalGerman: "Mit dem passé composé erzählen, was passiert ist, und die Pronomen vor das Hilfsverb stellen (je l'ai appelé, je lui ai offert)."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Viernes 18 de diciembre. Claire vuelve de visitar a su hijo en Grenoble, con la maleta todavía en la mano y Filou, su perro, tirando de la correa. Se encuentra con Katrin en el portal."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wo-war-claire
+      questionGerman: "Wo war Claire?"
+      options: ["Bei ihrem Sohn in Grenoble", "In Paris", "Im Krankenhaus"]
+    - id: hz-was-gegeben
+      questionGerman: "Was hat Madame Martin Katrin gegeben?"
+      options: ["Pralinen und ihr Geheimrezept", "Einen Schal", "Ihre Telefonnummer"]
+    - id: hz-worueber-geredet
+      questionGerman: "Worüber haben Katrin und Karim geredet?"
+      options: ["Über Fußball und Couscous", "Über Deutschland", "Über das Wetter"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Nachbarn"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: il-parait-que
+    french: "Il paraî[t] que…"
+    german: "Man hört, dass …"
+    example: "Il paraî[t] que tu a[s] eu de[s] aventur[es] ?"
+  - id: je-l-ai-appele
+    french: "Je l'ai appelé."
+    german: "Ich habe ihn angerufen."
+    example: "Je l'ai appelé tou[t] de suit[e]."
+  - id: je-lui-ai-offert
+    french: "Je lui ai offer[t] un café."
+    german: "Ich habe ihm einen Kaffee angeboten."
+    example: "Je lui ai offer[t] un café bien chau[d]."
+  - id: je-leur-ai-demande
+    french: "Je leur ai demandé."
+    german: "Ich habe sie gefragt."
+    example: "Je sui[s] monté[e] che[z]‿eu[x] et je leur ai demandé."
+  - id: quelle-gentillesse
+    french: "Quell[e] gentilless[e] !"
+    german: "Wie nett von dir!"
+    example: "Tu l'a[s] aidé[e] ? Quell[e] gentilless[e] !"
+  - id: ravie
+    french: "ravi[e]"
+    german: "überglücklich"
+    example: "Madam[e] Martin doi[t] êtr[e] ravi[e]."
+  - id: tu-es-devenue
+    french: "Tu es devenu[e]…"
+    german: "Du bist … geworden"
+    example: "Tu es devenu[e] un[e] vrai[e] Lyonnais[e] !"
+  - id: le-groupe-de-l-immeuble
+    french: "{m:le group[e] de l'immeubl[e]}"
+    german: "die Chatgruppe des Hauses"
+    example: "J'écri[s] un messag[e] au group[e] de l'immeubl[e]."
+
+dialogue:
+  - line: "@claire: Katrin ! Je rentre de Grenoble. Il paraît que tu as eu des aventures ?"
+    german: "Katrin! Ich komme gerade aus Grenoble. Wie ich höre, hast du Abenteuer erlebt?"
+  - line: "@katrin: Oh là là, oui ! Mercredi matin, je me suis réveillée : huit degrés dans le salon ! Le chauffage est tombé en panne."
+    german: "Oje, ja! Mittwochfrüh bin ich aufgewacht: acht Grad im Wohnzimmer! Die Heizung war ausgefallen."
+  - line: "@claire: Huit degrés ! Et tu as appelé monsieur Garnier ?"
+    german: "Acht Grad! Und hast du Herrn Garnier angerufen?"
+  - line: "@katrin: Oui, je l'ai appelé tout de suite. Il m'a envoyé un technicien, Karim."
+    german: "Ja, ich habe ihn sofort angerufen. Er hat mir einen Techniker geschickt, Karim."
+  - line: "@claire: Et il a réparé ?"
+    german: "Und hat er es repariert?"
+  - line: "@katrin: Oui, en dix minutes ! Je lui ai offert un café, et on‿a parlé de foot et de couscous."
+    german: "Ja, in zehn Minuten! Ich habe ihm einen Kaffee angeboten, und wir haben über Fußball und Couscous geredet."
+  - line: "@claire: Ha ha, très lyonnais ! Et les Martin ? Ils sont si âgés…"
+    german: "Haha, sehr lyonerisch! Und die Martins? Sie sind so alt …"
+  - line: "@katrin: Je suis montée chez‿eux et je leur ai demandé. Leurs radiateurs sont tièdes, alors j'ai téléphoné à Karim pour eux."
+    german: "Ich bin zu ihnen hochgegangen und habe sie gefragt. Ihre Heizkörper sind lauwarm, also habe ich Karim für sie angerufen."
+  - line: "@claire: Quelle gentillesse ! Madame Martin doit être ravie."
+    german: "Wie nett von dir! Madame Martin ist bestimmt überglücklich."
+  - line: "@katrin: Oui, elle m'a donné des chocolats… et sa recette secrète !"
+    german: "Ja, sie hat mir Pralinen geschenkt … und ihr Geheimrezept!"
+  - line: "@claire: Sa recette ? Elle ne la donne jamais à personne ! Tu es devenue une vraie Lyonnaise."
+    german: "Ihr Rezept? Das gibt sie nie jemandem! Du bist eine echte Lyonerin geworden."
+  - line: "@katrin: Une Lyonnaise qui a froid ! Maintenant, je vais écrire un message au groupe de l'immeuble, pour les‿autres voisins."
+    german: "Eine Lyonerin, die friert! Jetzt schreibe ich eine Nachricht an die Hausgruppe, für die anderen Nachbarn."
+  - line: "@claire: Bonne idée. Je t'aide, si tu veux."
+    german: "Gute Idee. Ich helfe dir, wenn du willst."
+
+microExplanation:
+  situationGerman: "Pronomen im passé composé"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Pronomen im passé composé"
+  bodyGerman: |-
+    Im passé composé steht das Pronomen **vor dem Hilfsverb** (*avoir* oder *être*):
+
+    - *Je l'ai appelé.* – Ich habe ihn angerufen.
+    - *Je **lui** ai offert un café.* – Ich habe ihm einen Kaffee angeboten.
+    - *Je **leur** ai demandé.* – Ich habe sie gefragt.
+
+    Mit Verneinung umrahmt *ne … pas* beides: *Je ne l'ai pas appelé.*
+
+kurzGeuebt:
+  - id: kg-lui-ai-offert
+    sentence: "Karim ? Je ___ ai offert un café."
+    options: ["lui", "l'"]
+  - id: kg-leur-ai-demande
+    sentence: "Les Martin ? Je ___ ai demandé."
+    options: ["leur", "les"]
+
+speaking:
+  - type: nachsprechen
+    id: je-lui-ai-offert-un-cafe
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je lui ai offer[t] un café, et on‿a parlé de foot."
+    german: "Ich habe ihm einen Kaffee angeboten, und wir haben über Fußball geredet."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: sofort-angerufen
+    instructionGerman: "Erzähl Claire, dass du Monsieur Garnier sofort angerufen hast."
+    acceptedAnswers:
+      - "Je l'ai appelé tout de suite."
+      - "Oui, je l'ai appelé tout de suite."
+      - "Je lui ai téléphoné tout de suite."
+  - type: freieAntwort
+    id: pour-avoir-chaud
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et qu'est-ce que tu as fait pour avoir chaud ?"
+    suggestedAnswer: "J'ai mis deux pulls et j'ai bu beaucoup de thé. Le soir, j'ai utilisé le radiateur électrique."
+    validExamples:
+      - "J'ai mis deux pulls et j'ai bu beaucoup de thé. Le soir, j'ai utilisé le radiateur électrique."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: nachricht-an-die-hausgruppe
+  titleGerman: "Nachricht an die Hausgruppe"
+  form:
+    kind: groupChat
+    groupName: "Immeuble 12 rue Mercière"
+    memberCount: 14
+  taskGerman: "Schreib eine Nachricht an die Nachbarn: Deine Heizung war kaputt, ein Techniker (Karim) hat sie repariert, und du gibst seine Nummer weiter (06 98 76 54 32). Sag auch, dass sie bei dir klopfen können, wenn sie Hilfe brauchen."
+  modelAnswers:
+    - "Bonjour à tous ! Mon chauffage est tombé en panne mercredi. Un technicien très efficace, Karim, l'a réparé. Si vous avez le même problème, appelez-le : 06 98 76 54 32. Et si vous avez besoin d'aide, frappez chez moi (2e étage) ! Katrin"
+  helpBlocks: ["Bonjour à tous !", "est tombé en panne", "l'a réparé", "Si vous avez le même problème,", "appelez-le", "si vous avez besoin d'aide", "frappez chez moi"]
+  noteForModel: "A message to the neighbours' chat group: her heating broke down, a technician (Karim) repaired it, she shares his number (06 98 76 54 32) and offers help. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Neutral register for a neighbours' group: plural «vous», no formal e-mail phrases needed. Do not ask for «Cordialement» or a formal greeting."
+
+miniGame:
+  type: reihenfolge
+  id: was-ist-passiert
+  instructionGerman: "Was ist passiert? Bring die Geschichte in die richtige Reihenfolge."   # REVISAR: el guion solo da el título
+  sentencesInOrder:
+    - "Le chauffage est tombé en panne."
+    - "Katrin a appelé monsieur Garnier."
+    - "Karim est venu."
+    - "Elle lui a offert un café."
+    - "Elle est montée chez les Martin."
+    - "Elle a écrit au groupe de l'immeuble."

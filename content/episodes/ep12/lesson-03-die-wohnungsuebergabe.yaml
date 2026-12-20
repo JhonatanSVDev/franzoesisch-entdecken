@@ -1,0 +1,183 @@
+# Lección 3 — Die Wohnungsübergabe. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Primera aparición en persona de Monsieur Garnier: misma voz que en el teléfono, SIN filtro (sin audioEffect).
+# Notas de producción en ../REVIEW.md (dirección ficticia, la misma del grupo de vecinos del Episodio 7).
+id: ep12-l3
+order: 3
+titleGerman: "Die Wohnungsübergabe"
+goalGerman: "Die Wohnung übergeben, sich für einen kleinen Schaden entschuldigen, ein Protokoll lesen und mit j'aimerais que + subjonctif Wünsche an andere äußern."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Jueves 14 de enero, 10:00. Katrin abre la puerta del piso, ya vacío de sus cosas. Por fin aparece Monsieur Garnier en persona: unos sesenta años, abrigo gris, carpeta bajo el brazo."
+
+hoerenZuerst:
+  questions:
+    - id: hz-fleck
+      questionGerman: "Woher kommt der Fleck auf dem Sofa?"
+      options: ["Vom Glühwein an Weihnachten", "Vom Kaffee mit Karim", "Von Léas Schokolade"]
+    - id: hz-was-wuenscht
+      questionGerman: "Was wünscht sich Katrin von Monsieur Garnier?"
+      options: ["Dass er ihr Bescheid gibt, wenn die Wohnung im Frühling frei ist", "Dass er die Kaution schnell überweist", "Dass er sie zum Bahnhof bringt"]
+    - id: hz-wann-frei
+      questionGerman: "Wann ist die Wohnung oft wieder frei?"
+      options: ["Im April", "Im März", "Im Sommer"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Wohnung"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: en-personne
+    french: "en personn[e]"
+    german: "persönlich"
+    example: "Enfin, on se rencontr[e] en personn[e] !"
+  - id: une-tache
+    french: "{f:un[e] tach[e]}"
+    german: "ein Fleck"
+    example: "Il y a un[e] petit[e] tach[e] sur le canapé."
+  - id: nettoyer
+    french: "nettoye[r]"
+    german: "sauber machen"
+    example: "J'ai essayé de la nettoye[r]."
+  - id: il-faut-que-je-la-note
+    french: "Il fau[t] que je la not[e]."
+    german: "Ich muss ihn notieren."
+    example: "La tach[e] ? Il fau[t] juste que je la not[e]."
+  - id: retenir-sur-le-depot
+    french: "retenir sur le dépô[t] de garanti[e]"
+    german: "von der Kaution abziehen"
+    example: "Vou[s] allez la retenir sur le dépô[t] de garanti[e] ?"
+  - id: une-locataire-ideale
+    french: "{f:un[e] locatair[e] idéal[e]}"
+    german: "eine ideale Mieterin"
+    example: "Vou[s]‿ave[z] été un[e] locatair[e] idéal[e]."
+  - id: j-aimerais-que-vous-me-preveniez
+    french: "J'aimerai[s] que vou[s] me prévenie[z]."
+    german: "Ich hätte gern, dass Sie mir Bescheid geben."
+    example: "J'aimerai[s] que vou[s] me prévenie[z] en mars."
+  - id: marche-conclu
+    french: "Marché conclu !"
+    german: "Abgemacht!"
+    example: "Au printem[ps] ? Marché conclu !"
+
+dialogue:
+  - line: "@garnier: Bonjour madame Weber ! Enfin, on se rencontre en personne !"
+    german: "Guten Tag, Frau Weber! Endlich lernen wir uns persönlich kennen!"
+  - line: "@katrin: Bonjour monsieur Garnier ! C'est vrai, après tous ces messages…"
+    german: "Guten Tag, Herr Garnier! Stimmt, nach all den Nachrichten …"
+  - line: "@garnier: Alors, commençons. La cuisine… impeccable. Le salon… parfait. Oh, il y a une petite tache sur le canapé."
+    german: "Also, fangen wir an. Die Küche … tadellos. Das Wohnzimmer … perfekt. Oh, da ist ein kleiner Fleck auf dem Sofa."
+  - line: "@katrin: Oui, je suis désolée, c'est du vin chaud… à Noël. J'ai essayé de la nettoyer."
+    german: "Ja, das tut mir leid, das ist Glühwein … von Weihnachten. Ich habe versucht, ihn zu entfernen."
+  - line: "@garnier: Ce n'est pas grave, ça arrive. Il faut juste que je la note sur le document."
+    german: "Das ist nicht schlimm, das kommt vor. Ich muss ihn nur im Protokoll vermerken."
+  - line: "@katrin: Et vous‿allez la retenir sur le dépôt de garantie ?"
+    german: "Und ziehen Sie ihn von der Kaution ab?"
+  - line: "@garnier: Non, non ! C'est une toute petite tache. Je vous rembourse tout."
+    german: "Nein, nein! Das ist ein ganz kleiner Fleck. Ich zahle Ihnen alles zurück."
+  - line: "@katrin: Merci, c'est très gentil. Voici les clés : l'appartement, la boîte aux lettres et le badge."
+    german: "Danke, das ist sehr nett. Hier sind die Schlüssel: Wohnung, Briefkasten und der Chip."
+  - line: "@garnier: Parfait. Vous pouvez signer ici ?… Merci. Vous‿avez été une locataire idéale."
+    german: "Perfekt. Können Sie hier unterschreiben? … Danke. Sie waren eine ideale Mieterin."
+  - line: "@katrin: Et vous, un propriétaire très efficace ! Monsieur Garnier… j'aimerais revenir à Lyon au printemps. J'aimerais que vous me préveniez si l'appartement est libre."
+    german: "Und Sie ein sehr zuverlässiger Vermieter! Herr Garnier … ich würde gern im Frühling nach Lyon zurückkommen. Ich hätte gern, dass Sie mir Bescheid geben, wenn die Wohnung frei ist."
+  - line: "@garnier: Avec plaisir ! Il est souvent libre en avril. Je voudrais que vous soyez ma première locataire de la saison !"
+    german: "Sehr gern! Im April ist sie oft frei. Ich hätte gern, dass Sie meine erste Mieterin der Saison sind!"
+  - line: "@katrin: Marché conclu !"
+    german: "Abgemacht!"
+
+microExplanation:
+  situationGerman: "j'aimerais que + subjonctif"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Ich selbst oder jemand anderes?"
+  bodyGerman: |-
+    Bei Wünschen mit *j'aimerais* oder *je voudrais* kommt es darauf an, **wer** etwas tun soll:
+
+    - **Ich selbst** → Infinitiv: *J'aimerais **revenir** à Lyon.* – Ich würde gern zurückkommen.
+    - **Jemand anderes** → *que* + subjonctif: *J'aimerais que vous me **préveniez**.* – Ich hätte gern, dass Sie mir Bescheid geben.
+
+    Genauso: *Je voudrais que vous **soyez** ma première locataire.*
+
+kurzGeuebt:
+  - id: kg-revenir
+    instructionGerman: "Ergänze den Satz (ich selbst)."   # REVISAR: el guion pone «(ich selbst)» al final de la frase
+    sentence: "J'aimerais ___ à Lyon au printemps."
+    options: ["revenir", "que je revienne"]
+  - id: kg-preveniez
+    sentence: "J'aimerais que vous me ___."
+    options: ["préveniez", "prévenez"]
+
+speaking:
+  - type: nachsprechen
+    id: j-aimerais-que-vous-me-preveniez-nachsprechen
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "J'aimerai[s] que vou[s] me prévenie[z] si l'appartemen[t] e[st] libr[e]."
+    german: "Ich hätte gern, dass Sie mir Bescheid geben, wenn die Wohnung frei ist."
+  - type: katrinsSatz
+    id: bescheid-geben
+    instructionGerman: "Bitte Monsieur Garnier, dir Bescheid zu geben, wenn die Wohnung im Frühling frei ist."
+    acceptedAnswers:
+      - "J'aimerais que vous me préveniez si l'appartement est libre."
+      - "Je voudrais que vous me préveniez si l'appartement est libre."
+      - "Vous pouvez me prévenir si l'appartement est libre au printemps ?"
+  - type: freieAntwort
+    id: prefere-a-lyon-garnier
+    instructionGerman: "Antworte Monsieur Garnier (zwei bis drei Sätze)."
+    speaker: garnier
+    question: "Qu'est-ce que vous avez préféré à Lyon ?"
+    suggestedAnswer: "Ce que j'ai préféré, ce sont les gens. Mes voisins ont été formidables. Et la Fête des Lumières était magique !"
+    validExamples:
+      - "Ce que j'ai préféré, ce sont les gens. Mes voisins ont été formidables. Et la Fête des Lumières était magique !"
+    noteForModel: "Any meaningful answer is correct; she talks to her landlord, so «vous» is expected. Two or three sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Das Übergabeprotokoll"
+  introGerman: "Monsieur Garnier gibt Katrin eine Kopie des Protokolls:"   # REVISAR: introducción añadida
+  documentType: inventoryReport
+  document: |
+    ÉTAT DES LIEUX DE SORTIE
+    Logement : 12 rue Mercière, 2e étage, porte gauche — Lyon 2e
+    Locataire : Katrin WEBER        Propriétaire : Pierre GARNIER
+    Date : jeudi 14 janvier 2027
+
+    Pièce            État            Observations
+    Entrée           Bon état        —
+    Cuisine          Très bon état   Four et réfrigérateur propres
+    Salon            Bon état        Petite tache sur le canapé (non retenue)
+    Chambre          Très bon état   —
+    Salle de bains   Bon état        —
+
+    Clés rendues : 2 clés de l'appartement, 1 clé de boîte aux lettres, 1 badge
+    Dépôt de garantie : remboursé en totalité
+
+    Signatures : K. Weber      P. Garnier
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-logement, french: "Logement", german: "Wohnung" }
+    - { id: gl-piece, french: "Pièce", german: "Zimmer" }
+    - { id: gl-non-retenue, french: "non retenue", german: "nicht abgezogen" }
+    - { id: gl-cles-rendues, french: "Clés rendues", german: "Zurückgegebene Schlüssel" }
+    - { id: gl-en-totalite, french: "remboursé en totalité", german: "vollständig zurückgezahlt" }
+  questions:
+    - id: le-wo-fleck
+      questionGerman: "Wo ist der kleine Fleck?"
+      options: ["Auf dem Sofa im Wohnzimmer", "In der Küche", "Im Bad"]
+    - id: le-ganze-kaution
+      questionGerman: "Bekommt Katrin die ganze Kaution zurück?"
+      options: ["Ja, der Fleck wird nicht abgezogen", "Nein, wegen des Flecks", "Nur die Hälfte"]
+
+miniGame:
+  type: multipleChoice
+  id: ich-selbst-oder-jemand-anderes
+  instructionGerman: "Ich selbst oder jemand anderes? Wähle die richtige Form."   # REVISAR: el guion solo da el título
+  items:
+    - prompt: "J'aimerais ___ à Lyon."
+      options: ["revenir", "que je revienne"]
+      correctOption: 0
+    - prompt: "J'aimerais que vous me ___."
+      options: ["prévenez", "préveniez"]
+      correctOption: 1
+    - prompt: "Je voudrais ___ plus tard."
+      options: ["partir", "que je parte"]
+      correctOption: 0
+    - prompt: "Je voudrais que tu ___ en Allemagne."
+      options: ["viens", "viennes"]
+      correctOption: 1

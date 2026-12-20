@@ -1,0 +1,160 @@
+# Lección 2 — Der Automat hat meine Karte geschluckt! Texto copiado del guion; «REVISAR» = añadidos que el guion
+# no trae. Notas de producción en ../REVIEW.md (Madame Lefèvre: voz nueva; «Banque des Deux Rives» es inventado;
+# el formulario de la Schreiben usa el tipo webForm que ya existe).
+id: ep11-l2
+order: 2
+titleGerman: "Der Automat hat meine Karte geschluckt!"
+goalGerman: "Ein Problem in der Bank erklären, schriftlich erzählen, was passiert ist, und zwei Pronomen mit Modalverb und im Futur benutzen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Martes 5 de enero, 10:25. Katrin entra deprisa en una sucursal bancaria de la place Bellecour. Madame Lefèvre, con chaqueta azul marino y una placa con su nombre, la recibe en un mostrador."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wann-zurueck
+      questionGerman: "Wann bekommt Katrin ihre Karte zurück?"
+      options: ["Am Donnerstag", "Sofort", "In einer Woche"]
+    - id: hz-wie-bezahlen
+      questionGerman: "Wie kann Katrin bis dahin bezahlen?"
+      options: ["Mit dem Handy", "Mit Schecks", "Claire leiht ihr Geld"]
+    - id: hz-wie-oft-techniker
+      questionGerman: "Wie oft öffnet der Techniker den Automaten?"
+      options: ["Einmal pro Woche", "Jeden Tag", "Einmal im Monat"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Bank"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-distributeur-a-avale
+    french: "Le distributeur a avalé ma cart[e] !"
+    german: "Der Geldautomat hat meine Karte geschluckt!"
+    example: "Excuse[z]-moi, le distributeur a avalé ma cart[e] !"
+  - id: ca-arrive-parfois
+    french: "Ça arriv[e] parfoi[s]."
+    german: "Das kommt manchmal vor."
+    example: "Ne vou[s]‿inquiéte[z] pa[s], ça arriv[e] parfoi[s]."
+  - id: l-ecran-est-devenu-noir
+    french: "L'écran e[st] devenu noir."
+    german: "Der Bildschirm wurde schwarz."
+    example: "J'ai tapé mon cod[e] et l'écran e[st] devenu noir."
+  - id: vous-pouvez-me-la-rendre
+    french: "Vou[s] pouve[z] me la rendr[e] ?"
+    german: "Können Sie sie mir zurückgeben?"
+    example: "Ma cart[e] ? Vou[s] pouve[z] me la rendr[e] ?"
+  - id: on-vous-la-rendra-jeudi
+    french: "On vou[s] la rendra jeudi."
+    german: "Sie bekommen sie am Donnerstag zurück."
+    example: "Votr[e] cart[e] ? On vou[s] la rendra jeudi."
+  - id: l-argent-liquide
+    french: "{m:l'argen[t] liquid[e]}"
+    german: "das Bargeld"
+    example: "Je n'ai presqu[e] plu[s] d'argen[t] liquid[e]."
+  - id: remplir-un-formulaire
+    french: "remplir un formulair[e]"
+    german: "ein Formular ausfüllen"
+    example: "Il fau[t] remplir ce formulair[e]."
+  - id: une-piece-d-identite
+    french: "{f:un[e] pièc[e] d'identité}"
+    german: "ein Ausweis"
+    example: "Apporte[z] un[e] pièc[e] d'identité."
+
+dialogue:
+  - line: "@katrin: Bonjour madame. Excusez-moi, j'ai un problème : le distributeur a avalé ma carte !"
+    german: "Guten Tag. Entschuldigung, ich habe ein Problem: Der Geldautomat hat meine Karte geschluckt!"
+  - line: "@lefevre: Oh, je suis désolée. Ça arrive parfois. C'était le distributeur devant l'agence ?"
+    german: "Oh, das tut mir leid. Das kommt manchmal vor. War es der Automat vor der Filiale?"
+  - line: "@katrin: Oui, il y a dix minutes. J'ai tapé mon code, l'écran est devenu noir et la carte n'est pas ressortie."
+    german: "Ja, vor zehn Minuten. Ich habe meine PIN eingegeben, der Bildschirm wurde schwarz und die Karte kam nicht wieder heraus."
+  - line: "@lefevre: Je vois. C'est une carte d'une banque étrangère ?"
+    german: "Verstehe. Ist das eine Karte von einer ausländischen Bank?"
+  - line: "@katrin: Oui, d'une banque allemande. Vous pouvez me la rendre maintenant ?"
+    german: "Ja, von einer deutschen Bank. Können Sie sie mir jetzt zurückgeben?"
+  - line: "@lefevre: Malheureusement non. Le technicien ouvre le distributeur une fois par semaine. On vous la rendra jeudi."
+    german: "Leider nicht. Der Techniker öffnet den Automaten einmal pro Woche. Sie bekommen sie am Donnerstag zurück."
+  - line: "@katrin: Jeudi ? Mais je n'ai presque plus d'argent liquide !"
+    german: "Donnerstag? Aber ich habe fast kein Bargeld mehr!"
+  - line: "@lefevre: Je comprends. En‿attendant, vous pouvez payer avec votre téléphone ?"
+    german: "Verstehe. Können Sie in der Zwischenzeit mit dem Handy bezahlen?"
+  - line: "@katrin: Ah oui, c'est vrai, j'ai la carte dans mon téléphone aussi. Ouf !"
+    german: "Ach ja, stimmt, ich habe die Karte auch im Handy. Puh!"
+  - line: "@lefevre: Parfait. Pour la récupérer, il faut remplir ce formulaire et apporter une pièce d'identité."
+    german: "Perfekt. Um sie abzuholen, müssen Sie dieses Formular ausfüllen und einen Ausweis mitbringen."
+  - line: "@katrin: Je peux le remplir ici ?"
+    german: "Kann ich es hier ausfüllen?"
+  - line: "@lefevre: Bien sûr. Et je vous‿envoie un SMS quand la carte sera disponible."
+    german: "Natürlich. Und ich schicke Ihnen eine SMS, wenn die Karte da ist."
+  - line: "@katrin: Merci beaucoup, vous‿êtes très gentille."
+    german: "Vielen Dank, Sie sind sehr freundlich."
+  - line: "@lefevre: Je vous‿en prie. Et appelez quand même votre banque en‿Allemagne, par sécurité."
+    german: "Gern geschehen. Und rufen Sie zur Sicherheit trotzdem Ihre Bank in Deutschland an."
+
+microExplanation:
+  situationGerman: "Zwei Pronomen zusammen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Zwei Pronomen in verschiedenen Zeiten"
+  bodyGerman: |-
+    Die Regel „Person vor Sache“ gilt immer. Nur der Platz ändert sich:
+
+    - **Präsens:** vor dem Verb: *Je **vous la** donne.*
+    - **Mit Modalverb:** vor dem Infinitiv: *Vous pouvez **me la** rendre ?*
+    - **Futur:** vor dem Verb: *On **vous la** rendra jeudi.*
+
+kurzGeuebt:
+  - id: kg-me-la
+    sentence: "Ma carte ? Vous pouvez ___ rendre ?"
+    options: ["me la", "la me"]
+  - id: kg-vous-la-futur
+    sentence: "Votre carte ? On ___ rendra jeudi."
+    options: ["vous la", "la vous"]
+
+speaking:
+  - type: nachsprechen
+    id: le-distributeur-a-avale-nachsprechen
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Le distributeur a avalé ma cart[e] !"
+    german: "Der Geldautomat hat meine Karte geschluckt!"
+  - type: katrinsSatz
+    id: formular-hier
+    instructionGerman: "Frag, ob du das Formular hier ausfüllen kannst."
+    acceptedAnswers:
+      - "Je peux le remplir ici ?"
+      - "Est-ce que je peux le remplir ici ?"
+      - "Je peux remplir le formulaire ici ?"
+  - type: freieAntwort
+    id: qu-est-ce-qui-s-est-passe
+    instructionGerman: "Antworte Madame Lefèvre (zwei bis drei Sätze, passé composé und Imperfekt)."
+    speaker: lefevre
+    question: "Qu'est-ce qui s'est passé exactement ?"
+    suggestedAnswer: "J'ai tapé mon code. Il y avait un message bizarre, et puis l'écran est devenu noir. La carte n'est pas ressortie."
+    validExamples:
+      - "J'ai tapé mon code. Il y avait un message bizarre, et puis l'écran est devenu noir. La carte n'est pas ressortie."
+    noteForModel: "Any meaningful answer is correct. Two or three sentences with passé composé and imperfect are asked; praise both tenses if they are there. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: erklaerung-fuer-die-bank
+  titleGerman: "Die Erklärung für die Bank"
+  form:
+    kind: webForm
+    formTitle: "BANQUE DES DEUX RIVES — Déclaration de carte capturée"
+    fixedFields:
+      - { label: "Nom", value: "WEBER" }
+      - { label: "Prénom", value: "Katrin" }
+      - { label: "Date et heure", value: "05/01/2027, 10 h 15" }
+      - { label: "Lieu", value: "distributeur de l'agence Bellecour" }
+    textFieldLabel: "Décrivez ce qui s'est passé"
+  taskGerman: "Beschreib in 2–3 Sätzen, was passiert ist."
+  modelAnswers:
+    - "J'ai tapé mon code et j'ai demandé 100 euros. L'écran est devenu noir et le distributeur a gardé ma carte. C'est une carte d'une banque allemande."
+  helpBlocks: ["J'ai tapé mon code", "j'ai demandé 100 euros", "L'écran est devenu noir", "le distributeur a gardé ma carte", "une banque allemande"]
+  noteForModel: "A bank form: she describes in two or three sentences what happened when the cash machine kept her card. Any meaningful description is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Neutral register for a bank form. The events should be in the passé composé; praise it if it is there."
+
+miniGame:
+  type: zuordnen
+  id: die-richtige-antwort
+  instructionGerman: "Die richtige Antwort: Verbinde Frage und Antwort."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Vous me donnez votre pièce d'identité ?", right: "Oui, je vous la donne." }
+    - { left: "Vous me rendez ma carte ?", right: "Oui, on vous la rendra jeudi." }
+    - { left: "Vous m'envoyez le SMS ?", right: "Oui, je vous l'envoie." }
+    - { left: "Tu me prêtes tes clés ?", right: "Oui, je te les prête." }

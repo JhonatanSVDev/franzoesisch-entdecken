@@ -1,0 +1,177 @@
+# Lección 1 — Claires Fotoalbum. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («se[p]t ans» lleva encadenamiento, no liaison).
+id: ep10-l1
+order: 1
+titleGerman: "Claires Fotoalbum"
+goalGerman: "Beschreiben, wie das Leben früher war, und mit dem Imperfekt von Gewohnheiten in der Vergangenheit erzählen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Martes 29 de diciembre por la tarde, en el salón de Claire. Sobre la mesa, cajas abiertas y tres álbumes de fotos viejos con las esquinas gastadas. Filou duerme en el sofá."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wo-wohnte
+      questionGerman: "Wo wohnte Claire als Kind?"
+      options: ["In der Croix-Rousse", "In Grenoble", "In Paris"]
+    - id: hz-ferienlager
+      questionGerman: "Was mochte Claire im Ferienlager nicht?"
+      options: ["Das Essen", "Die anderen Kinder", "Den Strand"]
+    - id: hz-wo-arbeitete
+      questionGerman: "Wo arbeitete Claires Vater?"
+      options: ["In einer Druckerei", "In einer Bank", "In einer Fabrik"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Erinnerungen"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: fais-voir
+    french: "Fai[s] voir !"
+    german: "Zeig mal!"
+    example: "Ton album ? Oh, fai[s] voir !"
+  - id: j-avais-sept-ans
+    french: "J'avai[s] se[p]t an[s]."
+    german: "Ich war sieben Jahre alt."
+    example: "Sur cett[e] photo, j'avai[s] se[p]t an[s]."
+  - id: on-habitait
+    french: "On‿habitai[t] à la Croi[x]-Rouss[e]."
+    german: "Wir wohnten in der Croix-Rousse."
+    example: "Quan[d] j'étai[s] petit[e], on‿habitai[t] à la Croi[x]-Rouss[e]."
+  - id: il-travaillait
+    french: "Il travaillai[t] dan[s]‿un[e] imprimeri[e]."
+    german: "Er arbeitete in einer Druckerei."
+    example: "Mon pèr[e] travaillai[t] dan[s]‿un[e] imprimeri[e]."
+  - id: le-dimanche-on-allait
+    french: "Le dimanch[e], on‿allai[t] toujour[s]…"
+    german: "Sonntags gingen wir immer …"
+    example: "Le dimanch[e], on‿allai[t] toujour[s] au parc."
+  - id: une-colonie-de-vacances
+    french: "{f:un[e] coloni[e] de vacanc[es]}"
+    german: "ein Ferienlager"
+    example: "J'adorai[s] le[s] coloni[es] de vacanc[es] !"
+  - id: ils-m-embetaient
+    french: "Il[s] m'embêtai[ent]."
+    german: "Sie ärgerten mich."
+    example: "Me[s] frèr[es] m'embêtai[ent] tou[t] le tem[ps]."
+  - id: je-detestais-les-epinards
+    french: "Je détestai[s] le[s]‿épinar[ds]."
+    german: "Ich hasste Spinat."
+    example: "Moi aussi, je détestai[s] le[s]‿épinar[ds] !"
+
+dialogue:
+  - line: "@claire: Regarde ce que j'ai trouvé dans le placard : mes vieux‿albums photo !"
+    german: "Schau mal, was ich im Schrank gefunden habe: meine alten Fotoalben!"
+  - line: "@katrin: Oh, fais voir ! C'est toi, la petite fille avec les tresses ?"
+    german: "Oh, zeig mal! Bist du das, das kleine Mädchen mit den Zöpfen?"
+  - line: "@claire: Oui, j'avais sept ans. On‿habitait à la Croix-Rousse, dans‿un petit‿appartement."
+    german: "Ja, da war ich sieben. Wir wohnten in der Croix-Rousse, in einer kleinen Wohnung."
+  - line: "@katrin: Et lui, c'est ton père ?"
+    german: "Und er, ist das dein Vater?"
+  - line: "@claire: Oui. Il travaillait dans‿une imprimerie. Il partait tôt le matin et il rentrait tard."
+    german: "Ja. Er arbeitete in einer Druckerei. Er ging früh morgens los und kam spät nach Hause."
+  - line: "@katrin: Et ta mère ?"
+    german: "Und deine Mutter?"
+  - line: "@claire: Elle restait à la maison avec nous. Le dimanche, on‿allait toujours au parc de la Tête d'Or."
+    german: "Sie blieb mit uns zu Hause. Sonntags gingen wir immer in den Parc de la Tête d'Or."
+  - line: "@katrin: Comme c'est joli ! Vous‿étiez combien d'enfants ?"
+    german: "Wie schön! Wie viele Kinder wart ihr?"
+  - line: "@claire: Trois. J'étais la plus petite, alors mes frères me protégeaient… et m'embêtaient aussi !"
+    german: "Drei. Ich war die Jüngste, also haben mich meine Brüder beschützt … und auch geärgert!"
+  - line: "@katrin: Ha ha, c'est toujours comme ça ! Et cette carte postale, là ?"
+    german: "Haha, das ist immer so! Und diese Postkarte da?"
+  - line: "@claire: Je l'ai écrite à ma mère en 1978, pendant une colonie de vacances. Lis-la, si tu veux !"
+    german: "Die habe ich 1978 meiner Mutter geschrieben, aus dem Ferienlager. Lies sie, wenn du willst!"
+  - line: "@katrin: « Il fait beau, on mange mal »… Ha ha ! Tu n'étais pas contente ?"
+    german: "„Das Wetter ist schön, das Essen schlecht“ … Haha! Warst du nicht zufrieden?"
+  - line: "@claire: Si, j'adorais les colonies ! Mais je détestais la cuisine. Tous les jours, il y avait des‿épinards !"
+    german: "Doch, ich habe die Ferienlager geliebt! Aber das Essen habe ich gehasst. Jeden Tag gab es Spinat!"
+  - line: "@katrin: Moi aussi, je détestais les‿épinards. Ma mère m'en servait tous les mercredis !"
+    german: "Ich habe Spinat auch gehasst. Meine Mutter hat ihn mir jeden Mittwoch vorgesetzt!"
+
+microExplanation:
+  situationGerman: "Imperfekt"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Das Imperfekt: wie es früher war"
+  bodyGerman: |-
+    **Bildung:** *nous*-Form ohne *-ons*, dazu die Endungen *-ais, -ais, -ait, -ions, -iez, -aient*:
+
+    - *nous habitons* → *j'**habitais*** · *nous allons* → *on **allait*** · *nous faisons* → *je **faisais***
+    - Einzige Ausnahme: *être* → *j'**étais***
+
+    **Verwendung:** für **Beschreibungen** (*j'avais sept ans*, *on habitait à la Croix-Rousse*) und **Gewohnheiten** (*le dimanche, on allait au parc*). Im Deutschen sagt man dann meist „wir wohnten“, „wir gingen“.
+
+    **Signalwörter:** *toujours*, *tous les jours*, *le dimanche*, *souvent*, *quand j'étais petite*.
+
+kurzGeuebt:
+  - id: kg-habitait
+    sentence: "Quand j'étais petite, on ___ à la Croix-Rousse."
+    options: ["habitait", "a habité"]
+  - id: kg-allait
+    sentence: "Le dimanche, on ___ toujours au parc."
+    options: ["allait", "est allé"]
+
+speaking:
+  - type: nachsprechen
+    id: le-dimanche-au-parc
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Le dimanch[e], on‿allai[t] toujour[s] au parc de la Têt[e] d'Or."
+    german: "Sonntags gingen wir immer in den Parc de la Tête d'Or."
+  - type: katrinsSatz
+    id: auch-spinat
+    instructionGerman: "Sag, dass du als Kind auch Spinat gehasst hast."
+    acceptedAnswers:
+      - "Moi aussi, je détestais les épinards."
+      - "Moi aussi, je détestais les épinards quand j'étais petite."
+      - "Quand j'étais petite, je détestais les épinards."
+  - type: freieAntwort
+    id: le-dimanche-petite
+    instructionGerman: "Antworte Claire (zwei Sätze, im Imperfekt)."
+    speaker: claire
+    question: "Et toi, quand tu étais petite, qu'est-ce que tu faisais le dimanche ?"
+    suggestedAnswer: "Le dimanche, on allait chez ma grand-mère. Elle faisait toujours un gâteau aux pommes."
+    validExamples:
+      - "Le dimanche, on allait chez ma grand-mère. Elle faisait toujours un gâteau aux pommes."
+    noteForModel: "Any meaningful answer is correct. Two sentences in the imperfect are asked; praise the imperfect if it is there. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die alte Postkarte"
+  introGerman: "Claire gibt Katrin die Postkarte aus dem Album:"   # REVISAR: introducción añadida
+  documentType: handwrittenCard
+  document: |
+    Saint-Jean-de-Luz, le 18 juillet 1978
+
+    Chère Maman,
+
+    Je t'écris de la colo. Il fait beau, on mange mal !
+    Le matin, on va à la plage et l'après-midi, on fait des jeux dans la forêt.
+    Hier, on a fait une grande promenade en bateau et j'ai vu des dauphins !
+    J'ai une nouvelle copine, elle s'appelle Nathalie. Elle vient de Grenoble.
+    Tu me manques beaucoup… et ta cuisine aussi !
+
+    Gros bisous,
+    Ta Claire
+  # «Tu me manques» viene del guion (tarjeta tocable «Ich vermisse dich»); las demás palabras: REVISAR, propuestas.
+  glossary:
+    - { id: gl-tu-me-manques, french: "Tu me manques", german: "Ich vermisse dich" }
+    - { id: gl-colo, french: "la colo", german: "das Ferienlager (kurz für colonie de vacances)" }
+    - { id: gl-dauphins, french: "des dauphins", german: "Delfine" }
+    - { id: gl-copine, french: "une nouvelle copine", german: "eine neue Freundin" }
+  questions:
+    - id: le-gestern
+      questionGerman: "Was hat Claire gestern erlebt?"
+      options: ["Eine Bootsfahrt mit Delfinen", "Einen Regentag", "Einen Ausflug nach Grenoble"]
+    - id: le-vermisst
+      questionGerman: "Was vermisst Claire außer ihrer Mutter?"
+      options: ["Das Essen ihrer Mutter", "Ihre Brüder", "Ihr Zimmer"]
+
+miniGame:
+  type: kategorisieren
+  id: gewohnheit-oder-einmalig
+  instructionGerman: "Gewohnheit oder einmalig? Sortiere die Sätze."   # REVISAR: el guion solo da el título
+  categories: ["Gewohnheit", "einmalig", "Beschreibung"]
+  items:
+    - { text: "Le dimanche, on allait au parc.", category: "Gewohnheit" }
+    - { text: "Hier, j'ai vu des dauphins.", category: "einmalig" }
+    - { text: "Mon père travaillait dans une imprimerie.", category: "Beschreibung" }
+    - { text: "Je l'ai écrite en 1978.", category: "einmalig" }
+    - { text: "Tous les jours, il y avait des épinards.", category: "Gewohnheit" }
+    - { text: "On a fait une promenade en bateau.", category: "einmalig" }

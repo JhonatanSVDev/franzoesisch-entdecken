@@ -19,8 +19,8 @@ describe('Episodes 3–6 (content/episodes/ep03–ep06)', () => {
       expect(lessonsOf(episodeId).map((lesson) => lesson.id)).toEqual([1, 2, 3, 4].map((lessonOrder) => `${episodeId}-l${lessonOrder}`));
     }
     expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']);
-    expect(compileResult.draftEpisodes).toEqual([]);
-    expect(compileResult.draftAudioJobs).toEqual([]);
+    // Season 2 (Ep. 7–12) is still a draft: see seasonTwoDrafts.test.ts. Nothing of season 1 is a draft.
+    expect(compileResult.draftEpisodes.map(({ episode }) => episode.seasonId)).not.toContain('s1');
   });
 
   it('keeps the seven steps: one extra Herausfordernd question, two Kurz geübt, a Freie Antwort in every lesson', () => {

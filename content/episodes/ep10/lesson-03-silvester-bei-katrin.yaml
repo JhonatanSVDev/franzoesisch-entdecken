@@ -1,0 +1,176 @@
+# Lección 3 — Silvester bei Katrin. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (efectos de fiesta en la cuenta atrás; «quinze ans» y «cette année»
+# llevan encadenamiento).
+id: ep10-l3
+order: 3
+titleGerman: "Silvester bei Katrin"
+goalGerman: "Früher und heute vergleichen, Gewohnheit (Imperfekt) und begrenzte Dauer (passé composé) unterscheiden und ein gutes neues Jahr wünschen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Jueves 31 de diciembre, 23:00, en el piso de Katrin. Velas, una tabla de quesos, dos copas. Claire saca de su bolso un periódico amarillento."
+
+hoerenZuerst:
+  questions:
+    - id: hz-vater-gemacht
+      questionGerman: "Was hat Claires Vater gemacht?"
+      options: ["Er hat die Zeitung gedruckt", "Er hat die Metro gebaut", "Er war Busfahrer"]
+    - id: hz-wer-kommt
+      questionGerman: "Wer kommt kurz vor Mitternacht?"
+      options: ["Madame und Monsieur Martin", "Karim", "Julien und Léa"]
+    - id: hz-wie-lange-schlange
+      questionGerman: "Wie lange hat Claire 1978 für die Metro Schlange gestanden?"
+      options: ["Eine Stunde", "Zehn Minuten", "Einen ganzen Tag"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Silvester"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: un-vieux-journal
+    french: "{m:un vieu[x] journal}"
+    german: "eine alte Zeitung"
+    example: "Mon pèr[e] a imprimé ce vieu[x] journal."
+  - id: faire-la-queue
+    french: "fair[e] la queu[e]"
+    german: "Schlange stehen"
+    example: "On‿a fai[t] la queu[e] pendan[t] un[e] heur[e]."
+  - id: un-embouteillage
+    french: "{m:un‿embouteillag[e]}"
+    german: "ein Stau"
+    example: "Il y avai[t] de[s]‿embouteillag[es] partou[t]."
+  - id: qui-ca-peut-etre
+    french: "Qui ça peu[t] êtr[e] ?"
+    german: "Wer kann das sein?"
+    example: "On sonn[e] ! Qui ça peu[t] êtr[e] à cett[e] heur[e]-ci ?"
+  - id: finalement-on-a-decide
+    french: "Finalemen[t], on‿a décidé…"
+    german: "Am Ende haben wir beschlossen …"
+    example: "Finalemen[t], on‿a décidé de veille[r]."
+  - id: minuit-moins-une
+    french: "minui[t] moin[s]‿un[e]"
+    german: "eine Minute vor Mitternacht"
+    example: "Vit[e], il e[st] minui[t] moin[s]‿un[e] !"
+  - id: bonne-annee
+    french: "Bonn[e] anné[e] !"
+    german: "Frohes neues Jahr!"
+    example: "Bonn[e] anné[e], Clair[e] !"
+  - id: meilleurs-voeux
+    french: "Meilleur[s] vœu[x] !"
+    german: "Alles Gute zum neuen Jahr!"
+    example: "Bonn[e] anné[e] et meilleur[s] vœu[x] !"
+
+dialogue:
+  - line: "@claire: Katrin, j'ai apporté quelque chose : un vieux journal que mon père a imprimé, en 1978."
+    german: "Katrin, ich habe etwas mitgebracht: eine alte Zeitung, die mein Vater 1978 gedruckt hat."
+  - line: "@katrin: « Le métro est arrivé ! » C'était un grand jour ?"
+    german: "„Die Metro ist da!“ War das ein großer Tag?"
+  - line: "@claire: Énorme ! J'avais quinze ans. Tout le monde voulait le prendre. On‿a fait la queue pendant une heure !"
+    german: "Riesig! Ich war fünfzehn. Alle wollten mitfahren. Wir haben eine Stunde lang Schlange gestanden!"
+  - line: "@katrin: Et comment c'était, avant le métro ?"
+    german: "Und wie war es vor der Metro?"
+  - line: "@claire: On prenait le bus ou le trolleybus. Il y avait des‿embouteillages partout."
+    german: "Man nahm den Bus oder den Oberleitungsbus. Überall gab es Staus."
+  - line: "@katrin: Aujourd'hui aussi, il y a des‿embouteillages à Lyon !"
+    german: "Heute gibt es in Lyon auch Staus!"
+  - line: "@claire: Ha ha, c'est vrai !… Tiens, on sonne. Qui ça peut être, à cette heure-ci ?"
+    german: "Haha, stimmt! … Oh, es klingelt. Wer kann das um diese Uhrzeit sein?"
+  - line: "@martin: Surprise ! Finalement, on‿a décidé de veiller jusqu'à minuit !"
+    german: "Überraschung! Am Ende haben wir beschlossen, bis Mitternacht aufzubleiben!"
+  - line: "@katrin: Madame Martin ! Et monsieur Martin ! Entrez, entrez ! Quelle bonne surprise !"
+    german: "Madame Martin! Und Monsieur Martin! Kommen Sie rein! Was für eine schöne Überraschung!"
+  - line: "@martin: Mon mari a dit : « On n'a pas vu minuit depuis dix‿ans. Cette année, on le fait ! »"
+    german: "Mein Mann hat gesagt: „Wir haben seit zehn Jahren kein Mitternacht mehr erlebt. Dieses Jahr machen wir das!“"
+  - line: "@claire: Vite, il est minuit moins‿une ! Les verres !"
+    german: "Schnell, es ist eine Minute vor zwölf! Die Gläser!"
+  - line: "@katrin: Dix, neuf, huit… trois, deux, un… Bonne année !"
+    german: "Zehn, neun, acht … drei, zwei, eins … Frohes neues Jahr!"
+  - line: "@martin: Bonne année et bonne santé ! Meilleurs vœux à tous !"
+    german: "Frohes neues Jahr und viel Gesundheit! Alles Gute euch allen!"
+  - line: "@claire: Et en‿Allemagne, qu'est-ce qu'on fait à minuit ?"
+    german: "Und was macht man in Deutschland um Mitternacht?"
+  - line: "@katrin: On regarde les feux d'artifice et on mange des beignets à la confiture !"
+    german: "Man schaut das Feuerwerk an und isst Berliner mit Marmelade!"
+
+microExplanation:
+  situationGerman: "Imperfekt und passé composé"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Gewohnheit oder begrenzte Dauer?"
+  bodyGerman: |-
+    Eine Falle für Deutschsprachige: „eine Stunde lang“ klingt nach Kulisse, ist aber eine **abgeschlossene** Handlung:
+
+    - **Gewohnheit** → Imperfekt: *Avant, on **prenait** le bus.* (immer wieder)
+    - **Begrenzte Dauer** → passé composé: *On **a fait** la queue **pendant une heure**.* (einmal, und dann war es vorbei)
+
+    Auch *depuis* mit Verneinung gehört hierher: *On n'a pas vu minuit depuis dix ans.* (seit zehn Jahren nicht mehr)
+
+kurzGeuebt:
+  - id: kg-prenait
+    sentence: "Avant le métro, on ___ le bus."
+    options: ["prenait", "a pris"]
+  - id: kg-a-fait
+    sentence: "Le jour de l'ouverture, on ___ la queue pendant une heure."
+    options: ["a fait", "faisait"]
+
+speaking:
+  - type: nachsprechen
+    id: avant-le-metro
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Avan[t] le métro, on prenai[t] le bus."
+    german: "Vor der Metro nahm man den Bus."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: schoene-ueberraschung
+    instructionGerman: "Begrüße die Martins: Was für eine schöne Überraschung!"
+    acceptedAnswers:
+      - "Quelle bonne surprise !"
+      - "Entrez, quelle bonne surprise !"
+      - "Quelle belle surprise !"
+  - type: freieAntwort
+    id: l-annee-prochaine
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et l'année prochaine, qu'est-ce que tu vas faire pour la Saint-Sylvestre ?"
+    suggestedAnswer: "Je ne sais pas encore. Peut-être que je reviendrai à Lyon !"
+    validExamples:
+      - "Je ne sais pas encore. Peut-être que je reviendrai à Lyon !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die Zeitung von 1978"
+  introGerman: "Das steht in der alten Zeitung von Claires Vater:"   # REVISAR: introducción añadida
+  documentType: newspaperClipping
+  document: |
+    LYON — 29 avril 1978
+
+    LE MÉTRO EST ARRIVÉ !
+
+    Hier, les Lyonnais ont découvert leur métro. Dès 6 heures du matin,
+    des centaines de curieux attendaient devant les stations Perrache,
+    Bellecour et Hôtel de Ville.
+    Les deux premières lignes, A et B, relient le centre aux quartiers de l'est.
+    Les rames, silencieuses et rapides, roulent sur des pneus.
+    « Avant, il me fallait quarante minutes pour aller au travail.
+    Ce matin, j'ai mis douze minutes ! », raconte un employé de banque, ravi.
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-des-centaines, french: "des centaines de curieux", german: "Hunderte von Neugierigen" }
+    - { id: gl-relient, french: "relient", german: "verbinden" }
+    - { id: gl-rames, french: "Les rames", german: "Die Züge" }
+    - { id: gl-pneus, french: "des pneus", german: "Reifen" }
+    - { id: gl-il-me-fallait, french: "il me fallait", german: "ich brauchte" }
+  questions:
+    - id: le-worauf
+      questionGerman: "Worauf fährt die Lyoner Metro?"
+      options: ["Auf Reifen", "Auf Holzschienen", "Unter dem Fluss"]
+    - id: le-bankangestellter
+      questionGerman: "Warum ist der Bankangestellte so zufrieden?"
+      options: ["Er braucht viel weniger Zeit zur Arbeit", "Das Ticket ist gratis", "Er hat eine neue Arbeit"]
+
+miniGame:
+  type: zuordnen
+  id: wuensche-und-ausrufe
+  instructionGerman: "Wünsche und Ausrufe: Verbinde die Paare."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Bonne année !", right: "Frohes neues Jahr!" }
+    - { left: "Meilleurs vœux !", right: "Alles Gute!" }
+    - { left: "Bonne santé !", right: "Viel Gesundheit!" }
+    - { left: "À la vôtre !", right: "Prost! (zu mehreren)" }
+    - { left: "Quelle bonne surprise !", right: "Was für eine schöne Überraschung!" }

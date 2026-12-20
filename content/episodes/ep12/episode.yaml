@@ -1,0 +1,53 @@
+# Episodio 12 — «Au revoir, Lyon» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión de hablante
+# nativa (preguntas y notas de producción en REVIEW.md). Nivel B1 y marcado ligero. Cierra la temporada 2.
+id: ep12
+order: 12
+titleFrench: "Au revoir, Lyon"
+titleGerman: "Auf Wiedersehen, Lyon"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-die-ueberraschung-ist-keine-mehr.yaml
+  - lesson-02-es-lebe-die-koenigin.yaml
+  - lesson-03-die-wohnungsuebergabe.yaml
+  - lesson-04-abschied-am-bahnhof.yaml
+closingCanDoGerman: "Du kannst jetzt: Wünsche und Gefühle mit dem subjonctif ausdrücken, eine Rede halten, eine Wohnung übergeben und dich verabschieden: nicht adieu, sondern au revoir."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte meine französische Freundin Claire aus Lyon. Es ist mein letzter Tag in Lyon nach zwei Monaten, und wir trinken einen letzten Kaffee zusammen. Ich bin Katrin, eine deutsche Frau. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, herzlich und mit „tu“.
+    - Sprich mit mir über meinen Aufenthalt: was mir am besten gefallen hat, was ich vermissen werde, was ich beim nächsten Mal machen möchte. Immer nur eine Frage auf einmal.
+    - Benutze ab und zu Ausdrücke wie „je suis contente que“, „c'est dommage que“ oder „il faut que“, damit ich sie wiedererkenne.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Frag mich, ob ich meine Koffer schon gepackt habe.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Presque ! Il faut que je ferme encore ma valise.“."   # REVISAR: el guion no trae el consejo
+# Epílogo de la temporada: dos documentos seguidos en la pantalla final (el primero va en «epilogue», el segundo
+# en «additionalEpilogueDocuments»). El emoji 👑 solo se muestra: nunca llega al TTS ni a la evaluación.
+epilogue:
+  - titleGerman: "Eine Nachricht von Monsieur Garnier"   # REVISAR: título añadido
+    introGerman: "Im Zug vibriert Katrins Handy:"   # REVISAR: traducido del guion
+    documentType: message
+    senderName: "Pierre Garnier"
+    document: |
+      Bonjour Madame Weber,
+      C'est confirmé : l'appartement de la rue Mercière est réservé pour vous du 1er avril au 31 mai.
+      Et le chauffage marche parfaitement, promis !
+      Bon retour en Allemagne,
+      Pierre Garnier
+    # REVISAR: el guion no trae palabras tocables para el epílogo; propuestas.
+    glossary:
+      - { id: gl-reserve, french: "réservé", german: "reserviert" }
+      - { id: gl-bon-retour, french: "Bon retour", german: "Gute Heimreise" }
+  - titleGerman: "Und eine Nachricht von Claire"   # REVISAR: título añadido
+    introGerman: "Gleich darunter: ein Foto von Filou mit der Krone von der Galette."   # REVISAR: traducido del guion; la app aún no tiene la foto
+    documentType: message
+    senderName: "Claire"
+    document: |
+      À bientôt, ma reine ! 👑
+    glossary:
+      - { id: gl-ma-reine, french: "ma reine", german: "meine Königin" }
+seasonFinaleGerman: "Staffel 2 geschafft! Du hast alle Themen bis Niveau B1 durchgearbeitet: Pronomen, Relativsätze, Imperfekt, Konditional und die ersten Formen des subjonctif. Katrin kommt im April zurück nach Lyon … Fortsetzung folgt!"

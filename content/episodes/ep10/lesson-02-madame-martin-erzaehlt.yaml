@@ -1,0 +1,154 @@
+# Lección 2 — Madame Martin erzählt. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (el recuerdo de Katrin es genérico a propósito).
+id: ep10-l2
+order: 2
+titleGerman: "Madame Martin erzählt"
+goalGerman: "Eine Erinnerung erzählen, mit Imperfekt (Kulisse) und passé composé (Handlung), und sie aufschreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Miércoles 30 de diciembre. Katrin sube al tercero con un trozo de bûche en un plato. Madame Martin la hace pasar a un salón lleno de fotos en blanco y negro."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wo-kennengelernt
+      questionGerman: "Wo hat Madame Martin ihren Mann kennengelernt?"
+      options: ["Auf dem Tanzabend im Viertel", "Im Ferienlager", "Bei der Arbeit"]
+    - id: hz-katrin-erinnert
+      questionGerman: "Woran erinnert sich Katrin?"
+      options: ["An Silvester bei ihren Großeltern in den Bergen", "An Silvester in Paris", "An ihre Hochzeit"]
+    - id: hz-welches-jahr
+      questionGerman: "In welchem Jahr hat Madame Martin ihren Mann kennengelernt?"
+      options: ["1962", "1978", "1989"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Erinnerungen"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: la-saint-sylvestre
+    french: "{f:la Saint-Sylvestr[e]}"
+    german: "Silvester"
+    example: "Qu'e[st]-c[e] que vou[s] fait[es] pour la Saint-Sylvestr[e] ?"
+  - id: veiller-jusqu-a-minuit
+    french: "veille[r] jusqu'à minui[t]"
+    german: "bis Mitternacht aufbleiben"
+    example: "À notr[e] âg[e], on ne veill[e] plu[s] jusqu'à minui[t]."
+  - id: comment-c-etait
+    french: "Commen[t] c'étai[t] ?"
+    german: "Wie war das?"
+    example: "Avan[t], c'étai[t] différen[t]. — Ah oui ? Commen[t] c'étai[t] ?"
+  - id: le-bal-du-quartier
+    french: "{m:le bal du quartie[r]}"
+    german: "der Tanzabend im Viertel"
+    example: "On‿allai[t] danse[r] au bal du quartie[r]."
+  - id: il-neigeait
+    french: "Il neigeai[t]."
+    german: "Es schneite."
+    example: "Il neigeai[t], je portai[s] un[e] rob[e] bleu[e]."
+  - id: il-m-a-invitee-a-danser
+    french: "Il m'a invité[e] à danse[r]."
+    german: "Er hat mich zum Tanzen aufgefordert."
+    example: "Et là, il m'a invité[e] à danse[r]."
+  - id: je-me-souviens-de
+    french: "Je me souvien[s] de…"
+    german: "Ich erinnere mich an …"
+    example: "Je me souvien[s] d'un réveillon à la montagn[e]."
+  - id: les-feux-d-artifice
+    french: "{m:le[s] feu[x] d'artific[e]}"
+    german: "das Feuerwerk"
+    example: "À minui[t], on‿a regardé le[s] feu[x] d'artific[e]."
+
+dialogue:
+  - line: "@katrin: Bonjour madame Martin ! Je vous‿apporte un morceau de bûche de Claire."
+    german: "Guten Tag, Madame Martin! Ich bringe Ihnen ein Stück von Claires Bûche."
+  - line: "@martin: Oh, merci ! Entrez. Alors, qu'est-ce que vous faites pour la Saint-Sylvestre ?"
+    german: "Oh, danke! Kommen Sie rein. Und, was machen Sie an Silvester?"
+  - line: "@katrin: J'invite Claire chez moi. Vous voulez venir avec votre mari ?"
+    german: "Ich lade Claire zu mir ein. Möchten Sie mit Ihrem Mann kommen?"
+  - line: "@martin: C'est gentil… Mais à notre âge, on ne veille plus jusqu'à minuit ! Avant, c'était différent."
+    german: "Das ist lieb … Aber in unserem Alter bleiben wir nicht mehr bis Mitternacht auf! Früher war das anders."
+  - line: "@katrin: Ah oui ? Comment c'était ?"
+    german: "Ach ja? Wie war das?"
+  - line: "@martin: Quand j'étais jeune, on‿allait danser au bal du quartier. Il y avait un orchestre, tout le monde chantait…"
+    german: "Als ich jung war, gingen wir zum Tanzabend im Viertel. Es gab ein Orchester, alle sangen …"
+  - line: "@katrin: C'est là que vous‿avez rencontré votre mari ?"
+    german: "Haben Sie dort Ihren Mann kennengelernt?"
+  - line: "@martin: Exactement ! C'était en 1962. Il neigeait, je portais une robe bleue… et il m'a invitée à danser."
+    german: "Genau! Das war 1962. Es schneite, ich trug ein blaues Kleid … und er hat mich zum Tanzen aufgefordert."
+  - line: "@katrin: Oh, c'est romantique !"
+    german: "Oh, wie romantisch!"
+  - line: "@martin: Il marchait sur mes pieds toute la soirée ! Mais à minuit, il m'a embrassée. Et voilà, soixante-quatre ans plus tard, on‿est toujours ensemble."
+    german: "Er ist mir den ganzen Abend auf die Füße getreten! Aber um Mitternacht hat er mich geküsst. Und jetzt, vierundsechzig Jahre später, sind wir immer noch zusammen."
+  - line: "@katrin: Quelle belle histoire ! Moi, je me souviens d'un réveillon chez mes grands-parents, à la montagne. Il faisait très froid, et à minuit, on‿est tous sortis dans la neige pour regarder les feux d'artifice."
+    german: "Was für eine schöne Geschichte! Ich erinnere mich an ein Silvester bei meinen Großeltern in den Bergen. Es war sehr kalt, und um Mitternacht sind wir alle in den Schnee hinausgegangen, um das Feuerwerk anzuschauen."
+  - line: "@martin: C'est un beau souvenir aussi. Vous devriez l'écrire, pour ne pas l'oublier !"
+    german: "Das ist auch eine schöne Erinnerung. Sie sollten sie aufschreiben, damit Sie sie nicht vergessen!"
+  - line: "@katrin: Bonne idée. J'écris un petit journal en français, justement."
+    german: "Gute Idee. Ich schreibe nämlich ein kleines Tagebuch auf Französisch."
+
+microExplanation:
+  situationGerman: "Imperfekt und passé composé"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Imperfekt und passé composé zusammen"
+  bodyGerman: |-
+    Stell dir eine Theaterbühne vor:
+
+    - Das **Imperfekt** ist die **Kulisse**: *Il neigeait, je portais une robe bleue, tout le monde chantait.*
+    - Das **passé composé** ist die **Handlung**, die auf der Bühne passiert: *Il m'a invitée à danser. À minuit, il m'a embrassée.*
+
+    Im Deutschen erzählt man beides oft mit dem Präteritum („es schneite“, „er forderte mich auf“). Im Französischen muss man wählen: Kulisse oder Handlung?
+
+kurzGeuebt:
+  - id: kg-neigeait
+    sentence: "Il ___ quand il m'a invitée à danser."
+    options: ["neigeait", "a neigé"]
+  - id: kg-a-invitee
+    sentence: "Il neigeait quand il m'___ invitée à danser."
+    options: ["a", "avait"]
+
+speaking:
+  - type: nachsprechen
+    id: il-neigeait-robe-bleue
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il neigeai[t], je portai[s] un[e] rob[e] bleu[e]… et il m'a invité[e] à danse[r]."
+    german: "Es schneite, ich trug ein blaues Kleid … und er hat mich zum Tanzen aufgefordert."
+  - type: katrinsSatz
+    id: zu-silvester-einladen
+    instructionGerman: "Lade Madame Martin und ihren Mann zu Silvester ein."
+    acceptedAnswers:
+      - "Vous voulez venir avec votre mari ?"
+      - "Vous voulez venir chez moi avec votre mari ?"
+      - "Vous êtes invités, vous et votre mari !"
+  - type: freieAntwort
+    id: belle-saint-sylvestre
+    instructionGerman: "Antworte Madame Martin (zwei bis drei Sätze, Imperfekt und passé composé)."
+    speaker: martin
+    question: "Et vous, vous vous souvenez d'une belle Saint-Sylvestre ?"
+    suggestedAnswer: "Oui, il y a vingt ans, j'étais à Paris avec des amis. Il faisait froid, et à minuit, on a dansé dans la rue."
+    validExamples:
+      - "Oui, il y a vingt ans, j'étais à Paris avec des amis. Il faisait froid, et à minuit, on a dansé dans la rue."
+    noteForModel: "Any meaningful answer is correct. Two or three sentences with imperfect and passé composé are asked; praise both tenses if they are there. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: mein-franzoesisches-tagebuch
+  titleGerman: "Mein französisches Tagebuch"
+  form:
+    kind: diary
+  taskGerman: "Schreib in dein Tagebuch eine kurze Erinnerung (3–4 Sätze): Wo warst du und wie war es (Imperfekt)? Was ist passiert (passé composé)?"
+  modelAnswers:
+    - "Je me souviens d'un réveillon chez mes grands-parents, à la montagne. J'avais quinze ans. Il faisait très froid et tout était blanc. À minuit, on est tous sortis dans la neige et on a regardé les feux d'artifice. C'était magique !"
+  helpBlocks: ["Je me souviens d'un réveillon", "J'avais … ans.", "Il faisait très froid", "À minuit,", "on est tous sortis", "on a regardé", "C'était magique !"]
+  noteForModel: "A short diary entry about a memory: where she was and what it was like (imperfect), and what happened (passé composé). Any meaningful memory is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Praise when she combines the imperfect (setting, description) and the passé composé (events). If she mixes them up, that is the only correction."
+
+miniGame:
+  type: kategorisieren
+  id: kulisse-oder-handlung
+  instructionGerman: "Kulisse oder Handlung? Sortiere die Satzteile."   # REVISAR: el guion solo da el título
+  categories: ["Kulisse", "Handlung"]
+  items:
+    - { text: "Il neigeait", category: "Kulisse" }
+    - { text: "il m'a invitée à danser", category: "Handlung" }
+    - { text: "je portais une robe bleue", category: "Kulisse" }
+    - { text: "il m'a embrassée", category: "Handlung" }
+    - { text: "tout le monde chantait", category: "Kulisse" }
+    - { text: "on est tous sortis", category: "Handlung" }

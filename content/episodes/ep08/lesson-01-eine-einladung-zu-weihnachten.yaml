@@ -1,0 +1,175 @@
+# Lección 1 — Eine Einladung zu Weihnachten. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md.
+id: ep08-l1
+order: 1
+titleGerman: "Eine Einladung zu Weihnachten"
+goalGerman: "Eine Einladung verstehen, nach französischen Weihnachtsbräuchen fragen und Personen und Dinge mit qui beschreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Lunes 21 de diciembre. Katrin encuentra un sobre rojo bajo su puerta. En la escalera se cruza con Madame Martin, que vuelve de la panadería."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wer-ist-julien
+      questionGerman: "Wer ist Julien?"
+      options: ["Claires Sohn, der in Grenoble wohnt", "Claires Bruder", "Ein Nachbar"]
+    - id: hz-deutschland
+      questionGerman: "Was isst man in Deutschland oft an Heiligabend?"
+      options: ["Würstchen mit Kartoffelsalat", "Austern", "Truthahn"]
+    - id: hz-bis-wann
+      questionGerman: "Bis wann dauert das Réveillon oft?"
+      options: ["Bis Mitternacht", "Bis 22 Uhr", "Bis zum Morgen"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Weihnachten"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-reveillon
+    french: "{m:le réveillon}"
+    german: "das Festessen an Heiligabend"
+    example: "Le réveillon, c'e[st] le vingt-quatr[e] au soir."
+  - id: une-invitation
+    french: "{f:un[e] invitation}"
+    german: "eine Einladung"
+    example: "C'e[st] un[e] invitation de Clair[e]."
+  - id: son-fils-qui-habite
+    french: "son fi[l]s, qui habit[e] à Grenobl[e]"
+    german: "ihr Sohn, der in Grenoble wohnt"
+    example: "Julien, c'e[st] son fi[l]s, qui habit[e] à Grenobl[e]."
+  - id: la-petite-fille
+    french: "{f:la petit[e]-fill[e]}"
+    german: "die Enkelin"
+    example: "Sa petit[e]-fill[e] a neuf‿an[s]."
+  - id: les-huitres
+    french: "{f:le[s]‿huîtr[es]}"
+    german: "die Austern"
+    example: "À Noël, on mang[e] de[s]‿huîtr[es]."
+  - id: la-dinde
+    french: "{f:la dind[e]}"
+    german: "die Pute, der Truthahn"
+    example: "La dind[e] e[st] dan[s] le four."
+  - id: la-buche
+    french: "{f:la bûch[e]}"
+    german: "der Weihnachtskuchen in Form eines Holzscheits"
+    example: "C'e[st] un gâteau qui ressembl[e] à un morceau de boi[s]."
+  - id: qu-est-ce-que-j-apporte
+    french: "Qu'e[st]-c[e] que j'apport[e] ?"
+    german: "Was soll ich mitbringen?"
+    example: "Qu'e[st]-c[e] que j'apport[e] ? Du vin ?"
+
+dialogue:
+  - line: "@martin: Bonjour Katrin ! Oh, vous‿avez une jolie enveloppe…"
+    german: "Guten Tag, Katrin! Oh, Sie haben einen hübschen Umschlag …"
+  - line: "@katrin: Bonjour madame Martin ! C'est une invitation de Claire, pour le réveillon de Noël."
+    german: "Guten Tag, Madame Martin! Das ist eine Einladung von Claire, zum Weihnachtsessen an Heiligabend."
+  - line: "@martin: Ah, comme c'est gentil ! Vous‿allez rencontrer Julien, son fils, qui habite à Grenoble."
+    german: "Ach, wie nett! Dann lernen Sie Julien kennen, ihren Sohn, der in Grenoble wohnt."
+  - line: "@katrin: Oui, et sa petite-fille, Léa. Mais dites-moi, le réveillon, c'est le vingt-quatre au soir, c'est ça ?"
+    german: "Ja, und ihre Enkelin Léa. Aber sagen Sie, das Réveillon ist am Abend des 24., oder?"
+  - line: "@martin: Oui. Chez nous, c'est le grand repas de Noël, qui dure souvent jusqu'à minuit."
+    german: "Ja. Bei uns ist das das große Weihnachtsessen, das oft bis Mitternacht dauert."
+  - line: "@katrin: Jusqu'à minuit ! En‿Allemagne, on mange plutôt des saucisses avec de la salade de pommes de terre."
+    german: "Bis Mitternacht! In Deutschland isst man eher Würstchen mit Kartoffelsalat."
+  - line: "@martin: Ha ha ! Ici, on mange des‿huîtres, de la dinde, et à la fin, la bûche."
+    german: "Haha! Hier isst man Austern, Pute und zum Schluss die Bûche."
+  - line: "@katrin: La bûche ? C'est quoi ?"
+    german: "Die Bûche? Was ist das?"
+  - line: "@martin: C'est un gâteau qui ressemble à un morceau de bois. Avec du chocolat, en général."
+    german: "Ein Kuchen, der aussieht wie ein Holzscheit. Meistens mit Schokolade."
+  - line: "@katrin: Et qu'est-ce que j'apporte ? Du vin ?"
+    german: "Und was soll ich mitbringen? Wein?"
+  - line: "@martin: Du vin, c'est bien. Ou des chocolats… pourquoi pas avec ma recette ?"
+    german: "Wein ist gut. Oder Pralinen … warum nicht nach meinem Rezept?"
+  - line: "@katrin: Bonne idée ! Et pour Léa, un petit cadeau, peut-être ?"
+    german: "Gute Idee! Und für Léa vielleicht ein kleines Geschenk?"
+  - line: "@martin: Oui, les‿enfants adorent ça. Il y a un marché de Noël place Carnot qui est très joli."
+    german: "Ja, Kinder lieben das. Auf der Place Carnot gibt es einen Weihnachtsmarkt, der sehr hübsch ist."
+  - line: "@katrin: Parfait, j'y vais demain !"
+    german: "Perfekt, da gehe ich morgen hin!"
+
+microExplanation:
+  situationGerman: "Relativsätze mit qui"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "qui: Sätze verbinden"
+  bodyGerman: |-
+    Mit *qui* beschreibst du eine Person oder Sache genauer, wie mit „der, die, das“ im Deutschen:
+
+    - *Julien, **qui** habite à Grenoble* – Julien, **der** in Grenoble wohnt
+    - *un gâteau **qui** ressemble à un morceau de bois* – ein Kuchen, **der** wie ein Holzscheit aussieht
+
+    *Qui* ist das Subjekt: Direkt danach kommt das Verb. Und anders als im Deutschen bleibt das Verb an seinem normalen Platz, nicht am Satzende.
+
+kurzGeuebt:
+  - id: kg-qui-habite
+    sentence: "Julien, c'est le fils de Claire, ___ habite à Grenoble."
+    options: ["qui", "que"]
+  - id: kg-ressemble
+    sentence: "La bûche, c'est un gâteau qui ___ à un morceau de bois."
+    options: ["ressemble", "ressembler"]
+
+speaking:
+  - type: nachsprechen
+    id: un-gateau-qui-ressemble
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "C'e[st] un gâteau qui ressembl[e] à un morceau de boi[s]."
+    german: "Das ist ein Kuchen, der wie ein Holzscheit aussieht."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: was-mitbringen
+    instructionGerman: "Frag Madame Martin, was du mitbringen sollst."
+    acceptedAnswers:
+      - "Qu'est-ce que j'apporte ?"
+      - "Qu'est-ce que je peux apporter ?"
+      - "Qu'est-ce que je dois apporter ?"
+  - type: freieAntwort
+    id: noel-en-allemagne
+    instructionGerman: "Antworte Madame Martin (zwei Sätze)."
+    speaker: martin
+    question: "Et en Allemagne, comment est-ce que vous fêtez Noël ?"
+    suggestedAnswer: "On fête Noël le vingt-quatre au soir, en famille. On mange des saucisses et on ouvre les cadeaux."
+    validExamples:
+      - "On fête Noël le vingt-quatre au soir, en famille. On mange des saucisses et on ouvre les cadeaux."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die Einladung"
+  introGerman: "Im roten Umschlag liegt eine Karte von Claire:"   # REVISAR: introducción añadida
+  documentType: handwrittenCard
+  document: |
+    Chère Katrin,
+
+    Pour Noël, mon fils Julien et ma petite-fille Léa viennent de Grenoble.
+    Ça me ferait très plaisir que tu passes le réveillon avec nous !
+
+    Quand : jeudi 24 décembre, à partir de 19 h 30
+    Où : chez moi, 2e étage, porte droite (tu connais le chemin !)
+    Tenue : comme tu veux… mais Léa a décidé que tout le monde porte un pull de Noël !
+
+    Réponds-moi avant mardi, pour que je puisse faire les courses.
+    Bises,
+    Claire
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-ca-me-ferait-plaisir, french: "Ça me ferait très plaisir", german: "Ich würde mich sehr freuen" }
+    - { id: gl-a-partir-de, french: "à partir de", german: "ab" }
+    - { id: gl-tenue, french: "Tenue", german: "Kleidung" }
+    - { id: gl-pull-de-noel, french: "un pull de Noël", german: "ein Weihnachtspullover" }
+    - { id: gl-faire-les-courses, french: "faire les courses", german: "einkaufen" }
+  questions:
+    - id: le-ab-wann
+      questionGerman: "Ab wann ist das Essen?"
+      options: ["Ab 19:30 Uhr", "Ab 18 Uhr", "Um Mitternacht"]
+    - id: le-was-anziehen
+      questionGerman: "Was zieht Katrin am besten an?"
+      options: ["Einen Weihnachtspullover", "Ein elegantes Kleid", "Egal, es gibt keinen Wunsch"]
+
+miniGame:
+  type: zuordnen
+  id: was-ist-was
+  instructionGerman: "Was ist was? Verbinde jedes Wort mit seiner Erklärung."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "la bûche", right: "un gâteau qui ressemble à du bois" }
+    - { left: "le réveillon", right: "le repas qui a lieu le 24 au soir" }
+    - { left: "les huîtres", right: "des fruits de mer qui viennent de l'océan" }
+    - { left: "le sapin", right: "un arbre qui reste vert en hiver" }
+    - { left: "le pull de Noël", right: "un pull qui fait rire les enfants" }
+    - { left: "la dinde", right: "un oiseau qui est souvent au menu de Noël" }

@@ -1,0 +1,235 @@
+# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0
+
+Los Episodios 7–12 están en borrador (`status: draft`): se ven solo en la build de desarrollo, con la etiqueta «Entwurf», y no tienen audio publicado. **Los guiones todavía no tienen revisión nativa.** La APK release 1.3.0 los muestra como «Bald verfügbar» hasta que se publiquen; entonces llegan **sin APK nueva** (el contenido se descarga solo).
+
+| Qué | Dónde |
+|---|---|
+| Contenido (24 lecciones) | `content/episodes/ep07` … `ep12` |
+| Preguntas para el revisor | `content/episodes/ep07…ep12/REVIEW.md` y los comentarios «REVISAR» de los YAML |
+| Informe de marcado | `content/markup-report.md` (`npm run content:markup-report`): solo hay que revisar las formas «★ nueva» |
+| Formas ya aprobadas (Ep. 1–6) | `content/markup-approved-forms.json` |
+| Formato del contenido | `content/README.md` |
+
+Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo a `francais-entdecken-content`. Ningún secreto nuevo en el repositorio ni en la APK. El audio sigue siendo solo el MP3 del TTS; las grabaciones (también la de «Lies deine Rede vor!») nunca se guardan en el servidor.
+
+---
+
+## Qué cambia
+
+### Contenido y voces
+
+- 6 episodios × 4 lecciones, títulos alemanes confirmados: 7 Es ist kalt! · 8 Heiligabend bei Claire · 9 Ein Tag in Pérouges · 10 Als ich jung war … · 11 Post und Bank · 12 Auf Wiedersehen, Lyon.
+- Personajes nuevos con voces de Azure ya existentes (sin HD ni MAI), elegidas al escuchar las muestras: Madame Martin (Vivienne), Karim (Jérôme), Julien (Rémy), Léa (Coralie), la vendedora (Céleste), Bernadette (Joséphine), Monsieur Petit (Henri), Madame Lefèvre (Coralie) y Noah (Eloise con tono −8 %).
+- Reglas que el compilador vigila: nunca una voz principal en un secundario y nunca dos personajes con la misma voz en un episodio. Las voces pueden llevar `voicePitch` (tono) en `characters.json`.
+
+### App 1.3.0 (esquema 5, `content/v4`)
+
+- **8 documentos de Lesen nuevos**: receta, previsión del tiempo, panel turístico, tarjeta o postal a mano, recorte de periódico, tabla de tarifas, chat de grupo y acta de état des lieux.
+- **Marcos de Schreiben nuevos**: chat de grupo, tarjeta, postal, diario y discurso. Límite de 500 caracteres en estos (300 en los demás).
+- **«Lies deine Rede vor!»** (Ep. 12 L2): tras corregir el discurso, Katrin lo lee en voz alta (hasta 30 s, solo aquí). `/assess-open` lo evalúa con su propio texto, sin emojis, como referencia flexible.
+- **«Welcher Zug?»** (Ep. 9 L2): las opciones se ven como un panel de salidas.
+- **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
+- La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
+
+### Worker
+
+- Sirve `content/v4`.
+- Corta a 600 caracteres la referencia de `/assess-open`.
+
+### Informe de marcado
+
+- Cubre los Ep. 1–12. Las formas de los Ep. 1–6, ya revisadas, figuran como «aprobada»; las que solo aparecen en la temporada 2 llevan «★ nueva»: 302 con letras mudas, 52 liaisons y 46 grupos con género.
+- Avisos nuevos: `tou[s]` pronombre, `plu[s]` con el sentido de «más», `mar[s]`, `bu[s]`, `foo[t]` y `week-en[d]`, y `‿` delante de «onze». Resultado actual: 0 avisos y 0 inconsistencias.
+
+---
+
+## A. Pasos manuales para la versión 1.3.0 (en este orden, desde la raíz)
+
+Se pueden hacer antes de la revisión nativa: la temporada 2 sale como «Bald verfügbar».
+
+### 1. Redesplegar el Worker
+
+Hace falta por las rutas de `content/v4` y el tope de 600 caracteres. No hay secretos nuevos.
+
+```powershell
+cd worker; npm test
+```
+
+```powershell
+cd worker; npx wrangler deploy
+```
+
+### 2. Compilar el contenido
+
+```powershell
+npm run content:build
+```
+
+Los Episodios 1–6 ya están en la caché: no gasta Azure. Los borradores salen en `content/build/drafts`, sin audio.
+
+### 3. Build de desarrollo 1.3.0
+
+`app.json` cambió (versión 1.3.0, versionCode 5): hay que regenerar la carpeta nativa y recompilar una vez. No hay módulos nativos nuevos.
+
+```powershell
+cd app; npx expo prebuild -p android
+```
+
+```powershell
+cd app; npx expo run:android --device --app-id com.franzoesischentdecken.app.dev
+```
+
+Comprobar la versión nativa: debe decir `versionCode 5` y `versionName "1.3.0"`.
+
+```powershell
+Select-String -Path app/android/app/build.gradle -Pattern "versionCode|versionName"
+```
+
+### 4. APK release 1.3.0
+
+Con `app/.env` completo y la keystore en `%USERPROFILE%\.gradle\gradle.properties`:
+
+```powershell
+cd app/android; .\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso.
+
+```powershell
+adb install -r app/android/app/build/outputs/apk/release/app-release.apk
+```
+
+### 5. Publicar en `content/v4`
+
+Hazlo **solo cuando la APK 1.3.0 esté lista para entregar**:
+
+- `release.json` ya dice 1.3.0, así que al publicar, las APK 1.2.x muestran el aviso «neue Version 1.3.0». Siguen funcionando con `content/v3`.
+- La primera publicación en `content/v4` sube todo (unos 2530 archivos), porque la carpeta está vacía.
+- `content:publish` se niega a subir episodios en borrador.
+
+```powershell
+npm run content:publish -- --dry-run
+```
+
+```powershell
+npm run content:publish
+```
+
+### 6. Pasar la APK
+
+Pásala a la persona por Drive o WhatsApp.
+
+---
+
+## B. Checklist en la build de desarrollo
+
+Preparación (tres ventanas de PowerShell, desde la raíz):
+
+```powershell
+npm run content:serve-drafts
+```
+
+```powershell
+adb reverse tcp:8790 tcp:8790; adb reverse tcp:8081 tcp:8081
+```
+
+```powershell
+cd app; npm start
+```
+
+Modo debug: Einstellungen → tocar la versión 7 veces. Sin audio publicado, la app usa la voz del móvil para los borradores.
+
+- [ ] La temporada 2 «Leben in Lyon» aparece con los Episodios 7–12 marcados **«Entwurf»**.
+- [ ] Documentos de Lesen (palabras tocables, «Etiqueta : texto» en negrita) y marcos de Schreiben:
+
+  | | L1 | L2 | L3 | L4 |
+  |---|---|---|---|---|
+  | Ep. 7 | SMS | — | Aviso del portal | Schreiben: chat de grupo (14 miembros) |
+  | Ep. 8 | Tarjeta a mano (invitación) | — | Receta (pasos numerados, «Astuce») | Schreiben: tarjeta de felicitación |
+  | Ep. 9 | Previsión del tiempo (aviso de hielo) | «Welcher Zug?» (panel de salidas) | Panel turístico de Pérouges | Schreiben: postal con sello |
+  | Ep. 10 | Postal de 1978 (fecha y firma a la derecha) | Schreiben: diario | Recorte de periódico (metro de 1978) | Schreiben: tarjeta de felicitación |
+  | Ep. 11 | Tarifas de La Poste (tabla, «✓») | Schreiben: formulario web del banco | SMS | Schreiben: correo formal |
+  | Ep. 12 | Chat de grupo «Surprise pour Katrin» (9 miembros) | Schreiben: discurso + «Lies deine Rede vor!» | Acta de état des lieux (tablas, firmas) | Schreiben: SMS desde el tren |
+
+- [ ] **«Welcher Zug?»** (Ep. 9 L2): filas oscuras con la hora en ámbar, en el orden del guion. Al acertar, borde y ✓; al fallar, borde discontinuo y ✗. TalkBack lee «Zug um 11:02».
+- [ ] **Schreiben largos**: el contador dice «… von 500 Zeichen» en chat de grupo, tarjeta, postal, diario, discurso y correo formal.
+- [ ] **«Lies deine Rede vor!»** (Ep. 12 L2, con wifi):
+  - escribir el discurso y enviarlo; tras la corrección aparece la tarjeta con su texto;
+  - leerlo: la grabación sigue hasta 30 s (en otros ejercicios se corta a los 15 s);
+  - la valoración llega sin botón «Weiter» propio, y «Meine Aufnahme» reproduce la grabación;
+  - con un emoji (👑) en el texto, no da error.
+- [ ] **Cierre del Ep. 12**: el epílogo muestra los dos mensajes seguidos (Monsieur Garnier y Claire) y después la pantalla de fin de temporada. Con «Animationen entfernen» activado en Android, sin animación.
+- [ ] **Tema claro y oscuro**, y **letra grande** (Einstellungen): todos los documentos y marcos se leen bien. En las tablas (tarifas, acta), el texto pasa a la línea siguiente dentro de su columna y no se sale de la tarjeta.
+- [ ] Mini-juegos de la temporada: Kategorisieren (Ep. 9 L4, Ep. 10 L1–L2), Reihenfolge (Ep. 7 L4, Ep. 10 L4), Zuordnen y Multiple Choice en el resto.
+- [ ] Los Episodios 1–6 funcionan como en la 1.2.1.
+
+En la **build de release 1.3.0**:
+
+- [ ] La temporada 2 aparece con sus 6 episodios como **«Bald verfügbar»** y no se pueden abrir.
+- [ ] Einstellungen muestra la versión 1.3.0; no aparece el aviso de versión nueva.
+- [ ] En un móvil con la 1.2.1, tras el paso A5: aviso «neue Version 1.3.0», que se puede ocultar con «Später».
+
+---
+
+## C. Después de la revisión nativa (por episodio)
+
+1. **Aplicar las correcciones** en los YAML: respuestas de `REVIEW.md`, comentarios «REVISAR» (quitarlos al resolverlos) y las formas «★ nueva» de `content/markup-report.md` que el revisor marque como incorrectas. Volver a generar el informe:
+
+   ```powershell
+   npm run content:markup-report
+   ```
+
+   ```powershell
+   npm run content:compile
+   ```
+
+2. **Comprobar las voces** (gratis, no genera audio):
+
+   ```powershell
+   npm run content:check-voices
+   ```
+
+3. **Generar el audio todavía en borrador**, para escucharlo antes de publicar. Va solo a `content/build/drafts` y nunca se publica. El efecto de teléfono necesita `ffmpeg` en el PATH.
+
+   ```powershell
+   npm run content:build -- --allow-draft
+   ```
+
+   Los seis episodios juntos son unos 119 000 caracteres de TTS en sus 3 velocidades (≈ 24 % de los 500 000 gratuitos al mes de Azure F0). Lo ya generado no se vuelve a pagar. Para un solo episodio o unas frases: `--only "<texto>"`.
+
+4. **Escuchar en la build de desarrollo** (sección B) y decidir:
+   - las liaisons opcionales que el guion deja sin marcar (listadas en cada `REVIEW.md`, «Notas de producción»);
+   - la lectura de horas, precios y códigos («E03», «11 h 02»);
+   - las réplicas con efecto de teléfono (Garnier) y la voz de Noah.
+
+   Si una voz no convence, pon su `alternativeVoiceName` como `voiceName` en `content/characters.json`. Tras cada cambio, repite el paso 3: solo se regeneran las frases cambiadas.
+
+5. **Pasar el episodio a publicado**: en `content/episodes/epXX/episode.yaml`, cambia `status: draft` por `status: published`. Después actualiza la lista de formas aprobadas:
+
+   ```powershell
+   npm run content:markup-report -- --approve-published
+   ```
+
+   Los tests que fijan la temporada 2 como borrador (`tools/content-compiler/test/seasonTwoDrafts.test.ts`, `episodeStatus.test.ts` y la lista de episodios publicados de `markupReport.test.ts`) se actualizan en ese momento (pídemelo).
+
+   ```powershell
+   npm run test:content
+   ```
+
+6. **Build final**: reutiliza el audio del paso 3 (no gasta Azure) y escribe el manifiesto con el episodio publicado.
+
+   ```powershell
+   npm run content:build
+   ```
+
+7. **Publicar en R2**, primero en simulación:
+
+   ```powershell
+   npm run content:publish -- --dry-run
+   ```
+
+   ```powershell
+   npm run content:publish
+   ```
+
+   La APK 1.3.0 descarga el episodio en el siguiente arranque con conexión: sin APK nueva y sin cable.

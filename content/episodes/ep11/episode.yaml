@@ -1,0 +1,27 @@
+# Episodio 11 — «La Poste et la banque» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión de
+# hablante nativa (preguntas y notas de producción en REVIEW.md). Nivel B1 y marcado ligero.
+id: ep11
+order: 11
+titleFrench: "La Poste et la banque"
+titleGerman: "Post und Bank"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-ein-paket-nach-deutschland.yaml
+  - lesson-02-der-automat-hat-meine-karte-geschluckt.yaml
+  - lesson-03-die-karte-ist-wieder-da.yaml
+  - lesson-04-den-auszug-organisieren.yaml
+closingCanDoGerman: "Du kannst jetzt: ein Paket verschicken, ein Problem in der Bank erklären, Geliehenes zurückgeben, deinen Auszug organisieren und eine formelle E-Mail mit festen Formeln schreiben."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte einen freundlichen, aber genauen Angestellten am Schalter der französischen Post in Lyon. Ich bin Katrin, eine deutsche Frau, und möchte ein Paket nach Deutschland schicken. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, höflich und mit „vous“.
+    - Frag mich nach dem Inhalt, dem Gewicht, der Adresse und der Versandart, immer nur eine Frage auf einmal.
+    - Erfinde am Ende ein kleines Problem (zum Beispiel fehlt eine Postleitzahl), das ich lösen muss.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler. Achte besonders auf doppelte Pronomen (je vous le, je le lui).
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Ruf mich an den Schalter.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, je voudrais envoyer un colis en Allemagne, s'il vous plaît.“."   # REVISAR: el guion no trae el consejo

@@ -1,0 +1,185 @@
+# Lección 1 — Ein Paket nach Deutschland. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (Monsieur Petit: voz nueva; precios y plazos inventados).
+id: ep11-l1
+order: 1
+titleGerman: "Ein Paket nach Deutschland"
+goalGerman: "Ein Paket auf der Post verschicken, Versandarten vergleichen und zwei Pronomen zusammen benutzen (je vous le, je vous la)."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Lunes 4 de enero, oficina de La Poste de la place Bellecour. Katrin espera en la cola con una caja de cartón bajo el brazo. En la ventanilla, Monsieur Petit, gafas en la punta de la nariz."
+
+hoerenZuerst:
+  questions:
+    - id: hz-warum-paket
+      questionGerman: "Warum schickt Katrin ein Paket?"
+      options: ["Ihr Koffer ist zu schwer", "Es ist ein Geschenk für Claire", "Sie zieht um"]
+    - id: hz-versandart
+      questionGerman: "Welche Versandart wählt sie?"
+      options: ["Colissimo, weil sie es nicht eilig hat", "Chronopost, weil es schneller ist", "Einen Brief"]
+    - id: hz-wie-schwer
+      questionGerman: "Wie schwer ist das Paket?"
+      options: ["4,2 Kilo", "2,4 Kilo", "10 Kilo"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Post"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: un-colis
+    french: "{m:un coli[s]}"
+    german: "ein Paket"
+    example: "Je voudrai[s] envoye[r] ce coli[s] en‿Allemagn[e]."
+  - id: la-balance
+    french: "{f:la balanc[e]}"
+    german: "die Waage"
+    example: "Pose[z]-le sur la balanc[e]."
+  - id: je-ne-suis-pas-pressee
+    french: "Je ne sui[s] pa[s] pressé[e]."
+    german: "Ich habe es nicht eilig."
+    example: "Chronopo[st] ? Non, je ne sui[s] pa[s] pressé[e]."
+  - id: le-destinataire
+    french: "{m:le destinatair[e]}"
+    german: "der Empfänger"
+    example: "L'adress[e] du destinatair[e], s'il vou[s] plaî[t]."
+  - id: je-vous-la-donne
+    french: "Je vou[s] la donn[e] ?"
+    german: "Soll ich sie Ihnen geben?"
+    example: "L'adress[e] ? Je vou[s] la donn[e] ?"
+  - id: l-etiquette
+    french: "{f:l'étiquett[e]}"
+    german: "das Etikett"
+    example: "J'imprim[e] l'adress[e] sur l'étiquett[e]."
+  - id: un-numero-de-suivi
+    french: "{m:un numéro de suivi}"
+    german: "eine Sendungsnummer"
+    example: "Le numéro de suivi ? Je vou[s] le me[ts] sur le reçu."
+  - id: je-vous-en-prie
+    french: "Je vou[s]‿en pri[e]."
+    german: "Gern geschehen."
+    example: "Merci ! — Je vou[s]‿en pri[e]."
+
+dialogue:
+  - line: "@petit: Bonjour madame, c'est pour quoi ?"
+    german: "Guten Tag, was kann ich für Sie tun?"
+  - line: "@katrin: Bonjour. Je voudrais envoyer ce colis en‿Allemagne, s'il vous plaît."
+    german: "Guten Tag. Ich möchte bitte dieses Paket nach Deutschland schicken."
+  - line: "@petit: Très bien. Posez-le sur la balance… Quatre kilos deux. Qu'est-ce qu'il y a dedans ?"
+    german: "Sehr gut. Stellen Sie es auf die Waage … Vier Komma zwei Kilo. Was ist drin?"
+  - line: "@katrin: Des livres, des vêtements et des souvenirs. Ma valise est trop lourde !"
+    german: "Bücher, Kleidung und Souvenirs. Mein Koffer ist zu schwer!"
+  - line: "@petit: Ha ha, c'est classique en fin de séjour ! Vous voulez l'envoyer en Colissimo ou en Chronopost ?"
+    german: "Haha, das ist typisch am Ende eines Aufenthalts! Möchten Sie es mit Colissimo oder mit Chronopost schicken?"
+  - line: "@katrin: Quelle est la différence ?"
+    german: "Was ist der Unterschied?"
+  - line: "@petit: Colissimo, c'est quatre à cinq jours. Chronopost, c'est deux jours, mais c'est plus cher."
+    german: "Colissimo dauert vier bis fünf Tage. Chronopost zwei Tage, ist aber teurer."
+  - line: "@katrin: Je ne suis pas pressée. Colissimo, alors."
+    german: "Ich habe es nicht eilig. Dann Colissimo."
+  - line: "@petit: Vous‿avez l'adresse du destinataire ?"
+    german: "Haben Sie die Adresse des Empfängers?"
+  - line: "@katrin: Oui, je l'ai écrite sur un papier. Je vous la donne ?"
+    german: "Ja, ich habe sie auf einen Zettel geschrieben. Soll ich sie Ihnen geben?"
+  - line: "@petit: Oui, donnez-la-moi, je vais l'imprimer sur l'étiquette… Voilà. Ça fait quarante-deux‿euros."
+    german: "Ja, geben Sie sie mir, ich drucke sie auf das Etikett … So. Das macht 42 Euro."
+  - line: "@katrin: Je peux avoir un numéro de suivi ?"
+    german: "Kann ich eine Sendungsnummer bekommen?"
+  - line: "@petit: Bien sûr. Je vous le mets sur le reçu. Vous pourrez suivre le colis sur Internet."
+    german: "Natürlich. Ich schreibe sie Ihnen auf den Beleg. Sie können das Paket im Internet verfolgen."
+  - line: "@katrin: Parfait. Merci beaucoup !"
+    german: "Perfekt. Vielen Dank!"
+  - line: "@petit: Je vous‿en prie. Et bon retour en‿Allemagne !"
+    german: "Gern geschehen. Und eine gute Heimreise nach Deutschland!"
+
+microExplanation:
+  situationGerman: "Zwei Pronomen zusammen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Zwei Pronomen zusammen: Person vor Sache"
+  bodyGerman: |-
+    Wenn zwei Pronomen zusammenkommen, steht im Französischen die **Person zuerst**, dann die **Sache**, beide vor dem Verb:
+
+    - *Je **vous la** donne ?* – Soll ich **sie Ihnen** geben? (die Adresse)
+    - *Je **vous le** mets sur le reçu.* – Ich schreibe **ihn Ihnen** auf den Beleg. (den Code)
+
+    Im Deutschen ist es oft umgekehrt („sie Ihnen“). Merksatz: *me, te, nous, vous* **vor** *le, la, les*.
+
+    Zum Wiedererkennen: Bei einer bejahten Aufforderung steht alles hinter dem Verb: *Donnez-la-moi !*
+
+kurzGeuebt:
+  - id: kg-vous-la
+    sentence: "L'adresse ? Je ___ donne."
+    options: ["vous la", "la vous"]
+  - id: kg-vous-le
+    sentence: "Le numéro de suivi ? Je ___ mets sur le reçu."
+    options: ["vous le", "le vous"]
+
+speaking:
+  - type: nachsprechen
+    id: envoyer-ce-colis
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je voudrai[s] envoye[r] ce coli[s] en‿Allemagn[e], s'il vou[s] plaî[t]."
+    german: "Ich möchte bitte dieses Paket nach Deutschland schicken."
+  - type: katrinsSatz
+    id: sendungsnummer
+    instructionGerman: "Frag, ob du eine Sendungsnummer bekommen kannst."
+    acceptedAnswers:
+      - "Je peux avoir un numéro de suivi ?"
+      - "Est-ce que je peux avoir un numéro de suivi ?"
+      - "Il y a un numéro de suivi ?"
+  - type: freieAntwort
+    id: dans-le-colis
+    instructionGerman: "Antworte Monsieur Petit (zwei Sätze)."
+    speaker: petit
+    question: "Qu'est-ce que vous avez mis dans le colis ?"
+    suggestedAnswer: "J'ai mis des livres et des vêtements. Il y a aussi des chocolats pour ma fille."
+    validExamples:
+      - "J'ai mis des livres et des vêtements. Il y a aussi des chocolats pour ma fille."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die Preisliste"
+  introGerman: "Am Schalter hängt eine Preisliste:"   # REVISAR: introducción añadida
+  documentType: priceTable
+  document: |
+    LA POSTE — Envoyer un colis en Europe (Allemagne, Belgique, Italie…)
+
+    Poids            Colissimo (4–5 jours)   Chronopost (2 jours)
+    jusqu'à 1 kg     18 €                    45 €
+    jusqu'à 2 kg     24 €                    55 €
+    jusqu'à 5 kg     42 €                    75 €
+    jusqu'à 10 kg    55 €                    95 €
+
+    ✓ Numéro de suivi inclus
+    ✓ Assurance incluse (Colissimo) : jusqu'à 23 € par kilo
+    Emballages en vente au guichet : à partir de 2,50 €
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-poids, french: "Poids", german: "Gewicht" }
+    - { id: gl-jusqu-a, french: "jusqu'à", german: "bis" }
+    - { id: gl-assurance, french: "Assurance incluse", german: "Versicherung inbegriffen" }
+    - { id: gl-emballages, french: "Emballages", german: "Verpackungen" }
+    - { id: gl-guichet, french: "au guichet", german: "am Schalter" }
+  questions:
+    - id: le-wie-viel
+      questionGerman: "Wie viel kostet Katrins Paket (4,2 kg, Colissimo)?"
+      options: ["42 €", "24 €", "75 €"]
+    - id: le-warum-colissimo
+      questionGerman: "Warum ist Colissimo für Katrin die bessere Wahl?"
+      options: ["Sie hat Zeit, und es ist billiger", "Es ist schneller", "Chronopost liefert nicht nach Deutschland"]
+
+miniGame:
+  type: multipleChoice
+  id: person-vor-sache
+  # REVISAR: el guion pide ordenar las palabras; aquí se elige el orden correcto entre dos (opción incorrecta añadida).
+  instructionGerman: "Person vor Sache: Wähle die richtige Reihenfolge."
+  items:
+    - prompt: "vous / le / mets"
+      options: ["Je vous le mets.", "Je le vous mets."]
+      correctOption: 0
+    - prompt: "vous / la / donne"
+      options: ["Je la vous donne.", "Je vous la donne."]
+      correctOption: 1
+    - prompt: "me / le / donnez"
+      options: ["Vous me le donnez ?", "Vous le me donnez ?"]
+      correctOption: 0
+    - prompt: "te / les / envoie"
+      options: ["Je les te envoie.", "Je te les envoie."]
+      correctOption: 1

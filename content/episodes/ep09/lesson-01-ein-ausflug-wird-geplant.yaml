@@ -1,0 +1,173 @@
+# Lección 1 — Ein Ausflug wird geplant. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («et» nunca hace liaison: «au sucre et au beurre»).
+id: ep09-l1
+order: 1
+titleGerman: "Ein Ausflug wird geplant"
+goalGerman: "Einen Plan vorschlagen, über das Wetter sprechen und mit si + Präsens → Futur echte Bedingungen nennen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Sábado 26 de diciembre por la tarde, en la cocina de Claire. Julien hace las maletas en la habitación de al lado. Katrin le enseña a Claire una foto de Pérouges en el móvil."
+
+hoerenZuerst:
+  questions:
+    - id: hz-warum-spaeter
+      questionGerman: "Warum kann Claire erst später los?"
+      options: ["Sie bringt Julien und Léa zum Bahnhof", "Sie muss arbeiten", "Filou muss zum Tierarzt"]
+    - id: hz-galette
+      questionGerman: "Was ist die Galette von Pérouges?"
+      options: ["Eine Spezialität mit Zucker und Butter", "Ein Kartoffelgericht", "Ein Käse"]
+    - id: hz-wenn-es-regnet
+      questionGerman: "Was passiert, wenn es regnet?"
+      options: ["Die Gassen werden sehr rutschig", "Die Züge fallen aus", "Die Crêperie schließt"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Ausflug"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: un-village-medieval
+    french: "{m:un villag[e] médiéval}"
+    german: "ein mittelalterliches Dorf"
+    example: "Pérouge[s], c'e[st] un villag[e] médiéval."
+  - id: j-aimerais-bien-y-aller
+    french: "J'aimerai[s] bien y alle[r]."
+    german: "Ich würde gern hinfahren."
+    example: "Pérouge[s] ? J'aimerai[s] bien y alle[r] !"
+  - id: si-tu-es-libre
+    french: "Si tu es libr[e], on partira…"
+    german: "Wenn du Zeit hast, fahren wir … los"
+    example: "Si tu es libr[e], on partira à di[x]‿heur[es]."
+  - id: s-il-pleut
+    french: "S'il pleu[t]…"
+    german: "Wenn es regnet …"
+    example: "S'il pleu[t], le[s] ru[es] son[t] glissant[es]."
+  - id: il-y-aura-du-soleil
+    french: "Il y aura du soleil."
+    german: "Es wird sonnig."
+    example: "Demain, il fera froi[d], mais il y aura du soleil."
+  - id: gouter
+    french: "goûte[r]"
+    german: "probieren, kosten"
+    example: "On goûtera la galett[e] de Pérouge[s]."
+  - id: ne-t-inquiete-pas
+    french: "Ne t'inquièt[e] pa[s]."
+    german: "Mach dir keine Sorgen."
+    example: "On marchera beaucou[p], ne t'inquièt[e] pa[s]."
+  - id: de-bonnes-chaussures
+    french: "de bonne[s] chaussur[es]"
+    german: "gute Schuhe"
+    example: "Pren[ds] de bonne[s] chaussur[es] !"
+
+dialogue:
+  - line: "@katrin: Claire, j'ai une idée pour demain. Tu connais Pérouges ?"
+    german: "Claire, ich habe eine Idee für morgen. Kennst du Pérouges?"
+  - line: "@claire: Bien sûr ! C'est un village médiéval, à quarante minutes d'ici. C'est magnifique."
+    german: "Natürlich! Ein mittelalterliches Dorf, vierzig Minuten von hier. Wunderschön."
+  - line: "@katrin: J'aimerais bien y aller. Tu viens avec moi ?"
+    german: "Ich würde gern hinfahren. Kommst du mit?"
+  - line: "@claire: Avec plaisir… mais Julien et Léa partent demain matin. Je les‿accompagne à la gare à neuf‿heures."
+    german: "Gern … aber Julien und Léa fahren morgen früh. Ich bringe sie um neun zum Bahnhof."
+  - line: "@katrin: Pas de problème. Si tu es libre après, on partira vers dix‿heures et demie."
+    german: "Kein Problem. Wenn du danach Zeit hast, fahren wir gegen halb elf los."
+  - line: "@claire: D'accord. Mais attention à la météo : s'il pleut, les rues pavées sont très glissantes."
+    german: "In Ordnung. Aber pass auf das Wetter auf: Wenn es regnet, sind die gepflasterten Gassen sehr rutschig."
+  - line: "@katrin: J'ai regardé : demain, il fera froid, mais il y aura du soleil."
+    german: "Ich habe nachgeschaut: Morgen wird es kalt, aber sonnig."
+  - line: "@claire: Parfait ! S'il fait beau, on pourra monter jusqu'à la place du Tilleul."
+    german: "Perfekt! Wenn das Wetter schön ist, können wir bis zur Place du Tilleul hinaufgehen."
+  - line: "@katrin: Et on mangera où ?"
+    german: "Und wo essen wir?"
+  - line: "@claire: Si on‿a faim, on goûtera la galette de Pérouges. C'est une spécialité au sucre et au beurre."
+    german: "Wenn wir Hunger haben, probieren wir die Galette von Pérouges. Eine Spezialität mit Zucker und Butter."
+  - line: "@katrin: Encore du sucre ! Si je continue comme ça, je ne rentrerai plus dans mon pantalon !"
+    german: "Schon wieder Zucker! Wenn ich so weitermache, passe ich nicht mehr in meine Hose!"
+  - line: "@claire: Ha ha ! On marchera beaucoup, ne t'inquiète pas."
+    german: "Haha! Wir werden viel laufen, mach dir keine Sorgen."
+  - line: "@katrin: Bon, alors, à demain, dix‿heures et demie, à la Part-Dieu ?"
+    german: "Gut, also bis morgen, halb elf, an der Part-Dieu?"
+  - line: "@claire: À demain ! Et prends de bonnes chaussures !"
+    german: "Bis morgen! Und zieh gute Schuhe an!"
+
+microExplanation:
+  situationGerman: "si + Präsens → Futur"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "si + Präsens → Futur: wenn …, dann …"
+  bodyGerman: |-
+    Für echte Möglichkeiten: Nach *si* steht das **Präsens**, im zweiten Teil das **Futur**:
+
+    - *S'il **fait** beau, on **pourra** monter.* – Wenn das Wetter schön ist, können wir hinaufgehen.
+    - *Si on **a** faim, on **goûtera** la galette.*
+
+    **Achtung:** Nach *si* steht nie das Futur. Bei *quand* war es umgekehrt (Episode 6): *Quand il **fera** nuit …* Aus *si il* wird *s'il*.
+
+kurzGeuebt:
+  - id: kg-fait
+    sentence: "S'il ___ beau, on montera jusqu'à la place."
+    options: ["fait", "fera"]
+  - id: kg-goutera
+    sentence: "Si on a faim, on ___ la galette."
+    options: ["goûtera", "goûtait"]
+
+speaking:
+  - type: nachsprechen
+    id: s-il-fait-beau
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "S'il fai[t] beau, on pourra monte[r] jusqu'à la plac[e]."
+    german: "Wenn das Wetter schön ist, können wir bis zum Platz hinaufgehen."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: nach-perouges
+    instructionGerman: "Schlag Claire vor, morgen nach Pérouges zu fahren."
+    acceptedAnswers:
+      - "Tu viens avec moi à Pérouges ?"
+      - "On va à Pérouges demain ?"
+      - "Tu veux aller à Pérouges demain ?"
+      - "J'aimerais bien aller à Pérouges, tu viens avec moi ?"
+  - type: freieAntwort
+    id: s-il-pleut-demain
+    instructionGerman: "Antworte Claire (zwei Sätze, mit Futur)."
+    speaker: claire
+    question: "Et s'il pleut demain, qu'est-ce qu'on fera ?"
+    suggestedAnswer: "S'il pleut, on restera à Lyon. On visitera le musée des Confluences et on boira un chocolat chaud."
+    validExamples:
+      - "S'il pleut, on restera à Lyon. On visitera le musée des Confluences et on boira un chocolat chaud."
+    noteForModel: "Any meaningful answer is correct. Two sentences in the future are asked; praise the future if it is there. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Der Wetterbericht"
+  introGerman: "Katrin schaut auf ihrem Handy nach dem Wetter:"   # REVISAR: introducción añadida
+  documentType: weatherForecast
+  document: |
+    MÉTÉO — Lyon et sa région
+    Dimanche 27 décembre
+
+    Matin : brouillard dans la vallée de la Saône, puis éclaircies.
+    Après-midi : grand soleil sur l'Ain et la Dombes.
+    Températures : minimum –3 °C, maximum 5 °C.
+    Vent : faible.
+    Attention : verglas possible le matin sur les routes et les trottoirs.
+
+    Lundi 28 : arrivée de la pluie dans l'après-midi.
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-brouillard, french: "brouillard", german: "Nebel" }
+    - { id: gl-eclaircies, french: "éclaircies", german: "Aufheiterungen" }
+    - { id: gl-vent, french: "Vent", german: "Wind" }
+    - { id: gl-verglas, french: "verglas", german: "Glatteis" }
+    - { id: gl-trottoirs, french: "trottoirs", german: "Gehwege" }
+  questions:
+    - id: le-sonntagnachmittag
+      questionGerman: "Wie wird der Sonntagnachmittag?"
+      options: ["Sonnig", "Regnerisch", "Neblig"]
+    - id: le-warum-sonntag
+      questionGerman: "Warum fahren sie besser am Sonntag als am Montag?"
+      options: ["Am Montag kommt der Regen", "Am Montag ist alles geschlossen", "Am Montag ist es kälter"]
+
+miniGame:
+  type: zuordnen
+  id: wenn-dann
+  instructionGerman: "Wenn …, dann … Verbinde die beiden Hälften."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "S'il fait beau,", right: "on montera jusqu'à la place." }
+    - { left: "S'il pleut,", right: "on restera à Lyon." }
+    - { left: "Si on a faim,", right: "on goûtera la galette." }
+    - { left: "Si tu es libre,", right: "on partira à dix heures et demie." }
+    - { left: "S'il y a du verglas,", right: "on fera attention." }

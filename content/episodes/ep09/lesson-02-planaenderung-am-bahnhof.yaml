@@ -1,0 +1,167 @@
+# Lección 2 — Planänderung am Bahnhof. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Llamada de teléfono: las réplicas de Claire llevan audioEffect: phone; las de Katrin, sin filtro.
+# Ante «onze» no hay liaison ni elisión («avant onze heures», «de onze heures»). Notas en ../REVIEW.md.
+id: ep09-l2
+order: 2
+titleGerman: "Planänderung am Bahnhof"
+goalGerman: "Auf eine Verspätung reagieren, einen Plan am Telefon ändern (si + Präsens → Präsens oder Imperativ) und eine SMS zum Treffen schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Domingo 27 de diciembre, 10:20, estación de la Part-Dieu. Katrin, con gorro y botas de montaña, mira el gran panel de salidas. Suena su móvil."
+
+hoerenZuerst:
+  questions:
+    - id: hz-warum-spaet
+      questionGerman: "Warum kommt Claire zu spät?"
+      options: ["Léa hat ihr Kuscheltier zu Hause vergessen", "Claires Auto springt nicht an", "Claire hat verschlafen"]
+    - id: hz-wo-treffen
+      questionGerman: "Wo treffen sie sich?"
+      options: ["Unter der großen Anzeigetafel, neben der Bäckerei", "Am Gleis K", "Vor dem Bahnhof"]
+    - id: hz-um-wie-viel-uhr
+      questionGerman: "Um wie viel Uhr fahren Julien und Léa jetzt?"
+      options: ["Um zwölf", "Um neun", "Um elf"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Ausflug"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: je-vais-etre-en-retard
+    french: "Je vai[s] êtr[e] en retar[d]."
+    german: "Ich komme zu spät."
+    example: "Désolé[e], je vai[s] êtr[e] en retar[d] !"
+  - id: qu-est-ce-qui-se-passe
+    french: "Qu'e[st]-c[e] qui se pass[e] ?"
+    german: "Was ist los?"
+    example: "Tu es en retar[d] ? Qu'e[st]-c[e] qui se pass[e] ?"
+  - id: le-doudou
+    french: "{m:le doudou}"
+    german: "das Kuscheltier"
+    example: "Léa a oublié son doudou."
+  - id: pas-de-souci
+    french: "Pa[s] de souci."
+    german: "Kein Problem."
+    example: "Tu es en retar[d] ? Pa[s] de souci."
+  - id: le-suivant
+    french: "{m:le suivan[t]}"
+    german: "der nächste (Zug)"
+    example: "Le suivan[t] e[st] à midi deu[x]."
+  - id: sinon
+    french: "Sinon, …"
+    german: "Sonst …"
+    example: "Si j'arriv[e] avan[t] onz[e] heur[es], on pren[d] celui-là. Sinon, on pren[d] le suivan[t]."
+  - id: achete-les
+    french: "Achèt[e]-le[s]‿au distributeur."
+    german: "Kauf sie am Automaten."
+    example: "Le[s] bille[ts] ? Achèt[e]-le[s]‿au distributeur."
+  - id: on-se-retrouve-ou
+    french: "On se retrouv[e] où ?"
+    german: "Wo treffen wir uns?"
+    example: "On se retrouv[e] sou[s] le panneau de[s] dépar[ts]."
+
+dialogue:
+  - line: "@claire: Katrin ? C'est Claire. Je suis désolée, je vais être en retard !"
+    german: "Katrin? Hier ist Claire. Es tut mir leid, ich komme zu spät!"
+    audioEffect: phone
+  - line: "@katrin: Qu'est-ce qui se passe ?"
+    german: "Was ist los?"
+  - line: "@claire: Léa a oublié son doudou à la maison. Sans lui, elle ne part pas ! Je retourne le chercher."
+    german: "Léa hat ihr Kuscheltier zu Hause vergessen. Ohne das fährt sie nicht! Ich fahre zurück und hole es."
+    audioEffect: phone
+  - line: "@katrin: Oh là là ! Et le train de Julien ?"
+    german: "Oje! Und Juliens Zug?"
+  - line: "@claire: Ils‿ont changé de train : ils partiront à midi. Moi, je serai là vers onze heures moins le quart."
+    german: "Sie haben umgebucht: Sie fahren um zwölf. Ich bin gegen Viertel vor elf da."
+    audioEffect: phone
+  - line: "@katrin: Pas de souci. Je regarde les‿horaires… Il y a un train pour Meximieux à onze heures deux, et le suivant à midi deux."
+    german: "Kein Problem. Ich schaue auf den Fahrplan … Es gibt einen Zug nach Meximieux um 11:02 und den nächsten um 12:02."
+  - line: "@claire: Si j'arrive avant onze heures, on prend celui de onze heures deux. Sinon, on prend celui de midi."
+    german: "Wenn ich vor elf da bin, nehmen wir den um 11:02. Sonst nehmen wir den um zwölf."
+    audioEffect: phone
+  - line: "@katrin: D'accord. J'achète les billets maintenant ?"
+    german: "In Ordnung. Soll ich die Fahrkarten jetzt kaufen?"
+  - line: "@claire: Oui, achète-les‿au distributeur, c'est plus rapide. Deux‿allers-retours."
+    german: "Ja, kauf sie am Automaten, das geht schneller. Zweimal hin und zurück."
+    audioEffect: phone
+  - line: "@katrin: Et on se retrouve où ?"
+    german: "Und wo treffen wir uns?"
+  - line: "@claire: Sous le grand panneau des départs, à côté de la boulangerie."
+    german: "Unter der großen Anzeigetafel, neben der Bäckerei."
+    audioEffect: phone
+  - line: "@katrin: Parfait. Si tu as un problème, appelle-moi !"
+    german: "Perfekt. Wenn du ein Problem hast, ruf mich an!"
+  - line: "@claire: Promis. Et si tu as froid, bois un café ! Bisous !"
+    german: "Versprochen. Und wenn dir kalt ist, trink einen Kaffee! Küsschen!"
+    audioEffect: phone
+
+microExplanation:
+  situationGerman: "si + Präsens → Präsens oder Imperativ"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "si + Präsens: auch mit Präsens oder Aufforderung"
+  bodyGerman: |-
+    Nach *si* steht immer das Präsens. Im zweiten Teil darf aber auch das **Präsens** oder eine **Aufforderung** stehen, besonders bei Plänen für gleich:
+
+    - *Si j'**arrive** avant onze heures, on **prend** celui de 11 h 02.*
+    - *Si tu **as** un problème, **appelle-moi** !*
+
+    **Extra:** *celui* / *celle* heißt „der / die“, ohne das Wort zu wiederholen: *le train de midi* → ***celui** de midi* (der um zwölf).
+
+kurzGeuebt:
+  - id: kg-appelle
+    sentence: "Si tu as un problème, ___-moi !"
+    options: ["appelle", "appelles"]
+  - id: kg-celui
+    sentence: "Le train de 11 h 02 ou ___ de midi ?"
+    options: ["celui", "celle"]
+
+speaking:
+  - type: nachsprechen
+    id: si-tu-as-un-probleme
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Si tu a[s] un problèm[e], appell[e]-moi !"
+    german: "Wenn du ein Problem hast, ruf mich an!"
+  - type: katrinsSatz
+    id: wo-treffen-wir-uns
+    instructionGerman: "Frag Claire, wo ihr euch trefft."
+    acceptedAnswers:
+      - "On se retrouve où ?"
+      - "Où est-ce qu'on se retrouve ?"
+      - "On se retrouve où, à la gare ?"
+  - type: freieAntwort
+    id: en-attendant
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et toi, qu'est-ce que tu vas faire en attendant ?"
+    suggestedAnswer: "Je vais acheter les billets. Ensuite, je vais boire un café à la boulangerie."
+    validExamples:
+      - "Je vais acheter les billets. Ensuite, je vais boire un café à la boulangerie."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: sms-an-claire
+  titleGerman: "SMS an Claire"
+  taskGerman: "Du hast die Fahrkarten gekauft. Schreib Claire eine SMS: Du hast zwei Hin- und Rückfahrkarten, du wartest unter der Anzeigetafel, und wenn sie nach 11 Uhr kommt, nehmt ihr den Zug um 12:02."
+  modelAnswers:
+    - "C'est bon, j'ai acheté deux allers-retours pour Meximieux ! Je t'attends sous le grand panneau des départs. Si tu arrives après 11 h, on prendra le train de 12 h 02. Pas de souci, je bois un café. Bisous !"
+  helpBlocks: ["j'ai acheté", "deux allers-retours", "Je t'attends sous", "le grand panneau des départs", "Si tu arrives après 11 h,", "on prendra le train de 12 h 02"]
+  noteForModel: "An SMS to her friend Claire: she bought two return tickets, waits under the departure board, and if Claire arrives after 11 they take the 12:02 train. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Informal register with a friend: «tu». After «si» the present is correct (Si tu arrives …); the second part may be in the present or the future."   # REVISAR: el guion no trae criterios para este SMS
+
+miniGame:
+  type: hoerenUndWaehlen
+  id: welcher-zug
+  # «Welcher Zug?»: la app dice a qué hora llega Claire y ella elige el tren; las opciones son filas de un panel de salidas.
+  instructionGerman: "Welcher Zug? Hör zu, wann Claire ankommt, und wähle den Zug."
+  optionStyle: trainDeparture
+  items:
+    - audioText: "Elle arrive à dix heures quarante."
+      options: ["11:02", "12:02"]
+      correctOption: 0
+    - audioText: "Elle arrive à onze heures et quart."
+      options: ["11:02", "12:02"]
+      correctOption: 1
+    - audioText: "Elle arrive à onze heures moins cinq."
+      options: ["11:02", "12:02"]
+      correctOption: 0
+    - audioText: "Elle arrive à midi moins dix."
+      options: ["11:02", "12:02"]
+      correctOption: 1

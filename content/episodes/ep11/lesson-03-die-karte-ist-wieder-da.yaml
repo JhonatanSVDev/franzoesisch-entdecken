@@ -1,0 +1,177 @@
+# Lección 3 — Die Karte ist wieder da. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (cambio de escena entre la réplica 5 y la 6, sonido de café;
+# «cinquante euros» lleva encadenamiento).
+id: ep11-l3
+order: 3
+titleGerman: "Die Karte ist wieder da"
+goalGerman: "Eine SMS der Bank verstehen, etwas abholen, Geliehenes zurückgeben und le / la / les mit lui / leur kombinieren."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Jueves 7 de enero. Primero en la sucursal, con Madame Lefèvre; después, en un café de la rue Mercière, donde Claire espera con dos tazas de chocolate."
+
+hoerenZuerst:
+  questions:
+    - id: hz-was-vorzeigen
+      questionGerman: "Was zeigt Katrin in der Bank vor?"
+      options: ["Ihren Personalausweis", "Ihren Mietvertrag", "Ihr Handy"]
+    - id: hz-was-verraet
+      questionGerman: "Was verrät Katrin aus Versehen?"
+      options: ["Dass sie von einer Überraschungsfeier weiß", "Dass sie länger bleibt", "Dass sie Claires Geld verloren hat"]
+    - id: hz-wie-viel-geliehen
+      questionGerman: "Wie viel Geld hatte Claire Katrin geliehen?"
+      options: ["50 Euro", "100 Euro", "20 Euro"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Bank"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: tout-est-en-ordre
+    french: "Tou[t]‿e[st] en ordr[e]."
+    german: "Alles ist in Ordnung."
+    example: "Merci, tou[t]‿e[st] en ordr[e]."
+  - id: signer
+    french: "signe[r]"
+    german: "unterschreiben"
+    example: "Vou[s] pouve[z] signe[r] ici ?"
+  - id: quel-soulagement
+    french: "Quel soulagemen[t] !"
+    german: "Was für eine Erleichterung!"
+    example: "Ma cart[e] ! Quel soulagemen[t] !"
+  - id: retirer-de-l-argent
+    french: "retire[r] de l'argen[t]"
+    german: "Geld abheben"
+    example: "Retire[z] de l'argen[t] à l'intérieur de l'agenc[e]."
+  - id: tu-m-as-prete
+    french: "Tu m'a[s] prêté…"
+    german: "Du hast mir geliehen …"
+    example: "Voilà le[s] cinquant[e] euro[s] que tu m'a[s] prêté[s]."
+  - id: je-lui-dois
+    french: "Je lui doi[s]…"
+    german: "Ich schulde ihr …"
+    example: "Je lui doi[s] encor[e] le livr[e] de recett[es]."
+  - id: je-vais-le-lui-rendre
+    french: "Je vai[s] le lui rendr[e]."
+    german: "Ich gebe es ihr zurück."
+    example: "Le livr[e] ? Je vai[s] le lui rendr[e] ce soir."
+  - id: c-etait-une-surprise
+    french: "C'étai[t] un[e] surpris[e] !"
+    german: "Das sollte eine Überraschung sein!"
+    example: "Qui t'a parlé de la fêt[e] ? C'étai[t] un[e] surpris[e] !"
+
+dialogue:
+  - line: "@lefevre: Bonjour madame Weber ! Vous‿avez reçu mon SMS ?"
+    german: "Guten Tag, Frau Weber! Haben Sie meine SMS bekommen?"
+  - line: "@katrin: Oui, ce matin. Voici ma carte d'identité."
+    german: "Ja, heute Morgen. Hier ist mein Personalausweis."
+  - line: "@lefevre: Merci… Tout‿est en ordre. Voici votre carte. Vous pouvez signer ici ?"
+    german: "Danke … Alles in Ordnung. Hier ist Ihre Karte. Können Sie hier unterschreiben?"
+  - line: "@katrin: Bien sûr. Ah, quel soulagement !"
+    german: "Natürlich. Ach, was für eine Erleichterung!"
+  - line: "@lefevre: Et la prochaine fois, retirez de l'argent à l'intérieur de l'agence, c'est plus sûr."
+    german: "Und heben Sie nächstes Mal lieber im Inneren der Filiale Geld ab, das ist sicherer."
+  - line: "@claire: Alors, tu l'as récupérée ?"
+    german: "Und, hast du sie zurückbekommen?"
+  - line: "@katrin: Oui ! Et j'ai retiré de l'argent. Tiens, les cinquante euros que tu m'as prêtés mardi."
+    german: "Ja! Und ich habe Geld abgehoben. Hier, die fünfzig Euro, die du mir am Dienstag geliehen hast."
+  - line: "@claire: Oh, ce n'était pas urgent !"
+    german: "Ach, das war doch nicht eilig!"
+  - line: "@katrin: Si, si. Une dette, c'est une dette ! Et je dois encore le livre de recettes à Madame Martin. Je vais le lui rendre ce soir."
+    german: "Doch, doch. Schulden sind Schulden! Und Madame Martin schulde ich noch das Rezeptbuch. Ich gebe es ihr heute Abend zurück."
+  - line: "@claire: Elle m'a dit : « Katrin peut le garder jusqu'à son départ. »"
+    german: "Sie hat mir gesagt: „Katrin kann es bis zu ihrer Abreise behalten.“"
+  - line: "@katrin: C'est adorable. Alors je le lui rendrai samedi, à la fête."
+    german: "Wie lieb. Dann gebe ich es ihr am Samstag zurück, auf dem Fest."
+  - line: "@claire: Quoi ? Qui t'a parlé de la fête ? C'était une surprise !"
+    german: "Was? Wer hat dir von dem Fest erzählt? Das sollte eine Überraschung sein!"
+  - line: "@katrin: Oh non… Madame Martin ! Mais je ne sais rien d'autre, promis !"
+    german: "Oh nein … Madame Martin! Aber mehr weiß ich nicht, versprochen!"
+
+microExplanation:
+  situationGerman: "Zwei Pronomen zusammen"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "le / la / les zusammen mit lui / leur"
+  bodyGerman: |-
+    Bei *lui* und *leur* dreht sich die Reihenfolge um: Die **Sache** kommt **zuerst**:
+
+    - *Je **le lui** rendrai samedi.* – Ich gebe **es ihr** am Samstag zurück.
+    - *Je **les leur** donne.* – Ich gebe **sie ihnen**.
+
+    Die ganze Reihenfolge auf einen Blick:
+
+    *me / te / nous / vous* → *le / la / les* → *lui / leur*
+
+kurzGeuebt:
+  - id: kg-le-lui
+    sentence: "Le livre ? Je ___ rendrai samedi."
+    options: ["le lui", "lui le"]
+  - id: kg-les-lui
+    instructionGerman: "Ergänze den Satz (die fünfzig Euro an Claire)."   # REVISAR: el guion pone «(à Claire)» al final de la frase
+    sentence: "Les cinquante euros ? Je ___ rends."
+    options: ["les lui", "lui les"]
+
+speaking:
+  - type: nachsprechen
+    id: je-le-lui-rendrai-samedi
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je le lui rendrai samedi, à la fêt[e]."
+    german: "Ich gebe es ihr am Samstag zurück, auf dem Fest."
+  - type: katrinsSatz
+    id: fuenfzig-euro-zurueck
+    instructionGerman: "Gib Claire die 50 Euro zurück."
+    acceptedAnswers:
+      - "Tiens, les cinquante euros que tu m'as prêtés."
+      - "Voilà tes cinquante euros."
+      - "Je te rends les cinquante euros."
+  - type: freieAntwort
+    id: maintenant-que-tu-as-ta-carte
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et qu'est-ce que tu vas faire maintenant que tu as ta carte ?"
+    suggestedAnswer: "Je vais acheter des petits cadeaux pour mes voisins. Et je vais t'inviter au restaurant !"
+    validExamples:
+      - "Je vais acheter des petits cadeaux pour mes voisins. Et je vais t'inviter au restaurant !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die SMS der Bank"
+  introGerman: "Am Mittwochabend bekommt Katrin eine SMS:"   # REVISAR: introducción añadida
+  documentType: message
+  senderName: "BANQUE DES DEUX RIVES"
+  document: |
+    Bonjour, votre carte est disponible à l'agence Bellecour. Merci de vous présenter avec une pièce d'identité avant le 15/01. Horaires : du mardi au samedi, 9 h – 12 h 30 et 14 h – 18 h. Passé ce délai, la carte sera détruite.
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-disponible, french: "disponible", german: "abholbereit" }
+    - { id: gl-vous-presenter, french: "vous présenter", german: "vorbeizukommen" }
+    - { id: gl-passe-ce-delai, french: "Passé ce délai", german: "Nach Ablauf dieser Frist" }
+    - { id: gl-detruite, french: "détruite", german: "vernichtet" }
+  questions:
+    - id: le-bis-wann
+      questionGerman: "Bis wann muss Katrin die Karte abholen?"
+      options: ["Bis zum 15. Januar", "Bis Montag", "Bis Ende Januar"]
+    - id: le-frist-knapp
+      questionGerman: "Warum ist diese Frist für Katrin knapp?"
+      options: ["Sie reist am 15. Januar ab", "Die Bank macht zu", "Ihre Karte läuft ab"]
+  culturalNoteGerman: "Viele französische Banken haben von Dienstag bis Samstag geöffnet und machen Mittagspause."
+
+miniGame:
+  type: multipleChoice
+  id: wer-kommt-zuerst
+  # REVISAR: el guion pide ordenar las palabras; aquí se elige el orden correcto entre dos (opción incorrecta añadida).
+  instructionGerman: "Wer kommt zuerst? Wähle die richtige Reihenfolge."
+  items:
+    - prompt: "le / lui / rends"
+      options: ["Je le lui rends.", "Je lui le rends."]
+      correctOption: 0
+    - prompt: "les / leur / donne"
+      options: ["Je leur les donne.", "Je les leur donne."]
+      correctOption: 1
+    - prompt: "vous / la / rends"
+      options: ["Je vous la rends.", "Je la vous rends."]
+      correctOption: 0
+    - prompt: "me / les / prêtes"
+      options: ["Tu les me prêtes ?", "Tu me les prêtes ?"]
+      correctOption: 1
+    - prompt: "la / lui / envoie"
+      options: ["Je la lui envoie.", "Je lui la envoie."]
+      correctOption: 0

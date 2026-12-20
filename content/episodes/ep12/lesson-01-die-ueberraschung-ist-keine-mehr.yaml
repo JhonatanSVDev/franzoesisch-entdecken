@@ -1,0 +1,180 @@
+# Lección 1 — Die Überraschung ist keine mehr. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («puisque» con s; «seize heures» lleva encadenamiento).
+id: ep12-l1
+order: 1
+titleGerman: "Die Überraschung ist keine mehr"
+goalGerman: "Eine Tradition verstehen (die Galette des rois), ein Fest organisieren und den subjonctif im festen Ausdruck il faut que benutzen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l1-scene
+  description: "Viernes 8 de enero. En el rellano, Claire, con la lista de la compra en la mano, mira a Katrin entre divertida y resignada."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wann-wo-fest
+      questionGerman: "Wann und wo ist das Fest?"
+      options: ["Morgen um 16 Uhr bei Claire", "Heute Abend bei Katrin", "Sonntag bei den Martins"]
+    - id: hz-wer-schneidet
+      questionGerman: "Wer schneidet die Galette auf?"
+      options: ["Niemand: Der Jüngste sagt unter dem Tisch, wer welches Stück bekommt", "Claire", "Die Älteste"]
+    - id: hz-wie-alt-noah
+      questionGerman: "Wie alt ist Noah?"
+      options: ["Sechs Jahre", "Neun Jahre", "Vier Jahre"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Abschied"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: etre-au-courant
+    french: "êtr[e] au couran[t]"
+    german: "Bescheid wissen"
+    example: "Tu es au couran[t] pour la fêt[e] ?"
+  - id: faire-semblant
+    french: "fair[e] semblan[t]"
+    german: "so tun, als ob"
+    example: "Je ferai semblan[t] d'êtr[e] surpris[e]."
+  - id: il-faut-que-tu-sois-la
+    french: "Il fau[t] que tu soi[s] là."
+    german: "Du musst da sein."
+    example: "Il fau[t] juste que tu soi[s] là !"
+  - id: il-faut-que-je-fasse-un-discours
+    french: "Il fau[t] que je fass[e] un discour[s]."
+    german: "Ich muss eine Rede halten."
+    example: "Il fau[t] que je fass[e] un peti[t] discour[s] ?"
+  - id: la-galette-des-rois
+    french: "{f:la galett[e] de[s] roi[s]}"
+    german: "der Dreikönigskuchen"
+    example: "On partag[e] la galett[e] de[s] roi[s]."
+  - id: la-feve
+    french: "{f:la fèv[e]}"
+    german: "die kleine Figur im Kuchen"
+    example: "Qui a trouvé la fèv[e] ?"
+  - id: la-couronne
+    french: "{f:la couronn[e]}"
+    german: "die Krone"
+    example: "Le roi port[e] la couronn[e]."
+  - id: personne-ne-triche
+    french: "personn[e] ne trich[e]"
+    german: "niemand schummelt"
+    example: "Comm[e] ça, personn[e] ne trich[e] !"
+
+dialogue:
+  - line: "@claire: Bon, puisque tu es au courant… la fête, c'est demain, chez moi, à seize heures."
+    german: "Gut, da du ja Bescheid weißt … das Fest ist morgen, bei mir, um 16 Uhr."
+  - line: "@katrin: Ha ha ! Je ferai semblant d'être surprise, promis."
+    german: "Haha! Ich tue so, als wäre ich überrascht, versprochen."
+  - line: "@claire: Tout l'immeuble vient : les Martin, la famille du premier… et même Karim !"
+    german: "Das ganze Haus kommt: die Martins, die Familie aus dem ersten Stock … und sogar Karim!"
+  - line: "@katrin: Karim ? Super ! Qu'est-ce que je peux apporter ?"
+    german: "Karim? Super! Was kann ich mitbringen?"
+  - line: "@claire: Rien du tout ! Il faut juste que tu sois là. C'est ta fête !"
+    german: "Gar nichts! Du musst nur da sein. Es ist dein Fest!"
+  - line: "@katrin: Au moins, il faut que je fasse un petit discours ? En français ?"
+    german: "Muss ich wenigstens eine kleine Rede halten? Auf Französisch?"
+  - line: "@claire: Si tu veux ! Et il faut que tu connaisses la tradition de la galette des rois."
+    german: "Wenn du willst! Und du musst die Tradition der Galette des rois kennen."
+  - line: "@katrin: Explique-moi."
+    german: "Erklär sie mir."
+  - line: "@claire: Dans la galette, il y a une fève, une petite figurine. Celui qui la trouve devient le roi ou la reine, et il porte la couronne."
+    german: "In der Galette ist eine Fève, eine kleine Figur. Wer sie findet, wird König oder Königin und trägt die Krone."
+  - line: "@katrin: Et qui coupe la galette ?"
+    german: "Und wer schneidet die Galette?"
+  - line: "@claire: Le plus jeune se met sous la table et il dit à qui on donne chaque part. Comme ça, personne ne triche !"
+    german: "Der Jüngste setzt sich unter den Tisch und sagt, wer welches Stück bekommt. So schummelt niemand!"
+  - line: "@katrin: Et qui sera le plus jeune ?"
+    german: "Und wer wird der Jüngste sein?"
+  - line: "@claire: Le petit Noah, du premier. Il‿a six‿ans, et il adore ça !"
+    german: "Der kleine Noah aus dem ersten Stock. Er ist sechs und liebt das!"
+  - line: "@katrin: Parfait. Alors à demain… et il faut que j'écrive mon discours !"
+    german: "Perfekt. Also bis morgen … und ich muss meine Rede schreiben!"
+
+microExplanation:
+  situationGerman: "il faut que + subjonctif"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "il faut que + Subjonctif"
+  bodyGerman: |-
+    Nach einigen festen Ausdrücken steht eine besondere Verbform, der *subjonctif*. Der wichtigste Ausdruck ist ***il faut que*** (man muss / du musst):
+
+    - *Il faut que tu **sois** là.* – Du musst da sein.
+    - *Il faut que je **fasse** un discours.* – Ich muss eine Rede halten.
+    - *Il faut que j'**écrive** mon discours.*
+
+    **Bildung:** meist die *ils*-Form im Präsens ohne *-ent*, dazu *-e, -es, -e*: *ils écrivent* → *que j'écrive*. Oft klingt es wie das Präsens. Unregelmäßig: *être* → *que tu sois*, *faire* → *que je fasse*.
+
+    Du musst nicht alles lernen: Merk dir einfach diese festen Sätze.
+
+kurzGeuebt:
+  - id: kg-sois
+    sentence: "Il faut que tu ___ là."
+    options: ["sois", "es"]
+  - id: kg-fasse
+    sentence: "Il faut que je ___ un petit discours."
+    options: ["fasse", "fais"]
+
+speaking:
+  - type: nachsprechen
+    id: il-faut-juste-que-tu-sois-la
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il fau[t] juste que tu soi[s] là. C'e[st] ta fêt[e] !"
+    german: "Du musst nur da sein. Es ist dein Fest!"
+  - type: katrinsSatz
+    id: kleine-rede
+    instructionGerman: "Frag Claire, ob du eine kleine Rede halten musst."
+    acceptedAnswers:
+      - "Il faut que je fasse un petit discours ?"
+      - "Je dois faire un petit discours ?"
+      - "Est-ce qu'il faut que je fasse un discours ?"
+  - type: freieAntwort
+    id: tradition-6-janvier
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et en Allemagne, il y a aussi une tradition pour le 6 janvier ?"
+    suggestedAnswer: "Oui, les enfants se déguisent en Rois mages et ils chantent devant les maisons. Ils écrivent aussi quelque chose sur la porte."
+    validExamples:
+      - "Oui, les enfants se déguisent en Rois mages et ils chantent devant les maisons. Ils écrivent aussi quelque chose sur la porte."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die geheime Gruppe"
+  introGerman: "Madame Martin hatte Katrin diese Gruppe aus Versehen gezeigt:"   # traducido del guion
+  documentType: groupChat
+  groupChat:
+    groupName: "Surprise pour Katrin"
+    memberCount: 9
+    messages:
+      - sender: "Claire (2e)"
+        text: |-
+          Bonjour à tous !
+          Notre voisine Katrin rentre en Allemagne le 15 janvier. Pour lui dire au revoir, je vous invite à partager la galette des rois chez moi, samedi 9 janvier à 16 h.
+          J'achète deux galettes à la boulangerie Laurent. Si vous voulez apporter quelque chose, apportez du cidre ou du jus de fruits.
+          Chut… c'est une surprise ! Ne lui dites rien !
+      - sender: "Madame Martin (3e)"
+        text: "Avec plaisir ! Je fais mes chocolats."
+      - sender: "Karim"
+        text: "Je serai là ! Je viens avec ma femme et les enfants."
+      - sender: "Famille Moreau (1er)"
+        text: "On vient ! Noah sera le roi, c'est sûr !"
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-partager, french: "partager", german: "teilen" }
+    - { id: gl-cidre, french: "du cidre", german: "Apfelwein" }
+    - { id: gl-chut, french: "Chut…", german: "Psst …" }
+    - { id: gl-ne-lui-dites-rien, french: "Ne lui dites rien !", german: "Sagt ihr nichts!" }
+  questions:
+    - id: le-mitbringen
+      questionGerman: "Was kann man mitbringen?"
+      options: ["Cidre oder Saft", "Wein", "Einen Kuchen"]
+    - id: le-wer-verraten
+      questionGerman: "Wer hat das Geheimnis wohl verraten?"
+      options: ["Madame Martin", "Karim", "Claire selbst"]
+
+miniGame:
+  type: zuordnen
+  id: galette-woerter
+  instructionGerman: "Galette-Wörter: Verbinde die Paare."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "la fève", right: "die kleine Figur im Kuchen" }
+    - { left: "la couronne", right: "die Krone" }
+    - { left: "le roi / la reine", right: "König / Königin" }
+    - { left: "une part", right: "ein Stück" }
+    - { left: "tricher", right: "schummeln" }
+    - { left: "sous la table", right: "unter dem Tisch" }

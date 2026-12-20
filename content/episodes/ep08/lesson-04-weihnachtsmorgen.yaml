@@ -1,0 +1,170 @@
+# Lección 4 — Weihnachtsmorgen. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (Katrin tutea a Léa y trata de vous a Julien).
+id: ep08-l4
+order: 4
+titleGerman: "Weihnachtsmorgen"
+goalGerman: "Mit ce que / ce qui hervorheben, was dir am besten gefallen hat, und eine Dankeskarte schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Viernes 25 de diciembre por la mañana. Llaman a la puerta de Katrin: Léa, en pijama y abrigo, con un dibujo; detrás, Julien con un trozo de bûche envuelto en papel de aluminio."
+
+hoerenZuerst:
+  questions:
+    - id: hz-was-gezeichnet
+      questionGerman: "Was hat Léa gezeichnet?"
+      options: ["Den Abend mit allen und Filou", "Die Berge von Grenoble", "Ein Rentier allein"]
+    - id: hz-warum-nicht-grenoble
+      questionGerman: "Warum kann Katrin dieses Jahr nicht nach Grenoble fahren?"
+      options: ["Sie fährt am 15. Januar nach Deutschland zurück", "Sie mag keinen Schnee", "Sie hat keine Zeit wegen ihres Kurses"]
+    - id: hz-vorschlag-karte
+      questionGerman: "Was schlägt Léa für die Karte vor?"
+      options: ["Ein Rentier draufzumalen", "Ein Gedicht zu schreiben", "Ein Foto aufzukleben"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Weihnachten"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: joyeux-noel
+    french: "Joyeu[x] Noël !"
+    german: "Frohe Weihnachten!"
+    example: "Joyeu[x] Noël, Léa !"
+  - id: un-dessin
+    french: "{m:un dessin}"
+    german: "eine Zeichnung"
+    example: "J'ai fai[t] un dessin pour toi."
+  - id: le-jeu-que-tu-m-as-offert
+    french: "le jeu que tu m'a[s] offer[t]"
+    german: "das Spiel, das du mir geschenkt hast"
+    example: "Là, c'e[st] le jeu que tu m'a[s] offer[t]."
+  - id: il-en-reste-beaucoup
+    french: "Il en rest[e] beaucou[p]."
+    german: "Es ist noch viel übrig."
+    example: "De la bûch[e] ? Il en rest[e] beaucou[p] !"
+  - id: ce-que-j-ai-prefere
+    french: "Ce que j'ai préféré, c'e[st]…"
+    german: "Was mir am besten gefallen hat, war …"
+    example: "Ce que j'ai préféré, c'e[st] ta bûch[e] !"
+  - id: ce-qui-m-a-fait-rire
+    french: "Ce qui m'a fai[t] rir[e], c'e[st]…"
+    german: "Was mich zum Lachen gebracht hat, war …"
+    example: "Ce qui m'a fai[t] rir[e], c'e[st] ta têt[e] !"
+  - id: faire-de-la-luge
+    french: "fair[e] de la lug[e]"
+    german: "rodeln"
+    example: "À Grenobl[e], on peu[t] fair[e] de la lug[e]."
+  - id: c-est-promis
+    french: "C'e[st] promi[s]."
+    german: "Versprochen."
+    example: "L'anné[e] prochain[e] ? C'e[st] promi[s] !"
+
+dialogue:
+  - line: "@lea: Joyeux Noël, Katrin ! J'ai fait un dessin pour toi."
+    german: "Frohe Weihnachten, Katrin! Ich habe ein Bild für dich gemalt."
+  - line: "@katrin: Joyeux Noël, Léa ! Oh, c'est nous, hier soir ? Et ça, c'est Filou ?"
+    german: "Frohe Weihnachten, Léa! Oh, das sind wir gestern Abend? Und das ist Filou?"
+  - line: "@lea: Oui ! Et là, c'est le jeu que tu m'as offert. On‿y a joué jusqu'à minuit !"
+    german: "Ja! Und da ist das Spiel, das du mir geschenkt hast. Wir haben bis Mitternacht gespielt!"
+  - line: "@julien: Bonjour Katrin. Ma mère vous‿envoie aussi un morceau de bûche. Il en reste beaucoup !"
+    german: "Guten Morgen, Katrin. Meine Mutter schickt Ihnen auch ein Stück Bûche. Es ist noch viel übrig!"
+  - line: "@katrin: Merci ! Entrez un moment. Vous voulez un chocolat chaud ?"
+    german: "Danke! Kommt kurz rein. Möchten Sie eine heiße Schokolade?"
+  - line: "@lea: Oui !… Katrin, qu'est-ce que tu as préféré, hier ?"
+    german: "Ja! … Katrin, was hat dir gestern am besten gefallen?"
+  - line: "@katrin: Ce que j'ai préféré ? Hmm… ta bûche, bien sûr ! Et les‿histoires de ton papa."
+    german: "Was mir am besten gefallen hat? Hm … deine Bûche natürlich! Und die Geschichten deines Papas."
+  - line: "@julien: Ce qui m'a fait rire, moi, c'est votre tête quand vous‿avez goûté les‿huîtres !"
+    german: "Was mich zum Lachen gebracht hat, war Ihr Gesicht, als Sie die Austern probiert haben!"
+  - line: "@katrin: Ha ha ! C'était ma première fois… et peut-être la dernière !"
+    german: "Haha! Das war mein erstes Mal … und vielleicht das letzte!"
+  - line: "@lea: Tu viendras à Grenoble ? Il y a de la neige, on peut faire de la luge !"
+    german: "Kommst du nach Grenoble? Da gibt es Schnee, wir können rodeln!"
+  - line: "@katrin: Ce serait avec plaisir. Mais je rentre en Allemagne le quinze janvier."
+    german: "Sehr gern. Aber ich fahre am 15. Januar nach Deutschland zurück."
+  - line: "@julien: Alors l'année prochaine ! Vous‿avez notre numéro, maintenant."
+    german: "Dann nächstes Jahr! Sie haben ja jetzt unsere Nummer."
+  - line: "@katrin: C'est promis. Et je vais écrire une petite carte à ta grand-mère pour la remercier."
+    german: "Versprochen. Und ich schreibe deiner Oma eine kleine Karte, um mich zu bedanken."
+  - line: "@lea: Tu peux dessiner un renne dessus ! Elle adore les rennes."
+    german: "Du kannst ein Rentier draufmalen! Sie liebt Rentiere."
+
+microExplanation:
+  situationGerman: "ce que / ce qui"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "ce que / ce qui: „das, was“"
+  bodyGerman: |-
+    Mit *ce que* und *ce qui* hebst du etwas hervor, wie mit „Das, was …“ im Deutschen. Es gilt dieselbe Regel wie bei *qui / que*:
+
+    - ***Ce que*** + Subjekt: *Ce que **j'ai** préféré, c'est la bûche.* – Was mir am besten gefallen hat, war die Bûche.
+    - ***Ce qui*** + Verb: *Ce qui **m'a fait** rire, c'est ta tête.* – Was mich zum Lachen gebracht hat, war dein Gesicht.
+
+kurzGeuebt:
+  - id: kg-ce-que
+    sentence: "___ j'ai préféré, c'est la bûche."
+    options: ["Ce que", "Ce qui"]
+  - id: kg-ce-qui
+    sentence: "___ m'a fait rire, c'est ta tête."
+    options: ["Ce qui", "Ce que"]
+
+speaking:
+  - type: nachsprechen
+    id: ce-que-j-ai-prefere-ta-buche
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Ce que j'ai préféré, c'e[st] ta bûch[e], bien sûr !"
+    german: "Was mir am besten gefallen hat, war natürlich deine Bûche!"   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: am-15-januar
+    instructionGerman: "Sag Léa, dass du am 15. Januar nach Deutschland zurückfährst."
+    acceptedAnswers:
+      - "Je rentre en Allemagne le quinze janvier."
+      - "Le quinze janvier, je rentre en Allemagne."
+      - "Je rentre en Allemagne le 15 janvier."
+  - type: freieAntwort
+    id: comme-cadeau
+    instructionGerman: "Antworte Léa (zwei Sätze)."
+    speaker: lea
+    question: "Et toi, qu'est-ce que tu as eu comme cadeau ?"
+    suggestedAnswer: "Ma fille m'a envoyé un livre. Et toi, tu m'as fait un très beau dessin !"
+    validExamples:
+      - "Ma fille m'a envoyé un livre. Et toi, tu m'as fait un très beau dessin !"
+    noteForModel: "Any meaningful answer is correct; she talks to a child, so «tu» is right. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: dankeskarte-fuer-claire
+  titleGerman: "Eine Dankeskarte für Claire"
+  form:
+    kind: card
+    cardStyle: greetingCard
+  taskGerman: "Schreib Claire eine Weihnachtskarte (3–4 Sätze): Bedank dich für den Abend, sag, was dir am besten gefallen hat (Ce que j'ai préféré …), und mach ihr ein Kompliment."
+  modelAnswers:
+    - |-
+      Chère Claire,
+      Merci mille fois pour cette belle soirée ! Ce que j'ai préféré, c'est la dinde de ta grand-mère… et la bûche de Léa, bien sûr. Ta famille est adorable, et je trouve que tu es une vraie cheffe !
+      Joyeux Noël et gros bisous,
+      Katrin
+  helpBlocks: ["Merci mille fois pour", "cette belle soirée", "Ce que j'ai préféré, c'est", "Ta famille est adorable", "je trouve que", "Joyeux Noël et gros bisous,"]
+  noteForModel: "A Christmas thank-you card to her friend Claire: thanks for the evening, what she liked best («Ce que j'ai préféré …») and a compliment. Any meaningful card with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Informal register with a friend: «tu» and a friendly closing such as «Bisous» or «Bises». Praise «Ce que j'ai préféré» if it is there."   # REVISAR: el guion no trae criterios para esta tarjeta
+
+miniGame:
+  type: multipleChoice
+  id: qui-que-ou-ce-que
+  instructionGerman: "qui, que, où oder ce que? Wähle das richtige Wort."   # REVISAR: el guion solo da el título
+  items:
+    - prompt: "Grenoble, c'est la ville ___ Julien habite."
+      options: ["qui", "que", "où", "Ce que"]
+      correctOption: 2
+    - prompt: "C'est le dessin ___ Léa a fait."
+      options: ["qui", "que", "où", "Ce que"]
+      correctOption: 1
+    - prompt: "C'est un renne ___ porte un bonnet."
+      options: ["qui", "que", "où", "Ce que"]
+      correctOption: 0
+    - prompt: "___ j'ai préféré, c'est la bûche."
+      options: ["Qui", "Que", "Où", "Ce que"]
+      correctOption: 3
+    - prompt: "Chez Paulette, c'est le restaurant ___ Katrin a invité Claire."
+      options: ["qui", "que", "où", "Ce que"]
+      correctOption: 2
+    - prompt: "C'est une recette ___ Claire fait tous les ans."
+      options: ["qui", "que", "où", "Ce que"]
+      correctOption: 1

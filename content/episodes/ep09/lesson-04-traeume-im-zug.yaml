@@ -1,0 +1,161 @@
+# Lección 4 — Träume im Zug. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («soixante ans» lleva encadenamiento; liaisons opcionales sin marcar).
+id: ep09-l4
+order: 4
+titleGerman: "Träume im Zug"
+goalGerman: "Mit dem Konditional über Wünsche und erträumte Situationen sprechen, Qu'est-ce que tu ferais si … ? fragen und eine Postkarte schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Domingo 27 de diciembre, 17:00, en el tren de vuelta. Atardece sobre los campos helados de la Dombes. Claire y Katrin comparten lo que queda de la galette."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wenn-juenger
+      questionGerman: "Was würde Katrin machen, wenn sie jünger wäre?"
+      options: ["Sie würde nach Lyon ziehen", "Sie würde Italienisch lernen", "Sie würde mehr reisen"]
+    - id: hz-mit-sechzig
+      questionGerman: "Was hat Claire mit sechzig Jahren gemacht?"
+      options: ["Sie hat Italienisch gelernt", "Sie ist nach Lyon gezogen", "Sie hat Radfahren gelernt"]
+    - id: hz-was-gelernt
+      questionGerman: "Was hat Claire mit sechzig gelernt?"
+      options: ["Italienisch", "Deutsch", "Klavier"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Träume und Pläne"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: ca-t-a-plu
+    french: "Ça t'a plu ?"
+    german: "Hat es dir gefallen?"
+    example: "Alor[s], cett[e] journé[e], ça t'a plu ?"
+  - id: si-je-pouvais
+    french: "Si je pouvai[s], je reviendrai[s]…"
+    german: "Wenn ich könnte, würde ich wiederkommen …"
+    example: "Si je pouvai[s], je reviendrai[s] au printem[ps]."
+  - id: tu-y-as-deja-pense
+    french: "Tu y a[s] déjà pensé ?"
+    german: "Hast du schon daran gedacht?"
+    example: "Rester en Franc[e] ? Tu y a[s] déjà pensé ?"
+  - id: m-installer
+    french: "m'installe[r]"
+    german: "mich niederlassen"
+    example: "Je m'installerai[s] à Lyon san[s]‿hésite[r]."
+  - id: qu-est-ce-que-tu-ferais
+    french: "Qu'e[st]-c[e] que tu ferai[s] ?"
+    german: "Was würdest du machen?"
+    example: "Si tu avai[s] un‿appartemen[t] ici, qu'e[st]-c[e] que tu ferai[s] ?"
+  - id: faire-du-velo
+    french: "fair[e] du vélo"
+    german: "Fahrrad fahren"
+    example: "Je ferai[s] du vélo au bor[d] du Rhôn[e]."
+  - id: elle-serait-d-accord
+    french: "Ell[e] serai[t] d'accor[d] ?"
+    german: "Wäre sie einverstanden?"
+    example: "Et ta fill[e], ell[e] serai[t] d'accor[d] ?"
+  - id: je-vais-y-reflechir
+    french: "Je vai[s] y réfléchir."
+    german: "Ich denke darüber nach."
+    example: "Rester à Lyon ? Je vai[s] y réfléchir."
+
+dialogue:
+  - line: "@claire: Alors, cette journée, ça t'a plu ?"
+    german: "Und, hat dir der Tag gefallen?"
+  - line: "@katrin: Énormément ! Si je pouvais, je reviendrais au printemps, pour voir les jardins."
+    german: "Sehr! Wenn ich könnte, würde ich im Frühling wiederkommen, um die Gärten zu sehen."
+  - line: "@claire: Et si tu restais en France ? Tu y as déjà pensé ?"
+    german: "Und wenn du in Frankreich bleiben würdest? Hast du schon mal daran gedacht?"
+  - line: "@katrin: Honnêtement… oui. Si j'étais plus jeune, je m'installerais à Lyon sans‿hésiter."
+    german: "Ehrlich gesagt … ja. Wenn ich jünger wäre, würde ich ohne zu zögern nach Lyon ziehen."
+  - line: "@claire: Mais l'âge, ce n'est pas un problème ! Regarde-moi : j'ai appris l'italien à soixante ans."
+    german: "Aber das Alter ist doch kein Problem! Schau mich an: Ich habe mit sechzig Italienisch gelernt."
+  - line: "@katrin: C'est vrai ? Je ne le savais pas !"
+    german: "Wirklich? Das wusste ich nicht!"
+  - line: "@claire: Si tu avais un‿appartement ici, qu'est-ce que tu ferais ?"
+    german: "Wenn du hier eine Wohnung hättest, was würdest du machen?"
+  - line: "@katrin: Je prendrais des cours de cuisine, je ferais du vélo au bord du Rhône… et je verrais mes‿amis tous les jours."
+    german: "Ich würde Kochkurse nehmen, am Rhone-Ufer Fahrrad fahren … und meine Freunde jeden Tag sehen."
+  - line: "@claire: Tes‿amis, ce serait moi, j'espère !"
+    german: "Deine Freunde, das wäre hoffentlich ich!"
+  - line: "@katrin: Bien sûr ! Et Madame Martin… et Karim, pour le café !"
+    german: "Natürlich! Und Madame Martin … und Karim, für den Kaffee!"
+  - line: "@claire: Ha ha ! Et ta fille ? Elle serait d'accord ?"
+    german: "Haha! Und deine Tochter? Wäre sie einverstanden?"
+  - line: "@katrin: Je pense que oui. Si elle venait me voir souvent, ce serait parfait."
+    german: "Ich glaube schon. Wenn sie mich oft besuchen würde, wäre es perfekt."
+  - line: "@claire: Alors réfléchis bien. Lyon t'attend !"
+    german: "Dann denk gut darüber nach. Lyon wartet auf dich!"
+  - line: "@katrin: Je vais y réfléchir… Mais d'abord, je vais écrire une carte postale à Léa."
+    german: "Ich denke darüber nach … Aber zuerst schreibe ich Léa eine Postkarte."
+
+microExplanation:
+  situationGerman: "Konditional"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Das Konditional bilden"
+  bodyGerman: |-
+    Gute Nachricht: Wenn du das Futur kannst (Episode 6), kannst du auch das Konditional. Gleicher Stamm, nur andere Endungen (*-ais, -ais, -ait, -ions, -iez, -aient*):
+
+    - *je reviendrai* → *je **reviendrais*** · *tu feras* → *tu **ferais***
+    - *ce sera* → *ce **serait*** · *je verrai* → *je **verrais***
+
+    Die wichtigste Frage zum Träumen: *Qu'est-ce que tu ferais si … ?* – Was würdest du machen, wenn …?
+
+kurzGeuebt:
+  - id: kg-ferais
+    sentence: "Si tu avais un appartement ici, qu'est-ce que tu ___ ?"
+    options: ["ferais", "feras"]
+  - id: kg-serait
+    sentence: "Si elle venait souvent, ce ___ parfait."
+    options: ["serait", "sera"]
+
+speaking:
+  - type: nachsprechen
+    id: si-j-etais-plus-jeune
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Si j'étai[s] plu[s] jeun[e], je m'installerai[s] à Lyon."
+    german: "Wenn ich jünger wäre, würde ich nach Lyon ziehen."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: was-in-lyon
+    instructionGerman: "Erzähl Claire, was du in Lyon machen würdest: Kochkurse und Fahrrad fahren."
+    acceptedAnswers:
+      - "Je prendrais des cours de cuisine et je ferais du vélo."
+      - "Je prendrais des cours de cuisine, je ferais du vélo au bord du Rhône."
+      - "Je ferais des cours de cuisine et du vélo."
+  - type: freieAntwort
+    id: au-loto
+    instructionGerman: "Antworte Claire (zwei Sätze, mit Konditional)."
+    speaker: claire
+    question: "Et si tu gagnais au loto, qu'est-ce que tu ferais ?"
+    suggestedAnswer: "Si je gagnais au loto, j'achèterais une petite maison à Pérouges. Et je t'inviterais tous les week-ends !"
+    validExamples:
+      - "Si je gagnais au loto, j'achèterais une petite maison à Pérouges. Et je t'inviterais tous les week-ends !"
+    noteForModel: "Any meaningful answer is correct. Two sentences in the conditional are asked; praise the conditional if it is there. In «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: postkarte-an-lea
+  titleGerman: "Eine Postkarte an Léa"
+  form:
+    kind: card
+    cardStyle: postcard
+  taskGerman: "Schreib Léa eine Postkarte aus Pérouges (3–4 Sätze, mit tu): was du heute gesehen hast, was du gegessen hast, und ein Satz mit Si tu étais là, …"
+  modelAnswers:
+    - |-
+      Chère Léa,
+      Aujourd'hui, je suis allée à Pérouges avec ta grand-mère. C'est un village très ancien, avec des petites rues en pierre. On a mangé une galette délicieuse ! Si tu étais là, on jouerait à cache-cache dans les ruelles.
+      Gros bisous,
+      Katrin
+  helpBlocks: ["Aujourd'hui, je suis allée à Pérouges", "avec ta grand-mère", "On a mangé", "une galette délicieuse", "Si tu étais là,", "on jouerait", "Gros bisous,"]
+  noteForModel: "A postcard from Pérouges to Léa, a nine-year-old girl: what she saw, what she ate, and a sentence with «Si tu étais là, …». Any meaningful postcard with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Informal register: «tu» (she writes to a child). Praise a sentence with «si» + imperfect → conditional if it is there, but do not require it."
+
+miniGame:
+  type: kategorisieren
+  id: wirklich-oder-getraeumt
+  instructionGerman: "Wirklich oder geträumt? Sortiere die Sätze."   # REVISAR: el guion solo da el título
+  categories: ["wirklich", "geträumt"]
+  items:
+    - { text: "S'il fait beau, on ira à Pérouges.", category: "wirklich" }
+    - { text: "Si j'avais une maison ici, je serais heureuse.", category: "geträumt" }
+    - { text: "Si tu as un problème, appelle-moi.", category: "wirklich" }
+    - { text: "Si j'étais plus jeune, je m'installerais à Lyon.", category: "geträumt" }
+    - { text: "Si on a faim, on goûtera la galette.", category: "wirklich" }
+    - { text: "Si je gagnais au loto, j'achèterais une maison.", category: "geträumt" }

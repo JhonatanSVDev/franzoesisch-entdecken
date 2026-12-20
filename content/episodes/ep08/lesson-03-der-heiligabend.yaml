@@ -1,0 +1,183 @@
+# Lección 3 — Der Heiligabend. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (Léa tutea a Katrin; Julien la trata de vous; voz infantil para Léa).
+id: ep08-l3
+order: 3
+titleGerman: "Der Heiligabend"
+goalGerman: "Komplimente machen, mit je trouve que eine Meinung sagen, Orte mit où beschreiben und ein Rezept lesen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Jueves 24 de diciembre, 19:30. Piso de Claire: árbol con luces, mesa larga con mantel rojo. Léa abre la puerta con un jersey de renos; detrás, Julien con un delantal."
+
+hoerenZuerst:
+  questions:
+    - id: hz-austern
+      questionGerman: "Was sagt Katrin über die Austern?"
+      options: ["Sie schmecken nach Meer", "Sie sind köstlich", "Sie mag sie nicht"]
+    - id: hz-wer-verziert
+      questionGerman: "Wer hat die Bûche verziert?"
+      options: ["Léa", "Claire", "Julien"]
+    - id: hz-wo-wohnt-julien
+      questionGerman: "Wo wohnt Julien?"
+      options: ["In Grenoble, am Fuß der Berge", "In Lyon", "In Paris"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Weihnachten"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: il-est-trop-beau
+    french: "Il e[st] trop beau !"
+    german: "Der ist total schön!"
+    example: "Ton pull e[st] trop beau !"
+  - id: le-tien-aussi
+    french: "Le tien aussi."
+    german: "Deiner auch."
+    example: "Le tien aussi e[st] trè[s] joli !"
+  - id: une-ville-ou
+    french: "un[e] vill[e] où je me sen[s] bien"
+    german: "eine Stadt, in der ich mich wohlfühle"
+    example: "Lyon, c'e[st] un[e] vill[e] où je me sen[s] bien."
+  - id: je-trouve-que
+    french: "Je trouv[e] que…"
+    german: "Ich finde, dass …"
+    example: "Je trouv[e] que le[s] Lyonnai[s] son[t] trè[s] accueillan[ts]."
+  - id: ca-a-le-gout-de
+    french: "Ça a le goû[t] de…"
+    german: "Das schmeckt nach …"
+    example: "Ça a le goû[t] de la mer."
+  - id: en-revanche
+    french: "en revanch[e]"
+    german: "dagegen, dafür"
+    example: "La dind[e], en revanch[e], e[st] délicieus[e]."
+  - id: c-est-moi-qui-l-ai-decoree
+    french: "C'e[st] moi qui l'ai décoré[e]."
+    german: "Ich habe sie verziert."
+    example: "La bûch[e] ? C'e[st] moi qui l'ai décoré[e] !"
+  - id: pas-du-tout
+    french: "Pa[s] du tou[t] !"
+    german: "Überhaupt nicht!"
+    example: "Tu di[s] ça pour êtr[e] gentill[e] ? — Pa[s] du tou[t] !"
+
+dialogue:
+  - line: "@lea: Katrin ! Tu as mis un pull de Noël ! Il est trop beau, avec le renne !"
+    german: "Katrin! Du hast einen Weihnachtspulli an! Der ist total schön, mit dem Rentier!"
+  - line: "@katrin: Merci, Léa ! Le tien aussi est très joli. Tiens, c'est pour toi."
+    german: "Danke, Léa! Deiner ist auch sehr hübsch. Hier, das ist für dich."
+  - line: "@lea: Un jeu avec des animaux ! Merci ! On peut jouer après le dessert ?"
+    german: "Ein Spiel mit Tieren! Danke! Können wir nach dem Nachtisch spielen?"
+  - line: "@julien: Léa, d'abord on mange ! Bonsoir, Katrin. Alors, Lyon, ça vous plaît ?"
+    german: "Léa, zuerst wird gegessen! Guten Abend, Katrin. Und, gefällt Ihnen Lyon?"
+  - line: "@katrin: Énormément. C'est une ville où je me sens bien. Je trouve que les Lyonnais sont très accueillants."
+    german: "Sehr. Das ist eine Stadt, in der ich mich wohlfühle. Ich finde, die Lyoner sind sehr gastfreundlich."
+  - line: "@julien: Ah, ça, c'est grâce à ma mère ! Vous connaissez Grenoble ? C'est la ville où j'habite, au pied des montagnes."
+    german: "Ach, das ist meiner Mutter zu verdanken! Kennen Sie Grenoble? Das ist die Stadt, in der ich wohne, am Fuß der Berge."
+  - line: "@katrin: Pas encore, mais j'aimerais bien la voir."
+    german: "Noch nicht, aber ich würde sie gern sehen."
+  - line: "@claire: Allez, à table ! Voici les‿huîtres… Katrin, tu en‿as déjà mangé ?"
+    german: "Los, zu Tisch! Hier sind die Austern … Katrin, hast du schon mal welche gegessen?"
+  - line: "@katrin: Jamais !… Hmm, c'est… surprenant. Je trouve que ça a le goût de la mer."
+    german: "Nie! … Hm, das ist … überraschend. Ich finde, das schmeckt nach Meer."
+  - line: "@julien: Ha ha, c'est une réponse très diplomatique !"
+    german: "Haha, das ist eine sehr diplomatische Antwort!"
+  - line: "@katrin: Mais la dinde, en revanche, est délicieuse ! Claire, tu es une vraie cheffe."
+    german: "Aber die Pute ist dafür köstlich! Claire, du bist eine echte Meisterköchin."
+  - line: "@claire: Merci ! C'est la recette de ma grand-mère. Je la fais tous les‿ans."
+    german: "Danke! Das ist das Rezept meiner Großmutter. Ich mache sie jedes Jahr."
+  - line: "@lea: Et maintenant, la bûche ! C'est moi qui l'ai décorée !"
+    german: "Und jetzt die Bûche! Die habe ich verziert!"
+  - line: "@katrin: Elle est magnifique, Léa ! Je trouve que c'est la plus belle bûche de Lyon."
+    german: "Sie ist wunderschön, Léa! Ich finde, das ist die schönste Bûche von Lyon."
+  - line: "@lea: Tu dis ça parce que c'est Noël !"
+    german: "Das sagst du nur, weil Weihnachten ist!"
+  - line: "@katrin: Pas du tout !… Bon, un peu. Mais elle est vraiment très bonne !"
+    german: "Überhaupt nicht! … Na gut, ein bisschen. Aber sie ist wirklich sehr lecker!"
+
+microExplanation:
+  situationGerman: "où und Komplimente"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "où und Komplimente"
+  bodyGerman: |-
+    *Où* heißt nicht nur „wo?“, es verbindet auch Sätze, wenn es um einen **Ort** geht:
+
+    - *une ville **où** je me sens bien* – eine Stadt, **in der** (wo) ich mich wohlfühle
+    - *la ville **où** j'habite* – die Stadt, **in der** ich wohne
+
+    **Deine Meinung:** *Je trouve que …* (Ich finde, dass …) und dann ein ganz normaler Satz.
+
+    **Komplimente, die Franzosen gern hören:** *C'est délicieux !* · *Tu es un vrai chef / une vraie cheffe !* · *C'est la plus belle bûche de Lyon !*
+
+kurzGeuebt:
+  - id: kg-ou
+    sentence: "Lyon, c'est une ville ___ je me sens bien."
+    options: ["où", "que"]
+  - id: kg-je-trouve
+    sentence: "___ que les huîtres ont le goût de la mer."
+    options: ["Je trouve", "Je pense de"]
+
+speaking:
+  - type: nachsprechen
+    id: une-ville-ou-je-me-sens-bien
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Lyon, c'e[st] un[e] vill[e] où je me sen[s] bien."
+    german: "Lyon ist eine Stadt, in der ich mich wohlfühle."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: kompliment-pute
+    instructionGerman: "Mach Claire ein Kompliment für die Pute."
+    acceptedAnswers:
+      - "La dinde est délicieuse !"
+      - "Claire, tu es une vraie cheffe !"
+      - "La dinde est vraiment délicieuse, Claire !"
+      - "C'est délicieux !"
+  - type: freieAntwort
+    id: prefere-a-lyon
+    instructionGerman: "Antworte Julien (zwei Sätze, einer mit je trouve que)."
+    speaker: julien
+    question: "Qu'est-ce que vous préférez à Lyon ?"
+    suggestedAnswer: "Je préfère le Vieux-Lyon. Je trouve que les petites rues sont magnifiques."
+    validExamples:
+      - "Je préfère le Vieux-Lyon. Je trouve que les petites rues sont magnifiques."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked, one of them with «je trouve que»; praise «je trouve que» if it is there, but in «Entspannt» one sentence is enough and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Claires Rezept"
+  introGerman: "Claire gibt Katrin das Rezept für ihre Bûche:"   # REVISAR: introducción añadida
+  documentType: recipe
+  document: |
+    La bûche de Claire (pour 8 personnes)
+
+    Pour le biscuit : 4 œufs, 100 g de sucre, 80 g de farine
+    Pour la crème : 200 g de chocolat noir, 20 cl de crème liquide
+
+    1. Battez les œufs avec le sucre, puis ajoutez la farine.
+    2. Étalez la pâte sur une plaque et faites-la cuire 10 minutes à 180 °C.
+    3. Pendant ce temps, faites fondre le chocolat dans la crème chaude.
+    4. Roulez le biscuit encore chaud dans un torchon humide.
+    5. Déroulez-le, couvrez-le de crème, puis roulez-le de nouveau.
+    6. Couvrez la bûche avec le reste de la crème et dessinez des lignes avec une fourchette : comme ça, elle ressemble à du bois !
+
+    Astuce : préparez-la la veille et laissez-la au frigo toute la nuit.
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-battez, french: "Battez", german: "Schlagen Sie" }
+    - { id: gl-farine, french: "farine", german: "Mehl" }
+    - { id: gl-faites-fondre, french: "faites fondre", german: "schmelzen Sie" }
+    - { id: gl-torchon, french: "un torchon humide", german: "ein feuchtes Geschirrtuch" }
+    - { id: gl-fourchette, french: "une fourchette", german: "eine Gabel" }
+    - { id: gl-la-veille, french: "la veille", german: "am Vortag" }
+  questions:
+    - id: le-wie-lange
+      questionGerman: "Wie lange backt der Teig?"
+      options: ["10 Minuten", "30 Minuten", "Eine Stunde"]
+    - id: le-warum-linien
+      questionGerman: "Warum zieht man Linien mit der Gabel?"
+      options: ["Damit die Bûche wie Holz aussieht", "Damit die Creme hält", "Damit sie schneller abkühlt"]
+
+miniGame:
+  type: zuordnen
+  id: das-passende-kompliment
+  instructionGerman: "Das passende Kompliment: Verbinde die Paare."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Léas Pulli", right: "Il est trop beau !" }
+    - { left: "Die Pute", right: "C'est délicieux !" }
+    - { left: "Die verzierte Bûche", right: "Elle est magnifique !" }
+    - { left: "Claire am Herd", right: "Tu es une vraie cheffe !" }
+    - { left: "Lyon", right: "C'est une ville où je me sens bien." }

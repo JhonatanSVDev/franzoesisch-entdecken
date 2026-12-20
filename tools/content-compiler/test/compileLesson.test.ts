@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Character } from '@franzoesisch/content-schema';
 import { audioPathFor } from '../src/audioNaming';
-import { compileContent, findMainVoiceConflicts, findSharedVoicesInLesson } from '../src/compileContent';
+import { compileContent, findMainVoiceConflicts, findSharedVoicesInEpisode, findSharedVoicesInLesson } from '../src/compileContent';
 import { compileLessonSource, segmentDocumentLine } from '../src/compileLesson';
 
 const TEST_CHARACTERS: Character[] = [
@@ -235,6 +235,45 @@ describe('the seven-step lesson blocks (PRD v6 4.1, 4.8–4.10)', () => {
     const brokenLesen = LESEN_BLOCK.replace('french: "en panne"', 'french: "en retard"');
     const { diagnostics } = compileLessonSource(lessonYaml({ extraBlocks: brokenLesen }), TEST_CONTEXT);
     expect(diagnostics.map((diagnostic) => diagnostic.message)).toEqual([expect.stringContaining('«en retard» no aparece en el documento')]);
+  });
+
+  it('compiles a group chat (Season 2) with its senders, tappable words and «Sender : » fallback lines, and rejects a chat with "document"', () => {
+    const groupChatLesen = [
+      'lesen:',
+      '  titleGerman: "Die Gruppe"',
+      '  introGerman: "Im Chat:"',
+      '  documentType: groupChat',
+      '  groupChat:',
+      '    groupName: "Surprise pour Katrin"',
+      '    memberCount: 9',
+      '    messages:',
+      '      - { sender: "Claire (2e)", text: "Bonjour à tous !\\nChut… c\'est une surprise !" }',
+      '      - { sender: "Karim", text: "Je serai là !" }',
+      '  glossary:',
+      '    - { id: gl-chut, french: "Chut…", german: "Psst …" }',
+      '  questions:',
+      '    - { id: le-wer, questionGerman: "Wer kommt?", options: ["Karim", "Niemand"] }',
+    ].join('\n');
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ extraBlocks: groupChatLesen }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.lesen?.groupChat).toEqual({
+      groupName: 'Surprise pour Katrin',
+      memberCount: 9,
+      messages: [
+        { senderName: 'Claire (2e)', lines: [[{ text: 'Bonjour à tous !' }], [{ text: 'Chut…', glossaryId: 'ep99-l1/gl-chut' }, { text: " c'est une surprise !" }]] },
+        { senderName: 'Karim', lines: [[{ text: 'Je serai là !' }]] },
+      ],
+    });
+    expect(lesson?.lesen?.documentLines.map((line) => line.map((segment) => segment.text).join(''))).toContain('Karim : Je serai là !');
+
+    const chatWithDocument = groupChatLesen.replace('  groupChat:', '  document: "Bonjour"\n  groupChat:');
+    expect(compileLessonSource(lessonYaml({ extraBlocks: chatWithDocument }), TEST_CONTEXT).diagnostics.map((diagnostic) => diagnostic.message)).toEqual([
+      expect.stringContaining('no en "document"'),
+    ]);
+    const chatWithoutMessages = groupChatLesen.replace(/ {2}groupChat:[\s\S]*?(?= {2}glossary:)/, '');
+    expect(compileLessonSource(lessonYaml({ extraBlocks: chatWithoutMessages }), TEST_CONTEXT).diagnostics.map((diagnostic) => diagnostic.message)).toContainEqual(
+      expect.stringContaining('necesita "groupChat"'),
+    );
   });
 
   it('requires exactly one of lesen or schreiben', () => {
@@ -547,5 +586,84 @@ describe('voices (episodes 3–6)', () => {
     const { lesson } = compileLessonSource(lessonWithRoux, { ...TEST_CONTEXT, charactersById: sameVoiceCharacters });
     expect(lesson && findSharedVoicesInLesson(lesson, sameVoiceCharacters)).toEqual([expect.stringContaining('roux y claire hablan en esta lección con la misma voz')]);
     expect(lesson && findSharedVoicesInLesson(lesson, TEST_CONTEXT.charactersById)).toEqual([]);
+  });
+});
+
+describe('a character pitch on a voice (Noah = Eloise, a little lower)', () => {
+  const pitchedCharacters: Character[] = [...TEST_CHARACTERS, { id: 'noah', displayName: 'Noah', voiceName: 'fr-FR-EloiseNeural', voicePitch: '+8%' }];
+  const pitchedContext = { ...TEST_CONTEXT, charactersById: new Map(pitchedCharacters.map((character) => [character.id, character])) };
+
+  it('names the audio with the pitch only when the speaker has one, so every existing audio keeps its name', () => {
+    expect(audioPathFor('Salut !', 'fr-FR-EloiseNeural', 'normal', { voicePitch: '+8%' })).not.toBe(audioPathFor('Salut !', 'fr-FR-EloiseNeural', 'normal'));
+    expect(audioPathFor('Salut !', 'fr-FR-EloiseNeural', 'normal', {})).toBe(audioPathFor('Salut !', 'fr-FR-EloiseNeural', 'normal'));
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ dialogueLine: "@noah: C'est moi le plus jeune !" }), pitchedContext);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.dialogue[0]?.spoken.audio.normal).toBe(audioPathFor("C'est moi le plus jeune !", 'fr-FR-EloiseNeural', 'normal', { voicePitch: '+8%' }));
+    expect(lesson?.dialogue[0]?.spoken).not.toHaveProperty('voicePitch');
+    const claireLesson = compileLessonSource(lessonYaml(), pitchedContext).lesson;
+    expect(claireLesson?.dialogue[0]?.spoken.audio.normal).toBe(audioPathFor(claireLesson?.dialogue[0]?.spoken.sentence.cleanText ?? '', 'fr-FR-DeniseNeural', 'normal'));
+  });
+
+  it('the real Noah has the pitch chosen after listening (Eloise -8%), and his audio job carries it to the TTS', () => {
+    const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
+    const noah = compileResult.characters.find((character) => character.id === 'noah');
+    expect(noah).toMatchObject({ voiceName: 'fr-FR-EloiseNeural', voicePitch: '-8%' });
+    expect(compileResult.characters.filter((character) => character.voicePitch).map((character) => character.id)).toEqual(['noah']);
+    const noahJobs = compileResult.draftAudioJobs.filter((audioJob) => audioJob.cleanText.startsWith("C'est moi le plus jeune"));
+    expect(noahJobs).toHaveLength(3);
+    expect(noahJobs.every((audioJob) => audioJob.voicePitch === noah?.voicePitch)).toBe(true);
+  });
+});
+
+describe('voice rule 2: never two characters with the same voice in one episode', () => {
+  it('reports two speakers of one voice across the lessons of an episode, even with a different pitch', () => {
+    const characters: Character[] = [
+      ...TEST_CHARACTERS,
+      { id: 'lea', displayName: 'Léa', voiceName: 'fr-FR-EloiseNeural' },
+      { id: 'noah', displayName: 'Noah', voiceName: 'fr-FR-EloiseNeural', voicePitch: '+8%' },
+    ];
+    const context = { ...TEST_CONTEXT, charactersById: new Map(characters.map((character) => [character.id, character])) };
+    const leaLesson = compileLessonSource(lessonYaml({ dialogueLine: '@lea: Bonjour !' }), context).lesson;
+    const noahLesson = compileLessonSource(lessonYaml({ dialogueLine: '@noah: Bonjour !' }).replace('id: ep99-l1', 'id: ep99-l2').replace('order: 1', 'order: 2'), context).lesson;
+    if (!leaLesson || !noahLesson) throw new Error('lecciones de prueba no compiladas');
+    expect(findSharedVoicesInLesson(leaLesson, context.charactersById)).toEqual([]);
+    expect(findSharedVoicesInEpisode([leaLesson, noahLesson], context.charactersById)).toEqual([
+      expect.stringContaining('lea y noah hablan en este episodio con la misma voz (fr-FR-EloiseNeural)'),
+    ]);
+    expect(findSharedVoicesInEpisode([leaLesson], context.charactersById)).toEqual([]);
+  });
+
+  it('holds for all twelve real episodes (the compiler reports it as an error)', () => {
+    const compileResult = compileContent(resolve(import.meta.dirname, '../../../content'));
+    const charactersById = new Map(compileResult.characters.map((character) => [character.id, character]));
+    for (const { lessons } of [...compileResult.episodes, ...compileResult.draftEpisodes]) expect(findSharedVoicesInEpisode(lessons, charactersById)).toEqual([]);
+  });
+});
+
+describe('«Welcher Zug?»: options as a departure board (optionStyle trainDeparture)', () => {
+  const hoerenUndWaehlenBlock = (options: string) =>
+    [
+      '  type: hoerenUndWaehlen',
+      '  id: welcher-zug',
+      '  instructionGerman: "Welcher Zug?"',
+      '  optionStyle: trainDeparture',
+      '  items:',
+      '    - audioText: "Elle arrive à dix heures quarante."',
+      `      options: ${options}`,
+      '      correctOption: 0',
+    ].join('\n');
+
+  it('keeps the style in the compiled game and checks that every option is a time', () => {
+    const { lesson, diagnostics } = compileLessonSource(lessonYaml({ miniGameBlock: hoerenUndWaehlenBlock('["11:02", "12:02"]') }), TEST_CONTEXT);
+    expect(diagnostics).toEqual([]);
+    expect(lesson?.miniGame).toMatchObject({ type: 'hoerenUndWaehlen', optionStyle: 'trainDeparture' });
+    const wrongOptions = compileLessonSource(lessonYaml({ miniGameBlock: hoerenUndWaehlenBlock('["11:02", "midi"]') }), TEST_CONTEXT);
+    expect(wrongOptions.diagnostics.map((diagnostic) => diagnostic.message)).toEqual(['optionStyle trainDeparture: "midi" no es una hora como «11:02»']);
+  });
+
+  it('leaves a normal «Hören und wählen» without a style', () => {
+    const normalBlock = hoerenUndWaehlenBlock('["11:02", "12:02"]').replace('  optionStyle: trainDeparture\n', '');
+    const { lesson } = compileLessonSource(lessonYaml({ miniGameBlock: normalBlock }), TEST_CONTEXT);
+    expect(lesson?.miniGame).not.toHaveProperty('optionStyle');
   });
 });

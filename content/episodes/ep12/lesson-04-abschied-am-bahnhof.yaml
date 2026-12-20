@@ -1,0 +1,153 @@
+# Lección 4 — Abschied am Bahnhof. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (cierra el círculo con el panel de salidas del Episodio 3;
+# «ma belle» entre amigas, a confirmar).
+id: ep12-l4
+order: 4
+titleGerman: "Abschied am Bahnhof"
+goalGerman: "Sich verabschieden, mit j'espère que + Futur (ohne subjonctif) Hoffnung ausdrücken und die letzte Nachricht aus dem Zug schreiben."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l4-scene
+  description: "Viernes 15 de enero, 8:50, estación de la Part-Dieu, bajo el mismo panel de salidas del Episodio 3. Katrin, con su maleta y una bolsa de bombones; Claire, con Filou en brazos."
+
+hoerenZuerst:
+  questions:
+    - id: hz-im-november
+      questionGerman: "Was war Katrin im November vor der Anzeigetafel?"
+      options: ["Völlig verloren", "Sehr müde", "Sehr glücklich"]
+    - id: hz-garnier-versprochen
+      questionGerman: "Was hat Monsieur Garnier Katrin versprochen?"
+      options: ["Die Wohnung im April", "Einen Rabatt", "Die Kaution in bar"]
+    - id: hz-welches-gleis
+      questionGerman: "Von welchem Gleis fährt Katrins Zug?"
+      options: ["Gleis G", "Gleis K", "Gleis A"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Abschied"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: tu-as-tout
+    french: "Tu as tou[t] ?"
+    german: "Hast du alles?"
+    example: "Ton bille[t], ta cart[e] d'identité… tu as tou[t] ?"
+  - id: les-au-revoir
+    french: "{m:le[s]‿au revoir}"
+    german: "der Abschied"
+    example: "Je n'aim[e] pa[s] le[s]‿au revoir sur le[s] quai[s]."
+  - id: perdue
+    french: "perdu[e]"
+    german: "verloren, ratlos"
+    example: "En novembr[e], j'étai[s] complètemen[t] perdu[e]."
+  - id: une-amie-formidable
+    french: "Tu as été un[e] ami[e] formidabl[e]."
+    german: "Du warst eine wunderbare Freundin."
+    example: "Merci, Clair[e]. Tu as été un[e] ami[e] formidabl[e]."
+  - id: j-espere-que-tu-reviendras
+    french: "J'espèr[e] que tu reviendra[s] vit[e]."
+    german: "Ich hoffe, du kommst bald wieder."
+    example: "Au revoir ! J'espèr[e] que tu reviendra[s] vit[e]."
+  - id: il-faut-que-tu-m-ecrives
+    french: "Il fau[t] que tu m'écriv[es] souven[t]."
+    german: "Du musst mir oft schreiben."
+    example: "Il fau[t] que tu m'écriv[es] souven[t], en françai[s] !"
+  - id: bon-voyage-ma-belle
+    french: "Bon voyag[e], ma bell[e] !"
+    german: "Gute Reise, meine Liebe!"
+    example: "Allez, bon voyag[e], ma bell[e] !"
+  - id: pas-adieu-au-revoir
+    french: "Pa[s] adieu… au revoir !"
+    german: "Kein Lebewohl … auf Wiedersehen!"
+    example: "À bientôt ! Pa[s] adieu… au revoir !"
+
+dialogue:
+  - line: "@claire: Tu as tout ? Ton billet, ta carte d'identité, les chocolats de Madame Martin ?"
+    german: "Hast du alles? Fahrkarte, Ausweis, die Pralinen von Madame Martin?"
+  - line: "@katrin: Oui, maman ! Ha ha… Tout‿est dans mon sac."
+    german: "Ja, Mama! Haha … Alles ist in meiner Tasche."
+  - line: "@claire: Bon… Je n'aime pas les‿au revoir sur les quais."
+    german: "Na ja … Ich mag keine Abschiede am Bahnsteig."
+  - line: "@katrin: Moi non plus. Tu te souviens ? Ici, en novembre, j'étais complètement perdue devant le panneau des départs."
+    german: "Ich auch nicht. Weißt du noch? Hier, im November, stand ich völlig verloren vor der Anzeigetafel."
+  - line: "@claire: Et maintenant, tu pourrais travailler à l'accueil de la gare !"
+    german: "Und jetzt könntest du an der Bahnhofsinformation arbeiten!"
+  - line: "@katrin: Ha ha ! Claire, merci pour tout. Tu as été une amie formidable."
+    german: "Haha! Claire, danke für alles. Du warst eine wunderbare Freundin."
+  - line: "@claire: Toi aussi. J'espère que tu reviendras vite."
+    german: "Du auch. Ich hoffe, du kommst bald wieder."
+  - line: "@katrin: Moi aussi ! Monsieur Garnier m'a promis l'appartement en avril."
+    german: "Ich auch! Herr Garnier hat mir die Wohnung im April versprochen."
+  - line: "@claire: En avril ? C'est vrai ? Alors je commence l'allemand ce soir !"
+    german: "Im April? Wirklich? Dann fange ich heute Abend mit Deutsch an!"
+  - line: "@katrin: Et moi, je continue le français tous les jours. Il faut que tu m'écrives souvent, en français !"
+    german: "Und ich lerne jeden Tag weiter Französisch. Du musst mir oft schreiben, auf Französisch!"
+  - line: "@claire: Promis. Allez, ton train part dans cinq minutes. Bon voyage, ma belle !"
+    german: "Versprochen. Los, dein Zug fährt in fünf Minuten. Gute Reise, meine Liebe!"
+  - line: "@katrin: À bientôt, Claire ! Pas adieu… au revoir !"
+    german: "Bis bald, Claire! Kein Lebewohl … auf Wiedersehen!"
+  - line: "@annonce: Le TGV de 9 h 04 va partir, voie G. Attention à la fermeture automatique des portes."
+    german: "Der TGV um 9:04 Uhr fährt ab, Gleis G. Vorsicht bei der automatischen Türschließung."
+
+microExplanation:
+  situationGerman: "espérer que"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Achtung Falle: espérer que"
+  bodyGerman: |-
+    Nach *j'espère que* (ich hoffe, dass) steht **kein** subjonctif, sondern das ganz normale **Futur** oder Präsens:
+
+    - *J'espère que tu **reviendras** vite.* – Ich hoffe, du kommst bald wieder.
+    - Aber: *J'aimerais que tu **reviennes** vite.* – Ich hätte gern, dass du bald wiederkommst.
+
+    Und zum Schluss: *Adieu* sagt man, wenn man sich (vielleicht) nie wiedersieht. *Au revoir* heißt: bis zum nächsten Mal!
+
+kurzGeuebt:
+  - id: kg-reviendras
+    sentence: "J'espère que tu ___ vite."
+    options: ["reviendras", "reviennes"]
+  - id: kg-ecrives
+    sentence: "Il faut que tu m'___ souvent."
+    options: ["écrives", "écris"]
+
+speaking:
+  - type: nachsprechen
+    id: il-faut-que-tu-m-ecrives-nachsprechen
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Il fau[t] que tu m'écriv[es] souven[t], en françai[s] !"
+    german: "Du musst mir oft schreiben, auf Französisch!"
+  - type: katrinsSatz
+    id: wunderbare-freundin
+    instructionGerman: "Bedank dich bei Claire: Sie war eine wunderbare Freundin."
+    acceptedAnswers:
+      - "Merci pour tout, tu as été une amie formidable."
+      - "Tu as été une amie formidable."
+      - "Merci, Claire, tu es une amie formidable."
+  - type: freieAntwort
+    id: premiere-chose-en-allemagne
+    instructionGerman: "Antworte Claire (zwei Sätze)."
+    speaker: claire
+    question: "Et la première chose que tu vas faire en Allemagne ?"
+    suggestedAnswer: "D'abord, je vais voir ma fille. Ensuite, je vais lui raconter tout mon séjour… en français !"
+    validExamples:
+      - "D'abord, je vais voir ma fille. Ensuite, je vais lui raconter tout mon séjour… en français !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: letzte-nachricht-aus-dem-zug
+  titleGerman: "Die letzte Nachricht aus dem Zug"
+  tipGerman: "*vient de partir* = ist gerade abgefahren."   # «tarjeta» del guion para el bloque fijo
+  taskGerman: "Du sitzt im Zug. Schreib Claire eine SMS (3–4 Sätze): wie du dich fühlst, was dir fehlen wird, und dass du im April wiederkommst."
+  modelAnswers:
+    - "Chère Claire, le train vient de partir et je suis déjà un peu triste. Tu vas me manquer, et Filou aussi ! Merci encore pour tout. J'espère que tu viendras me voir en Allemagne. Et en avril, je reviens ! Bises, Katrin"
+  helpBlocks: ["le train vient de partir", "je suis déjà un peu triste", "Tu vas me manquer", "Merci encore pour tout.", "J'espère que tu viendras", "en avril, je reviens !"]
+  noteForModel: "A last SMS from the train to her friend Claire: how she feels, what she will miss, and that she comes back in April. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Informal register with a friend: «tu», a friendly closing such as «Bises». After «j'espère que» the future or present is correct, never the subjunctive."   # REVISAR: el guion no trae criterios para este SMS
+
+miniGame:
+  type: zuordnen
+  id: wer-hat-das-gesagt
+  instructionGerman: "Wer hat das gesagt? Verbinde jeden Satz der Staffel mit der Person."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "« Ça ne se refuse pas ! »", right: "Karim" }
+    - { left: "« Ne la donnez à personne ! »", right: "Madame Martin" }
+    - { left: "« C'est moi qui l'ai décorée ! »", right: "Léa" }
+    - { left: "« Il y en a une à vendre… je plaisante ! »", right: "Bernadette" }
+    - { left: "« Je voudrais que vous soyez ma première locataire. »", right: "Monsieur Garnier" }
+    - { left: "« Vive la reine ! »", right: "Claire" }

@@ -1,0 +1,176 @@
+# Lección 3 — Im mittelalterlichen Dorf. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (Bernadette: voz nueva; «cet arbre» lleva encadenamiento, no liaison).
+id: ep09-l3
+order: 3
+titleGerman: "Im mittelalterlichen Dorf"
+goalGerman: "Einer touristischen Erklärung folgen, eine Infotafel lesen und sich mit si + Imperfekt → Konditional Situationen vorstellen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l3-scene
+  description: "Domingo 27 de diciembre, mediodía. Calles empedradas, casas de piedra, un gran tilo desnudo en medio de la plaza. Bernadette, la guía de la oficina de turismo, con bufanda y carpeta, saluda a un grupo pequeño."
+
+hoerenZuerst:
+  questions:
+    - id: hz-linde
+      questionGerman: "Wann wurde die Linde gepflanzt?"
+      options: ["1792, während der Revolution", "Im Mittelalter", "Vor 50 Jahren"]
+    - id: hz-gaerten
+      questionGerman: "Warum sind die Gärten geschlossen?"
+      options: ["Weil Winter ist", "Wegen Bauarbeiten", "Weil Sonntag ist"]
+    - id: hz-filme
+      questionGerman: "Was wurde in Pérouges oft gedreht?"
+      options: ["Historische Filme", "Werbung", "Krimiserien"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Ausflug"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: une-cite-medievale
+    french: "{f:un[e] cité médiéval[e]}"
+    german: "eine mittelalterliche Stadt"
+    example: "Pérouge[s] e[st] un[e] cité médiéval[e]."
+  - id: on-se-croirait
+    french: "On se croirai[t] dan[s]‿un film !"
+    german: "Wie in einem Film!"
+    example: "C'e[st] incroyabl[e], on se croirai[t] dan[s]‿un film !"
+  - id: le-tilleul
+    french: "{m:le tilleul}"
+    german: "die Linde"
+    example: "Le tilleul e[st] au milieu de la plac[e]."
+  - id: si-les-arbres-pouvaient
+    french: "Si le[s]‿arbr[es] pouvai[ent] parle[r]…"
+    german: "Wenn Bäume sprechen könnten …"
+    example: "Si le[s]‿arbr[es] pouvai[ent] parle[r], il[s] raconterai[ent] de[s] histoir[es]."
+  - id: dommage
+    french: "Dommag[e] !"
+    german: "Schade!"
+    example: "Le[s] jardin[s] son[t] fermé[s] ? Dommag[e] !"
+  - id: elle-est-meilleure-tiede
+    french: "Ell[e] e[st] meilleur[e] tièd[e]."
+    german: "Lauwarm schmeckt sie am besten."
+    example: "La galett[e] ? Ell[e] e[st] meilleur[e] tièd[e]."
+  - id: si-j-habitais-ici
+    french: "Si j'habitai[s] ici, j'en mangerai[s]…"
+    german: "Wenn ich hier wohnen würde, würde ich davon essen …"
+    example: "Si j'habitai[s] ici, j'en mangerai[s] tou[s] le[s] jour[s]."
+  - id: je-plaisante
+    french: "Je plaisant[e]."
+    german: "Ich mache nur Spaß."
+    example: "Un[e] maison à vendr[e] ? Non, je plaisant[e] !"
+
+dialogue:
+  - line: "@bernadette: Bienvenue à Pérouges ! Ici, vous‿êtes dans‿une cité médiévale."
+    german: "Willkommen in Pérouges! Sie sind hier in einer mittelalterlichen Stadt."
+  - line: "@katrin: C'est incroyable, on se croirait dans‿un film !"
+    german: "Unglaublich, man fühlt sich wie in einem Film!"
+  - line: "@bernadette: Vous‿avez raison : beaucoup de films historiques ont été tournés ici."
+    german: "Da haben Sie recht: Hier wurden viele historische Filme gedreht."
+  - line: "@claire: Et cet arbre, au milieu de la place ?"
+    german: "Und dieser Baum mitten auf dem Platz?"
+  - line: "@bernadette: C'est le tilleul de la Liberté. Il a été planté en 1792, pendant la Révolution."
+    german: "Das ist die Freiheitslinde. Sie wurde 1792 gepflanzt, während der Revolution."
+  - line: "@katrin: Si les‿arbres pouvaient parler, celui-là nous raconterait beaucoup d'histoires !"
+    german: "Wenn Bäume sprechen könnten, würde dieser hier uns viele Geschichten erzählen!"
+  - line: "@bernadette: Ha ha, c'est sûr ! Et s'il faisait plus chaud, je vous montrerais les jardins. En‿hiver, ils sont fermés."
+    german: "Haha, ganz sicher! Und wenn es wärmer wäre, würde ich Ihnen die Gärten zeigen. Im Winter sind sie geschlossen."
+  - line: "@claire: Dommage ! Et la galette, on la trouve où ?"
+    german: "Schade! Und die Galette, wo bekommt man die?"
+  - line: "@bernadette: Juste là, à la crêperie de la place. Elle est meilleure tiède, avec un peu de crème."
+    german: "Gleich da, in der Crêperie am Platz. Lauwarm mit etwas Sahne schmeckt sie am besten."
+  - line: "@katrin: Mmh… Si j'habitais ici, j'en mangerais tous les jours !"
+    german: "Mmh … Wenn ich hier wohnen würde, würde ich jeden Tag welche essen!"
+  - line: "@claire: Et si tu habitais ici, tu ne rentrerais plus dans ton pantalon !"
+    german: "Und wenn du hier wohnen würdest, würdest du nicht mehr in deine Hose passen!"
+  - line: "@katrin: Ha ha, touché ! Mais franchement, si j'avais une maison ici, je serais très heureuse."
+    german: "Haha, getroffen! Aber ehrlich, wenn ich hier ein Haus hätte, wäre ich sehr glücklich."
+  - line: "@bernadette: Il y‿en a une à vendre, rue des Rondes !… Non, je plaisante."
+    german: "In der Rue des Rondes steht eins zum Verkauf! … Nein, ich mache nur Spaß."
+
+microExplanation:
+  situationGerman: "si + Imperfekt → Konditional"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "si + Imperfekt → Konditional: träumen"
+  bodyGerman: |-
+    Für **unwirkliche** oder erträumte Situationen, wie der deutsche Konjunktiv II:
+
+    - *Si j'**habitais** ici, j'en **mangerais** tous les jours.* – Wenn ich hier wohnen würde, würde ich jeden Tag welche essen.
+    - *Si j'**avais** une maison ici, je **serais** très heureuse.* – Wenn ich hier ein Haus hätte, wäre ich sehr glücklich.
+
+    Nach *si* steht das **Imperfekt**: *j'habitais, j'avais, il faisait*. Die Endungen *-ais / -ait* klingen alle gleich. Mehr dazu in Episode 10.
+
+    Im zweiten Teil steht das **Konditional**, das du schon kennst: *je voudrais*, *ce serait*, *je mangerais*.
+
+    **Vergleich:** *S'il **fait** beau, on **montera**.* (wirklich möglich) – *S'il **faisait** plus chaud, je vous **montrerais** les jardins.* (ist aber nicht so)
+
+kurzGeuebt:
+  - id: kg-mangerais
+    sentence: "Si j'habitais ici, j'en ___ tous les jours."
+    options: ["mangerais", "mangerai"]
+  - id: kg-faisait
+    sentence: "S'il ___ plus chaud, je vous montrerais les jardins."
+    options: ["faisait", "fait"]
+
+speaking:
+  - type: nachsprechen
+    id: si-j-habitais-ici-tous-les-jours
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Si j'habitai[s] ici, j'en mangerai[s] tou[s] le[s] jour[s] !"
+    german: "Wenn ich hier wohnen würde, würde ich jeden Tag welche essen!"
+  - type: katrinsSatz
+    id: ein-haus-hier
+    instructionGerman: "Sag, dass du sehr glücklich wärst, wenn du hier ein Haus hättest."
+    acceptedAnswers:
+      - "Si j'avais une maison ici, je serais très heureuse."
+      - "Si j'avais une maison ici, je serais heureuse."
+      - "Je serais très heureuse si j'avais une maison ici."
+  - type: freieAntwort
+    id: quelle-ville
+    instructionGerman: "Antworte Bernadette (zwei Sätze)."
+    speaker: bernadette
+    question: "Et vous, si vous habitiez en France, vous choisiriez quelle ville ?"
+    suggestedAnswer: "Si j'habitais en France, je choisirais Lyon, bien sûr ! J'adore la cuisine et les gens sont très gentils."
+    validExamples:
+      - "Si j'habitais en France, je choisirais Lyon, bien sûr ! J'adore la cuisine et les gens sont très gentils."
+    noteForModel: "Any meaningful answer is correct. A present instead of the conditional is not corrected in «Normal». Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+lesen:
+  titleGerman: "Die Infotafel"
+  introGerman: "Am Eingang des Dorfes steht eine Tafel:"   # REVISAR: introducción añadida
+  documentType: infoPanel
+  document: |
+    PÉROUGES — Cité médiévale
+    Un des « Plus Beaux Villages de France »
+
+    Construite sur une colline, la cité est entourée de remparts.
+    Au XVe siècle, Pérouges était un centre important du tissage :
+    on y fabriquait de la toile de lin et de chanvre.
+    Au XIXe siècle, beaucoup d'habitants sont partis travailler à Lyon,
+    et le village a failli disparaître.
+    Aujourd'hui, grâce à des passionnés, ses maisons ont été restaurées.
+
+    À voir : la place du Tilleul, l'église-forteresse, la rue des Rondes.
+    À goûter : la galette de Pérouges, une pâte briochée au sucre et au beurre.
+  # REVISAR: el guion no trae palabras tocables; propuestas.
+  glossary:
+    - { id: gl-colline, french: "une colline", german: "ein Hügel" }
+    - { id: gl-remparts, french: "remparts", german: "Stadtmauern" }
+    - { id: gl-tissage, french: "tissage", german: "Weberei" }
+    - { id: gl-lin-chanvre, french: "lin et de chanvre", german: "Leinen und Hanf" }
+    - { id: gl-a-failli, french: "a failli disparaître", german: "wäre fast verschwunden" }
+  questions:
+    - id: le-wovon-gelebt
+      questionGerman: "Wovon lebte Pérouges im 15. Jahrhundert?"
+      options: ["Vom Weben (Leinen und Hanf)", "Vom Weinbau", "Vom Salzhandel"]
+    - id: le-fast-verschwunden
+      questionGerman: "Warum wäre das Dorf fast verschwunden?"
+      options: ["Viele Bewohner zogen zum Arbeiten nach Lyon", "Ein großes Feuer", "Ein Krieg"]
+
+miniGame:
+  type: zuordnen
+  id: traeumen-auf-franzoesisch
+  instructionGerman: "Träumen auf Französisch: Verbinde die beiden Hälften."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Si j'habitais ici,", right: "je mangerais de la galette tous les jours." }
+    - { left: "Si j'avais une maison ici,", right: "je serais très heureuse." }
+    - { left: "S'il faisait plus chaud,", right: "on visiterait les jardins." }
+    - { left: "Si les arbres pouvaient parler,", right: "ils raconteraient des histoires." }
+    - { left: "Si j'étais plus jeune,", right: "je resterais en France." }

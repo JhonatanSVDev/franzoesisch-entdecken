@@ -1,0 +1,28 @@
+# Episodio 7 — «Il fait froid !» (guion del 19 de diciembre de 2026). BORRADOR: falta la revisión de
+# hablante nativa (preguntas y notas de producción en REVIEW.md). Primer episodio de la temporada 2,
+# «Leben in Lyon». Nivel A2+ → B1 y marcado ligero.
+id: ep07
+order: 7
+titleFrench: "Il fait froid !"
+titleGerman: "Es ist kalt!"
+status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+markupStyle: light
+lessonFiles:
+  - lesson-01-die-heizung-ist-kaputt.yaml
+  - lesson-02-karim-der-techniker.yaml
+  - lesson-03-bei-madame-martin.yaml
+  - lesson-04-claire-ist-zurueck.yaml
+closingCanDoGerman: "Du kannst jetzt: ein Problem in der Wohnung beschreiben, einem Techniker folgen, Nachbarn Hilfe anbieten und mit Pronomen erzählen, ohne Wörter zu wiederholen."
+aiPractice:
+  promptGerman: |-
+    Spiel bitte einen freundlichen Heizungstechniker in Lyon. Ich bin Katrin, eine deutsche Frau, die für zwei Monate in Lyon wohnt. Meine Heizung ist kaputt. Mein Französisch ist auf Niveau [dein Niveau].
+
+    So möchte ich üben:
+    - Sprich nur Französisch, natürlich, aber nicht zu schnell.
+    - Stell mir Fragen zum Problem (seit wann, was ich sehe, was ich schon probiert habe), immer nur eine auf einmal.
+    - Benutze ab und zu ein Fachwort, damit ich üben kann, nach einer einfacheren Erklärung zu fragen.
+    - Wenn ich einen Fehler mache, sag mir zuerst, was gut war, und korrigiere dann freundlich nur den wichtigsten Fehler. Achte besonders auf die Pronomen le, la, lui, leur.
+    - Wenn ich etwas nicht verstehe, erkläre es kurz auf Deutsch.
+
+    Fang bitte an: Du klingelst an meiner Tür.
+  tipGerman: "Tipp: Öffne den Sprachmodus deiner KI-App und sag „Bonjour, entrez ! La chaudière est dans le placard.“."   # REVISAR: el guion no trae el consejo

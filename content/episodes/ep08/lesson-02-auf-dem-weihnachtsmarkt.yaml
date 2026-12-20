@@ -1,0 +1,161 @@
+# Lección 2 — Auf dem Weihnachtsmarkt. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (@vendeuse: voz secundaria nueva).
+id: ep08-l2
+order: 2
+titleGerman: "Auf dem Weihnachtsmarkt"
+goalGerman: "Ein Geschenk suchen und kaufen, um eine Geschenkverpackung bitten, Dinge mit que beschreiben und auf eine Einladung antworten."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Martes 22 de diciembre por la tarde. Mercado de Navidad de la place Carnot: casetas de madera, luces y olor a vino caliente. Katrin se para en una caseta de juegos y libros."
+
+hoerenZuerst:
+  questions:
+    - id: hz-was-kauft
+      questionGerman: "Was kauft Katrin für Léa?"
+      options: ["Ein Kartenspiel mit Tieren", "Ein Buch über Lyon", "Ein Stofftier"]
+    - id: hz-gluehwein
+      questionGerman: "Was ist im Glühwein?"
+      options: ["Zimt, Orange und ein Geheimnis", "Honig und Zitrone", "Nelken und Rum"]
+    - id: hz-wer-entworfen
+      questionGerman: "Wer hat das Kartenspiel entworfen?"
+      options: ["Die Verkäuferin selbst", "Léas Lehrerin", "Eine Firma aus Paris"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Weihnachtsmarkt"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: je-cherche-un-cadeau
+    french: "Je cherch[e] un cadeau pour…"
+    german: "Ich suche ein Geschenk für …"
+    example: "Je cherch[e] un cadeau pour un[e] petit[e] fill[e]."
+  - id: une-histoire-que
+    french: "un[e] histoir[e] que le[s]‿enfan[ts] ador[ent]"
+    german: "eine Geschichte, die Kinder lieben"
+    example: "C'e[st] un[e] histoir[e] que le[s]‿enfan[ts] ador[ent]."
+  - id: mignon
+    french: "mignon"
+    german: "süß, niedlich"
+    example: "Oh, il e[st] mignon, ce cha[t] !"
+  - id: un-jeu-de-cartes
+    french: "{m:un jeu de cart[es]}"
+    german: "ein Kartenspiel"
+    example: "Un jeu de cart[es] pour joue[r] en famill[e]."
+  - id: fait-maison
+    french: "fai[t] maison"
+    german: "hausgemacht"
+    example: "Le vin chau[d] e[st] fai[t] maison."
+  - id: un-paquet-cadeau
+    french: "un paque[t] cadeau"
+    german: "eine Geschenkverpackung"
+    example: "Vou[s] pouve[z] me fair[e] un paque[t] cadeau ?"
+  - id: la-cannelle
+    french: "{f:la cannell[e]}"
+    german: "der Zimt"
+    example: "Il y a de la cannell[e] dan[s] le vin chau[d]."
+  - id: decidement
+    french: "Décidémen[t]…"
+    german: "Also wirklich …"
+    example: "Décidémen[t], tou[t] le mond[e] a un[e] recett[e] secrèt[e] !"
+
+dialogue:
+  - line: "@vendeuse: Bonjour madame ! Je peux vous‿aider ?"
+    german: "Guten Tag! Kann ich Ihnen helfen?"
+  - line: "@katrin: Oui, je cherche un cadeau pour une petite fille de neuf‿ans."
+    german: "Ja, ich suche ein Geschenk für ein neunjähriges Mädchen."
+  - line: "@vendeuse: Qu'est-ce qu'elle aime ?"
+    german: "Was mag sie denn?"
+  - line: "@katrin: Je ne la connais pas encore… Je sais seulement qu'elle adore les‿animaux."
+    german: "Ich kenne sie noch nicht … Ich weiß nur, dass sie Tiere liebt."
+  - line: "@vendeuse: Alors regardez ce livre : c'est une histoire que les‿enfants adorent. Un chat qui fait le tour de Lyon."
+    german: "Dann schauen Sie sich dieses Buch an: Das ist eine Geschichte, die Kinder lieben. Eine Katze, die durch ganz Lyon spaziert."
+  - line: "@katrin: Oh, il est mignon ! Et ce jeu de cartes, là ?"
+    german: "Oh, ist der süß! Und dieses Kartenspiel da?"
+  - line: "@vendeuse: C'est un jeu que j'ai créé moi-même, avec les‿animaux de la région. On joue à deux ou en famille."
+    german: "Das ist ein Spiel, das ich selbst entworfen habe, mit den Tieren der Region. Man spielt zu zweit oder mit der Familie."
+  - line: "@katrin: Parfait pour le réveillon ! Je le prends. Vous pouvez me faire un paquet cadeau ?"
+    german: "Perfekt für Heiligabend! Ich nehme es. Können Sie es mir als Geschenk einpacken?"
+  - line: "@vendeuse: Bien sûr. Et pour vous, un vin chaud ? Il est fait maison."
+    german: "Natürlich. Und für Sie einen Glühwein? Er ist hausgemacht."
+  - line: "@katrin: Avec plaisir, il fait si froid !… Mmh, il est délicieux. Qu'est-ce que vous mettez dedans ?"
+    german: "Gern, es ist so kalt! … Mmh, der ist köstlich. Was tun Sie da hinein?"
+  - line: "@vendeuse: De la cannelle, de l'orange… et un secret que je ne dis à personne !"
+    german: "Zimt, Orange … und ein Geheimnis, das ich niemandem verrate!"
+  - line: "@katrin: Décidément, à Lyon, tout le monde a une recette secrète !"
+    german: "Also wirklich, in Lyon hat jeder ein Geheimrezept!"
+
+microExplanation:
+  situationGerman: "Relativsätze mit que"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "que: wenn die Sache das Objekt ist"
+  bodyGerman: |-
+    Auch *que* entspricht „der, die, das“, aber hier ist die Sache das **Objekt**:
+
+    - *une histoire **que** les enfants adorent* – eine Geschichte, **die** die Kinder lieben
+    - *un jeu **que** j'ai créé* – ein Spiel, **das** ich entworfen habe
+
+    Faustregel: Nach ***qui*** kommt direkt ein **Verb**. Nach ***que*** kommt ein neues **Subjekt** (*les enfants*, *je*). Vor Vokal wird *que* zu *qu'*: *le jeu qu'on aime*.
+
+kurzGeuebt:
+  - id: kg-que-j-ai-cree
+    sentence: "C'est un jeu ___ j'ai créé moi-même."
+    options: ["que", "qui"]
+  - id: kg-qui-fait-le-tour
+    sentence: "C'est un chat ___ fait le tour de Lyon."
+    options: ["qui", "que"]
+
+speaking:
+  - type: nachsprechen
+    id: une-histoire-que-les-enfants
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "C'e[st] un[e] histoir[e] que le[s]‿enfan[ts] ador[ent]."
+    german: "Das ist eine Geschichte, die Kinder lieben."
+  - type: katrinsSatz
+    id: geschenk-einpacken
+    instructionGerman: "Bitte die Verkäuferin, das Geschenk einzupacken."
+    acceptedAnswers:
+      - "Vous pouvez me faire un paquet cadeau ?"
+      - "Vous pouvez faire un paquet cadeau, s'il vous plaît ?"
+      - "Je voudrais un paquet cadeau, s'il vous plaît."
+  - type: freieAntwort
+    id: au-marche-de-noel
+    instructionGerman: "Antworte der Verkäuferin (zwei Sätze)."
+    speaker: vendeuse
+    question: "Et vous, qu'est-ce que vous aimez au marché de Noël ?"
+    suggestedAnswer: "J'aime le vin chaud et les petites lumières. C'est un peu comme en Allemagne !"
+    validExamples:
+      - "J'aime le vin chaud et les petites lumières. C'est un peu comme en Allemagne !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: antwort-an-claire
+  titleGerman: "Antwort an Claire"
+  taskGerman: "Antworte Claire per SMS: Du nimmst die Einladung gern an, du bringst Wein und selbstgemachte Pralinen mit, und du fragst, ob du noch etwas anderes mitbringen kannst."
+  modelAnswers:
+    - "Chère Claire, merci beaucoup pour ton invitation ! Je viens avec plaisir. J'apporte du vin et des chocolats que j'ai faits moi-même. Est-ce que je peux apporter autre chose ? Et oui, j'ai trouvé un pull de Noël ! Bises, Katrin"
+  helpBlocks: ["merci beaucoup pour ton invitation", "Je viens avec plaisir.", "J'apporte", "du vin et des chocolats", "Est-ce que je peux apporter autre chose ?", "Bises,"]
+  noteForModel: "An SMS to her friend Claire: she accepts the Christmas Eve invitation, brings wine and home-made chocolates, and asks whether she can bring anything else. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Informal register with a friend: «tu», a friendly closing such as «Bises». Do not correct a missing agreement in «que j'ai faits»."
+
+miniGame:
+  type: multipleChoice
+  id: qui-oder-que
+  instructionGerman: "qui oder que? Wähle das richtige Wort."   # REVISAR: el guion solo da el título
+  items:
+    - prompt: "Léa est une petite fille ___ adore les animaux."
+      options: ["qui", "que"]
+      correctOption: 0
+    - prompt: "C'est le jeu ___ Katrin a acheté."
+      options: ["qui", "que"]
+      correctOption: 1
+    - prompt: "Voici le vin chaud ___ la vendeuse fait elle-même."
+      options: ["qui", "que"]
+      correctOption: 1
+    - prompt: "C'est un marché ___ est très joli."
+      options: ["qui", "que"]
+      correctOption: 0
+    - prompt: "Julien, c'est le fils ___ Claire attend."
+      options: ["qui", "que"]
+      correctOption: 1
+    - prompt: "C'est une bûche ___ ressemble à du bois."
+      options: ["qui", "que"]
+      correctOption: 0

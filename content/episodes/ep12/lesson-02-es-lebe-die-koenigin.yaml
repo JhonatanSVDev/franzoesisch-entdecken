@@ -1,0 +1,156 @@
+# Lección 2 — Es lebe die Königin! Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md (@noah: voz infantil; el discurso de Katrin va en dos réplicas;
+# en «vous soyez tous là» la s de «tous» se pronuncia: es pronombre).
+id: ep12-l2
+order: 2
+titleGerman: "Es lebe die Königin!"
+goalGerman: "Gefühle mit je suis contente que und c'est dommage que + subjonctif ausdrücken und eine kleine Abschiedsrede schreiben und vortragen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Sábado 9 de enero, 16:00, piso de Claire. Guirnaldas, dos galettes doradas sobre la mesa, botellas de sidra. Cuando Katrin abre la puerta, todos gritan."
+
+hoerenZuerst:
+  questions:
+    - id: hz-wer-findet-feve
+      questionGerman: "Wer findet die Fève?"
+      options: ["Katrin", "Noah", "Madame Martin"]
+    - id: hz-was-verlangt-tradition
+      questionGerman: "Was verlangt die Tradition von der Königin?"
+      options: ["Sie spendiert die nächste Galette", "Sie hält eine Rede", "Sie singt ein Lied"]
+    - id: hz-karims-frau
+      questionGerman: "Wie heißt Karims Frau?"
+      options: ["Samira", "Sophie", "Nadia"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Abschied"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: je-ne-m-y-attendais-pas
+    french: "Je ne m'y attendai[s] pa[s] !"
+    german: "Damit habe ich nicht gerechnet!"
+    example: "Oh ! Je ne m'y attendai[s] pa[s] du tou[t] !"
+  - id: je-suis-tellement-contente-que
+    french: "Je sui[s] tellemen[t] content[e] que vou[s] soye[z] là."
+    german: "Ich bin so froh, dass ihr da seid."
+    example: "Merci ! Je sui[s] tellemen[t] content[e] que vou[s] soye[z] là."
+  - id: quelque-chose-de-dur
+    french: "quelque chos[e] de dur"
+    german: "etwas Hartes"
+    example: "Il y a quelque chos[e] de dur dan[s] ma par[t] !"
+  - id: vive-la-reine
+    french: "Viv[e] la rein[e] !"
+    german: "Es lebe die Königin!"
+    example: "La fèv[e] ! Viv[e] la rein[e] !"
+  - id: offrir-la-prochaine-galette
+    french: "offrir la prochain[e] galett[e]"
+    german: "die nächste Galette spendieren"
+    example: "La rein[e] doi[t] offrir la prochain[e] galett[e]."
+  - id: il-faut-que-tu-reviennes
+    french: "Il fau[t] que tu revienn[es]."
+    german: "Du musst wiederkommen."
+    example: "Alor[s], il fau[t] que tu revienn[es] !"
+  - id: c-est-dommage-que-je-parte
+    french: "C'e[st] dommag[e] que je part[e]."
+    german: "Schade, dass ich abreise."
+    example: "C'e[st] dommag[e] que je part[e]…"
+  - id: j-ai-l-impression-d-avoir
+    french: "J'ai l'impression d'avoir…"
+    german: "Ich habe das Gefühl, … zu haben"
+    example: "J'ai l'impression d'avoir un[e] famill[e] ici."
+
+dialogue:
+  - line: "@claire: Surprise !"
+    german: "Überraschung!"
+  - line: "@katrin: Oh ! Je ne m'y attendais pas du tout !"
+    german: "Oh! Damit habe ich überhaupt nicht gerechnet!"
+  - line: "@martin: Ha ha, vous‿êtes une très mauvaise actrice, Katrin !"
+    german: "Haha, Sie sind eine sehr schlechte Schauspielerin, Katrin!"
+  - line: "@karim: Bonjour Katrin ! Je vous présente ma femme, Samira, et nos‿enfants."
+    german: "Hallo Katrin! Darf ich vorstellen: meine Frau Samira und unsere Kinder."
+  - line: "@katrin: Enchantée ! Je suis tellement contente que vous soyez tous là."
+    german: "Sehr erfreut! Ich bin so froh, dass ihr alle da seid."
+  - line: "@noah: C'est moi le plus jeune ! Je vais sous la table !… Cette part, c'est pour… Katrin !"
+    german: "Ich bin der Jüngste! Ich gehe unter den Tisch! … Dieses Stück ist für … Katrin!"
+  - line: "@katrin: Merci, Noah !… Oh ! Il y a quelque chose de dur… La fève !"
+    german: "Danke, Noah! … Oh! Da ist etwas Hartes … Die Fève!"
+  - line: "@claire: Vive la reine ! Mets la couronne ! Et la tradition dit que la reine offre la prochaine galette… alors il faut que tu reviennes !"
+    german: "Es lebe die Königin! Setz die Krone auf! Und die Tradition sagt, dass die Königin die nächste Galette spendiert … also musst du wiederkommen!"
+  - line: "@karim: Un discours ! Un discours !"
+    german: "Eine Rede! Eine Rede!"
+  - line: "@katrin: Bon… Chers voisins, chers‿amis. Quand je suis arrivée, je ne connaissais personne. Aujourd'hui, j'ai l'impression d'avoir une famille à Lyon."
+    german: "Also … Liebe Nachbarn, liebe Freunde. Als ich ankam, kannte ich niemanden. Heute habe ich das Gefühl, eine Familie in Lyon zu haben."
+  - line: "@katrin: Merci pour tout. C'est dommage que je parte… mais je reviendrai, c'est promis !"
+    german: "Danke für alles. Schade, dass ich abreise … aber ich komme wieder, versprochen!"
+  - line: "@claire: Bravo ! À la reine !"
+    german: "Bravo! Auf die Königin!"
+  - line: "@martin: À la reine !"
+    german: "Auf die Königin!"
+
+microExplanation:
+  situationGerman: "Gefühl + que + subjonctif"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "Gefühl + que + Subjonctif"
+  bodyGerman: |-
+    Nach Ausdrücken für **Gefühle und Wünsche** steht auch der *subjonctif*:
+
+    - *Je suis contente que vous **soyez** là.* – Ich freue mich, dass ihr da seid.
+    - *C'est dommage que je **parte**.* – Schade, dass ich abreise.
+    - *J'aimerais que vous **veniez** me voir.* – Ich würde mich freuen, wenn ihr mich besucht.
+
+    Muster: **Gefühl + *que* + subjonctif**. Die Formen von *être* (*que je sois, que vous soyez*) lohnen sich auswendig zu lernen.
+
+kurzGeuebt:
+  - id: kg-soyez
+    sentence: "Je suis contente que vous ___ là."
+    options: ["soyez", "êtes"]
+  - id: kg-parte
+    sentence: "C'est dommage que je ___."
+    options: ["parte", "pars"]
+
+speaking:
+  - type: nachsprechen
+    id: tellement-contente-que-vous-soyez-la
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je sui[s] tellemen[t] content[e] que vou[s] soye[z] tous là."
+    german: "Ich bin so froh, dass ihr alle da seid."
+  - type: katrinsSatz
+    id: schade-dass-ich-abreise
+    instructionGerman: "Sag, dass es schade ist, dass du abreist, aber dass du wiederkommst."
+    acceptedAnswers:
+      - "C'est dommage que je parte, mais je reviendrai !"
+      - "C'est dommage que je parte… mais je reviendrai, c'est promis !"
+      - "Je pars, mais je reviendrai !"
+  - type: freieAntwort
+    id: va-vous-manquer
+    instructionGerman: "Antworte Karim (zwei Sätze)."
+    speaker: karim
+    question: "Qu'est-ce qui va vous manquer le plus ?"
+    suggestedAnswer: "Mes voisins vont me manquer, surtout Claire. Et la cuisine lyonnaise aussi !"
+    validExamples:
+      - "Mes voisins vont me manquer, surtout Claire. Et la cuisine lyonnaise aussi !"
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: deine-abschiedsrede
+  titleGerman: "Deine Abschiedsrede"
+  # Tras enviar el texto, la app ofrece «Lies deine Rede vor!» y lo evalúa como respuesta libre (/assess-open),
+  # con el texto escrito como referencia flexible (Hito 3).
+  form:
+    kind: speech
+    readAloud: true
+  taskGerman: "Schreib deine eigene kleine Rede (4–5 Sätze): Anrede, wie es am Anfang war (Imperfekt), wie es heute ist, Dank, und ein Satz mit Je suis contente que … oder C'est dommage que …"
+  modelAnswers:
+    - "Chers voisins, chers amis,\nQuand je suis arrivée à Lyon, je ne connaissais personne et j'avais peur de parler français. Aujourd'hui, j'ai l'impression d'avoir une famille ici. Je suis tellement contente que vous soyez tous là ! C'est dommage que je parte… mais je reviendrai, c'est promis. Merci pour tout !"
+  helpBlocks: ["Chers voisins, chers amis,", "Quand je suis arrivée,", "je ne connaissais personne", "Aujourd'hui,", "Je suis tellement contente que vous soyez là", "C'est dommage que je parte", "Merci pour tout !"]
+  noteForModel: "A short farewell speech to her neighbours and friends: greeting, how it was at the beginning (imperfect), how it is today, thanks, and a sentence with «Je suis contente que …» or «C'est dommage que …». Any meaningful speech with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Praise the subjunctive when it is used correctly (que vous soyez, que je parte). Do not correct it if it is missing."
+
+miniGame:
+  type: zuordnen
+  id: gefuehl-plus-que
+  instructionGerman: "Gefühl + que: Verbinde die beiden Hälften."   # REVISAR: el guion solo da el título
+  pairs:
+    - { left: "Je suis contente", right: "que vous soyez là." }
+    - { left: "C'est dommage", right: "que je parte." }
+    - { left: "Il faut", right: "que tu reviennes." }
+    - { left: "J'aimerais", right: "que vous veniez en Allemagne." }

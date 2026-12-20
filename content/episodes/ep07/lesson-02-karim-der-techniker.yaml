@@ -1,0 +1,172 @@
+# Lección 2 — Karim, der Techniker. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
+# Notas de producción en ../REVIEW.md («E03» se lee «E zéro trois»).
+id: ep07-l2
+order: 2
+titleGerman: "Karim, der Techniker"
+goalGerman: "Die Erklärung eines Technikers verstehen, um eine einfachere Erklärung bitten und lui / leur für Personen benutzen."   # REVISAR: objetivo traducido del guion
+
+scene:
+  illustration: l2-scene
+  description: "Jueves 17 de diciembre, 9 y media. Llaman a la puerta: Karim, con mono azul y caja de herramientas, sacude la nieve de las botas."
+
+hoerenZuerst:
+  questions:
+    - id: hz-problem
+      questionGerman: "Was war das Problem?"
+      options: ["In der Heizung war nicht genug Wasser", "Der Strom war weg", "Ein Heizkörper war kaputt"]
+    - id: hz-angebot
+      questionGerman: "Was bietet Katrin Karim am Ende an?"
+      options: ["Einen Kaffee", "Ein Trinkgeld", "Ein Stück Kuchen"]
+    - id: hz-code-e03
+      questionGerman: "Was bedeutet der Code E03?"
+      options: ["Kein Druck im Kreislauf", "Kein Strom", "Ein kaputter Heizkörper"]
+      challengeOnly: true
+
+vocabularySituationGerman: "Panne in der Wohnung"   # REVISAR: situación para «Mein Wortschatz»
+
+vocabulary:
+  - id: le-technicien
+    french: "{m:le technicien}"
+    german: "der Techniker"
+    example: "Le technicien arriv[e] ce matin."
+  - id: la-pression
+    french: "{f:la pression}"
+    german: "der Druck"
+    example: "Il n'y a plu[s] de pression."
+  - id: ca-repart
+    french: "Ça repar[t] !"
+    german: "Es läuft wieder!"
+    example: "Voilà, ça repar[t] !"
+  - id: la-piece
+    french: "{f:la pièc[e]}"
+    german: "das Ersatzteil (auch: das Zimmer)"
+    example: "La pièc[e] e[st] vieill[e]."
+  - id: le-devis
+    french: "{m:le devi[s]}"
+    german: "der Kostenvoranschlag"
+    example: "Je lui fai[s] le devi[s]."
+  - id: je-lui-envoie
+    french: "Je lui envoi[e] un messag[e]."
+    german: "Ich schicke ihm eine Nachricht."
+    example: "Je lui envoi[e] un messag[e] tou[t] de suit[e]."
+  - id: vous-pouvez-leur-demander
+    french: "Vou[s] pouve[z] leur demande[r] ?"
+    german: "Können Sie sie fragen?"
+    example: "Le[s] voisin[s] ? Vou[s] pouve[z] leur demande[r] ?"
+  - id: ca-ne-se-refuse-pas
+    french: "Ça ne se refus[e] pa[s] !"
+    german: "Da sagt man nicht nein!"
+    example: "Un café bien chau[d], ça ne se refus[e] pa[s] !"
+
+dialogue:
+  - line: "@karim: Bonjour madame ! Karim, le technicien. Monsieur Garnier m'a appelé pour le chauffage."
+    german: "Guten Tag! Karim, der Techniker. Herr Garnier hat mich wegen der Heizung angerufen."
+  - line: "@katrin: Oui, entrez, entrez ! La chaudière est là, dans le placard."
+    german: "Ja, kommen Sie rein! Die Therme ist da, im Schrank."
+  - line: "@karim: Alors… la lumière rouge, c'est le code E03. Il n'y a plus de pression dans le circuit."
+    german: "Also … das rote Licht ist der Code E03. Im Kreislauf ist kein Druck mehr."
+  - line: "@katrin: De pression ? Je ne comprends pas bien. Vous pouvez le dire plus simplement ?"
+    german: "Druck? Das verstehe ich nicht ganz. Können Sie es einfacher sagen?"
+  - line: "@karim: Il manque de l'eau, si vous voulez. Je vais en remettre… Voilà, ça repart !"
+    german: "Es fehlt Wasser, sozusagen. Ich fülle welches nach … So, es läuft wieder!"
+  - line: "@katrin: Génial ! Les radiateurs vont chauffer ?"
+    german: "Toll! Werden die Heizkörper jetzt warm?"
+  - line: "@karim: Oui, dans‿une heure, ce sera bien chaud. Mais la pièce est vieille. Il faudra la changer."
+    german: "Ja, in einer Stunde ist es schön warm. Aber das Teil ist alt. Man wird es austauschen müssen."
+  - line: "@katrin: Je dois le dire à monsieur Garnier ?"
+    german: "Muss ich das Herrn Garnier sagen?"
+  - line: "@karim: Non, je lui envoie un message tout de suite. Et je lui fais le devis."
+    german: "Nein, ich schicke ihm sofort eine Nachricht. Und ich mache ihm den Kostenvoranschlag."
+  - line: "@katrin: Merci. Et les voisins du dessus ? Ils‿ont froid aussi ?"
+    german: "Danke. Und die Nachbarn von oben? Frieren die auch?"
+  - line: "@karim: Je ne sais pas. Vous pouvez leur demander ? S'ils‿ont un problème, ils m'appellent."
+    german: "Weiß ich nicht. Können Sie sie fragen? Wenn sie ein Problem haben, sollen sie mich anrufen."
+  - line: "@katrin: Bien sûr, je leur demande ce soir. Vous voulez un café avant de partir ?"
+    german: "Natürlich, ich frage sie heute Abend. Möchten Sie einen Kaffee, bevor Sie gehen?"
+  - line: "@karim: Avec plaisir ! Un café bien chaud, par ce froid, ça ne se refuse pas !"
+    german: "Sehr gern! Ein heißer Kaffee bei dieser Kälte, da sagt man nicht nein!"
+
+microExplanation:
+  situationGerman: "Pronomen lui, leur"   # REVISAR: situación para «Meine Grammatik»
+  titleGerman: "lui und leur: für Personen mit «à»"
+  bodyGerman: |-
+    Viele Verben verbinden eine Person mit ***à***: *dire à*, *demander à*, *envoyer à*, *téléphoner à*. Diese Person ersetzt man durch:
+
+    - ***lui*** – ihm **oder** ihr: *Je **lui** envoie un message.* (à Monsieur Garnier)
+    - ***leur*** – ihnen: *Je **leur** demande ce soir.* (aux voisins)
+
+    Oft passt das zum deutschen Dativ: *ich schicke **ihm***.
+
+    **Achtung, zwei Fallen:**
+
+    - *demander à* – „jemanden fragen“ hat im Deutschen Akkusativ, im Französischen aber *leur*.
+    - *aider* – „jemandem helfen“ hat im Deutschen Dativ, im Französischen aber *le / la*: *Je l'aide.*
+
+kurzGeuebt:
+  - id: kg-lui
+    sentence: "Monsieur Garnier ? Je ___ envoie un message."
+    options: ["lui", "le"]
+  - id: kg-leur
+    sentence: "Les voisins ? Je ___ demande ce soir."
+    options: ["leur", "les"]
+
+speaking:
+  - type: nachsprechen
+    id: je-lui-envoie-un-message
+    instructionGerman: "Hör zu und sprich nach."
+    sentence: "Je lui envoi[e] un messag[e] tou[t] de suit[e]."
+    german: "Ich schicke ihm sofort eine Nachricht."   # REVISAR: traducción añadida
+  - type: katrinsSatz
+    id: nachbarn-fragen
+    instructionGerman: "Sag Karim, dass du die Nachbarn heute Abend fragst."
+    acceptedAnswers:
+      - "Je leur demande ce soir."
+      - "Je vais leur demander ce soir."
+      - "D'accord, je leur demande ce soir."
+  - type: freieAntwort
+    id: en-vacances
+    instructionGerman: "Antworte Karim (zwei Sätze)."
+    speaker: karim
+    question: "Vous êtes en vacances à Lyon ?"
+    suggestedAnswer: "Oui, je suis à Lyon pour deux mois. J'apprends le français et je visite la région."
+    validExamples:
+      - "Oui, je suis à Lyon pour deux mois. J'apprends le français et je visite la région."
+    noteForModel: "Any meaningful answer is correct. Two sentences are asked; in «Entspannt» one sentence is enough, and one meaningful sentence is never wrong."
+
+schreiben:
+  id: nachricht-an-garnier
+  titleGerman: "Nachricht an Monsieur Garnier"
+  taskGerman: "Schreib Monsieur Garnier eine kurze Nachricht: Die Heizung funktioniert wieder, Karim war sehr nett, und er schickt ihm den Kostenvoranschlag."
+  modelAnswers:
+    - |-
+      Bonjour Monsieur Garnier,
+      Le chauffage marche de nouveau. Karim a été très gentil et efficace. Il va vous envoyer le devis pour la pièce.
+      Bonne journée,
+      Katrin Weber
+  helpBlocks: ["Le chauffage marche de nouveau.", "Karim a été", "très gentil", "Il va vous envoyer", "le devis", "Bonne journée,"]
+  noteForModel: "A short message to her landlord: the heating works again, the technician Karim was very nice, and he will send him the estimate. Any meaningful message with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  writingCriteria: "Formal register, as in a message to a landlord: «vous», a polite greeting such as «Bonjour Monsieur Garnier» and a closing such as «Bonne journée» or «Cordialement»; no «Salut», no «Bisous», no «tu»."
+
+miniGame:
+  type: multipleChoice
+  id: mit-oder-ohne-a
+  instructionGerman: "Mit oder ohne «à»? Wähle das Pronomen."   # REVISAR: el guion solo da el título; opciones añadidas
+  items:
+    - prompt: "J'appelle Karim. → Je ___ appelle."
+      options: ["l'", "lui"]
+      correctOption: 0
+    - prompt: "Je téléphone à Karim. → Je ___ téléphone."
+      options: ["le", "lui"]
+      correctOption: 1
+    - prompt: "Je demande aux voisins. → Je ___ demande."
+      options: ["les", "leur"]
+      correctOption: 1
+    - prompt: "J'aide Claire. → Je ___ aide."
+      options: ["l'", "lui"]
+      correctOption: 0
+    - prompt: "Je dis bonjour à Claire. → Je ___ dis bonjour."
+      options: ["la", "lui"]
+      correctOption: 1
+    - prompt: "J'attends les voisins. → Je ___ attends."
+      options: ["les", "leur"]
+      correctOption: 0
