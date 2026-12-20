@@ -58,6 +58,14 @@ Cuando se aplique la revisión nativa de nuevos episodios y estos pasen a `statu
 npm run content:markup-report -- --approve-published
 ```
 
+## Guiones para el revisor nativo
+
+```powershell
+npm run content:review-scripts
+```
+
+Escribe `docs/guiones-revision-epXX-YY.md` con todo el texto en francés de los episodios en borrador (o de los indicados: `npm run content:review-scripts -- ep07 ep08`), sin marcas de pronunciación y con un código por frase para citarla (`E9-L2-D5` = diálogo, `E9-L2-T12` = otro texto, `E12-EP1` = epílogo). Los textos en alemán no salen, salvo la traducción del diálogo. Regenéralo después de cada corrección antes de una nueva ronda.
+
 ## Compilar
 
 ```powershell

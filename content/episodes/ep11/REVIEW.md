@@ -1,19 +1,26 @@
 # Episodio 11 — Revisión antes de publicar
 
-Estado: `status: draft`. No se genera audio ni se publica hasta que la revisión esté hecha (solo pruebas locales con `--allow-draft`).
+Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: lunes 4 – jueves 7 de enero de 2027.
 
 ## Preguntas para el revisor nativo
 
-- [ ] La Poste: ¿naturales «c'est pour quoi ?», «c'est classique en fin de séjour» y «un numéro de suivi»? ¿Verosímiles los plazos de Colissimo y Chronopost a Alemania?
-- [ ] Banco: ¿es realista el procedimiento de una «carte capturée» (recogida en la sucursal, plazo, documento de identidad)? ¿Natural «une fois par semaine»?
-- [ ] Formulario: ¿se dice «Déclaration de carte capturée» o hay un término más habitual?
-- [ ] Pronombres dobles: ¿naturales en el habla «Je vais le lui rendre ce soir» y «Je vous l'écris ce soir» (por «le mail»)?
-- [ ] Inventario: ¿correctos «l'état des lieux», «le dépôt de garantie» y «le badge de l'immeuble» para un alquiler amueblado de dos meses?
-- [ ] Correo: ¿naturales «Suite à notre conversation téléphonique» y «Je reste à votre disposition pour toute question» en un correo a un particular?
-- [ ] Alemán: ¿naturales «Hauschip» para «badge», «Wohnungsübergabe mit Protokoll» y «Bezugnehmend auf unser Telefonat»?
-- [ ] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 53 con letras mudas, 6 liaisons y 11 grupos con género (columna «Episodios»: empieza por 11). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+- [x] La Poste: ¿naturales «c'est pour quoi ?», «c'est classique en fin de séjour» y «un numéro de suivi»? ¿Verosímiles los plazos de Colissimo y Chronopost a Alemania?
+- [x] Banco: ¿es realista el procedimiento de una «carte capturée» (recogida en la sucursal, plazo, documento de identidad)? ¿Natural «une fois par semaine»?
+- [x] Formulario: ¿se dice «Déclaration de carte capturée» o hay un término más habitual?
+- [x] Pronombres dobles: ¿naturales en el habla «Je vais le lui rendre ce soir» y «Je vous l'écris ce soir» (por «le mail»)?
+- [x] Inventario: ¿correctos «l'état des lieux», «le dépôt de garantie» y «le badge de l'immeuble» para un alquiler amueblado de dos meses?
+- [x] Correo: ¿naturales «Suite à notre conversation téléphonique» y «Je reste à votre disposition pour toute question» en un correo a un particular?
+- [x] Alemán: ¿naturales «Hauschip» para «badge», «Wohnungsübergabe mit Protokoll» y «Bezugnehmend auf unser Telefonat»?
+- [x] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 53 con letras mudas, 6 liaisons y 11 grupos con género (columna «Episodios»: empieza por 11). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+
+## Resultado de la revisión nativa (20 de diciembre de 2026)
+
+- Cambiado: E11-L1-D1 «Bonjour madame, je peux vous‿aider ?»; E11-L4-D12 «Bien sûr, je vous les‿envoie ce soir» (antes «je vous l'écris», sin antecedente); la palabra de vocabulario pasa a «Je vous les envoie ce soir»; E11-L4-T22 distractor «position» (antes «service», que también es correcto); «Hauschip» → «Türchip».
+- Marcado: chronopost sin letras mudas; liaison en‿ordre (E11-L3-D3 y vocabulario). El marcador del correo modelo pasa de «[IBAN]» (los corchetes se leían como letras mudas) a «IBAN : DE…».
+- Sin cambios: La Poste y plazos, «carte capturée», «Je vais le lui rendre ce soir», inventario, fórmulas del correo y SMS del banco, confirmados. Que el banco devuelva una tarjeta extranjera se acepta en la ficción.
+- En todos los episodios: las réplicas de diálogo marcan ahora «c'est‿un / c'est‿une», como en los Episodios 1–6.
 
 ## Notas de producción
 

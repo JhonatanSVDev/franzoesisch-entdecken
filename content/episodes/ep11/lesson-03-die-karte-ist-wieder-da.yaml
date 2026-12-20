@@ -27,9 +27,9 @@ vocabularySituationGerman: "Bank"   # REVISAR: situación para «Mein Wortschatz
 
 vocabulary:
   - id: tout-est-en-ordre
-    french: "Tou[t]‿e[st] en ordr[e]."
+    french: "Tou[t]‿e[st] en‿ordr[e]."
     german: "Alles ist in Ordnung."
-    example: "Merci, tou[t]‿e[st] en ordr[e]."
+    example: "Merci, tou[t]‿e[st] en‿ordr[e]."
   - id: signer
     french: "signe[r]"
     german: "unterschreiben"
@@ -64,7 +64,7 @@ dialogue:
     german: "Guten Tag, Frau Weber! Haben Sie meine SMS bekommen?"
   - line: "@katrin: Oui, ce matin. Voici ma carte d'identité."
     german: "Ja, heute Morgen. Hier ist mein Personalausweis."
-  - line: "@lefevre: Merci… Tout‿est en ordre. Voici votre carte. Vous pouvez signer ici ?"
+  - line: "@lefevre: Merci… Tout‿est en‿ordre. Voici votre carte. Vous pouvez signer ici ?"
     german: "Danke … Alles in Ordnung. Hier ist Ihre Karte. Können Sie hier unterschreiben?"
   - line: "@katrin: Bien sûr. Ah, quel soulagement !"
     german: "Natürlich. Ach, was für eine Erleichterung!"
@@ -76,7 +76,7 @@ dialogue:
     german: "Ja! Und ich habe Geld abgehoben. Hier, die fünfzig Euro, die du mir am Dienstag geliehen hast."
   - line: "@claire: Oh, ce n'était pas urgent !"
     german: "Ach, das war doch nicht eilig!"
-  - line: "@katrin: Si, si. Une dette, c'est une dette ! Et je dois encore le livre de recettes à Madame Martin. Je vais le lui rendre ce soir."
+  - line: "@katrin: Si, si. Une dette, c'est‿une dette ! Et je dois encore le livre de recettes à Madame Martin. Je vais le lui rendre ce soir."
     german: "Doch, doch. Schulden sind Schulden! Und Madame Martin schulde ich noch das Rezeptbuch. Ich gebe es ihr heute Abend zurück."
   - line: "@claire: Elle m'a dit : « Katrin peut le garder jusqu'à son départ. »"
     german: "Sie hat mir gesagt: „Katrin kann es bis zu ihrer Abreise behalten.“"

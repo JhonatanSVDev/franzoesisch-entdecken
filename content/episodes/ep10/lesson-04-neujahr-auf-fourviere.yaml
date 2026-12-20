@@ -26,9 +26,9 @@ vocabularySituationGerman: "Silvester"   # REVISAR: situación para «Mein Worts
 
 vocabulary:
   - id: a-nos-pieds
-    french: "à no[s] pied[s]"
+    french: "à no[s] pie[ds]"
     german: "zu unseren Füßen"
-    example: "Tou[t] Lyon à no[s] pied[s] !"
+    example: "Tou[t] Lyon à no[s] pie[ds] !"
   - id: je-ne-connaissais-personne
     french: "Je ne connaissai[s] personn[e]."
     german: "Ich kannte niemanden."
@@ -44,7 +44,7 @@ vocabulary:
   - id: une-bonne-resolution
     french: "{f:un[e] bonn[e] résolution}"
     german: "ein guter Vorsatz"
-    example: "Tu a[s] de bonne[s] résolution[s] ?"
+    example: "Tu a[s] de bonn[es] résolution[s] ?"
   - id: je-continuerai
     french: "Je continuerai…"
     german: "Ich werde weitermachen …"

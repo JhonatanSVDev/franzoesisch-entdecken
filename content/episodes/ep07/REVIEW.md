@@ -1,18 +1,26 @@
 # Episodio 7 — Revisión antes de publicar
 
-Estado: `status: draft`. No se genera audio ni se publica hasta que la revisión esté hecha (solo pruebas locales con `--allow-draft`).
+Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: miércoles 16 – viernes 18 de diciembre de 2026.
 
 ## Preguntas para el revisor nativo
 
-- [ ] Avería: ¿naturales «la chaudière est dans le placard de la cuisine», «Il n'y a plus de pression dans le circuit» e «Il manque de l'eau, si vous voulez» para una caldera de gas individual?
-- [ ] Karim: ¿natural «Un café bien chaud, par ce froid, ça ne se refuse pas !»? ¿Resulta forzado el guiño «très lyonnais» (fútbol y cuscús)? Alternativa: «c'est bien toi !».
-- [ ] Madame Martin: ¿naturales «il fait meilleur ici que dans l'escalier» y «La dame allemande !»? ¿Suena bien «je voulais vous demander» como fórmula de cortesía en A2+?
-- [ ] Aviso del portal: ¿realista el texto de un syndic o régie lionesa (vocabulario, «Pensez à vos voisins âgés»)?
-- [ ] Grupo de vecinos: ¿natural el tono del mensaje modelo?
-- [ ] Alemán: ¿naturales «Therme», «Kostenvoranschlag», «Da sagt man nicht nein!» y «lyonerisch»?
-- [ ] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 54 con letras mudas, 6 liaisons y 8 grupos con género (columna «Episodios»: empieza por 7). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+- [x] Avería: ¿naturales «la chaudière est dans le placard de la cuisine», «Il n'y a plus de pression dans le circuit» e «Il manque de l'eau, si vous voulez» para una caldera de gas individual?
+- [x] Karim: ¿natural «Un café bien chaud, par ce froid, ça ne se refuse pas !»? ¿Resulta forzado el guiño «très lyonnais» (fútbol y cuscús)? Alternativa: «c'est bien toi !».
+- [x] Madame Martin: ¿naturales «il fait meilleur ici que dans l'escalier» y «La dame allemande !»? ¿Suena bien «je voulais vous demander» como fórmula de cortesía en A2+?
+- [x] Aviso del portal: ¿realista el texto de un syndic o régie lionesa (vocabulario, «Pensez à vos voisins âgés»)?
+- [x] Grupo de vecinos: ¿natural el tono del mensaje modelo?
+- [x] Alemán: ¿naturales «Therme», «Kostenvoranschlag», «Da sagt man nicht nein!» y «lyonerisch»?
+- [x] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 54 con letras mudas, 6 liaisons y 8 grupos con género (columna «Episodios»: empieza por 7). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+
+## Resultado de la revisión nativa (20 de diciembre de 2026)
+
+- Cambiado: E7-L1-D14 «Je vais le chercher tout de suite» (antes «Je le cherche», calco de «Ich hole ihn»); el ejemplo de la gramática pasa a «Je **le** branche».
+- Cambiado: E7-L4-D7 «Ha ha, c'est bien toi !» / «Haha, typisch du!» (se va «lyonerisch»).
+- Marcado: dit[es]-lui (antes dite[s]-lui).
+- Sin cambios: avería, Karim, Madame Martin, aviso de la Régie y mensaje al grupo, confirmados. E7-L4-D8 «sont tièdes» se acepta en A2+. «E03» = «E zéro trois» confirmado.
+- En todos los episodios: las réplicas de diálogo marcan ahora «c'est‿un / c'est‿une», como en los Episodios 1–6.
 
 ## Notas de producción
 

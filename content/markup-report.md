@@ -10,10 +10,10 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 ## Resumen
 
 - Archivos revisados: 60 (episodios 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
-- Formas con letras mudas: 613
-- Liaisons distintas: 104
+- Formas con letras mudas: 610
+- Liaisons distintas: 111
 - Grupos con género: 120
-- Formas nuevas (sin aprobar): 302 con letras mudas, 52 liaisons, 46 grupos con género
+- Formas nuevas (sin aprobar): 299 con letras mudas, 59 liaisons, 46 grupos con género
 - Inconsistencias: 0 de letras mudas, 0 de género
 - Avisos para revisar: 0
 - Hablantes que no están en characters.json: 0
@@ -48,7 +48,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `bille[ts]` | 1 | 9 | ★ nueva |
 | ☐ | `bleu[e]` | 2 | 10 | ★ nueva |
 | ☐ | `boît[e]` | 2 | 11 | ★ nueva |
-| ☐ | `bonne[s]` | 3 | 9, 10 | ★ nueva |
+| ☐ | `bonn[es]` | 3 | 9, 10 | ★ nueva |
 | ☐ | `bor[d]` | 1 | 9 | ★ nueva |
 | ☐ | `bûch[e]` | 5 | 8 | ★ nueva |
 | ☐ | `canar[d]` | 2 | 10 | ★ nueva |
@@ -60,7 +60,6 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `chauffag[e]` | 4 | 7 | ★ nueva |
 | ☐ | `chaussur[es]` | 2 | 9 | ★ nueva |
 | ☐ | `cherch[e]` | 2 | 8 | ★ nueva |
-| ☐ | `chronopo[st]` | 1 | 11 | ★ nueva |
 | ☐ | `cinquant[e]` | 1 | 11 | ★ nueva |
 | ☐ | `clé[s]` | 1 | 11 | ★ nueva |
 | ☐ | `clignot[e]` | 2 | 7 | ★ nueva |
@@ -71,7 +70,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `complètemen[t]` | 1 | 12 | ★ nueva |
 | ☐ | `connaissai[s]` | 3 | 10 | ★ nueva |
 | ☐ | `content[e]` | 3 | 12 | ★ nueva |
-| ☐ | `coordonné[es]` | 2 | 11 | ★ nueva |
+| ☐ | `coordonné[es]` | 3 | 11 | ★ nueva |
 | ☐ | `couran[t]` | 2 | 12 | ★ nueva |
 | ☐ | `couronn[e]` | 2 | 12 | ★ nueva |
 | ☐ | `croirai[t]` | 2 | 9 | ★ nueva |
@@ -96,7 +95,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `dind[e]` | 3 | 8 | ★ nueva |
 | ☐ | `di[s]` | 1 | 8 | ★ nueva |
 | ☐ | `discour[s]` | 2 | 12 | ★ nueva |
-| ☐ | `dite[s]-lui` | 3 | 7 | ★ nueva |
+| ☐ | `dit[es]-lui` | 3 | 7 | ★ nueva |
 | ☐ | `doi[s]` | 2 | 11 | ★ nueva |
 | ☐ | `doi[t]` | 2 | 7, 12 | ★ nueva |
 | ☐ | `dommag[e]` | 4 | 9, 12 | ★ nueva |
@@ -147,7 +146,6 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `histoir[e]` | 3 | 8 | ★ nueva |
 | ☐ | `histoir[es]` | 1 | 9 | ★ nueva |
 | ☐ | `huîtr[es]` | 2 | 8 | ★ nueva |
-| ☐ | `[iban]` | 2 | 11 | ★ nueva |
 | ☐ | `idéal[e]` | 2 | 12 | ★ nueva |
 | ☐ | `il[s]` | 2 | 9, 10 | ★ nueva |
 | ☐ | `imprimeri[e]` | 2 | 10 | ★ nueva |
@@ -172,7 +170,6 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `l'appartemen[t]` | 2 | 11, 12 | ★ nueva |
 | ☐ | `l'argen[t]` | 3 | 11 | ★ nueva |
 | ☐ | `l'a[s]` | 1 | 7 | ★ nueva |
-| ☐ | `l'écri[s]` | 2 | 11 | ★ nueva |
 | ☐ | `l'éta[t]` | 2 | 11 | ★ nueva |
 | ☐ | `l'éteindr[e]` | 1 | 7 | ★ nueva |
 | ☐ | `l'étiquett[e]` | 2 | 11 | ★ nueva |
@@ -195,7 +192,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `médiéval[e]` | 2 | 9 | ★ nueva |
 | ☐ | `meilleur[e]` | 2 | 9 | ★ nueva |
 | ☐ | `meilleur[s]` | 2 | 10 | ★ nueva |
-| ☐ | `me[s]` | 1 | 10 | ★ nueva |
+| ☐ | `me[s]` | 2 | 10, 11 | ★ nueva |
 | ☐ | `mill[e]` | 2 | 7 | ★ nueva |
 | ☐ | `minui[t]` | 5 | 10 | ★ nueva |
 | ☐ | `montagn[e]` | 1 | 10 | ★ nueva |
@@ -220,14 +217,14 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `pass[e]` | 2 | 9 | ★ nueva |
 | ☐ | `perdu[e]` | 2 | 12 | ★ nueva |
 | ☐ | `pèr[e]` | 2 | 10 | ★ nueva |
-| ☐ | `pérouge[s]` | 4 | 9 | ★ nueva |
+| ☐ | `péroug[es]` | 4 | 9 | ★ nueva |
 | ☐ | `personn[e]` | 9 | 7, 10, 12 | ★ nueva |
 | ☐ | `peti[t]` | 1 | 12 | ★ nueva |
 | ☐ | `petit[e]` | 3 | 8, 10, 12 | ★ nueva |
 | ☐ | `petit[e]-fill[e]` | 2 | 8 | ★ nueva |
 | ☐ | `peu[t]` | 3 | 8, 10 | ★ nueva |
 | ☐ | `pièc[e]` | 4 | 7, 11 | ★ nueva |
-| ☐ | `pied[s]` | 2 | 10 | ★ nueva |
+| ☐ | `pie[ds]` | 2 | 10 | ★ nueva |
 | ☐ | `placar[d]` | 1 | 7 | ★ nueva |
 | ☐ | `plaisant[e]` | 2 | 9 | ★ nueva |
 | ☐ | `pleu[t]` | 2 | 9 | ★ nueva |
@@ -279,7 +276,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `rob[e]` | 2 | 10 | ★ nueva |
 | ☐ | `roi[s]` | 2 | 12 | ★ nueva |
 | ☐ | `ru[es]` | 1 | 9 | ★ nueva |
-| ☐ | `saint-sylvestr[e]` | 2 | 10 | ★ nueva |
+| ☐ | `sain[t]-sylvestr[e]` | 2 | 10 | ★ nueva |
 | ☐ | `san[s]` | 1 | 9 | ★ nueva |
 | ☐ | `secrèt[e]` | 1 | 8 | ★ nueva |
 | ☐ | `semblan[t]` | 2 | 12 | ★ nueva |
@@ -317,7 +314,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `vérifie[r]` | 1 | 11 | ★ nueva |
 | ☐ | `viendrai[s]` | 2 | 10 | ★ nueva |
 | ☐ | `villag[e]` | 2 | 9 | ★ nueva |
-| ☐ | `vingt-quatr[e]` | 1 | 8 | ★ nueva |
+| ☐ | `vin[g]t-quatr[e]` | 1 | 8 | ★ nueva |
 | ☐ | `viremen[t]` | 3 | 11 | ★ nueva |
 | ☐ | `vit[e]` | 3 | 10, 12 | ★ nueva |
 | ☐ | `viv[e]` | 2 | 12 | ★ nueva |
@@ -375,7 +372,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `chau[d]` | 8 | 3, 4, 7, 8 | aprobada |
 | ☐ | `che[z]` | 2 | 1, 7 | aprobada |
 | ☐ | `chocola[t]` | 2 | 1 | aprobada |
-| ☐ | `chos[e]` | 4 | 2, 12 | aprobada |
+| ☐ | `chos[e]` | 5 | 2, 12 | aprobada |
 | ☐ | `cinquant[e]-cinq` | 3 | 1 | aprobada |
 | ☐ | `clair[e]` | 8 | 1, 4, 5, 8, 10, 12 | aprobada |
 | ☐ | `comm[e]` | 3 | 5, 12 | aprobada |
@@ -431,7 +428,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `ensuit[e]` | 1 | 3 | aprobada |
 | ☐ | `entré[e]` | 2 | 5 | aprobada |
 | ☐ | `envi[e]` | 2 | 6 | aprobada |
-| ☐ | `envoi[e]` | 4 | 6, 7 | aprobada |
+| ☐ | `envoi[e]` | 6 | 6, 7, 11 | aprobada |
 | ☐ | `épele[r]` | 2 | 6 | aprobada |
 | ☐ | `essaye[r]` | 2 | 5 | aprobada |
 | ☐ | `e[st]` | 30 | 1, 2, 3, 7, 8, 9, 10, 11, 12 | aprobada |
@@ -488,7 +485,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `l'ordonnanc[e]` | 1 | 4 | aprobada |
 | ☐ | `laisse[z]-moi` | 3 | 6 | aprobada |
 | ☐ | `lentemen[t]` | 3 | 3 | aprobada |
-| ☐ | `le[s]` | 34 | 2, 6, 7, 8, 9, 10, 11, 12 | aprobada |
+| ☐ | `le[s]` | 36 | 2, 6, 7, 8, 9, 10, 11, 12 | aprobada |
 | ☐ | `lign[e]` | 1 | 5 | aprobada |
 | ☐ | `li[t]` | 2 | 4 | aprobada |
 | ☐ | `livr[e]` | 4 | 2, 11 | aprobada |
@@ -562,7 +559,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `quan[d]` | 5 | 6, 10 | aprobada |
 | ☐ | `quatr[e]` | 1 | 1 | aprobada |
 | ☐ | `quatr[e]-vin[gts]` | 1 | 1 | aprobada |
-| ☐ | `quelqu[e]` | 2 | 2 | aprobada |
+| ☐ | `quelqu[e]` | 3 | 2, 12 | aprobada |
 | ☐ | `quenell[e]` | 4 | 5 | aprobada |
 | ☐ | `quinz[e]` | 3 | 6 | aprobada |
 | ☐ | `racont[e]` | 2 | 3 | aprobada |
@@ -642,7 +639,6 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 
 | ☐ | Forma marcada | Apariciones | Episodios | Estado |
 |---|---|---|---|---|
-| ☐ | `achète-les‿au` | 3 | 9 | ★ nueva |
 | ☐ | `bon‿état` | 2 | 11 | ★ nueva |
 | ☐ | `chers‿amis` | 1 | 12 | ★ nueva |
 | ☐ | `chez‿eux` | 2 | 7 | ★ nueva |
@@ -652,11 +648,13 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `des‿huîtres` | 2 | 8 | ★ nueva |
 | ☐ | `deux‿allers-retours` | 1 | 9 | ★ nueva |
 | ☐ | `dix‿ans` | 1 | 10 | ★ nueva |
+| ☐ | `en‿a` | 1 | 9 | ★ nueva |
 | ☐ | `en‿allemagne` | 10 | 8, 10, 11 | ★ nueva |
 | ☐ | `en‿as` | 1 | 8 | ★ nueva |
 | ☐ | `en‿attendant` | 4 | 7, 11 | ★ nueva |
+| ☐ | `en‿avril` | 3 | 12 | ★ nueva |
 | ☐ | `en‿hiver` | 1 | 9 | ★ nueva |
-| ☐ | `il‿a` | 1 | 12 | ★ nueva |
+| ☐ | `en‿ordre` | 3 | 11 | ★ nueva |
 | ☐ | `ils‿ont` | 2 | 7, 9 | ★ nueva |
 | ☐ | `les‿accompagne` | 1 | 9 | ★ nueva |
 | ☐ | `les‿alpes` | 1 | 10 | ★ nueva |
@@ -667,6 +665,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `les‿au` | 3 | 12 | ★ nueva |
 | ☐ | `les‿autres` | 1 | 7 | ★ nueva |
 | ☐ | `les‿enfants` | 5 | 8 | ★ nueva |
+| ☐ | `les‿envoie` | 3 | 11 | ★ nueva |
 | ☐ | `les‿envoyer` | 1 | 11 | ★ nueva |
 | ☐ | `les‿épinards` | 3 | 10 | ★ nueva |
 | ☐ | `les‿histoires` | 1 | 8 | ★ nueva |
@@ -688,16 +687,21 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `six‿ans` | 1 | 12 | ★ nueva |
 | ☐ | `tes‿amis` | 1 | 9 | ★ nueva |
 | ☐ | `tout‿est` | 6 | 11, 12 | ★ nueva |
+| ☐ | `très‿accueillants` | 1 | 8 | ★ nueva |
+| ☐ | `très‿efficace` | 1 | 12 | ★ nueva |
+| ☐ | `très‿heureuse` | 1 | 9 | ★ nueva |
+| ☐ | `un‿adieu` | 3 | 12 | ★ nueva |
+| ☐ | `un‿au` | 3 | 12 | ★ nueva |
 | ☐ | `un‿embouteillage` | 1 | 10 | ★ nueva |
+| ☐ | `un‿orchestre` | 1 | 10 | ★ nueva |
 | ☐ | `vieux‿albums` | 1 | 10 | ★ nueva |
 | ☐ | `vous‿appelle` | 1 | 11 | ★ nueva |
 | ☐ | `vous‿apporte` | 1 | 10 | ★ nueva |
 | ☐ | `vous‿étiez` | 1 | 10 | ★ nueva |
-| ☐ | `y‿en` | 1 | 9 | ★ nueva |
 | ☐ | `aux‿écrevisses` | 1 | 5 | aprobada |
 | ☐ | `c'est‿à` | 4 | 5, 6 | aprobada |
-| ☐ | `c'est‿un` | 3 | 2, 3, 4 | aprobada |
-| ☐ | `c'est‿une` | 2 | 1, 5 | aprobada |
+| ☐ | `c'est‿un` | 8 | 2, 3, 4, 7, 8, 9, 10 | aprobada |
+| ☐ | `c'est‿une` | 10 | 1, 5, 8, 9, 11, 12 | aprobada |
 | ☐ | `cet‿après-midi` | 3 | 1 | aprobada |
 | ☐ | `cinquante-cinq‿ans` | 3 | 1 | aprobada |
 | ☐ | `d'un‿incident` | 1 | 3 | aprobada |
@@ -731,9 +735,9 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `vingt‿et` | 1 | 5 | aprobada |
 | ☐ | `vingt‿heures` | 3 | 5 | aprobada |
 | ☐ | `vous‿acceptez` | 3 | 2 | aprobada |
-| ☐ | `vous‿aider` | 2 | 3, 8 | aprobada |
+| ☐ | `vous‿aider` | 3 | 3, 8, 11 | aprobada |
 | ☐ | `vous‿aimez` | 1 | 2 | aprobada |
-| ☐ | `vous‿allez` | 8 | 2, 7, 8, 12 | aprobada |
+| ☐ | `vous‿allez` | 9 | 2, 7, 8, 12 | aprobada |
 | ☐ | `vous‿amène` | 3 | 4 | aprobada |
 | ☐ | `vous‿arrange` | 3 | 4 | aprobada |
 | ☐ | `vous‿auriez` | 4 | 5 | aprobada |
@@ -766,7 +770,7 @@ Formas aprobadas: Ep. 1–6 (publicados tras la revisión nativa) (`content/mark
 | ☐ | `la petit[e]-fill[e]` | f. | 1 | 8 | ★ nueva |
 | ☐ | `la pièc[e]` | f. | 1 | 7 | ★ nueva |
 | ☐ | `la pression` | f. | 1 | 7 | ★ nueva |
-| ☐ | `la saint-sylvestr[e]` | f. | 1 | 10 | ★ nueva |
+| ☐ | `la sain[t]-sylvestr[e]` | f. | 1 | 10 | ★ nueva |
 | ☐ | `le bal du quartie[r]` | m. | 1 | 10 | ★ nueva |
 | ☐ | `le chauffag[e]` | m. | 1 | 7 | ★ nueva |
 | ☐ | `le dépô[t] de garanti[e]` | m. | 1 | 11 | ★ nueva |

@@ -119,7 +119,7 @@ speaking:
     acceptedAnswers:
       - "Je prendrais des cours de cuisine et je ferais du vélo."
       - "Je prendrais des cours de cuisine, je ferais du vélo au bord du Rhône."
-      - "Je ferais des cours de cuisine et du vélo."
+      - "Je suivrais des cours de cuisine et je ferais du vélo."
   - type: freieAntwort
     id: au-loto
     instructionGerman: "Antworte Claire (zwei Sätze, mit Konditional)."

@@ -45,7 +45,7 @@ vocabulary:
   - id: retenir-sur-le-depot
     french: "retenir sur le dépô[t] de garanti[e]"
     german: "von der Kaution abziehen"
-    example: "Vou[s] allez la retenir sur le dépô[t] de garanti[e] ?"
+    example: "Vou[s]‿allez retenir quelqu[e] chos[e] sur le dépô[t] de garanti[e] ?"
   - id: une-locataire-ideale
     french: "{f:un[e] locatair[e] idéal[e]}"
     german: "eine ideale Mieterin"
@@ -70,17 +70,17 @@ dialogue:
     german: "Ja, das tut mir leid, das ist Glühwein … von Weihnachten. Ich habe versucht, ihn zu entfernen."
   - line: "@garnier: Ce n'est pas grave, ça arrive. Il faut juste que je la note sur le document."
     german: "Das ist nicht schlimm, das kommt vor. Ich muss ihn nur im Protokoll vermerken."
-  - line: "@katrin: Et vous‿allez la retenir sur le dépôt de garantie ?"
-    german: "Und ziehen Sie ihn von der Kaution ab?"
-  - line: "@garnier: Non, non ! C'est une toute petite tache. Je vous rembourse tout."
+  - line: "@katrin: Et vous‿allez retenir quelque chose sur le dépôt de garantie ?"
+    german: "Und ziehen Sie dafür etwas von der Kaution ab?"
+  - line: "@garnier: Non, non ! C'est‿une toute petite tache. Je vous rembourse tout."
     german: "Nein, nein! Das ist ein ganz kleiner Fleck. Ich zahle Ihnen alles zurück."
   - line: "@katrin: Merci, c'est très gentil. Voici les clés : l'appartement, la boîte aux lettres et le badge."
     german: "Danke, das ist sehr nett. Hier sind die Schlüssel: Wohnung, Briefkasten und der Chip."
   - line: "@garnier: Parfait. Vous pouvez signer ici ?… Merci. Vous‿avez été une locataire idéale."
     german: "Perfekt. Können Sie hier unterschreiben? … Danke. Sie waren eine ideale Mieterin."
-  - line: "@katrin: Et vous, un propriétaire très efficace ! Monsieur Garnier… j'aimerais revenir à Lyon au printemps. J'aimerais que vous me préveniez si l'appartement est libre."
+  - line: "@katrin: Et vous, un propriétaire très‿efficace ! Monsieur Garnier… j'aimerais revenir à Lyon au printemps. J'aimerais que vous me préveniez si l'appartement est libre."
     german: "Und Sie ein sehr zuverlässiger Vermieter! Herr Garnier … ich würde gern im Frühling nach Lyon zurückkommen. Ich hätte gern, dass Sie mir Bescheid geben, wenn die Wohnung frei ist."
-  - line: "@garnier: Avec plaisir ! Il est souvent libre en avril. Je voudrais que vous soyez ma première locataire de la saison !"
+  - line: "@garnier: Avec plaisir ! Il est souvent libre en‿avril. Je voudrais que vous soyez ma première locataire de la saison !"
     german: "Sehr gern! Im April ist sie oft frei. Ich hätte gern, dass Sie meine erste Mieterin der Saison sind!"
   - line: "@katrin: Marché conclu !"
     german: "Abgemacht!"
@@ -141,7 +141,7 @@ lesen:
     Pièce            État            Observations
     Entrée           Bon état        —
     Cuisine          Très bon état   Four et réfrigérateur propres
-    Salon            Bon état        Petite tache sur le canapé (non retenue)
+    Salon            Bon état        Petite tache sur le canapé (sans retenue)
     Chambre          Très bon état   —
     Salle de bains   Bon état        —
 
@@ -153,7 +153,7 @@ lesen:
   glossary:
     - { id: gl-logement, french: "Logement", german: "Wohnung" }
     - { id: gl-piece, french: "Pièce", german: "Zimmer" }
-    - { id: gl-non-retenue, french: "non retenue", german: "nicht abgezogen" }
+    - { id: gl-sans-retenue, french: "sans retenue", german: "ohne Abzug" }
     - { id: gl-cles-rendues, french: "Clés rendues", german: "Zurückgegebene Schlüssel" }
     - { id: gl-en-totalite, french: "remboursé en totalité", german: "vollständig zurückgezahlt" }
   questions:

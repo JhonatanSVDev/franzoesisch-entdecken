@@ -28,7 +28,7 @@ vocabulary:
   - id: le-reveillon
     french: "{m:le réveillon}"
     german: "das Festessen an Heiligabend"
-    example: "Le réveillon, c'e[st] le vingt-quatr[e] au soir."
+    example: "Le réveillon, c'e[st] le vin[g]t-quatr[e] au soir."
   - id: une-invitation
     french: "{f:un[e] invitation}"
     german: "eine Einladung"
@@ -61,7 +61,7 @@ vocabulary:
 dialogue:
   - line: "@martin: Bonjour Katrin ! Oh, vous‿avez une jolie enveloppe…"
     german: "Guten Tag, Katrin! Oh, Sie haben einen hübschen Umschlag …"
-  - line: "@katrin: Bonjour madame Martin ! C'est une invitation de Claire, pour le réveillon de Noël."
+  - line: "@katrin: Bonjour madame Martin ! C'est‿une invitation de Claire, pour le réveillon de Noël."
     german: "Guten Tag, Madame Martin! Das ist eine Einladung von Claire, zum Weihnachtsessen an Heiligabend."
   - line: "@martin: Ah, comme c'est gentil ! Vous‿allez rencontrer Julien, son fils, qui habite à Grenoble."
     german: "Ach, wie nett! Dann lernen Sie Julien kennen, ihren Sohn, der in Grenoble wohnt."
@@ -75,7 +75,7 @@ dialogue:
     german: "Haha! Hier isst man Austern, Pute und zum Schluss die Bûche."
   - line: "@katrin: La bûche ? C'est quoi ?"
     german: "Die Bûche? Was ist das?"
-  - line: "@martin: C'est un gâteau qui ressemble à un morceau de bois. Avec du chocolat, en général."
+  - line: "@martin: C'est‿un gâteau qui ressemble à un morceau de bois. Avec du chocolat, en général."
     german: "Ein Kuchen, der aussieht wie ein Holzscheit. Meistens mit Schokolade."
   - line: "@katrin: Et qu'est-ce que j'apporte ? Du vin ?"
     german: "Und was soll ich mitbringen? Wein?"
@@ -142,7 +142,7 @@ lesen:
 
     Quand : jeudi 24 décembre, à partir de 19 h 30
     Où : chez moi, 2e étage, porte droite (tu connais le chemin !)
-    Tenue : comme tu veux… mais Léa a décidé que tout le monde porte un pull de Noël !
+    Tenue : comme tu veux… mais Léa a décidé que tout le monde doit porter un pull de Noël !
 
     Réponds-moi avant mardi, pour que je puisse faire les courses.
     Bises,

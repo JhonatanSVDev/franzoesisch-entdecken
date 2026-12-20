@@ -54,10 +54,10 @@ vocabulary:
     french: "Bon voyag[e], ma bell[e] !"
     german: "Gute Reise, meine Liebe!"
     example: "Allez, bon voyag[e], ma bell[e] !"
-  - id: pas-adieu-au-revoir
-    french: "Pa[s] adieu… au revoir !"
-    german: "Kein Lebewohl … auf Wiedersehen!"
-    example: "À bientôt ! Pa[s] adieu… au revoir !"
+  - id: pas-un-adieu-un-au-revoir
+    french: "Pa[s] un‿adieu… un‿au revoir !"
+    german: "Kein Lebewohl … sondern ein Auf Wiedersehen!"
+    example: "À bientôt ! Pa[s] un‿adieu… un‿au revoir !"
 
 dialogue:
   - line: "@claire: Tu as tout ? Ton billet, ta carte d'identité, les chocolats de Madame Martin ?"
@@ -74,18 +74,18 @@ dialogue:
     german: "Haha! Claire, danke für alles. Du warst eine wunderbare Freundin."
   - line: "@claire: Toi aussi. J'espère que tu reviendras vite."
     german: "Du auch. Ich hoffe, du kommst bald wieder."
-  - line: "@katrin: Moi aussi ! Monsieur Garnier m'a promis l'appartement en avril."
+  - line: "@katrin: Moi aussi ! Monsieur Garnier m'a promis l'appartement en‿avril."
     german: "Ich auch! Herr Garnier hat mir die Wohnung im April versprochen."
-  - line: "@claire: En avril ? C'est vrai ? Alors je commence l'allemand ce soir !"
+  - line: "@claire: En‿avril ? C'est vrai ? Alors je commence l'allemand ce soir !"
     german: "Im April? Wirklich? Dann fange ich heute Abend mit Deutsch an!"
   - line: "@katrin: Et moi, je continue le français tous les jours. Il faut que tu m'écrives souvent, en français !"
     german: "Und ich lerne jeden Tag weiter Französisch. Du musst mir oft schreiben, auf Französisch!"
   - line: "@claire: Promis. Allez, ton train part dans cinq minutes. Bon voyage, ma belle !"
     german: "Versprochen. Los, dein Zug fährt in fünf Minuten. Gute Reise, meine Liebe!"
-  - line: "@katrin: À bientôt, Claire ! Pas adieu… au revoir !"
-    german: "Bis bald, Claire! Kein Lebewohl … auf Wiedersehen!"
-  - line: "@annonce: Le TGV de 9 h 04 va partir, voie G. Attention à la fermeture automatique des portes."
-    german: "Der TGV um 9:04 Uhr fährt ab, Gleis G. Vorsicht bei der automatischen Türschließung."
+  - line: "@katrin: À bientôt, Claire ! Pas un‿adieu… un‿au revoir !"
+    german: "Bis bald, Claire! Kein Lebewohl … sondern ein Auf Wiedersehen!"
+  - line: "@annonce: Le TGV de 9 h 04 va partir dans quelques instants, voie G. Les voyageurs sont priés de monter en voiture."
+    german: "Der TGV um 9:04 Uhr fährt in wenigen Augenblicken ab, Gleis G. Die Reisenden werden gebeten einzusteigen."
 
 microExplanation:
   situationGerman: "espérer que"   # REVISAR: situación para «Meine Grammatik»

@@ -42,9 +42,9 @@ vocabulary:
     german: "Rufen Sie ihn an!"
     example: "Karim e[st] trè[s] bien : appele[z]-le !"
   - id: dites-lui-que
-    french: "Dite[s]-lui que…"
+    french: "Dit[es]-lui que…"
     german: "Sagen Sie ihm, dass …"
-    example: "Dite[s]-lui que c'e[st] au troisièm[e]."
+    example: "Dit[es]-lui que c'e[st] au troisièm[e]."
   - id: il-entend-mal
     french: "Il enten[d] mal."
     german: "Er hört schlecht."
@@ -85,7 +85,7 @@ dialogue:
     german: "Tausend Dank! Nehmen Sie eine Praline, die mache ich selbst für Weihnachten."
   - line: "@katrin: Mmh, délicieux ! Vous me donnerez la recette ?"
     german: "Mmh, köstlich! Geben Sie mir das Rezept?"
-  - line: "@martin: Avec plaisir… mais ne la donnez à personne, c'est un secret de famille !"
+  - line: "@martin: Avec plaisir… mais ne la donnez à personne, c'est‿un secret de famille !"
     german: "Gern … aber geben Sie es niemandem, das ist ein Familiengeheimnis!"
 
 microExplanation:
@@ -109,7 +109,7 @@ speaking:
   - type: nachsprechen
     id: dites-lui-troisieme
     instructionGerman: "Hör zu und sprich nach."
-    sentence: "Dite[s]-lui que c'e[st] au troisièm[e], port[e] gauch[e]."
+    sentence: "Dit[es]-lui que c'e[st] au troisièm[e], port[e] gauch[e]."
     german: "Sagen Sie ihm, dass es im dritten Stock ist, linke Tür."
   - type: katrinsSatz
     id: fuer-sie-anrufen

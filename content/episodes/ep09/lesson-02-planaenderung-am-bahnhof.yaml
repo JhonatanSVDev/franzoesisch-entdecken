@@ -51,9 +51,9 @@ vocabulary:
     german: "Sonst …"
     example: "Si j'arriv[e] avan[t] onz[e] heur[es], on pren[d] celui-là. Sinon, on pren[d] le suivan[t]."
   - id: achete-les
-    french: "Achèt[e]-le[s]‿au distributeur."
+    french: "Achèt[e]-le[s] au distributeur."
     german: "Kauf sie am Automaten."
-    example: "Le[s] bille[ts] ? Achèt[e]-le[s]‿au distributeur."
+    example: "Le[s] bille[ts] ? Achèt[e]-le[s] au distributeur."
   - id: on-se-retrouve-ou
     french: "On se retrouv[e] où ?"
     german: "Wo treffen wir uns?"
@@ -80,7 +80,7 @@ dialogue:
     audioEffect: phone
   - line: "@katrin: D'accord. J'achète les billets maintenant ?"
     german: "In Ordnung. Soll ich die Fahrkarten jetzt kaufen?"
-  - line: "@claire: Oui, achète-les‿au distributeur, c'est plus rapide. Deux‿allers-retours."
+  - line: "@claire: Oui, achète-les au distributeur, c'est plus rapide. Deux‿allers-retours."
     german: "Ja, kauf sie am Automaten, das geht schneller. Zweimal hin und zurück."
     audioEffect: phone
   - line: "@katrin: Et on se retrouve où ?"

@@ -26,9 +26,9 @@ vocabularySituationGerman: "Erinnerungen"   # REVISAR: situación para «Mein Wo
 
 vocabulary:
   - id: la-saint-sylvestre
-    french: "{f:la Saint-Sylvestr[e]}"
+    french: "{f:la Sain[t]-Sylvestr[e]}"
     german: "Silvester"
-    example: "Qu'e[st]-c[e] que vou[s] fait[es] pour la Saint-Sylvestr[e] ?"
+    example: "Qu'e[st]-c[e] que vou[s] fait[es] pour la Sain[t]-Sylvestr[e] ?"
   - id: veiller-jusqu-a-minuit
     french: "veille[r] jusqu'à minui[t]"
     german: "bis Mitternacht aufbleiben"
@@ -69,7 +69,7 @@ dialogue:
     german: "Das ist lieb … Aber in unserem Alter bleiben wir nicht mehr bis Mitternacht auf! Früher war das anders."
   - line: "@katrin: Ah oui ? Comment c'était ?"
     german: "Ach ja? Wie war das?"
-  - line: "@martin: Quand j'étais jeune, on‿allait danser au bal du quartier. Il y avait un orchestre, tout le monde chantait…"
+  - line: "@martin: Quand j'étais jeune, on‿allait danser au bal du quartier. Il y avait un‿orchestre, tout le monde chantait…"
     german: "Als ich jung war, gingen wir zum Tanzabend im Viertel. Es gab ein Orchester, alle sangen …"
   - line: "@katrin: C'est là que vous‿avez rencontré votre mari ?"
     german: "Haben Sie dort Ihren Mann kennengelernt?"
@@ -77,11 +77,11 @@ dialogue:
     german: "Genau! Das war 1962. Es schneite, ich trug ein blaues Kleid … und er hat mich zum Tanzen aufgefordert."
   - line: "@katrin: Oh, c'est romantique !"
     german: "Oh, wie romantisch!"
-  - line: "@martin: Il marchait sur mes pieds toute la soirée ! Mais à minuit, il m'a embrassée. Et voilà, soixante-quatre ans plus tard, on‿est toujours ensemble."
+  - line: "@martin: Il me marchait sur les pieds toute la soirée ! Mais à minuit, il m'a embrassée. Et voilà, soixante-quatre ans plus tard, on‿est toujours ensemble."
     german: "Er ist mir den ganzen Abend auf die Füße getreten! Aber um Mitternacht hat er mich geküsst. Und jetzt, vierundsechzig Jahre später, sind wir immer noch zusammen."
   - line: "@katrin: Quelle belle histoire ! Moi, je me souviens d'un réveillon chez mes grands-parents, à la montagne. Il faisait très froid, et à minuit, on‿est tous sortis dans la neige pour regarder les feux d'artifice."
     german: "Was für eine schöne Geschichte! Ich erinnere mich an ein Silvester bei meinen Großeltern in den Bergen. Es war sehr kalt, und um Mitternacht sind wir alle in den Schnee hinausgegangen, um das Feuerwerk anzuschauen."
-  - line: "@martin: C'est un beau souvenir aussi. Vous devriez l'écrire, pour ne pas l'oublier !"
+  - line: "@martin: C'est‿un beau souvenir aussi. Vous devriez l'écrire, pour ne pas l'oublier !"
     german: "Das ist auch eine schöne Erinnerung. Sie sollten sie aufschreiben, damit Sie sie nicht vergessen!"
   - line: "@katrin: Bonne idée. J'écris un petit journal en français, justement."
     german: "Gute Idee. Ich schreibe nämlich ein kleines Tagebuch auf Französisch."

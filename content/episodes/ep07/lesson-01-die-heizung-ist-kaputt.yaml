@@ -93,7 +93,7 @@ dialogue:
   - line: "@garnier: Il y a un radiateur électrique dans le placard de l'entrée. Vous pouvez l'utiliser en‿attendant."
     german: "Im Schrank im Flur steht ein Elektroheizkörper. Den können Sie in der Zwischenzeit benutzen."
     audioEffect: phone
-  - line: "@katrin: Ah, très bien. Je le cherche tout de suite. Merci !"
+  - line: "@katrin: Ah, très bien. Je vais le chercher tout de suite. Merci !"
     german: "Ah, sehr gut. Ich hole ihn sofort. Danke!"
 
 microExplanation:
@@ -103,7 +103,7 @@ microExplanation:
     Statt das Wort zu wiederholen, nimmt man ein kurzes Pronomen. Es steht **vor dem Verb**, wie *me* und *vous*, die du schon kennst:
 
     - *La chaudière ? Je **la** regarde.* – Die Therme? Ich schaue sie mir an.
-    - *Le radiateur ? Je **le** cherche.* – Den Heizkörper? Ich hole ihn.
+    - *Le radiateur ? Je **le** branche.* – Den Heizkörper? Ich stecke ihn ein.
     - *Les radiateurs ? Je **les** touche : ils sont froids.*
 
     Vor Vokal wird *le / la* zu **l'**: *Je l'ai regardée.* Mit zwei Verben steht es vor dem Infinitiv: *Vous pouvez l'éteindre ?*

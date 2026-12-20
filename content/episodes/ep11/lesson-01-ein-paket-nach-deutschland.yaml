@@ -36,7 +36,7 @@ vocabulary:
   - id: je-ne-suis-pas-pressee
     french: "Je ne sui[s] pa[s] pressé[e]."
     german: "Ich habe es nicht eilig."
-    example: "Chronopo[st] ? Non, je ne sui[s] pa[s] pressé[e]."
+    example: "Chronopost ? Non, je ne sui[s] pa[s] pressé[e]."
   - id: le-destinataire
     french: "{m:le destinatair[e]}"
     german: "der Empfänger"
@@ -59,7 +59,7 @@ vocabulary:
     example: "Merci ! — Je vou[s]‿en pri[e]."
 
 dialogue:
-  - line: "@petit: Bonjour madame, c'est pour quoi ?"
+  - line: "@petit: Bonjour madame, je peux vous‿aider ?"
     german: "Guten Tag, was kann ich für Sie tun?"
   - line: "@katrin: Bonjour. Je voudrais envoyer ce colis en‿Allemagne, s'il vous plaît."
     german: "Guten Tag. Ich möchte bitte dieses Paket nach Deutschland schicken."

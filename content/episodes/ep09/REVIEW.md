@@ -1,19 +1,26 @@
 # Episodio 9 — Revisión antes de publicar
 
-Estado: `status: draft`. No se genera audio ni se publica hasta que la revisión esté hecha (solo pruebas locales con `--allow-draft`).
+Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: sábado 26 – domingo 27 de diciembre de 2026.
 
 ## Preguntas para el revisor nativo
 
-- [ ] Pérouges: ¿correctos los datos del panel (tejido de lino y cáñamo en el siglo XV, éxodo en el XIX, restauración) y el tilleul de la Liberté de 1792? ¿La galette se sirve con crema?
-- [ ] Trayecto: ¿natural «un train pour Meximieux»? ¿Se compra en el distributeur un «aller-retour» para un TER?
-- [ ] Humor: ¿natural «je ne rentrerai plus dans mon pantalon»? Alternativa: «dans mes vêtements».
-- [ ] Previsión del tiempo: ¿suena a una previsión real de la radio o la prensa local?
-- [ ] Condicional: ¿naturales «Si j'étais plus jeune, je m'installerais à Lyon sans hésiter» y «Lyon t'attend !»?
-- [ ] Postal: ¿natural «on jouerait à cache-cache dans les ruelles»?
-- [ ] Alemán: ¿naturales «Küsschen!» para «Bisous», «getroffen!» para «touché» y «Wie in einem Film!»?
-- [ ] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 57 con letras mudas, 11 liaisons y 5 grupos con género (columna «Episodios»: empieza por 9). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+- [x] Pérouges: ¿correctos los datos del panel (tejido de lino y cáñamo en el siglo XV, éxodo en el XIX, restauración) y el tilleul de la Liberté de 1792? ¿La galette se sirve con crema?
+- [x] Trayecto: ¿natural «un train pour Meximieux»? ¿Se compra en el distributeur un «aller-retour» para un TER?
+- [x] Humor: ¿natural «je ne rentrerai plus dans mon pantalon»? Alternativa: «dans mes vêtements».
+- [x] Previsión del tiempo: ¿suena a una previsión real de la radio o la prensa local?
+- [x] Condicional: ¿naturales «Si j'étais plus jeune, je m'installerais à Lyon sans hésiter» y «Lyon t'attend !»?
+- [x] Postal: ¿natural «on jouerait à cache-cache dans les ruelles»?
+- [x] Alemán: ¿naturales «Küsschen!» para «Bisous», «getroffen!» para «touché» y «Wie in einem Film!»?
+- [x] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 57 con letras mudas, 11 liaisons y 5 grupos con género (columna «Episodios»: empieza por 9). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+
+## Resultado de la revisión nativa (20 de diciembre de 2026)
+
+- Cambiado: E9-L1-T23 «Risque de verglas le matin…»; E9-L3-D9 «à la boulangerie de la place» (la galette de Pérouges no es una crêpe); E9-L4-T18 la tercera variante pasa a «Je suivrais des cours de cuisine et je ferais du vélo».
+- Marcado: péroug[es], bonn[es]; se quitan achète-les‿au y y‿en (ahora «il y en‿a»); liaison très‿heureuse (E9-L3-D12).
+- Sin cambios: datos de Pérouges, trayecto TER Meximieux, «rentrer dans mon pantalon», condicional, postal y alemán, confirmados. El margen de 7 min en Part-Dieu (E9-L2-T32) se acepta.
+- En todos los episodios: las réplicas de diálogo marcan ahora «c'est‿un / c'est‿une», como en los Episodios 1–6.
 
 ## Notas de producción
 

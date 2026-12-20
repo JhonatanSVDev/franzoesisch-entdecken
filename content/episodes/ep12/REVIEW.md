@@ -1,19 +1,26 @@
 # Episodio 12 — Revisión antes de publicar
 
-Estado: `status: draft`. No se genera audio ni se publica hasta que la revisión esté hecha (solo pruebas locales con `--allow-draft`).
+Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: viernes 8 – viernes 15 de enero de 2027. Cierra la temporada 2.
 
 ## Preguntas para el revisor nativo
 
-- [ ] Galette des rois: ¿correcta la tradición (fève, couronne, el más pequeño bajo la mesa, «la reine offre la prochaine galette»)? ¿Se sigue celebrando a mediados de enero?
-- [ ] Grupo secreto: ¿naturales «Chut… c'est une surprise ! Ne lui dites rien !» y las respuestas de los vecinos?
-- [ ] Discurso: ¿suena natural «j'ai l'impression d'avoir une famille à Lyon»?
-- [ ] Inventario: ¿realista el acta de état des lieux de sortie (columnas, «non retenue», «remboursé en totalité»)?
-- [ ] Despedida: ¿naturales «ma belle» entre dos amigas de unos sesenta años, «Pas adieu… au revoir !» y el anuncio del TGV?
-- [ ] Subjuntivo: ¿son naturales en el habla «Je suis tellement contente que vous soyez tous là» y «J'aimerais que vous me préveniez»?
-- [ ] Alemán: ¿naturales «Dreikönigskuchen», «Kein Lebewohl … auf Wiedersehen!» y «meine Liebe» para «ma belle»?
-- [ ] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 39 con letras mudas, 5 liaisons y 6 grupos con género (columna «Episodios»: empieza por 12). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+- [x] Galette des rois: ¿correcta la tradición (fève, couronne, el más pequeño bajo la mesa, «la reine offre la prochaine galette»)? ¿Se sigue celebrando a mediados de enero?
+- [x] Grupo secreto: ¿naturales «Chut… c'est une surprise ! Ne lui dites rien !» y las respuestas de los vecinos?
+- [x] Discurso: ¿suena natural «j'ai l'impression d'avoir une famille à Lyon»?
+- [x] Inventario: ¿realista el acta de état des lieux de sortie (columnas, «non retenue», «remboursé en totalité»)?
+- [x] Despedida: ¿naturales «ma belle» entre dos amigas de unos sesenta años, «Pas adieu… au revoir !» y el anuncio del TGV?
+- [x] Subjuntivo: ¿son naturales en el habla «Je suis tellement contente que vous soyez tous là» y «J'aimerais que vous me préveniez»?
+- [x] Alemán: ¿naturales «Dreikönigskuchen», «Kein Lebewohl … auf Wiedersehen!» y «meine Liebe» para «ma belle»?
+- [x] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 39 con letras mudas, 5 liaisons y 6 grupos con género (columna «Episodios»: empieza por 12). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+
+## Resultado de la revisión nativa (20 de diciembre de 2026)
+
+- Cambiado: E12-L1-D6 «Il faut quand même que je fasse un petit discours ?»; E12-L3-D6 «Et vous‿allez retenir quelque chose sur le dépôt de garantie ?»; E12-L3-T23 «(sans retenue)»; E12-L4-D12 y vocabulario «Pas un‿adieu… un‿au revoir !»; E12-L4-D13 el anuncio pasa a «va partir dans quelques instants… Les voyageurs sont priés de monter en voiture».
+- Marcado: se quita il‿a (es encadenamiento); liaisons très‿efficace y en‿avril.
+- Sin cambios: galette des rois, grupo secreto, discurso, subjuntivo, «ma belle», epílogos y alemán, confirmados. Continuidad: el Ep. 6 ya prolonga el alquiler hasta el 15 de enero, así que no hay conflicto con la salida del 15 de enero.
+- En todos los episodios: las réplicas de diálogo marcan ahora «c'est‿un / c'est‿une», como en los Episodios 1–6.
 
 ## Notas de producción
 

@@ -66,7 +66,7 @@ dialogue:
     german: "Oh, das tut mir leid. Das kommt manchmal vor. War es der Automat vor der Filiale?"
   - line: "@katrin: Oui, il y a dix minutes. J'ai tapé mon code, l'écran est devenu noir et la carte n'est pas ressortie."
     german: "Ja, vor zehn Minuten. Ich habe meine PIN eingegeben, der Bildschirm wurde schwarz und die Karte kam nicht wieder heraus."
-  - line: "@lefevre: Je vois. C'est une carte d'une banque étrangère ?"
+  - line: "@lefevre: Je vois. C'est‿une carte d'une banque étrangère ?"
     german: "Verstehe. Ist das eine Karte von einer ausländischen Bank?"
   - line: "@katrin: Oui, d'une banque allemande. Vous pouvez me la rendre maintenant ?"
     german: "Ja, von einer deutschen Bank. Können Sie sie mir jetzt zurückgeben?"

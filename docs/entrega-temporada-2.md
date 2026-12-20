@@ -5,6 +5,8 @@ Los Episodios 7–12 están en borrador (`status: draft`): se ven solo en la bui
 | Qué | Dónde |
 |---|---|
 | Contenido (24 lecciones) | `content/episodes/ep07` … `ep12` |
+| **Para el revisor** (enviar) | `docs/instructivo-revisor-nativo-temporada-2.md`, `docs/guiones-revision-ep07-12.md`, `content/markup-report.md` y los 6 `REVIEW.md` |
+| Guiones con códigos por frase | `docs/guiones-revision-ep07-12.md` (`npm run content:review-scripts`) |
 | Preguntas para el revisor | `content/episodes/ep07…ep12/REVIEW.md` y los comentarios «REVISAR» de los YAML |
 | Informe de marcado | `content/markup-report.md` (`npm run content:markup-report`): solo hay que revisar las formas «★ nueva» |
 | Formas ya aprobadas (Ep. 1–6) | `content/markup-approved-forms.json` |
@@ -182,6 +184,8 @@ En la **build de release 1.3.0**:
    ```powershell
    npm run content:compile
    ```
+
+   **Hecho el 20 de diciembre de 2026** para los Ep. 7–12. El resumen de lo cambiado y de lo que se mantiene está en la sección «Resultado de la revisión nativa» de cada `REVIEW.md`. Los comentarios «REVISAR» se mantienen, igual que en los Ep. 1–6.
 
 2. **Comprobar las voces** (gratis, no genera audio):
 

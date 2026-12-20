@@ -1,5 +1,5 @@
 # Lección 4 — Claire ist zurück. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
-# Notas de producción en ../REVIEW.md («très lyonnais», liaisons opcionales sin marcar).
+# Notas de producción en ../REVIEW.md (liaisons opcionales sin marcar).
 id: ep07-l4
 order: 4
 titleGerman: "Claire ist zurück"
@@ -71,8 +71,8 @@ dialogue:
     german: "Und hat er es repariert?"
   - line: "@katrin: Oui, en dix minutes ! Je lui ai offert un café, et on‿a parlé de foot et de couscous."
     german: "Ja, in zehn Minuten! Ich habe ihm einen Kaffee angeboten, und wir haben über Fußball und Couscous geredet."
-  - line: "@claire: Ha ha, très lyonnais ! Et les Martin ? Ils sont si âgés…"
-    german: "Haha, sehr lyonerisch! Und die Martins? Sie sind so alt …"
+  - line: "@claire: Ha ha, c'est bien toi ! Et les Martin ? Ils sont si âgés…"
+    german: "Haha, typisch du! Und die Martins? Sie sind so alt …"
   - line: "@katrin: Je suis montée chez‿eux et je leur ai demandé. Leurs radiateurs sont tièdes, alors j'ai téléphoné à Karim pour eux."
     german: "Ich bin zu ihnen hochgegangen und habe sie gefragt. Ihre Heizkörper sind lauwarm, also habe ich Karim für sie angerufen."
   - line: "@claire: Quelle gentillesse ! Madame Martin doit être ravie."

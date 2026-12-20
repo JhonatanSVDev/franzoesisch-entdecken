@@ -1,19 +1,26 @@
 # Episodio 8 — Revisión antes de publicar
 
-Estado: `status: draft`. No se genera audio ni se publica hasta que la revisión esté hecha (solo pruebas locales con `--allow-draft`).
+Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: lunes 21 – viernes 25 de diciembre de 2026.
 
 ## Preguntas para el revisor nativo
 
-- [ ] Costumbres: ¿es correcto presentar el réveillon (24 por la noche, huîtres, dinde, bûche, «jusqu'à minuit») como lo habitual en una familia lionesa?
-- [ ] Invitación: ¿naturales «Ça me ferait très plaisir que tu passes le réveillon avec nous» y «Tenue : comme tu veux»? ¿Es real la moda del pull de Noël en Francia?
-- [ ] Mercado de Navidad: ¿sigue existiendo el de la place Carnot? ¿Naturales «Je peux vous aider ?» y «un paquet cadeau»?
-- [ ] Cena: ¿naturales «une vraie cheffe» (frente a «un vrai chef»), «c'est une réponse très diplomatique» y «Ça a le goût de la mer»?
-- [ ] Receta de la bûche: ¿cantidades y pasos realistas?
-- [ ] Léa (9 años): ¿suenan naturales para una niña «Il est trop beau», «On peut jouer après le dessert ?» y «Tu dis ça parce que c'est Noël !»?
-- [ ] Alemán: ¿naturales «Réveillon» sin traducir, «Meisterköchin» y «Was mich zum Lachen gebracht hat»?
-- [ ] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 38 con letras mudas, 9 liaisons y 9 grupos con género (columna «Episodios»: empieza por 8). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+- [x] Costumbres: ¿es correcto presentar el réveillon (24 por la noche, huîtres, dinde, bûche, «jusqu'à minuit») como lo habitual en una familia lionesa?
+- [x] Invitación: ¿naturales «Ça me ferait très plaisir que tu passes le réveillon avec nous» y «Tenue : comme tu veux»? ¿Es real la moda del pull de Noël en Francia?
+- [x] Mercado de Navidad: ¿sigue existiendo el de la place Carnot? ¿Naturales «Je peux vous aider ?» y «un paquet cadeau»?
+- [x] Cena: ¿naturales «une vraie cheffe» (frente a «un vrai chef»), «c'est une réponse très diplomatique» y «Ça a le goût de la mer»?
+- [x] Receta de la bûche: ¿cantidades y pasos realistas?
+- [x] Léa (9 años): ¿suenan naturales para una niña «Il est trop beau», «On peut jouer après le dessert ?» y «Tu dis ça parce que c'est Noël !»?
+- [x] Alemán: ¿naturales «Réveillon» sin traducir, «Meisterköchin» y «Was mich zum Lachen gebracht hat»?
+- [x] Marcado: comprobar en `content/markup-report.md` las formas «★ nueva» que aparecen por primera vez en este episodio: 38 con letras mudas, 9 liaisons y 9 grupos con género (columna «Episodios»: empieza por 8). Las formas de los Episodios 1–6 ya están aprobadas. Sin inconsistencias ni avisos.
+
+## Resultado de la revisión nativa (20 de diciembre de 2026)
+
+- Cambiado: E8-L1-T22 «Léa a décidé que tout le monde doit porter un pull de Noël».
+- Marcado: vin[g]t-quatr[e]; liaison très‿accueillants (E8-L3-D5).
+- Sin cambios: costumbres del réveillon, mercado de la place Carnot, receta de la bûche, frases de Léa y alemán, confirmados. El vin chaud en el puesto de libros queda como licencia narrativa; «ta grand-mère» es correcto («mamie» sería solo más cariñoso).
+- En todos los episodios: las réplicas de diálogo marcan ahora «c'est‿un / c'est‿une», como en los Episodios 1–6.
 
 ## Notas de producción
 

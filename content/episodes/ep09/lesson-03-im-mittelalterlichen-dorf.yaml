@@ -28,7 +28,7 @@ vocabulary:
   - id: une-cite-medievale
     french: "{f:un[e] cité médiéval[e]}"
     german: "eine mittelalterliche Stadt"
-    example: "Pérouge[s] e[st] un[e] cité médiéval[e]."
+    example: "Péroug[es] e[st] un[e] cité médiéval[e]."
   - id: on-se-croirait
     french: "On se croirai[t] dan[s]‿un film !"
     german: "Wie in einem Film!"
@@ -75,15 +75,15 @@ dialogue:
     german: "Haha, ganz sicher! Und wenn es wärmer wäre, würde ich Ihnen die Gärten zeigen. Im Winter sind sie geschlossen."
   - line: "@claire: Dommage ! Et la galette, on la trouve où ?"
     german: "Schade! Und die Galette, wo bekommt man die?"
-  - line: "@bernadette: Juste là, à la crêperie de la place. Elle est meilleure tiède, avec un peu de crème."
-    german: "Gleich da, in der Crêperie am Platz. Lauwarm mit etwas Sahne schmeckt sie am besten."
+  - line: "@bernadette: Juste là, à la boulangerie de la place. Elle est meilleure tiède, avec un peu de crème."
+    german: "Gleich da, in der Bäckerei am Platz. Lauwarm mit etwas Sahne schmeckt sie am besten."
   - line: "@katrin: Mmh… Si j'habitais ici, j'en mangerais tous les jours !"
     german: "Mmh … Wenn ich hier wohnen würde, würde ich jeden Tag welche essen!"
   - line: "@claire: Et si tu habitais ici, tu ne rentrerais plus dans ton pantalon !"
     german: "Und wenn du hier wohnen würdest, würdest du nicht mehr in deine Hose passen!"
-  - line: "@katrin: Ha ha, touché ! Mais franchement, si j'avais une maison ici, je serais très heureuse."
+  - line: "@katrin: Ha ha, touché ! Mais franchement, si j'avais une maison ici, je serais très‿heureuse."
     german: "Haha, getroffen! Aber ehrlich, wenn ich hier ein Haus hätte, wäre ich sehr glücklich."
-  - line: "@bernadette: Il y‿en a une à vendre, rue des Rondes !… Non, je plaisante."
+  - line: "@bernadette: Il y en‿a une à vendre, rue des Rondes !… Non, je plaisante."
     german: "In der Rue des Rondes steht eins zum Verkauf! … Nein, ich mache nur Spaß."
 
 microExplanation:

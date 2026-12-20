@@ -17,3 +17,4 @@ export {
   type MarkupReport,
   type MarkupSourceFile,
 } from './markupReport';
+export { renderReviewScripts, withoutMarkup, type ReviewScriptEpisodeSource } from './reviewScripts';

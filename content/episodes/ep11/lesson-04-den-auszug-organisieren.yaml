@@ -1,6 +1,6 @@
 # Lección 4 — Den Auszug organisieren. Texto copiado del guion; «REVISAR» = añadidos que el guion no trae.
 # Llamada de teléfono: las réplicas de Garnier llevan audioEffect: phone; las de Katrin, sin filtro.
-# Notas de producción en ../REVIEW.md («[IBAN]» es un marcador fijo; la app no pide datos bancarios reales).
+# Notas de producción en ../REVIEW.md («IBAN : DE…» es un marcador fijo; la app no pide datos bancarios reales).
 id: ep11-l4
 order: 4
 titleGerman: "Den Auszug organisieren"
@@ -20,7 +20,7 @@ hoerenZuerst:
       options: ["Per Überweisung, innerhalb von zwei Wochen", "In bar bei der Übergabe", "Per Scheck"]
     - id: hz-drei-schluessel
       questionGerman: "Welche drei Schlüssel muss Katrin zurückgeben?"
-      options: ["Wohnung, Briefkasten, Hauschip", "Wohnung, Keller, Garage", "Nur den Wohnungsschlüssel"]
+      options: ["Wohnung, Briefkasten, Türchip", "Wohnung, Keller, Garage", "Nur den Wohnungsschlüssel"]
       challengeOnly: true
 
 vocabularySituationGerman: "Wohnung"   # REVISAR: situación para «Mein Wortschatz»
@@ -54,10 +54,10 @@ vocabulary:
     french: "{f:le[s] coordonné[es] bancair[es]}"
     german: "die Bankverbindung"
     example: "Vou[s] pouve[z] m'envoye[r] vo[s] coordonné[es] bancair[es] ?"
-  - id: je-vous-l-ecris-ce-soir
-    french: "Je vou[s] l'écri[s] ce soir."
-    german: "Ich schreibe es Ihnen heute Abend."
-    example: "L'e-mail ? Je vou[s] l'écri[s] ce soir."
+  - id: je-vous-les-envoie-ce-soir
+    french: "Je vou[s] le[s]‿envoi[e] ce soir."
+    german: "Ich schicke sie Ihnen heute Abend."
+    example: "Me[s] coordonné[es] ? Je vou[s] le[s]‿envoi[e] ce soir."
 
 dialogue:
   - line: "@garnier: Allô, madame Weber ? Pierre Garnier. Je vous‿appelle pour votre départ, le quinze."
@@ -88,8 +88,8 @@ dialogue:
   - line: "@garnier: Oui. Vous pouvez me les‿envoyer par e-mail ? Avec la date et l'heure de l'état des lieux, pour confirmer."
     german: "Ja. Können Sie sie mir per E-Mail schicken? Mit Datum und Uhrzeit der Übergabe, zur Bestätigung."
     audioEffect: phone
-  - line: "@katrin: Bien sûr, je vous l'écris ce soir."
-    german: "Natürlich, ich schreibe sie Ihnen heute Abend."
+  - line: "@katrin: Bien sûr, je vous les‿envoie ce soir."
+    german: "Natürlich, ich schicke sie Ihnen heute Abend."
   - line: "@garnier: Parfait. Et le chauffage, tout va bien maintenant ?"
     german: "Perfekt. Und die Heizung, ist jetzt alles in Ordnung?"
     audioEffect: phone
@@ -115,7 +115,7 @@ kurzGeuebt:
     options: ["Suite à", "Après de"]
   - id: kg-disposition
     sentence: "Je reste à votre ___ pour toute question."
-    options: ["disposition", "service"]
+    options: ["disposition", "position"]
 
 speaking:
   - type: nachsprechen
@@ -156,13 +156,13 @@ schreiben:
 
       Suite à notre conversation téléphonique, je vous confirme l'état des lieux le jeudi 14 janvier à 10 h. Je vous rendrai toutes les clés à ce moment-là.
       Vous trouverez ci-dessous mes coordonnées bancaires pour le remboursement du dépôt de garantie.
-      [IBAN]
+      IBAN : DE…
 
       Je reste à votre disposition pour toute question.
       Cordialement,
       Katrin Weber
   helpBlocks: ["Suite à notre conversation téléphonique,", "je vous confirme", "Je vous rendrai toutes les clés", "Vous trouverez ci-dessous", "mes coordonnées bancaires", "Je reste à votre disposition", "Cordialement,"]
-  noteForModel: "A formal e-mail to her landlord: she confirms the handover on Thursday 14 January at 10, says she will return all the keys then, and that her bank details are below. «[IBAN]» is a fixed placeholder: never ask for real bank details. Any meaningful e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
+  noteForModel: "A formal e-mail to her landlord: she confirms the handover on Thursday 14 January at 10, says she will return all the keys then, and that her bank details are below. «IBAN : DE…» is a fixed placeholder: never ask for real bank details. Any meaningful e-mail with that content is correct."   # REVISAR: nota redactada a partir de la tarea
   writingCriteria: "Formal register: «vous», «Bonjour Monsieur Garnier», a formal closing such as «Cordialement». At least two of the fixed formulas are asked: «Suite à notre conversation téléphonique», «Je vous confirme», «Vous trouverez ci-dessous», «Je reste à votre disposition»."
 
 miniGame:
