@@ -319,17 +319,17 @@ export async function assessWriting(writingRequest: WritingAssessmentRequest): P
   return { succeeded: true, responseBody: rawResponseBody, rawResponseBody, latencyMilliseconds: elapsedMilliseconds() };
 }
 
-/** GET /content/v3/manifest.json (schema v4, PRD v7.1) — null when the Worker is unreachable or not configured. */
+/** GET /content/v4/manifest.json (schema v5, season 2) — null when the Worker is unreachable or not configured. */
 export async function fetchContentManifestText(): Promise<string | null> {
   if (!isWorkerConfigured()) return null;
-  const manifestResponse = await fetchWithTimeout('/content/v3/manifest.json', { method: 'GET' }, REQUEST_TIMEOUT_MILLISECONDS);
+  const manifestResponse = await fetchWithTimeout('/content/v4/manifest.json', { method: 'GET' }, REQUEST_TIMEOUT_MILLISECONDS);
   if (!manifestResponse.ok) throw new Error(`manifest HTTP ${manifestResponse.status}`);
   return manifestResponse.text();
 }
 
-/** GET /content/v3/<relativePath> — the raw bytes of one published content file. */
+/** GET /content/v4/<relativePath> — the raw bytes of one published content file. */
 export async function fetchContentFileBytes(relativePath: string): Promise<Uint8Array> {
-  const fileResponse = await fetchWithTimeout(`/content/v3/${relativePath}`, { method: 'GET' }, 30_000);
+  const fileResponse = await fetchWithTimeout(`/content/v4/${relativePath}`, { method: 'GET' }, 30_000);
   if (!fileResponse.ok) throw new Error(`${relativePath}: HTTP ${fileResponse.status}`);
   return new Uint8Array(await fileResponse.arrayBuffer());
 }

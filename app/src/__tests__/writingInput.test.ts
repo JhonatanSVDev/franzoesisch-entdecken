@@ -65,6 +65,9 @@ describe('formal e-mail (Ep. 6 L4)', () => {
     expect(MAXIMUM_FORMAL_EMAIL_CHARACTERS).toBeGreaterThanOrEqual(LONGER_FORMAL_EMAIL.length);
     expect(maximumWritingCharactersFor(undefined)).toBe(MAXIMUM_WRITING_CHARACTERS);
     expect(maximumWritingCharactersFor('review')).toBe(MAXIMUM_WRITING_CHARACTERS);
+    expect(maximumWritingCharactersFor('webForm')).toBe(MAXIMUM_WRITING_CHARACTERS);
+    // Season 2: cards, diary pages, group messages and the speech have 3–5 sentences.
+    for (const longTextFormKind of ['card', 'diary', 'groupChat', 'speech'] as const) expect(maximumWritingCharactersFor(longTextFormKind)).toBe(MAXIMUM_FORMAL_EMAIL_CHARACTERS);
     const nearlyFullEmail = 'a'.repeat(MAXIMUM_FORMAL_EMAIL_CHARACTERS - 1);
     expect(insertWordAtSelection(nearlyFullEmail, at(nearlyFullEmail.length), 'Cordialement,', MAXIMUM_FORMAL_EMAIL_CHARACTERS).text).toHaveLength(MAXIMUM_FORMAL_EMAIL_CHARACTERS);
     expect(insertCharacterAtSelection('a'.repeat(400), at(400), 'é', MAXIMUM_FORMAL_EMAIL_CHARACTERS).text).toHaveLength(401);

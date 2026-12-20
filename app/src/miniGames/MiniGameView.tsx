@@ -3,7 +3,7 @@
  * solved; «Das kann ich schon» uses solvedWithoutHelp, the lesson only needs to know it is done.
  */
 import type { ChallengeItem, MiniGame } from '@franzoesisch/content-schema';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useDifficultyBehavior } from '../difficulty/LessonDifficultyContext';
 import { questionsForDifficulty } from '../difficulty/difficultyRules';
@@ -14,6 +14,7 @@ import { germanTexts } from '../i18n/de';
 import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { ListenButtons } from '../ui/ListenButtons';
 import { ChoiceButton } from '../ui/ChoiceButton';
+import { DepartureOptionButton, type OptionButtonProps } from './DepartureOptionButton';
 import { TranscriptToggle } from '../ui/TranscriptToggle';
 import { MarkedSentenceView } from '../ui/MarkedSentenceView';
 import { shuffleChoice } from '../practice/choiceShuffle';
@@ -106,6 +107,10 @@ function SatzBauenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, 
 }
 
 /** Multiple choice, «Hören und wählen» and Kategorisieren: one item after the other. */
+function DefaultOptionButton({ optionText, choiceState, onPress }: OptionButtonProps) {
+  return <ChoiceButton label={optionText} state={choiceState} onPress={onPress} />;
+}
+
 function ChoiceItemsGame({
   itemCount,
   renderPrompt,
@@ -114,6 +119,7 @@ function ChoiceItemsGame({
   onFinished,
   hint,
   keepsOptionOrder = false,
+  OptionButton = DefaultOptionButton,
 }: {
   itemCount: number;
   renderPrompt: (itemIndex: number, isItemSolved: boolean) => ReactNode;
@@ -123,6 +129,8 @@ function ChoiceItemsGame({
   hint?: string;
   /** Kategorisieren: the categories stay in the same place for every item. */
   keepsOptionOrder?: boolean;
+  /** Another look for the options (a departure board); default: ChoiceButton. */
+  OptionButton?: ComponentType<OptionButtonProps>;
 }) {
   const gameStyles = useGameStyles();
   const [itemIndex, setItemIndex] = useState(0);
@@ -158,10 +166,10 @@ function ChoiceItemsGame({
       {renderPrompt(itemIndex, isItemSolved)}
       <View style={gameStyles.choiceList}>
         {shownOptions.map((optionText, optionIndex) => (
-          <ChoiceButton
+          <OptionButton
             key={`${itemIndex}-${optionIndex}`}
-            label={optionText}
-            state={isItemSolved && optionIndex === shownCorrectIndex ? 'correct' : wrongOptionIndexes.includes(optionIndex) ? 'wrong' : 'idle'}
+            optionText={optionText}
+            choiceState={isItemSolved && optionIndex === shownCorrectIndex ? 'correct' : wrongOptionIndexes.includes(optionIndex) ? 'wrong' : 'idle'}
             onPress={() => chooseOption(optionIndex)}
           />
         ))}
@@ -230,10 +238,14 @@ function ZuordnenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, {
 
 function HoerenUndWaehlenGame({ game, onFinished }: GameProps<Extract<MiniGameContent, { type: 'hoerenUndWaehlen' }>>) {
   const playSpokenSentence = useSpokenSentencePlayer();
+  const isDepartureBoard = game.optionStyle === 'trainDeparture';
   return (
     <ChoiceItemsGame
       itemCount={game.items.length}
-      hint={text.listenAndChooseHint}
+      hint={isDepartureBoard ? text.departureBoardHint : text.listenAndChooseHint}
+      // A departure board lists trains by time, never shuffled.
+      keepsOptionOrder={isDepartureBoard}
+      OptionButton={isDepartureBoard ? DepartureOptionButton : DefaultOptionButton}
       renderPrompt={(itemIndex, isItemSolved) => {
         const choiceItem = game.items[itemIndex];
         return choiceItem ? (

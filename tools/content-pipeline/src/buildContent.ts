@@ -44,11 +44,11 @@ export class ContentBuildError extends Error {}
 /** Spelling: SSML say-as first; if Azure refuses it (HTTP 400), each letter on its own with a pause. */
 async function synthesizeSpelling(speechService: SpeechService, audioJob: AudioJob, log: (message: string) => void): Promise<Uint8Array> {
   try {
-    return await speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3', 'sayAsCharacters');
+    return await speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3', 'sayAsCharacters', audioJob.voicePitch);
   } catch (spellingError) {
     if (!(spellingError instanceof AzureRequestError) || spellingError.httpStatus !== 400) throw spellingError;
     log(`  ⚠ Azure rechazó say-as para «${audioJob.cleanText}»: se deletrea letra por letra.`);
-    return speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3', 'separateLetters');
+    return speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3', 'separateLetters', audioJob.voicePitch);
   }
 }
 
@@ -135,6 +135,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
   for (const warning of compileResult.warnings) log(`⚠ ${formatDiagnostic(warning)}`);
   const releaseInfo = JSON.parse(readFileSync(join(options.contentRoot, 'release.json'), 'utf8')) as ReleaseInfo;
   const voiceNameBySpeaker = new Map(compileResult.characters.map((character) => [character.id, character.voiceName]));
+  const voicePitchBySpeaker = new Map(compileResult.characters.flatMap((character) => (character.voicePitch ? [[character.id, character.voicePitch] as const] : [])));
 
   const report: ContentBuildReport = {
     synthesizedAudioCount: 0,
@@ -179,7 +180,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
       continue;
     }
     const speechService = requireSpeechService(options.speechService, `el audio «${audioJob.cleanText}»`);
-    const voiceBytes = audioJob.spellOut ? await synthesizeSpelling(speechService, audioJob, log) : await speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3');
+    const voiceBytes = audioJob.spellOut ? await synthesizeSpelling(speechService, audioJob, log) : await speechService.synthesize(audioJob.cleanText, audioJob.voiceName, audioJob.speed, 'mp3', undefined, audioJob.voicePitch);
     const audioBytes = audioJob.audioEffect === 'phone' ? (options.renderPhoneEffect ?? renderPhoneEffectWithFfmpeg)(voiceBytes) : voiceBytes;
     writeFileCreatingFolders(cachedAudioPath, audioBytes);
     report.synthesizedAudioCount += 1;
@@ -191,10 +192,12 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
   const calibrateReferenceSentence = async <ReferenceExercise extends { model: SpokenSentence }>(exercise: ReferenceExercise): Promise<ReferenceExercise> => {
     const referenceText = exercise.model.sentence.cleanText;
     const voiceName = voiceNameBySpeaker.get(exercise.model.speakerId) as string;
+    const voicePitch = voicePitchBySpeaker.get(exercise.model.speakerId);
     const calibrationCachePath = join(
       options.cacheRoot,
       'calibration',
-      `${sha256Hex([CALIBRATION_VERSION, TTS_RENDERING_VERSION, voiceName, referenceText].join('\n')).slice(0, 32)}.json`,
+      // The pitch joins the key only when set, so existing calibrations stay valid.
+      `${sha256Hex([CALIBRATION_VERSION, TTS_RENDERING_VERSION, voiceName, referenceText, ...(voicePitch ? [`pitch:${voicePitch}`] : [])].join('\n')).slice(0, 32)}.json`,
     );
     let calibrationSummary: ReferenceCalibrationSummary;
     if (existsSync(calibrationCachePath)) {
@@ -202,7 +205,7 @@ export async function buildContent(options: ContentBuildOptions): Promise<Conten
       report.cachedCalibrationCount += 1;
     } else {
       const speechService = requireSpeechService(options.speechService, `la calibración de «${referenceText}»`);
-      const referenceWav = await speechService.synthesize(referenceText, voiceName, 'normal', 'wav');
+      const referenceWav = await speechService.synthesize(referenceText, voiceName, 'normal', 'wav', undefined, voicePitch);
       const referenceAssessment = await speechService.assessPronunciation(referenceWav, referenceText);
       if (referenceAssessment.words.length === 0) {
         throw new ContentBuildError(`Azure no reconoció la referencia «${referenceText}» (${referenceAssessment.recognitionStatus}).`);

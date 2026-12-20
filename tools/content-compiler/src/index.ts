@@ -6,11 +6,14 @@ export { ContentCompileError, formatDiagnostic, type ContentDiagnostic } from '.
 export { MarkupError, parseMarkup, stripMarkup } from './markup/parseMarkup';
 export { charactersSourceSchema, type CharacterSource } from './sourceSchema';
 export {
+  approvedFormsOf,
+  approvedGenderGroupKey,
   buildMarkupReport,
   comparableWordParts,
   findUnbalancedBracket,
   renderMarkedWord,
   renderMarkupReportMarkdown,
+  type ApprovedMarkupForms,
   type MarkupReport,
   type MarkupSourceFile,
 } from './markupReport';

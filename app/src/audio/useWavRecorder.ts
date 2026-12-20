@@ -33,7 +33,7 @@ function toFinishedRecording(audioRecording: AudioRecording, stoppedBecauseOfMax
 
 /**
  * start(onFinished) begins recording; onFinished receives the WAV either when stop() is called or
- * automatically after 15 s. The handler is guaranteed to run at most once per recording.
+ * automatically after 15 s (or the given maximum). The handler is guaranteed to run at most once per recording.
  */
 export function useWavRecorder() {
   const { startRecording, stopRecording, isRecording, durationMs } = useAudioRecorder();
@@ -46,7 +46,7 @@ export function useWavRecorder() {
   }, []);
 
   const start = useCallback(
-    async (onFinished: (finishedRecording: FinishedWavRecording) => void) => {
+    async (onFinished: (finishedRecording: FinishedWavRecording) => void, maximumRecordingMilliseconds: number = MAXIMUM_RECORDING_MILLISECONDS) => {
       stopAllPlayback();
       finishedHandlerRef.current = onFinished;
       await startRecording({
@@ -55,7 +55,7 @@ export function useWavRecorder() {
         encoding: 'pcm_16bit',
         output: { primary: { enabled: true, format: 'wav' } },
         outputDirectory: recordingsDirectoryPath(),
-        maxDurationMs: MAXIMUM_RECORDING_MILLISECONDS,
+        maxDurationMs: maximumRecordingMilliseconds,
         autoStopOnMaxDuration: true,
         showNotification: false,
         enableProcessing: false,
@@ -73,7 +73,7 @@ export function useWavRecorder() {
   );
 
   const stop = useCallback(async () => {
-    if (!finishedHandlerRef.current) return; // already delivered (e.g. auto-stop at 15 s)
+    if (!finishedHandlerRef.current) return; // already delivered (e.g. auto-stop at the maximum)
     registerActiveRecording(null);
     const audioRecording = await stopRecording();
     deliverRecordingOnce(toFinishedRecording(audioRecording, false));

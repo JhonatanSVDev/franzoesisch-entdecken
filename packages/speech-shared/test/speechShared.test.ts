@@ -8,6 +8,15 @@ describe('speech-shared', () => {
     expect(ssml).toContain('Bonjour !<break time="350ms"/>C&apos;est très gentil.');
   });
 
+  it('adds a character pitch to the prosody only when set, and rejects anything but a signed percentage', () => {
+    const withoutPitch = buildSpeechSsml('Je vais sous la table !', 'fr-FR-EloiseNeural', 'normal');
+    expect(withoutPitch).toContain('<voice name="fr-FR-EloiseNeural"><prosody rate="-10%">');
+    expect(buildSpeechSsml('Je vais sous la table !', 'fr-FR-EloiseNeural', 'normal', undefined)).toBe(withoutPitch);
+    expect(buildSpeechSsml('Je vais sous la table !', 'fr-FR-EloiseNeural', 'slow', '+8%')).toContain('<prosody rate="-30%" pitch="+8%">');
+    expect(buildSpellingSsml('Noah', 'fr-FR-EloiseNeural', 'normal', 'sayAsCharacters', '-5%')).toContain('pitch="-5%"');
+    expect(() => buildSpeechSsml('Salut', 'fr-FR-EloiseNeural', 'normal', '8%"><bad')).toThrow('voicePitch no válido');
+  });
+
   it('encodes the assessment header as UTF-8 base64 (accents survive)', () => {
     const decoded = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(buildPronunciationAssessmentHeader("s'il vous plaît")), (character) => character.charCodeAt(0))));
     expect(decoded).toMatchObject({ ReferenceText: "s'il vous plaît", Granularity: 'Word', EnableMiscue: true });

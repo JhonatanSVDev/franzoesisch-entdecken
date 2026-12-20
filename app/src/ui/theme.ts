@@ -73,6 +73,23 @@ export interface AppColors {
   posterBackground: string;
   posterText: string;
   posterHighlight: string;
+  /** Season 2: handwritten card, postcard and diary page — cream paper, blue ink. */
+  cardPaperBackground: string;
+  cardInk: string;
+  /** Season 2: newspaper clipping (greyish newsprint). */
+  newspaperBackground: string;
+  newspaperText: string;
+  /** Season 2: weather forecast (sky blue), accent for headings and the warning. */
+  weatherBackground: string;
+  weatherText: string;
+  weatherAccent: string;
+  /** Season 2: brown tourist information panel — dark in both themes, like the real signs. */
+  infoPanelBackground: string;
+  infoPanelText: string;
+  infoPanelAccent: string;
+  /** Season 2: yellow band of the La Poste price list. */
+  postBand: string;
+  onPostBand: string;
 }
 
 export type ThemeName = 'light' | 'dark';
@@ -125,6 +142,18 @@ export const lightColors: AppColors = {
   posterBackground: '#1D1747',
   posterText: '#FFF4D6',
   posterHighlight: '#FFD166',
+  cardPaperBackground: '#FFF6E0',
+  cardInk: '#1E3A8A',
+  newspaperBackground: '#F1EDE4',
+  newspaperText: '#222222',
+  weatherBackground: '#E3F1FB',
+  weatherText: '#12324A',
+  weatherAccent: '#0B5A8A',
+  infoPanelBackground: '#4E3319',
+  infoPanelText: '#FFF6E6',
+  infoPanelAccent: '#FFD08A',
+  postBand: '#FFCD00',
+  onPostBand: '#1B2A41',
 };
 
 export const darkColors: AppColors = {
@@ -175,6 +204,18 @@ export const darkColors: AppColors = {
   posterBackground: '#1D1747',
   posterText: '#FFF4D6',
   posterHighlight: '#FFD166',
+  cardPaperBackground: '#2B2618',
+  cardInk: '#BFD3FF',
+  newspaperBackground: '#2A2A28',
+  newspaperText: '#ECE8DE',
+  weatherBackground: '#13283A',
+  weatherText: '#E6F2FB',
+  weatherAccent: '#8FD0FF',
+  infoPanelBackground: '#3E2813',
+  infoPanelText: '#FFF6E6',
+  infoPanelAccent: '#FFD08A',
+  postBand: '#FFCD00',
+  onPostBand: '#1B2A41',
 };
 
 export const PALETTES: Record<ThemeName, AppColors> = { light: lightColors, dark: darkColors };

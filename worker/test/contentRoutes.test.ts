@@ -34,7 +34,14 @@ describe('content routes', () => {
     expect(contentObjectKeyForPath('/content/audio/../../secret.json')).toBeNull();
   });
 
-  it('serves schema v4 content (app 1.2.0+) from content/v3/', () => {
+  it('serves schema v5 content (app 1.3.0+, season 2) from content/v4/', () => {
+    expect(contentObjectKeyForPath('/content/v4/manifest.json')).toBe('content/v4/manifest.json');
+    expect(contentObjectKeyForPath('/content/v4/episodes/ep07/lessons/ep07-l1.json')).toBe('content/v4/episodes/ep07/lessons/ep07-l1.json');
+    expect(contentObjectKeyForPath('/content/v4/../v3/manifest.json')).toBeNull();
+    expect(contentObjectKeyForPath('/content/v5/manifest.json')).toBeNull();
+  });
+
+  it('serves schema v4 content (app 1.2.x) from content/v3/', () => {
     expect(contentObjectKeyForPath('/content/v3/manifest.json')).toBe('content/v3/manifest.json');
     expect(contentObjectKeyForPath('/content/v3/episodes/ep03/lessons/ep03-l1.json')).toBe('content/v3/episodes/ep03/lessons/ep03-l1.json');
     expect(contentObjectKeyForPath('/content/v3/audio/0123456789abcdef0123456789abcdef.mp3')).toBe('content/v3/audio/0123456789abcdef0123456789abcdef.mp3');
@@ -47,7 +54,7 @@ describe('content routes', () => {
     expect(contentObjectKeyForPath('/content/v2/episodes/ep02/lessons/ep02-l1.json')).toBe('content/v2/episodes/ep02/lessons/ep02-l1.json');
     expect(contentObjectKeyForPath('/content/v2/audio/0123456789abcdef0123456789abcdef.mp3')).toBe('content/v2/audio/0123456789abcdef0123456789abcdef.mp3');
     expect(contentObjectKeyForPath('/content/v2/../v1/manifest.json')).toBeNull();
-    expect(contentObjectKeyForPath('/content/v4/manifest.json')).toBeNull();
+    expect(contentObjectKeyForPath('/content/v9/manifest.json')).toBeNull();
     expect(contentObjectKeyForPath('/content/v2/placement/placement.json')).toBe('content/v2/placement/placement.json');
     expect(contentObjectKeyForPath('/content/v2/placement/other.json')).toBeNull();
     expect(cacheControlForPath('/content/v2/audio/0123456789abcdef0123456789abcdef.mp3')).toContain('immutable');

@@ -10,6 +10,8 @@ export interface CharacterVoiceReport {
   isVoiceAvailable: boolean;
   alternativeVoiceName: string | null;
   isAlternativeAvailable: boolean;
+  /** The character's own pitch on a shared voice (Noah), or null. */
+  voicePitch: string | null;
 }
 
 export interface VoiceCheckReport {
@@ -25,6 +27,7 @@ export function checkCharacterVoices(characterSources: readonly CharacterSource[
     isVoiceAvailable: availableVoiceNames.has(character.voiceName),
     alternativeVoiceName: character.alternativeVoiceName ?? null,
     isAlternativeAvailable: character.alternativeVoiceName ? availableVoiceNames.has(character.alternativeVoiceName) : false,
+    voicePitch: character.voicePitch ?? null,
   }));
   const problems = [
     ...characterReports.filter((report) => !report.isVoiceAvailable).map((report) => `"${report.characterId}": Azure no ofrece ${report.voiceName}`),

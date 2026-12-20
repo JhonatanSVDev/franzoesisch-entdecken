@@ -3,6 +3,11 @@ import type { FeedbackJsonSchema, FeedbackPrompt, OpenAnswerFeedbackRequest } fr
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
 export const MAXIMUM_TRANSCRIPT_CHARACTERS = 500;
+/**
+ * Spend protection for the reference texts the app sends (question and example answer). Normally one
+ * sentence; «Lies deine Rede vor!» (Ep. 12) sends the speech she wrote herself (at most 500 characters).
+ */
+export const MAXIMUM_REFERENCE_CHARACTERS = 600;
 
 /**
  * Written in English (models follow English instructions best), output strictly German.
@@ -55,8 +60,8 @@ export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRe
   const noteForModel = feedbackRequest.noteForModel?.trim().slice(0, MAXIMUM_NOTE_CHARACTERS);
   const difficultyLine = describeDifficultyForModel(feedbackRequest.difficultyMode);
   return [
-    `Character's question: ${feedbackRequest.characterQuestion}`,
-    `Example answer (only an idea): ${feedbackRequest.suggestedAnswer}`,
+    `Character's question: ${feedbackRequest.characterQuestion.trim().slice(0, MAXIMUM_REFERENCE_CHARACTERS)}`,
+    `Example answer (only an idea): ${feedbackRequest.suggestedAnswer.trim().slice(0, MAXIMUM_REFERENCE_CHARACTERS)}`,
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
     ...(difficultyLine ? [difficultyLine] : []),
     `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,

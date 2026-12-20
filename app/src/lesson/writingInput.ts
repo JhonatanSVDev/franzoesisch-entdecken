@@ -16,10 +16,17 @@ export const MAXIMUM_WRITING_CHARACTERS = 300;
 export const MAXIMUM_FORMAL_EMAIL_CHARACTERS = 500;
 
 /** Where she writes (Schreiben «form»): only review and formal e-mail have a second field. */
-export type WritingFormKind = 'webForm' | 'review' | 'formalEmail';
+export type WritingFormKind = 'webForm' | 'review' | 'formalEmail' | 'groupChat' | 'card' | 'diary' | 'speech';
+
+/**
+ * Texts of 3–5 sentences need more room than a message: a formal e-mail, and in season 2 a card or
+ * postcard, a diary page, a message to a group chat and a speech (their model answers have 230–400
+ * characters). The Worker still keeps the beginning and the end of a long text (200 + 100 characters).
+ */
+const LONG_TEXT_FORM_KINDS: ReadonlySet<WritingFormKind> = new Set(['formalEmail', 'card', 'diary', 'groupChat', 'speech']);
 
 export function maximumWritingCharactersFor(formKind: WritingFormKind | undefined): number {
-  return formKind === 'formalEmail' ? MAXIMUM_FORMAL_EMAIL_CHARACTERS : MAXIMUM_WRITING_CHARACTERS;
+  return formKind && LONG_TEXT_FORM_KINDS.has(formKind) ? MAXIMUM_FORMAL_EMAIL_CHARACTERS : MAXIMUM_WRITING_CHARACTERS;
 }
 
 export interface TextSelection {

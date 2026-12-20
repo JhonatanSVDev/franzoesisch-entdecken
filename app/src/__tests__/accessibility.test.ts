@@ -60,6 +60,21 @@ const TEXT_PAIRS: [ColourName, ColourName][] = [
   ['menuAccent', 'menuBackground'],
   ['posterText', 'posterBackground'],
   ['posterHighlight', 'posterBackground'],
+  // Season 2 documents and writing forms.
+  ['cardInk', 'cardPaperBackground'],
+  ['silentLetters', 'cardPaperBackground'],
+  ['newspaperText', 'newspaperBackground'],
+  ['weatherText', 'weatherBackground'],
+  ['weatherAccent', 'weatherBackground'],
+  ['infoPanelText', 'infoPanelBackground'],
+  ['infoPanelAccent', 'infoPanelBackground'],
+  ['onPostBand', 'postBand'],
+  ['menuAccent', 'paperBackground'],
+  ['onAccentText', 'menuAccent'],
+  ['goodWordText', 'paperBackground'],
+  ['mutedText', 'paperBackground'],
+  ['text', 'cardPaperBackground'],
+  ['mutedText', 'cardPaperBackground'],
 ];
 
 /** Outlines of buttons and choices and the liaison arc: non-text contrast (WCAG 1.4.11). */

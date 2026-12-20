@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildOpenAnswerSystemInstruction,
   buildOpenAnswerUserMessage,
+  MAXIMUM_REFERENCE_CHARACTERS,
   MAXIMUM_TRANSCRIPT_CHARACTERS,
 } from '../src/languageModels/openAnswerPrompt';
 import { assessOpenAnswerWithSafetyRules } from '../src/languageModels/openAnswerSafetyRules';
@@ -76,6 +77,21 @@ describe('prompt rules', () => {
     const userMessage = buildOpenAnswerUserMessage({ ...buildEvaluationRequest(PROMPT_EVALUATION_CASES[0]!), learnerTranscript: veryLongTranscript });
     const transcriptLine = userMessage.split('\n').at(-1) ?? '';
     expect(transcriptLine.length).toBeLessThanOrEqual("Learner's transcribed answer: ".length + MAXIMUM_TRANSCRIPT_CHARACTERS);
+  });
+
+  it(`cuts the question and the reference answer to ${MAXIMUM_REFERENCE_CHARACTERS} characters (her own speech in «Lies deine Rede vor!»)`, () => {
+    expect(MAXIMUM_REFERENCE_CHARACTERS).toBe(600);
+    const writtenSpeech = 'Chers voisins, merci pour tout ! '.repeat(40);
+    const userMessage = buildOpenAnswerUserMessage({
+      ...buildEvaluationRequest(PROMPT_EVALUATION_CASES[0]!),
+      characterQuestion: 'Un discours ! '.repeat(80),
+      suggestedAnswer: writtenSpeech,
+    });
+    const [questionLine = '', referenceLine = ''] = userMessage.split('\n');
+    expect(questionLine.length).toBe("Character's question: ".length + MAXIMUM_REFERENCE_CHARACTERS);
+    expect(referenceLine).toBe(`Example answer (only an idea): ${writtenSpeech.slice(0, MAXIMUM_REFERENCE_CHARACTERS)}`);
+    const shortMessage = buildOpenAnswerUserMessage({ ...buildEvaluationRequest(PROMPT_EVALUATION_CASES[0]!), suggestedAnswer: 'Des pâtes.' });
+    expect(shortMessage).toContain('Example answer (only an idea): Des pâtes.');
   });
 });
 

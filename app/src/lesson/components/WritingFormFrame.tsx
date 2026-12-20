@@ -1,7 +1,8 @@
 /**
  * Schreiben forms (episodes 3–6): the text field sits inside what she would really fill in — a web
  * form with fields already filled, a restaurant review with stars, or a new e-mail with recipient and
- * subject. The input fields themselves come from SchreibenStep (children).
+ * subject. Season 2: a group chat (name and members), a greeting card or postcard (cream paper), a
+ * diary page (margin line) and a speech. The input fields themselves come from SchreibenStep (children).
  */
 import type { WritingForm } from '@franzoesisch/content-schema';
 import type { ReactNode } from 'react';
@@ -32,6 +33,65 @@ export function WritingFormFrame({ form, children }: { form: WritingForm; childr
           </View>
           {children}
         </View>
+      </View>
+    );
+  }
+
+  if (form.kind === 'groupChat') {
+    return (
+      <View style={frameStyles.window}>
+        <View style={frameStyles.titleBar}>
+          <AppIcon iconName="people-circle-outline" iconSize={30} iconColor={appColors.primary} />
+          <View style={frameStyles.titleTexts}>
+            <Text style={frameStyles.titleBarText} accessibilityLanguage="fr-FR">
+              {form.groupName}
+            </Text>
+            <Text style={frameStyles.headerLabel}>{text.groupMemberCount(form.memberCount)}</Text>
+          </View>
+        </View>
+        <View style={frameStyles.body}>{children}</View>
+      </View>
+    );
+  }
+
+  if (form.kind === 'card') {
+    const isPostcard = form.cardStyle === 'postcard';
+    return (
+      <View style={[frameStyles.cardPaper, isPostcard && frameStyles.postcardPaper]}>
+        <View style={frameStyles.cardHeader}>
+          <AppIcon iconName={isPostcard ? 'image-outline' : 'gift-outline'} iconSize={26} iconColor={appColors.cardInk} />
+          <Text style={[frameStyles.cardTitle, frameStyles.titleTexts]}>{isPostcard ? text.postcardTitle : text.greetingCardTitle}</Text>
+          {isPostcard ? (
+            <View style={frameStyles.stamp}>
+              <AppIcon iconName="mail-outline" iconSize={22} iconColor={appColors.cardInk} />
+            </View>
+          ) : null}
+        </View>
+        {children}
+      </View>
+    );
+  }
+
+  if (form.kind === 'diary') {
+    return (
+      <View style={frameStyles.diaryPage}>
+        <View style={frameStyles.cardHeader}>
+          <AppIcon iconName="book-outline" iconSize={26} iconColor={appColors.cardInk} />
+          <Text style={frameStyles.cardTitle}>{text.diaryTitle}</Text>
+        </View>
+        {children}
+      </View>
+    );
+  }
+
+  if (form.kind === 'speech') {
+    return (
+      <View style={frameStyles.window}>
+        <View style={frameStyles.titleBar}>
+          <AppIcon iconName="megaphone-outline" iconSize={26} iconColor={appColors.primary} />
+          <Text style={frameStyles.titleBarText}>{text.speechTitle}</Text>
+        </View>
+        <View style={frameStyles.body}>{children}</View>
       </View>
     );
   }
@@ -105,6 +165,29 @@ const useFrameStyles = createThemedStyles((appColors) => ({
     borderBottomColor: appColors.border,
   },
   titleBarText: { flex: 1, fontSize: 19, fontWeight: '800', color: appColors.text },
+  titleTexts: { flex: 1, gap: 2 },
+  cardPaper: {
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: appColors.cardInk,
+    backgroundColor: appColors.cardPaperBackground,
+    padding: 14,
+    gap: 8,
+  },
+  postcardPaper: { borderStyle: 'dashed' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardTitle: { fontFamily: 'serif', fontStyle: 'italic', fontSize: 20, fontWeight: '700', color: appColors.cardInk },
+  stamp: { borderWidth: 1.5, borderColor: appColors.cardInk, borderStyle: 'dashed', borderRadius: 4, padding: 6 },
+  diaryPage: {
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: appColors.border,
+    borderLeftWidth: 4,
+    borderLeftColor: appColors.feminine,
+    backgroundColor: appColors.cardPaperBackground,
+    padding: 14,
+    gap: 8,
+  },
   browserBar: {
     flexDirection: 'row',
     alignItems: 'center',

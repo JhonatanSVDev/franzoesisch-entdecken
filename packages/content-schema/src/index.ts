@@ -11,8 +11,12 @@ import { z } from 'zod';
  *    APKs that only understand version 2 keep reading content/v1/.
  * 4: episode status draft/published (PRD v7.1 7.2) and the content types of episodes 3–6. Published
  *    under content/v3/; APKs 1.1.x keep reading content/v2/ (episodes 1–2).
+ * 5: season 2 (episodes 7–12): new documents and writing forms, group chats, several epilogue
+ *    documents, «Welcher Zug?» departure options, a speaker's own pitch. Published under content/v4/
+ *    (APK 1.3.0); APKs 1.2.x keep reading content/v3/ (season 1). From 1.3.0 an unknown document type
+ *    or writing form no longer blocks an update: it is shown as a notice / a plain message.
  */
-export const CONTENT_SCHEMA_VERSION = 4;
+export const CONTENT_SCHEMA_VERSION = 5;
 
 /** CEFR level of an episode or a placement item (PRD v7 3.1): the course goes from A2+ to B1. */
 export const cefrLevelSchema = z.enum(['A2', 'A2+', 'B1']);
@@ -196,11 +200,17 @@ export const zuordnenGameSchema = z.object({
   pairs: z.array(z.object({ left: z.string().min(1), right: z.string().min(1) })).min(2),
 });
 
+/** How the options of «Hören und wählen» look: trainDeparture = rows of a departure board («Welcher Zug?», Ep. 9). */
+export const choiceOptionStyleSchema = z.enum(['trainDeparture']);
+export type ChoiceOptionStyle = z.infer<typeof choiceOptionStyleSchema>;
+
 export const hoerenUndWaehlenGameSchema = z.object({
   type: z.literal('hoerenUndWaehlen'),
   id: z.string().min(1),
   instructionGerman: z.string().min(1),
   items: z.array(choiceItemSchema.extend({ spoken: spokenSentenceSchema })).min(1),
+  /** Absent = normal option buttons. An unknown style (newer content) falls back to normal buttons. */
+  optionStyle: choiceOptionStyleSchema.optional().catch(undefined),
 });
 
 /** Sort every item into one of the categories (e.g. «il faut» / «il ne faut pas»); categories stay available. */
@@ -309,7 +319,9 @@ export type GapExercise = z.infer<typeof gapExerciseSchema>;
 /**
  * How the document looks. message = SMS bubble. Episodes 3–6 add a departure board, a medicine
  * package, the doctor's advice sheet, a menu, a receipt (monospaced, figures aligned), an event
- * programme and an e-mail.
+ * programme and an e-mail. Season 2 adds a recipe, a weather forecast, a tourist information panel,
+ * a handwritten card (postcard, invitation), a newspaper clipping, a price table and an «état des
+ * lieux» report (both monospaced, columns aligned) and a group chat (every message with its sender).
  */
 export const readingDocumentTypeSchema = z.enum([
   'notice',
@@ -322,6 +334,14 @@ export const readingDocumentTypeSchema = z.enum([
   'receipt',
   'eventProgram',
   'email',
+  'recipe',
+  'weatherForecast',
+  'infoPanel',
+  'handwrittenCard',
+  'newspaperClipping',
+  'priceTable',
+  'groupChat',
+  'inventoryReport',
 ]);
 export type ReadingDocumentType = z.infer<typeof readingDocumentTypeSchema>;
 
@@ -332,18 +352,30 @@ export type DocumentSegment = z.infer<typeof documentSegmentSchema>;
 export const glossaryEntrySchema = z.object({ id: z.string().min(1), french: spokenSentenceSchema, german: z.string().min(1) });
 export type GlossaryEntry = z.infer<typeof glossaryEntrySchema>;
 
+/** A group chat (documentType "groupChat"): «Groupe « Surprise pour Katrin » — 9 membres». */
+export const groupChatSchema = z.object({
+  groupName: z.string().min(1),
+  memberCount: z.number().int().min(2),
+  messages: z.array(z.object({ senderName: z.string().min(1), lines: z.array(z.array(documentSegmentSchema)).min(1) })).min(1),
+});
+export type GroupChat = z.infer<typeof groupChatSchema>;
+
 /** A short real document with tappable words (Lesen, and the epilogue of a season). */
 export const readingDocumentSchema = z.object({
   titleGerman: z.string().min(1),
   introGerman: z.string().min(1),
-  documentType: readingDocumentTypeSchema,
+  /** A type this app does not know yet (newer content) is shown as a notice instead of blocking the update. */
+  documentType: readingDocumentTypeSchema.catch('notice'),
   /** Who sent it (documentType "message" and "email"). */
   senderName: z.string().min(1).optional(),
   /** Subject line of an e-mail. */
   subject: z.string().min(1).optional(),
-  /** One entry per line; an empty array is an empty line. */
+  /** One entry per line; an empty array is an empty line. A group chat also lists every message here,
+   * its first line starting with «Sender : », so a reader that does not know group chats still shows it. */
   documentLines: z.array(z.array(documentSegmentSchema)),
   glossary: z.array(glossaryEntrySchema),
+  /** documentType "groupChat": the group header and every message with its sender. */
+  groupChat: groupChatSchema.optional(),
 });
 export type ReadingDocument = z.infer<typeof readingDocumentSchema>;
 
@@ -360,7 +392,9 @@ export type Lesen = z.infer<typeof lesenSchema>;
 /**
  * Where she writes. Absent = a message (SMS). webForm: fixed fields and one free field; review:
  * stars, a title and the text; formalEmail: subject and body. The title or subject she types is
- * sent to the check together with the text («Titre : …» / «Objet : …»).
+ * sent to the check together with the text («Titre : …» / «Objet : …»). Season 2: groupChat (a
+ * message to a chat group), card (greeting card or postcard), diary (a page of her diary) and speech
+ * (a short speech; readAloud offers «Lies deine Rede vor!» after the check).
  */
 export const writingFormSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -381,6 +415,23 @@ export const writingFormSchema = z.discriminatedUnion('kind', [
     recipientName: z.string().min(1),
     subjectFieldLabel: z.string().min(1),
   }),
+  z.object({
+    kind: z.literal('groupChat'),
+    groupName: z.string().min(1),
+    memberCount: z.number().int().min(2),
+  }),
+  z.object({
+    kind: z.literal('card'),
+    cardStyle: z.enum(['greetingCard', 'postcard']),
+  }),
+  z.object({
+    kind: z.literal('diary'),
+  }),
+  z.object({
+    kind: z.literal('speech'),
+    /** «Lies deine Rede vor!»: after the written check she may read her own text aloud (/assess-open). */
+    readAloud: z.boolean(),
+  }),
 ]);
 export type WritingForm = z.infer<typeof writingFormSchema>;
 
@@ -389,7 +440,8 @@ export const schreibenSchema = z.object({
   id: z.string().min(1),
   titleGerman: z.string().min(1),
   introGerman: z.string().min(1).optional(),
-  form: writingFormSchema.optional(),
+  /** A form this app does not know yet (newer content) becomes a plain message instead of blocking the update. */
+  form: writingFormSchema.optional().catch(undefined),
   /** Short tip in German above the text field (e.g. «Mit tu sagst du toi statt vous»). */
   tipGerman: z.string().min(1).optional(),
   /** The message she answers (e.g. Claire's SMS), with audio. */
@@ -456,6 +508,8 @@ export const characterSchema = z.object({
   id: z.string().min(1),
   displayName: z.string().min(1),
   voiceName: z.string().regex(/^fr-FR-[A-Za-z]+Neural$/),
+  /** Own pitch on a voice («-8%»): Noah (6) speaks with Eloise, a little lower than the plain voice. */
+  voicePitch: z.string().regex(/^[+-]\d{1,2}%$/).optional(),
 });
 export type Character = z.infer<typeof characterSchema>;
 
@@ -478,6 +532,8 @@ export const episodeSchema = z.object({
   aiPractice: z.object({ promptGerman: z.string().min(1), tipGerman: z.string().min(1) }),
   /** Last episode of a season: a document she reads after the closing (no questions). */
   epilogue: readingDocumentSchema.optional(),
+  /** More epilogue documents shown after the first one (Episode 12: Garnier's message, then Claire's). */
+  additionalEpilogueDocuments: z.array(readingDocumentSchema).optional(),
   /** Last episode of a season: the season-end screen («Staffel 1 geschafft! …»). */
   seasonFinaleGerman: z.string().min(1).optional(),
   characters: z.array(characterSchema),
@@ -556,3 +612,17 @@ export const contentManifestSchema = z.object({
   isDraftPreview: z.literal(true).optional(),
 });
 export type ContentManifest = z.infer<typeof contentManifestSchema>;
+
+/**
+ * Text for the voice and the speech check: the same text without emoji. An emoji is only shown on
+ * screen (Episode 12: «À bientôt, ma reine ! 👑»); it is never read by the TTS nor sent to an evaluation.
+ */
+export function withoutEmoji(text: string): string {
+  const emojiPattern = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{200D}\u{20E3}]/gu;
+  // Text without emoji stays exactly as it is (its audio file name is a hash of it).
+  if (!text.match(emojiPattern)) return text;
+  return text
+    .replace(emojiPattern, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}

@@ -6,7 +6,8 @@ Las lecciones se escriben aquí, en YAML con el marcado del guion, y se compilan
 content/
   characters.json            personaje → voz Azure (fr-FR-…Neural); "narrator" es obligatorio;
                              alternativeVoiceName (opcional): segunda voz comprobada, por si la
-                             primera no convence al escucharla
+                             primera no convence al escucharla; voicePitch (opcional, p. ej. "+8%"):
+                             tono propio sobre una voz (Noah = Eloise, un poco más grave)
   seasons.yaml               temporadas y sus 12 episodios (orden, títulos, nivel A2 / A2+ / B1);
                              un episodio sin carpeta en episodes/ sale en la app como «Bald verfügbar»
   episodes/ep01/episode.yaml título, lista de lecciones, cierre «Du kannst jetzt…», prompt «Mit KI üben»,
@@ -30,8 +31,9 @@ npm run content:check-voices
 
 Compara `characters.json` con la lista de voces del recurso de Azure (gratis: no genera audio ni gasta caracteres) y comprueba la voz y la alternativa de cada personaje. Reglas que el compilador también vigila:
 
-- Ningún personaje secundario (ni su alternativa) usa la voz de Katrin, Claire, Laurent, Roux o Bernard.
-- Dos personajes que hablan en la misma lección no comparten voz. Las voces secundarias sí se repiten entre episodios (p. ej. Sophie y la secretaria).
+- Ningún personaje secundario (ni su alternativa) usa la voz de un personaje que vuelve en todas las temporadas: Katrin, Claire, Monsieur Garnier, el narrador o los anuncios (`MAIN_CHARACTER_IDS`). Desde la temporada 2 se reutilizan las voces de personajes de la temporada 1 que no vuelven (Laurent, Roux, Thomas…). Nunca voces HD ni MAI.
+- Dos personajes que hablan en el mismo episodio nunca comparten voz, ni con distinto `voicePitch`. Las voces secundarias sí se repiten entre episodios (p. ej. Sophie y la secretaria, o Léa y Noah).
+- `voicePitch` entra en el SSML (`<prosody pitch>`) y en el nombre del audio solo cuando existe: los demás audios no cambian.
 
 Para cambiar de voz tras escucharla, pon la alternativa en `voiceName`: el audio de ese personaje se regenera solo en el siguiente `content:build`.
 
@@ -43,12 +45,18 @@ npm run content:markup-report
 
 Lee los YAML de todos los episodios (sin cambiar nada) y genera `content/markup-report.md`:
 
-1. Cada forma marcada una sola vez (letras mudas, liaisons como pares de palabras, grupos con género), con apariciones y episodios.
-2. Inconsistencias: la misma palabra marcada de formas distintas (`c'es[t]` frente a `n'e[st]`). Se listan, no se corrigen.
-3. Avisos heurísticos: corchetes sin cerrar, `‿` delante de consonante, `[r]` final en palabras en -ir y `‿` después de «et».
+1. Cada forma marcada una sola vez (letras mudas, liaisons como pares de palabras, grupos con género), con apariciones y episodios. Con `content/markup-approved-forms.json` (las formas de los episodios publicados, ya revisadas), las formas que no están en esa lista se marcan «★ nueva» y van primero: solo esas hay que revisar.
+2. Inconsistencias: la misma palabra marcada de formas distintas (`c'es[t]` frente a `n'e[st]`). Se listan, no se corrigen. Una parte sin marcar que se enlaza con la vocal siguiente (`peut-êtr[e]`) no cuenta como inconsistencia con `peu[t]`.
+3. Avisos heurísticos: corchetes sin cerrar, `‿` delante de consonante, `[r]` final en palabras en -ir, `‿` después de «et», n/m de una vocal nasal marcada como muda y, desde la temporada 2: `tou[s]` pronombre (sin determinante detrás: «Bonjour à tous !»), `plu[s]` con sentido de «más» («plus de», «en plus», al final de la frase; no en «ne … plus» ni en «plus grand»), `mar[s]`, `bu[s]`, `foo[t]`, `week-en[d]` y `‿` delante de «onze».
 4. Hablantes que no están en `characters.json`.
 
 Los campos en alemán (`…German`, `german`) se ignoran. Vuelve a generarlo después de cada corrección.
+
+Cuando se aplique la revisión nativa de nuevos episodios y estos pasen a `status: published`, actualiza la lista de formas aprobadas (un test comprueba que coincide con los episodios publicados):
+
+```powershell
+npm run content:markup-report -- --approve-published
+```
 
 ## Compilar
 
@@ -94,9 +102,9 @@ npm run content:publish -- --dry-run
 npm run content:publish
 ```
 
-Sube a R2 (bucket `francais-entdecken-content`, prefijo `content/v3/`; el script rechaza cualquier otro bucket) solo los archivos cuyo SHA-256 cambió y, al final, `manifest.json`. No borra archivos antiguos. La app (1.2.0 o posterior) los descarga a través del Worker: `GET /content/v3/manifest.json` y `GET /content/v3/<archivo>` (con `X-App-Token`).
+Sube a R2 (bucket `francais-entdecken-content`, prefijo `content/v4/`; el script rechaza cualquier otro bucket) solo los archivos cuyo SHA-256 cambió y, al final, `manifest.json`. No borra archivos antiguos. La app (1.3.0 o posterior) los descarga a través del Worker: `GET /content/v4/manifest.json` y `GET /content/v4/<archivo>` (con `X-App-Token`). La primera publicación en `content/v4/` sube todo de nuevo (carpeta vacía), y el Worker tiene que estar redesplegado para servir `v4`.
 
-Los APK antiguos leen carpetas antiguas, que no se vuelven a subir: 1.0.x lee `content/v1/` (esquema 2) y 1.1.x lee `content/v2/` (esquema 3, Episodios 1–2). El script solo copia `latestAppVersion`, `minAppVersion` y `apkDownloadUrl` de `release.json` a sus `manifest.json`, para que esos móviles muestren el aviso de nueva versión.
+Los APK antiguos leen carpetas antiguas, que no se vuelven a subir: 1.0.x lee `content/v1/` (esquema 2), 1.1.x lee `content/v2/` (esquema 3, Episodios 1–2) y 1.2.x lee `content/v3/` (esquema 4, temporada 1). El script solo copia `latestAppVersion`, `minAppVersion` y `apkDownloadUrl` de `release.json` a sus `manifest.json`, para que esos móviles muestren el aviso de nueva versión.
 
 Nunca publica borradores: se niega si el manifiesto es el de `content/build/drafts` o si algún episodio tiene `status: draft`, antes de subir nada.
 
@@ -162,17 +170,21 @@ La app muestra siempre los 7 pasos de la PRD 4.1, en este orden: Hören zuerst �
 - **Exactamente uno** de `lesen` o `schreiben` (paso 6; se alternan por lección):
   - `lesen`: `titleGerman`, `introGerman`, `documentType`, `document` (bloque `|`, tal cual, línea a línea), `glossary` (`id`, `french`, `german`: palabras tocables con audio; deben aparecer en el documento), `questions`, `noteGerman` opcional (nota corta bajo el documento) y `culturalNoteGerman` opcional (tarjeta «Gut zu wissen» tras las preguntas, con markdown ligero).
     - `documentType`: `notice` (aviso), `chalkboard` (pizarra), `message` (SMS; necesita `senderName`), `email` (necesita `senderName`; `subject` opcional, solo aquí), `departureBoard` (panel de salidas), `medicinePackage` (envase), `doctorAdvice` (hoja del médico), `menu` (carta), `receipt` (cuenta) y `eventProgram` (programa). El panel y la cuenta van en letra de ancho fijo: alinea las columnas con espacios.
+    - Temporada 2 (APK 1.3.0): `recipe` (receta: «1. …» = paso con número, «Astuce : …» = consejo enmarcado), `weatherForecast` (previsión: una línea sin «Etiqueta : » es subtítulo, «Attention : …» va resaltada), `infoPanel` (panel turístico: la línea bajo el título es el subtítulo), `handwrittenCard` (tarjeta o postal a mano: «Lugar, le 18 juillet 1978» y la firma van a la derecha), `newspaperClipping` (recorte: primera línea = cabecera, línea en mayúsculas = titular), `priceTable` y `inventoryReport` (columnas separadas por 2+ espacios: 3 o más columnas seguidas forman una tabla cuya primera línea es la cabecera; 2 columnas quedan lado a lado; «✓ …» = incluido) y `groupChat` (necesita `groupChat` con `groupName`, `memberCount` y `messages` con `sender`/`text`, en lugar de `document`). En todos, «Etiqueta : texto» pone la etiqueta en negrita.
+    - Un tipo que la app instalada no conoce (contenido más nuevo que la APK) se muestra como `notice` en lugar de bloquear la actualización.
   - `schreiben`: `id`, `titleGerman`, `introGerman` opcional, `receivedMessage` opcional (`from`: personaje, `text`: con audio en su voz), `taskGerman`, `tipGerman` opcional (consejo con markdown ligero), `modelAnswers` (sin conexión y como referencia del LLM), `helpBlocks` opcional, `noteForModel` opcional, `writingCriteria` opcional y `form` opcional:
     - `writingCriteria` (máx. 400 caracteres): lo que el LLM debe comprobar además de la gramática, p. ej. el registro formal (Ep. 6 L4). Si falta el saludo o la despedida formal, esa es la única corrección.
-    - Límite de texto: 300 caracteres; en `formalEmail`, 500. El Worker solo pasa al modelo 300: los 200 primeros y los 100 últimos (así llegan el saludo y la despedida).
+    - Límite de texto: 300 caracteres; en `formalEmail`, `card`, `diary`, `groupChat` y `speech`, 500. El Worker solo pasa al modelo 300: los 200 primeros y los 100 últimos (así llegan el saludo y la despedida).
     - `kind: webForm`: `formTitle`, `fixedFields` (`label`, `value`: campos ya rellenos) y `textFieldLabel`.
     - `kind: review`: `formTitle`, `starCount` (1–5), `titleFieldLabel` y `textFieldLabel`. La app envía «Titre : …» delante del texto.
     - `kind: formalEmail`: `recipientName` y `subjectFieldLabel`. La app envía «Objet : …» delante del texto.
+    - Temporada 2: `kind: groupChat` (`groupName`, `memberCount`), `kind: card` (`cardStyle`: `greetingCard` o `postcard`), `kind: diary` y `kind: speech` (`readAloud: true` ofrece «Lies deine Rede vor!» tras la corrección: graba hasta 30 s, solo aquí, y `/assess-open` lo evalúa con su propio texto, sin emojis, como referencia flexible; el Worker corta la referencia a 600 caracteres).
+    - Un `form` que la app instalada no conoce se trata como un mensaje normal.
 - `miniGame` y `canDoChallenge`:
   - `satzBauen`: `blocks` y `solution`. Los bloques deben formar la solución exacta.
   - `multipleChoice`: `items` con `prompt`, `options` y `correctOption` (se cuenta desde 0).
   - `zuordnen`: `pairs` con `left` y `right`.
-  - `hoerenUndWaehlen`: `speaker` y `items` con `audioText`, `options` y `correctOption`.
+  - `hoerenUndWaehlen`: `speaker` y `items` con `audioText`, `options` y `correctOption`. `optionStyle: trainDeparture` opcional («Welcher Zug?», Ep. 9): las opciones son horas («11:02») y se muestran como filas de un panel de salidas, en el orden del guion.
   - `kategorisieren`: `categories` (al menos 2) e `items` con `text` y `category` (el nombre de una de las categorías; todas deben usarse).
   - `reihenfolge`: `sentencesInOrder` (al menos 3, en el orden correcto; la app las baraja).
   - `hoerUndTipp`: `speaker` opcional e `items` con `answer`, `kind` (`spelling`, por defecto: solo letras, la voz lo deletrea; o `phoneNumber`: cifras y espacios, con `audioText` = cómo se dice, en pares) y `challengeOnly` opcional (solo en «Herausfordernd»; al menos un elemento sin él).

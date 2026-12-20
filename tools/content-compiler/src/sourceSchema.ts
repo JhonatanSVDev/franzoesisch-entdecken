@@ -38,6 +38,8 @@ export const hoerenUndWaehlenSourceSchema = z.strictObject({
   id: localIdSchema,
   instructionGerman: germanTextSchema,
   speaker: z.string().optional(),
+  /** trainDeparture: the options are departure times («11:02») shown as rows of a departure board. */
+  optionStyle: z.enum(['trainDeparture']).optional(),
   items: z.array(z.strictObject({ audioText: markedFrenchSchema, ...choiceSourceFields })).min(1),
 });
 export const sprechenChallengeSourceSchema = z.strictObject({
@@ -161,15 +163,45 @@ export const gapExerciseSourceSchema = z.strictObject({
 const readingDocumentSourceFields = {
   titleGerman: germanTextSchema,
   introGerman: germanTextSchema,
-  documentType: z.enum(['notice', 'chalkboard', 'message', 'departureBoard', 'medicinePackage', 'doctorAdvice', 'menu', 'receipt', 'eventProgram', 'email'], {
-    message:
-      'documentType: notice (aviso), chalkboard (pizarra), message (SMS), departureBoard (panel de salidas), medicinePackage (envase), doctorAdvice (hoja del médico), menu (carta), receipt (cuenta), eventProgram (programa) o email',
-  }),
+  documentType: z.enum(
+    [
+      'notice',
+      'chalkboard',
+      'message',
+      'departureBoard',
+      'medicinePackage',
+      'doctorAdvice',
+      'menu',
+      'receipt',
+      'eventProgram',
+      'email',
+      'recipe',
+      'weatherForecast',
+      'infoPanel',
+      'handwrittenCard',
+      'newspaperClipping',
+      'priceTable',
+      'groupChat',
+      'inventoryReport',
+    ],
+    {
+      message:
+        'documentType: notice (aviso), chalkboard (pizarra), message (SMS), departureBoard (panel de salidas), medicinePackage (envase), doctorAdvice (hoja del médico), menu (carta), receipt (cuenta), eventProgram (programa), email, recipe (receta), weatherForecast (previsión del tiempo), infoPanel (panel turístico), handwrittenCard (postal o tarjeta a mano), newspaperClipping (recorte de periódico), priceTable (tabla de precios), groupChat (chat de grupo) o inventoryReport (acta de état des lieux)',
+    },
+  ),
   senderName: z.string().min(1).optional(),
   /** E-mail only. */
   subject: z.string().min(1).optional(),
-  /** The document exactly as written, line by line (block scalar "|"). */
-  document: z.string().min(1),
+  /** The document exactly as written, line by line (block scalar "|"). Not for a group chat. */
+  document: z.string().min(1).optional(),
+  /** documentType "groupChat" only: the header and every message with its sender, instead of "document". */
+  groupChat: z
+    .strictObject({
+      groupName: z.string().min(1),
+      memberCount: z.number().int().min(2),
+      messages: z.array(z.strictObject({ sender: z.string().min(1), text: z.string().min(1) })).min(1),
+    })
+    .optional(),
   glossary: z
     .array(
       z.strictObject({
@@ -211,6 +243,21 @@ const writingFormSourceSchema = z.discriminatedUnion('kind', [
     kind: z.literal('formalEmail'),
     recipientName: z.string().min(1),
     subjectFieldLabel: z.string().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal('groupChat'),
+    groupName: z.string().min(1),
+    memberCount: z.number().int().min(2),
+  }),
+  z.strictObject({
+    kind: z.literal('card'),
+    cardStyle: z.enum(['greetingCard', 'postcard'], { message: 'cardStyle: greetingCard (tarjeta) o postcard (postal)' }),
+  }),
+  z.strictObject({ kind: z.literal('diary') }),
+  z.strictObject({
+    kind: z.literal('speech'),
+    /** «Lies deine Rede vor!» after the written check. */
+    readAloud: z.boolean().default(false),
   }),
 ]);
 
@@ -303,8 +350,8 @@ export const episodeSourceSchema = z.strictObject({
     promptGerman: germanTextSchema,
     tipGerman: germanTextSchema,
   }),
-  /** Last episode of a season: a document she reads after the closing, without questions. */
-  epilogue: readingDocumentSourceSchema.optional(),
+  /** Last episode of a season: one or more documents she reads after the closing, without questions. */
+  epilogue: z.union([readingDocumentSourceSchema, z.array(readingDocumentSourceSchema).min(1)]).optional(),
   /** Last episode of a season: text of the season-end screen. */
   seasonFinaleGerman: germanTextSchema.optional(),
 });
@@ -348,6 +395,14 @@ export const charactersSourceSchema = z.array(
     voiceName: azureVoiceNameSchema,
     /** Second verified voice to switch to after listening (only in the content config, never in the app). */
     alternativeVoiceName: azureVoiceNameSchema.optional(),
+    /**
+     * Own pitch («-8%», a signed percentage) so one voice can sound like another person (Noah = Eloise,
+     * a little lower; chosen after listening on 20 Dec 2026). Part of the audio name only when set.
+     */
+    voicePitch: z
+      .string()
+      .regex(/^[+-]\d{1,2}%$/, 'voicePitch: un porcentaje con signo, por ejemplo "+12%"')
+      .optional(),
   }),
 );
 export type CharacterSource = z.infer<typeof charactersSourceSchema>[number];

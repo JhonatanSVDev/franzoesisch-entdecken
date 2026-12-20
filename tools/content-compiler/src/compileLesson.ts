@@ -45,6 +45,8 @@ import { YamlSource, type SourcePath } from './yamlSource';
 
 export const NARRATOR_CHARACTER_ID = 'narrator';
 const DIALOGUE_LINE_PATTERN = /^@([a-z]+):\s*(.+)$/s;
+/** «11:02»: an option of a «Welcher Zug?» departure board (optionStyle trainDeparture). */
+const DEPARTURE_TIME_PATTERN = /^([01]?\d|2[0-3]):[0-5]\d$/;
 
 export interface LessonCompileContext {
   filePath: string;
@@ -173,6 +175,12 @@ export class SourceCompiler {
     return character.voiceName;
   }
 
+  /** How the speaker's audio is rendered: the sentence's own rendering plus the speaker's pitch, if any. */
+  protected voiceRenderingOf(speakerId: string, audioRendering: AudioRendering): AudioRendering {
+    const voicePitch = this.charactersById.get(speakerId)?.voicePitch;
+    return voicePitch ? { ...audioRendering, voicePitch } : audioRendering;
+  }
+
   protected spoken(
     path: SourcePath,
     markedText: string,
@@ -186,7 +194,7 @@ export class SourceCompiler {
     return {
       sentence,
       speakerId,
-      audio: sentenceAudioFor(sentence.cleanText, voiceName, audioRendering),
+      audio: sentenceAudioFor(sentence.cleanText, voiceName, this.voiceRenderingOf(speakerId, audioRendering)),
       ...audioRendering,
     };
   }
@@ -269,6 +277,11 @@ export class SourceCompiler {
         const items = game.items.map((item, itemIndex) => {
           const itemPath = [...path, 'items', itemIndex];
           this.checkChoice(itemPath, item.options, item.correctOption);
+          if (game.optionStyle === 'trainDeparture') {
+            item.options.forEach((option, optionIndex) => {
+              if (!DEPARTURE_TIME_PATTERN.test(option)) this.yamlSource.report([...itemPath, 'options', optionIndex], `optionStyle trainDeparture: "${option}" no es una hora como «11:02»`);
+            });
+          }
           const spoken = this.spoken([...itemPath, 'audioText'], item.audioText, speakerId, [...path, 'speaker']);
           return spoken
             ? {
@@ -284,6 +297,7 @@ export class SourceCompiler {
           id,
           instructionGerman: game.instructionGerman,
           items: items.filter((item) => item !== null),
+          ...(game.optionStyle ? { optionStyle: game.optionStyle } : {}),
         };
       }
       case 'kategorisieren': {
@@ -489,7 +503,19 @@ export class SourceCompiler {
     if ((documentSource.documentType === 'message' || documentSource.documentType === 'email') && !documentSource.senderName)
       this.yamlSource.report([...path, 'senderName'], `un documento "${documentSource.documentType}" necesita "senderName"`);
     if (documentSource.subject && documentSource.documentType !== 'email') this.yamlSource.report([...path, 'subject'], '"subject" solo se usa en documentType: email');
-    const documentLines = documentLinesOf(documentSource.document);
+    const isGroupChat = documentSource.documentType === 'groupChat';
+    if (isGroupChat && !documentSource.groupChat) this.yamlSource.report([...path, 'groupChat'], 'un documento "groupChat" necesita "groupChat" (groupName, memberCount, messages)');
+    if (!isGroupChat && documentSource.groupChat) this.yamlSource.report([...path, 'groupChat'], '"groupChat" solo se usa en documentType: groupChat');
+    if (documentSource.groupChat && documentSource.document) this.yamlSource.report([...path, 'document'], 'un chat de grupo lleva sus mensajes en "groupChat.messages", no en "document"');
+    if (!documentSource.groupChat && !documentSource.document) this.yamlSource.report([...path, 'document'], 'falta "document"');
+    // A group chat is also written out as plain lines («Sender : text»): a reader that does not know
+    // group chats shows those, and the glossary words are looked up in them.
+    const chatMessageLines = (documentSource.groupChat?.messages ?? []).map((message) => documentLinesOf(message.text));
+    const documentLines = documentSource.groupChat
+      ? documentSource.groupChat.messages.flatMap((message, messageIndex) =>
+          (chatMessageLines[messageIndex] ?? []).map((lineText, lineIndex) => (lineIndex === 0 ? `${message.sender} : ${lineText}` : lineText)),
+        )
+      : documentLinesOf(documentSource.document ?? '');
     const glossary = documentSource.glossary.map((glossarySource, entryIndex): GlossaryEntry | null => {
       const entryPath = [...path, 'glossary', entryIndex];
       const id = this.globalId(glossarySource.id, [...entryPath, 'id']);
@@ -502,7 +528,15 @@ export class SourceCompiler {
       id: glossaryEntry.id,
       french: glossaryEntry.french.sentence.cleanText,
     }));
-    const segmentedLines = documentLines.map((lineText) => (lineText === '' ? [] : segmentDocumentLine(lineText, glossaryTerms)));
+    const segmentLines = (lines: readonly string[]): DocumentSegment[][] => lines.map((lineText) => (lineText === '' ? [] : segmentDocumentLine(lineText, glossaryTerms)));
+    const segmentedLines = segmentLines(documentLines);
+    const groupChat = documentSource.groupChat
+      ? {
+          groupName: documentSource.groupChat.groupName,
+          memberCount: documentSource.groupChat.memberCount,
+          messages: documentSource.groupChat.messages.map((message, messageIndex) => ({ senderName: message.sender, lines: segmentLines(chatMessageLines[messageIndex] ?? []) })),
+        }
+      : undefined;
     const tappedIds = new Set(segmentedLines.flat().map((segment) => segment.glossaryId));
     compiledGlossary.forEach((glossaryEntry, entryIndex) => {
       if (!tappedIds.has(glossaryEntry.id))
@@ -516,6 +550,7 @@ export class SourceCompiler {
       ...(documentSource.subject ? { subject: documentSource.subject } : {}),
       documentLines: segmentedLines,
       glossary: compiledGlossary,
+      ...(groupChat ? { groupChat } : {}),
     };
   }
 }
@@ -626,7 +661,7 @@ class LessonCompiler extends SourceCompiler {
         spoken: {
           sentence,
           speakerId,
-          audio: sentenceAudioFor(sentence.cleanText, voiceName, audioRendering),
+          audio: sentenceAudioFor(sentence.cleanText, voiceName, this.voiceRenderingOf(speakerId, audioRendering)),
           ...audioRendering,
         },
         german: dialogueEntry.german,

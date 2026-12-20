@@ -1,10 +1,14 @@
 /**
- * Markup report for the native reviewer (PRD v7.1, Episodes 1–6): every marked form once, instead of
+ * Markup report for the native reviewer (PRD v7.1, Episodes 1–12): every marked form once, instead of
  * sentence by sentence.
- *  1. marked words: silent letters, liaisons and gender groups, with occurrences and episodes;
+ *  1. marked words: silent letters, liaisons and gender groups, with occurrences and episodes; with the
+ *     list of approved forms (content/markup-approved-forms.json: what the reviewer already accepted in
+ *     the published episodes) every form that is not on it is marked as new, so only those need a look;
  *  2. inconsistencies: the same word marked in different ways (c'es[t] / n'e[st]) — listed, never fixed;
  *  3. heuristic warnings to check: unclosed brackets, ‿ before a consonant, silent r of -ir words, ‿ after «et»,
- *     n/m marked silent right after a vowel (it belongs to a nasal vowel: «train», not «trai[n]»);
+ *     n/m marked silent right after a vowel (it belongs to a nasal vowel: «train», not «trai[n]»); season 2
+ *     adds the pronounced s of the pronoun «tous» and of «plus» meaning «more», the pronounced final
+ *     consonant of mars, bus, foot, week-end, and ‿ before «onze»;
  *  4. speakers that are not in characters.json.
  * Pure: the caller reads the files (content/scripts/markup-report.ts).
  */
@@ -36,12 +40,25 @@ export interface MarkedFormEntry {
   episodeIds: string[];
   /** Gender groups only. */
   gender?: 'm' | 'f';
+  /** Only with a list of approved forms: true when the reviewer has not accepted this form yet. */
+  isNew?: boolean;
+}
+
+/**
+ * content/markup-approved-forms.json: the forms of the published episodes, accepted by the native
+ * reviewer. Gender groups are written «f:la voisin[e]».
+ */
+export interface ApprovedMarkupForms {
+  approvedFrom: string;
+  silentLetterForms: string[];
+  liaisons: string[];
+  genderGroups: string[];
 }
 
 export interface InconsistentMarking {
   /** The word part compared, without marks: "est", "rendez". */
   plainWord: string;
-  variants: { marking: string; fullForms: string[]; occurrenceCount: number; locations: SourceLocation[] }[];
+  variants: { marking: string; fullForms: string[]; occurrenceCount: number; locations: SourceLocation[]; isNew?: boolean }[];
 }
 
 export interface InconsistentGender {
@@ -49,7 +66,17 @@ export interface InconsistentGender {
   variants: { gender: 'm' | 'f'; groups: string[]; locations: SourceLocation[] }[];
 }
 
-export type MarkupWarningKind = 'unclosedBracket' | 'invalidMarkup' | 'liaisonBeforeConsonant' | 'silentRAfterI' | 'liaisonAfterEt' | 'nasalMarkedSilent';
+export type MarkupWarningKind =
+  | 'unclosedBracket'
+  | 'invalidMarkup'
+  | 'liaisonBeforeConsonant'
+  | 'silentRAfterI'
+  | 'liaisonAfterEt'
+  | 'nasalMarkedSilent'
+  | 'tousPronounSilentS'
+  | 'plusMoreSilentS'
+  | 'pronouncedFinalConsonantSilent'
+  | 'liaisonBeforeOnze';
 
 export interface MarkupWarning {
   warningKind: MarkupWarningKind;
@@ -72,6 +99,10 @@ export interface MarkupReport {
   unknownSpeakers: UnknownSpeaker[];
   scannedFileCount: number;
   episodeIds: string[];
+  /** Only with a list of approved forms: where it comes from («Ep. 1–6, revisión nativa v2»). */
+  approvedFrom?: string;
+  /** Only with a list of approved forms: new forms of each kind. */
+  newFormCounts?: { silentLetterForms: number; liaisons: number; genderGroups: number };
 }
 
 const MARKUP_CHARACTERS_PATTERN = /[[\]‿]|\{[mf]:/;
@@ -140,6 +171,18 @@ export function comparableWordParts(markedWord: string): string[] {
   return wordParts;
 }
 
+/**
+ * The parts compared for consistency. An unmarked part followed by a part that starts with a vowel is
+ * left out: its final consonant is linked to that vowel («peut-êtr[e]», «vingt-et-un»), which does not
+ * contradict «peu[t]» elsewhere.
+ */
+export function partsToCompare(wordParts: readonly string[]): string[] {
+  return wordParts.filter((wordPart, partIndex) => {
+    const nextPart = wordParts[partIndex + 1];
+    return !(nextPart !== undefined && !wordPart.includes('[') && VOWEL_START_PATTERN.test(withoutAccents(nextPart)));
+  });
+}
+
 /** Bracket balance of the raw text: a "[" without "]" or a "]" without "[". */
 /**
  * Heuristic: a bracket that starts with n or m right after a vowel («trai[n]», «bie[n]», «no[m]»). That
@@ -150,6 +193,38 @@ const NASAL_MARKED_SILENT_PATTERN = /[aeiouyàâäéèêëîïôöûùü]\[[nm]/
 
 export function marksNasalConsonantSilent(markedWord: string): boolean {
   return NASAL_MARKED_SILENT_PATTERN.test(markedWord);
+}
+
+/** Words after which «tous» is an adjective («tou[s] les jours»): its s stays silent. */
+const DETERMINERS_AFTER_TOUS = new Set(['les', 'ces', 'mes', 'tes', 'ses', 'nos', 'vos', 'leurs', 'deux', 'trois', 'quatre', 'cinq', 'six', 'ceux']);
+/** «Bonjour à tou[s] !», «on est tou[s] sortis»: «tous» without a determiner after it is the pronoun, its s is pronounced. */
+export function marksPronounTousSilent(markedWord: string, nextPlainWord: string | null): boolean {
+  return /(^|')tou\[s\]$/.test(markedWord) && (nextPlainWord === null || !DETERMINERS_AFTER_TOUS.has(nextPlainWord));
+}
+
+/**
+ * «plu[s] de pain», «en plu[s]», «un peu plu[s].»: «plus» meaning «more» pronounces its s. Not a
+ * warning: the negation «ne … plus» (any «ne»/«n'» before it in the line), «non plus» and the
+ * comparative «plus grand», «plus … que».
+ */
+export function marksPlusMeaningMoreSilent(markedWord: string, context: { previousPlainWords: readonly string[]; nextPlainWord: string | null; isClauseEnd: boolean }): boolean {
+  if (markedWord !== 'plu[s]') return false;
+  if (context.previousPlainWords.some((previousWord) => previousWord === 'ne' || previousWord.startsWith("n'"))) return false;
+  const wordBefore = context.previousPlainWords.at(-1);
+  if (wordBefore === 'non') return false;
+  const isFollowedByDe = context.nextPlainWord !== null && (context.nextPlainWord === 'de' || context.nextPlainWord.startsWith("d'"));
+  return isFollowedByDe || wordBefore === 'en' || wordBefore === 'de' || context.isClauseEnd;
+}
+
+/** mars, bus, autobus, terminus, foot, week-end: the final consonant is pronounced, never silent. */
+const PRONOUNCED_FINAL_CONSONANT_PATTERN = /(^|')(mar\[s\]|bu\[s\]|autobu\[s\]|terminu\[s\]|foo\[t\]|week-en\[d\])$/;
+export function marksPronouncedFinalConsonantSilent(markedWord: string): boolean {
+  return PRONOUNCED_FINAL_CONSONANT_PATTERN.test(markedWord);
+}
+
+/** «les onze joueurs»: no liaison and no elision before «onze» / «onzième». */
+export function isLiaisonBeforeOnze(nextPlainWord: string): boolean {
+  return /^onz(e|ième)s?$/.test(nextPlainWord);
 }
 
 export function findUnbalancedBracket(markedText: string): string | null {
@@ -255,7 +330,24 @@ function addLocation(locations: SourceLocation[], location: SourceLocation): voi
   if (locations.length < MAXIMUM_LOCATIONS_PER_ENTRY) locations.push(location);
 }
 
-export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], knownCharacterIds: ReadonlySet<string>): MarkupReport {
+/** «f:la voisin[e]»: how a gender group is written in the approved forms. */
+export const approvedGenderGroupKey = (entry: Pick<MarkedFormEntry, 'gender' | 'markedForm'>): string => `${entry.gender ?? 'm'}:${entry.markedForm}`;
+
+/** The approved forms of a report (run on the published episodes after a native review). */
+export function approvedFormsOf(markupReport: MarkupReport, approvedFrom: string): ApprovedMarkupForms {
+  return {
+    approvedFrom,
+    silentLetterForms: markupReport.silentLetterForms.map((entry) => entry.markedForm),
+    liaisons: markupReport.liaisons.map((entry) => entry.markedForm),
+    genderGroups: markupReport.genderGroups.map(approvedGenderGroupKey),
+  };
+}
+
+export function buildMarkupReport(
+  sourceFiles: readonly MarkupSourceFile[],
+  knownCharacterIds: ReadonlySet<string>,
+  approvedForms?: ApprovedMarkupForms,
+): MarkupReport {
   const silentLetterForms = new FormCounter();
   const liaisons = new FormCounter();
   const genderGroups = new FormCounter();
@@ -295,7 +387,7 @@ export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], know
 
         if (hasSilentLetters) {
           silentLetterForms.add(markedWord, plainWord, episodeId);
-          for (const markedPart of comparableWordParts(markedWord)) {
+          for (const markedPart of partsToCompare(comparableWordParts(markedWord))) {
             const plainPart = markedPart.replace(/[[\]]/g, '');
             const variants = markingsByPlainPart.get(plainPart) ?? new Map<string, MarkingVariantBuilder>();
             const variant = variants.get(markedPart) ?? { fullFormCounts: new Map<string, number>(), occurrenceCount: 0, locations: [] };
@@ -311,6 +403,24 @@ export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], know
           if (/i\[r\]$/.test(markedWord)) {
             warnings.push({ warningKind: 'silentRAfterI', detail: `«${markedWord}»: en -ir la r se pronuncia (partir, venir, plaisir)`, location });
           }
+          const followingWord = displayWords[wordIndex + 1];
+          const nextPlainWordOrNull = followingWord && !/[.!?;:…]/.test(displayWord.trailingText) ? toLowerFrench(plainWordOf(followingWord)) : null;
+          if (marksPronounTousSilent(markedWord, nextPlainWordOrNull)) {
+            warnings.push({ warningKind: 'tousPronounSilentS', detail: `«${markedWord}»: «tous» pronombre (sin determinante detrás) pronuncia la s`, location });
+          }
+          const previousPlainWords = displayWords.slice(0, wordIndex).map((previousWord) => toLowerFrench(plainWordOf(previousWord)));
+          if (
+            marksPlusMeaningMoreSilent(markedWord, {
+              previousPlainWords,
+              nextPlainWord: followingWord ? toLowerFrench(plainWordOf(followingWord)) : null,
+              isClauseEnd: !followingWord || /[.!?;]/.test(displayWord.trailingText),
+            })
+          ) {
+            warnings.push({ warningKind: 'plusMoreSilentS', detail: `«${markedWord}»: «plus» con sentido de «más» (plus de, en plus, al final) pronuncia la s`, location });
+          }
+          if (marksPronouncedFinalConsonantSilent(markedWord)) {
+            warnings.push({ warningKind: 'pronouncedFinalConsonantSilent', detail: `«${markedWord}»: la consonante final se pronuncia (mars, bus, foot, week-end)`, location });
+          }
         }
 
         const nextWord = displayWords[wordIndex + 1];
@@ -321,6 +431,7 @@ export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], know
             warnings.push({ warningKind: 'liaisonBeforeConsonant', detail: `«${plainWord}‿${nextPlainWord}»`, location });
           }
           if (plainWord === 'et') warnings.push({ warningKind: 'liaisonAfterEt', detail: `«et‿${nextPlainWord}»: tras «et» nunca hay liaison`, location });
+          if (isLiaisonBeforeOnze(nextPlainWord)) warnings.push({ warningKind: 'liaisonBeforeOnze', detail: `«${plainWord}‿${nextPlainWord}»: delante de «onze» no hay liaison`, location });
         }
       });
 
@@ -378,10 +489,32 @@ export function buildMarkupReport(sourceFiles: readonly MarkupSourceFile[], know
     }))
     .sort((firstEntry, secondEntry) => compareFrench(firstEntry.noun, secondEntry.noun));
 
+  const approvedSilentLetterForms = new Set(approvedForms?.silentLetterForms ?? []);
+  const approvedLiaisons = new Set(approvedForms?.liaisons ?? []);
+  const approvedGenderGroups = new Set(approvedForms?.genderGroups ?? []);
+  const withNewFlag = (entries: MarkedFormEntry[], isApproved: (entry: MarkedFormEntry) => boolean): MarkedFormEntry[] =>
+    approvedForms ? entries.map((entry) => ({ ...entry, isNew: !isApproved(entry) })) : entries;
+  const silentLetterEntries = withNewFlag(silentLetterForms.sortedEntries(), (entry) => approvedSilentLetterForms.has(entry.markedForm));
+  const liaisonEntries = withNewFlag(liaisons.sortedEntries(), (entry) => approvedLiaisons.has(entry.markedForm));
+  const genderGroupEntries = withNewFlag(genderGroups.sortedEntries(), (entry) => approvedGenderGroups.has(approvedGenderGroupKey(entry)));
+  if (approvedForms) {
+    // A variant is approved when one of its full forms is an approved silent-letter form.
+    for (const inconsistency of inconsistentMarkings) {
+      for (const variant of inconsistency.variants) variant.isNew = !variant.fullForms.some((fullForm) => approvedSilentLetterForms.has(fullForm.replace(/ ×\d+$/, '')));
+    }
+  }
+  const countNew = (entries: readonly MarkedFormEntry[]) => entries.filter((entry) => entry.isNew).length;
+
   return {
-    silentLetterForms: silentLetterForms.sortedEntries(),
-    liaisons: liaisons.sortedEntries(),
-    genderGroups: genderGroups.sortedEntries(),
+    silentLetterForms: silentLetterEntries,
+    liaisons: liaisonEntries,
+    genderGroups: genderGroupEntries,
+    ...(approvedForms
+      ? {
+          approvedFrom: approvedForms.approvedFrom,
+          newFormCounts: { silentLetterForms: countNew(silentLetterEntries), liaisons: countNew(liaisonEntries), genderGroups: countNew(genderGroupEntries) },
+        }
+      : {}),
     inconsistentMarkings,
     inconsistentGenders,
     warnings,
@@ -402,29 +535,51 @@ const WARNING_TITLES: Record<MarkupWarningKind, string> = {
   silentRAfterI: 'r final muda en palabras en -ir',
   liaisonAfterEt: '‿ después de «et»',
   nasalMarkedSilent: 'n/m de una vocal nasal marcada como muda',
+  tousPronounSilentS: '«tous» pronombre con la s marcada como muda',
+  plusMoreSilentS: '«plus» = «más» con la s marcada como muda',
+  pronouncedFinalConsonantSilent: 'Consonante final pronunciada marcada como muda (mars, bus, foot, week-end)',
+  liaisonBeforeOnze: '‿ delante de «onze»',
 };
 
 const episodeNumbers = (episodeIds: readonly string[]): string => episodeIds.map((episodeId) => String(Number(episodeId.replace(/\D/g, '')))).join(', ');
 const code = (text: string): string => `\`${text.replace(/`/g, "'")}\``;
 const locationText = (location: SourceLocation): string => `${location.relativePath}:${location.line}`;
 
-function formTable(entries: readonly MarkedFormEntry[], withGender: boolean): string[] {
+const NEW_FORM_MARK = '★ nueva';
+
+/** With approved forms: a column «Estado» (★ nueva / aprobada) and the new forms first. */
+function formTable(entries: readonly MarkedFormEntry[], withGender: boolean, hasApprovedForms: boolean): string[] {
   if (entries.length === 0) return ['Ninguna.'];
+  const sortedEntries = hasApprovedForms ? [...entries.filter((entry) => entry.isNew), ...entries.filter((entry) => !entry.isNew)] : entries;
+  const statusHeader = hasApprovedForms ? ' Estado |' : '';
+  const statusRule = hasApprovedForms ? '---|' : '';
+  const statusCell = (entry: MarkedFormEntry) => (hasApprovedForms ? ` ${entry.isNew ? NEW_FORM_MARK : 'aprobada'} |` : '');
   const header = withGender
-    ? ['| ☐ | Grupo | Género | Apariciones | Episodios |', '|---|---|---|---|---|']
-    : ['| ☐ | Forma marcada | Apariciones | Episodios |', '|---|---|---|---|'];
+    ? [`| ☐ | Grupo | Género | Apariciones | Episodios |${statusHeader}`, `|---|---|---|---|---|${statusRule}`]
+    : [`| ☐ | Forma marcada | Apariciones | Episodios |${statusHeader}`, `|---|---|---|---|${statusRule}`];
   return [
     ...header,
-    ...entries.map((entry) =>
+    ...sortedEntries.map((entry) =>
       withGender
-        ? `| ☐ | ${code(entry.markedForm)} | ${entry.gender === 'f' ? 'f.' : 'm.'} | ${entry.occurrenceCount} | ${episodeNumbers(entry.episodeIds)} |`
-        : `| ☐ | ${code(entry.markedForm)} | ${entry.occurrenceCount} | ${episodeNumbers(entry.episodeIds)} |`,
+        ? `| ☐ | ${code(entry.markedForm)} | ${entry.gender === 'f' ? 'f.' : 'm.'} | ${entry.occurrenceCount} | ${episodeNumbers(entry.episodeIds)} |${statusCell(entry)}`
+        : `| ☐ | ${code(entry.markedForm)} | ${entry.occurrenceCount} | ${episodeNumbers(entry.episodeIds)} |${statusCell(entry)}`,
     ),
   ];
 }
 
 export function renderMarkupReportMarkdown(markupReport: MarkupReport): string {
   const warningKinds = Object.keys(WARNING_TITLES) as MarkupWarningKind[];
+  const hasApprovedForms = markupReport.newFormCounts !== undefined;
+  const newFormCounts = markupReport.newFormCounts;
+  const approvedFormsLines = newFormCounts
+    ? [
+        `Formas aprobadas: ${markupReport.approvedFrom ?? ''} (\`content/markup-approved-forms.json\`). Solo hace falta revisar las marcadas ${NEW_FORM_MARK}: van primero en cada tabla.`,
+        '',
+      ]
+    : [];
+  const newFormSummaryLines = newFormCounts
+    ? [`- Formas nuevas (sin aprobar): ${newFormCounts.silentLetterForms} con letras mudas, ${newFormCounts.liaisons} liaisons, ${newFormCounts.genderGroups} grupos con género`]
+    : [];
   const lines: string[] = [
     `# Informe de marcado — Episodios ${episodeNumbers([markupReport.episodeIds[0] ?? '', markupReport.episodeIds.at(-1) ?? ''].filter(Boolean)).replace(', ', '–')}`,
     '',
@@ -433,12 +588,14 @@ export function renderMarkupReportMarkdown(markupReport: MarkupReport): string {
     '',
     'Leyenda: `[x]` letra muda · `‿` liaison · grupo nominal con género (m./f.). Todo en minúsculas.',
     '',
+    ...approvedFormsLines,
     '## Resumen',
     '',
     `- Archivos revisados: ${markupReport.scannedFileCount} (episodios ${episodeNumbers(markupReport.episodeIds)})`,
     `- Formas con letras mudas: ${markupReport.silentLetterForms.length}`,
     `- Liaisons distintas: ${markupReport.liaisons.length}`,
     `- Grupos con género: ${markupReport.genderGroups.length}`,
+    ...newFormSummaryLines,
     `- Inconsistencias: ${markupReport.inconsistentMarkings.length} de letras mudas, ${markupReport.inconsistentGenders.length} de género`,
     `- Avisos para revisar: ${markupReport.warnings.length}`,
     `- Hablantes que no están en characters.json: ${markupReport.unknownSpeakers.length}`,
@@ -447,15 +604,15 @@ export function renderMarkupReportMarkdown(markupReport: MarkupReport): string {
     '',
     '### 1a. Letras mudas',
     '',
-    ...formTable(markupReport.silentLetterForms, false),
+    ...formTable(markupReport.silentLetterForms, false, hasApprovedForms),
     '',
     '### 1b. Liaisons',
     '',
-    ...formTable(markupReport.liaisons, false),
+    ...formTable(markupReport.liaisons, false, hasApprovedForms),
     '',
     '### 1c. Género',
     '',
-    ...formTable(markupReport.genderGroups, true),
+    ...formTable(markupReport.genderGroups, true, hasApprovedForms),
     '',
     '## 2. Inconsistencias',
     '',
@@ -466,7 +623,8 @@ export function renderMarkupReportMarkdown(markupReport: MarkupReport): string {
   for (const inconsistency of markupReport.inconsistentMarkings) {
     lines.push(`### ${code(inconsistency.plainWord)}`, '');
     for (const variant of inconsistency.variants) {
-      lines.push(`- ☐ ${code(variant.marking)} — ${variant.occurrenceCount}× (${variant.fullForms.map(code).join(', ')})`);
+      const variantStatus = variant.isNew === undefined ? '' : variant.isNew ? ` — ${NEW_FORM_MARK}` : ' — aprobada';
+      lines.push(`- ☐ ${code(variant.marking)} — ${variant.occurrenceCount}× (${variant.fullForms.map(code).join(', ')})${variantStatus}`);
       for (const location of variant.locations) lines.push(`  - ${locationText(location)}: ${code(location.excerpt)}`);
     }
     lines.push('');

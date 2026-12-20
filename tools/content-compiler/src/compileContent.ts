@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { CONTENT_SCHEMA_VERSION, episodeSchema, type Character, type Episode, type Lesson, type PlacementTest, type Season, type SpokenSentence } from '@franzoesisch/content-schema';
-import { audioPathFor, type AudioRendering, type SpeechSpeed } from './audioNaming';
+import { audioPathFor, speechTextOf, type AudioRendering, type SpeechSpeed } from './audioNaming';
 import { compileLessonSource, NARRATOR_CHARACTER_ID, reportZodIssues } from './compileLesson';
 import { compilePlacementSource } from './compilePlacement';
 import type { ContentDiagnostic } from './diagnostics';
@@ -63,11 +63,15 @@ function loadCharacters(contentRoot: string, diagnostics: ContentDiagnostic[]): 
     diagnostics.push({ filePath: displayPath, line: 1, column: 1, message: `falta el personaje "${NARRATOR_CHARACTER_ID}" (voz de tarjetas y mini-juegos)` });
   }
   for (const message of findMainVoiceConflicts(parsedCharacters.data)) diagnostics.push({ filePath: displayPath, line: 1, column: 1, message });
-  return parsedCharacters.data.map(({ id, displayName, voiceName }) => ({ id, displayName, voiceName }));
+  return parsedCharacters.data.map(({ id, displayName, voiceName, voicePitch }) => ({ id, displayName, voiceName, ...(voicePitch ? { voicePitch } : {}) }));
 }
 
-/** The main characters keep their voices to themselves: nobody else may sound like Claire or Katrin. */
-export const MAIN_CHARACTER_IDS: readonly string[] = ['katrin', 'claire', 'laurent', 'roux', 'bernard'];
+/**
+ * The characters who come back in every season keep their voices to themselves: nobody else may sound
+ * like Katrin, Claire, Monsieur Garnier, the narrator or the announcements. Season 2 reuses the voices
+ * of season-1 characters who do not come back (Monsieur Laurent, Madame Roux, Thomas …).
+ */
+export const MAIN_CHARACTER_IDS: readonly string[] = ['katrin', 'claire', 'garnier', 'narrator', 'annonce'];
 
 export function findMainVoiceConflicts(characterSources: readonly CharacterSource[]): string[] {
   const mainCharacterIdByVoice = new Map(
@@ -129,6 +133,26 @@ function collectSpokenSentences(contentDocument: Lesson | Episode | PlacementTes
   };
   visit(contentDocument);
   return spokenSentences;
+}
+
+function speakerIdsBySharedVoice(contentDocuments: readonly (Lesson | Episode)[], charactersById: ReadonlyMap<string, Character>): [string, Set<string>][] {
+  const speakerIdsByVoice = new Map<string, Set<string>>();
+  for (const spokenSentence of contentDocuments.flatMap(collectSpokenSentences)) {
+    const voiceName = charactersById.get(spokenSentence.speakerId)?.voiceName;
+    if (!voiceName) continue;
+    speakerIdsByVoice.set(voiceName, (speakerIdsByVoice.get(voiceName) ?? new Set()).add(spokenSentence.speakerId));
+  }
+  return [...speakerIdsByVoice].filter(([, speakerIds]) => speakerIds.size > 1);
+}
+
+/**
+ * Rule 2 of the voices (season 2): two characters never share a voice in the same episode, even with a
+ * different pitch. A secondary voice may come back in another episode for somebody else.
+ */
+export function findSharedVoicesInEpisode(episodeLessons: readonly Lesson[], charactersById: ReadonlyMap<string, Character>): string[] {
+  return speakerIdsBySharedVoice(episodeLessons, charactersById).map(
+    ([voiceName, speakerIds]) => `${[...speakerIds].join(' y ')} hablan en este episodio con la misma voz (${voiceName}): cambia una en characters.json`,
+  );
 }
 
 /** Two people who speak in the same lesson must not sound alike (secondary voices are shared across episodes). */
@@ -204,6 +228,7 @@ export function compileContent(contentRoot: string): ContentCompileResult {
       lessons.push(lessonResult.lesson);
     });
 
+    for (const message of findSharedVoicesInEpisode(lessons, charactersById)) diagnostics.push({ filePath: episodeDisplayPath, line: 1, column: 1, message });
     const episodeExtras = compileEpisodeExtras(episodeYaml, episodeSource, charactersById);
     diagnostics.push(...episodeYaml.diagnostics.filter((diagnostic) => !diagnostics.includes(diagnostic)));
     if (!episodeExtras) continue;
@@ -236,15 +261,18 @@ export function compileContent(contentRoot: string): ContentCompileResult {
   const collectAudioJobs = (audioSources: readonly (Lesson | Episode | PlacementTest)[]): Map<string, AudioJob> => {
     const audioJobsByPath = new Map<string, AudioJob>();
     for (const spokenSentence of audioSources.flatMap(collectSpokenSentences)) {
-      const voiceName = charactersById.get(spokenSentence.speakerId)?.voiceName;
-      if (!voiceName) continue;
+      const speaker = charactersById.get(spokenSentence.speakerId);
+      if (!speaker) continue;
+      const voiceName = speaker.voiceName;
       const audioRendering: AudioRendering = {
         ...(spokenSentence.spellOut ? { spellOut: true } : {}),
         ...(spokenSentence.audioEffect ? { audioEffect: spokenSentence.audioEffect } : {}),
+        ...(speaker.voicePitch ? { voicePitch: speaker.voicePitch } : {}),
       };
       for (const speed of ['normal', 'slow', 'natural'] as const) {
         const audioPath = audioPathFor(spokenSentence.sentence.cleanText, voiceName, speed, audioRendering);
-        audioJobsByPath.set(audioPath, { path: audioPath, cleanText: spokenSentence.sentence.cleanText, voiceName, speed, ...audioRendering });
+        // The voice never reads an emoji: it is only shown on screen.
+        audioJobsByPath.set(audioPath, { path: audioPath, cleanText: speechTextOf(spokenSentence.sentence.cleanText), voiceName, speed, ...audioRendering });
       }
     }
     return audioJobsByPath;

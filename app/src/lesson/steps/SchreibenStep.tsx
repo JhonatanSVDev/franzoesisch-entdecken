@@ -15,6 +15,8 @@ import { MINIMUM_TOUCH_SIZE } from '../../ui/theme';
 import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
 import { LightMarkdownText } from '../components/LightMarkdownText';
 import { MessageBubble } from '../components/MessageBubble';
+import { ReadAloudSpeech } from '../components/ReadAloudSpeech';
+import { offersReadAloud } from '../readAloud';
 import { WritingFormFrame } from '../components/WritingFormFrame';
 import { useWritingCheck } from '../useWritingCheck';
 import { isWritingEditable } from '../writingCheck';
@@ -35,7 +37,8 @@ type Schreiben = NonNullable<Lesson['schreiben']>;
  * Schreiben (PRD 4.10, v6): a short message she would really write. Big text field with an accent
  * bar and optional help blocks (inserted at the cursor); «Prüfen» asks the Worker online, offline
  * the example answers are shown for a self-check. Nothing she writes is stored. From episode 3 the
- * text can also go into a web form, a review (stars, title) or a formal e-mail (subject).
+ * text can also go into a web form, a review (stars, title) or a formal e-mail (subject); season 2
+ * adds a group chat, a card, a diary page and a speech, which she may then read aloud (Ep. 12).
  */
 export function SchreibenStep({ lesson }: { lesson: Lesson }) {
   const schreiben = lesson.schreiben;
@@ -238,6 +241,8 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
           <ActionButton buttonLabel={text.writeAgain} iconName="create-outline" onPress={writeAgain} />
         </>
       ) : null}
+
+      {offersReadAloud(form, checkState.phase, writtenText) ? <ReadAloudSpeech key={writtenText} schreibenId={schreiben.id} writtenSpeech={writtenText} /> : null}
     </>
   );
 }

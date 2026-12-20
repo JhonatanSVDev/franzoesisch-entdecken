@@ -63,6 +63,9 @@ export default function EpisodeClosingScreen() {
         <Card>
           <SectionHeader iconName="mail-open-outline">{text.epilogueTitle}</SectionHeader>
           <ReadingDocumentView readingDocument={episode.epilogue} />
+          {(episode.additionalEpilogueDocuments ?? []).map((epilogueDocument, documentIndex) => (
+            <ReadingDocumentView key={documentIndex} readingDocument={epilogueDocument} />
+          ))}
         </Card>
       ) : null}
 

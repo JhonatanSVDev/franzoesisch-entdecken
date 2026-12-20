@@ -1,13 +1,14 @@
 /**
  * npm run content:publish
- * Uploads content/build/publish/ to the app's own R2 bucket, under content/v3/. Only files whose
+ * Uploads content/build/publish/ to the app's own R2 bucket, under content/v4/. Only files whose
  * SHA-256 differs from the published manifest are uploaded; manifest.json goes last, so the app
  * never sees a manifest that points to files that are not there yet. Old files are not deleted
  * (a phone still on the previous manifest can finish its download).
  *
- * content/v3/ holds schema v4 (episode status, PRD v7.1). Older APKs read older folders: 1.0.x
- * content/v1/ (schema v2) and 1.1.x content/v2/ (schema v3). Those manifests are kept as they are and
- * only their release info is refreshed, so the old APKs show «neue Version».
+ * content/v4/ holds schema v5 (season 2, APK 1.3.0). Older APKs read older folders: 1.0.x content/v1/
+ * (schema v2), 1.1.x content/v2/ (schema v3) and 1.2.x content/v3/ (schema v4, season 1). Those
+ * manifests are kept as they are and only their release info is refreshed, so the old APKs show
+ * «neue Version».
  *
  * Drafts (PRD v7.1 7.2) are never published: a manifest marked isDraftPreview (content/build/drafts)
  * or an episode with status "draft" stops the publication before anything is uploaded.
@@ -20,9 +21,9 @@ import { contentManifestSchema, episodeSchema, type ContentManifest } from '@fra
 
 /** The ONLY bucket this script may write to. */
 export const CONTENT_BUCKET_NAME = 'francais-entdecken-content';
-export const CONTENT_KEY_PREFIX = 'content/v3/';
-/** Content for older APKs (1.0.x: schema v2, 1.1.x: schema v3). Never rewritten again, except its release info. */
-export const LEGACY_CONTENT_KEY_PREFIXES = ['content/v1/', 'content/v2/'] as const;
+export const CONTENT_KEY_PREFIX = 'content/v4/';
+/** Content for older APKs (1.0.x: schema v2, 1.1.x: schema v3, 1.2.x: schema v4). Never rewritten again, except its release info. */
+export const LEGACY_CONTENT_KEY_PREFIXES = ['content/v1/', 'content/v2/', 'content/v3/'] as const;
 const FORBIDDEN_BUCKET_PATTERN = /bodyli/i;
 
 export function assertAllowedBucket(bucketName: string): void {
@@ -65,7 +66,7 @@ export interface PublishReport {
   unchangedCount: number;
   previousContentVersion: string | null;
   contentVersion: string;
-  /** True when an old manifest (content/v1/, content/v2/) got the new release info (update notice for old APKs). */
+  /** True when an old manifest (content/v1/ to content/v3/) got the new release info (update notice for old APKs). */
   legacyNoticeUpdated: boolean;
 }
 
@@ -145,7 +146,7 @@ export function assertContainsNoDrafts(localManifest: ContentManifest, publishRo
 }
 
 /**
- * Copies latestAppVersion/minAppVersion/apkDownloadUrl into an old manifest (content/v1/, content/v2/),
+ * Copies latestAppVersion/minAppVersion/apkDownloadUrl into an old manifest (content/v1/ to content/v3/),
  * leaving everything else untouched, so the APKs that read it tell her to update.
  */
 async function refreshLegacyReleaseInfo(

@@ -127,6 +127,7 @@ export function useDeviceSpeechRecognition() {
   const errorRef = useRef<{ errorCode: string; errorMessage: string } | null>(null);
   const resolveOutcomeRef = useRef<((recognitionOutcome: DeviceRecognitionOutcome) => void) | null>(null);
   const safetyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const maximumListeningMillisecondsRef = useRef(MAXIMUM_RECORDING_MILLISECONDS);
 
   const logEvent = useCallback((eventName: RecognitionEventName, detail?: string) => {
     if (!resolveOutcomeRef.current) return; // not our session (e.g. another card's recogniser)
@@ -163,7 +164,7 @@ export function useDeviceSpeechRecognition() {
     safetyTimeoutRef.current = setTimeout(() => {
       logEvent('safety-timeout');
       ExpoSpeechRecognitionModule.stop();
-    }, MAXIMUM_RECORDING_MILLISECONDS);
+    }, maximumListeningMillisecondsRef.current);
   });
   useSpeechRecognitionEvent('audiostart', () => logEvent('audiostart'));
   useSpeechRecognitionEvent('speechstart', () => logEvent('speechstart'));
@@ -215,9 +216,10 @@ export function useDeviceSpeechRecognition() {
     });
   });
 
-  /** Resolves after the recogniser ends (silence detected, stop() pressed, or 15 s). */
-  const listenOnce = useCallback(async (): Promise<DeviceRecognitionOutcome> => {
+  /** Resolves after the recogniser ends (silence detected, stop() pressed, or 15 s / the given maximum). */
+  const listenOnce = useCallback(async (maximumListeningMilliseconds: number = MAXIMUM_RECORDING_MILLISECONDS): Promise<DeviceRecognitionOutcome> => {
     const preparationStartTime = Date.now();
+    maximumListeningMillisecondsRef.current = maximumListeningMilliseconds;
     // Nothing else may hold the microphone or play sound while the recogniser starts.
     stopAllPlayback();
     const recorderWasStopped = await releaseMicrophoneFromRecorder();
@@ -266,11 +268,11 @@ export function useDeviceSpeechRecognition() {
         volumeChangeEventOptions: { enabled: true, intervalMillis: 200 },
         ...(RECOGNITION_EXPERIMENTS.sendSilenceExtras ? { androidIntentOptions: ANDROID_SILENCE_EXTRAS } : {}),
       });
-      // Fallback limit in case "start" never arrives; replaced by the 15 s limit once ready.
+      // Fallback limit in case "start" never arrives; replaced by the real limit once ready.
       safetyTimeoutRef.current = setTimeout(() => {
         logEvent('safety-timeout');
         ExpoSpeechRecognitionModule.stop();
-      }, MAXIMUM_RECORDING_MILLISECONDS + 5000);
+      }, maximumListeningMilliseconds + 5000);
     });
   }, [logEvent, refreshCapabilities]);
 

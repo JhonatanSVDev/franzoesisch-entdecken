@@ -1,7 +1,8 @@
 /**
  * GET /content/manifest.json and GET /content/<file> — lesson content published by
  * `npm run content:publish` to R2 (bucket francais-entdecken-content).
- * - /content/v3/<file> → content/v3/<file>: schema v4, episode status (app 1.2.0 and later).
+ * - /content/v4/<file> → content/v4/<file>: schema v5, season 2 (app 1.3.0 and later).
+ * - /content/v3/<file> → content/v3/<file>: schema v4, season 1 (app 1.2.x); only its update notice changes.
  * - /content/v2/<file> → content/v2/<file>: schema v3 with seasons (app 1.1.x); only its update notice changes.
  * - /content/<file>    → content/v1/<file>: what APKs 1.0.x download; only its update notice changes.
  * Requires the app token like every other route, but does NOT count against the daily request
@@ -14,7 +15,7 @@ import type { WorkerEnvironment } from './workerEnvironment';
 export const CONTENT_ROUTE_PREFIX = '/content/';
 export const CONTENT_OBJECT_PREFIX = 'content/v1/';
 /** Versioned content folders: route prefix → R2 key prefix (same name). */
-export const VERSIONED_CONTENT_PREFIXES = ['content/v2/', 'content/v3/'] as const;
+export const VERSIONED_CONTENT_PREFIXES = ['content/v2/', 'content/v3/', 'content/v4/'] as const;
 
 const ALLOWED_CONTENT_PATH = /^(manifest\.json|placement\/placement\.json|episodes\/[a-z0-9-]+\/(episode\.json|lessons\/[a-z0-9-]+\.json)|audio\/[0-9a-f]{32}\.mp3|images\/[a-z0-9-]+\.(png|webp|jpg))$/;
 

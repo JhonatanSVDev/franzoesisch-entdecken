@@ -1,9 +1,12 @@
 /**
  * A Lesen document styled like the real thing (PRD 4.9; episodes 3–6 add the paper documents):
  * notice, chalkboard, SMS, e-mail, departure board, medicine package, doctor's advice, menu, receipt
- * and event programme. Marked words can be tapped: their audio plays and the German meaning appears
- * under the document. Columns come from the script (two or more spaces) and become real rows, so
- * they stay readable at every text size. Also used for the season epilogue.
+ * and event programme. Season 2 adds a recipe, a weather forecast, a tourist information panel, a
+ * handwritten card, a newspaper clipping, a price list, a group chat and an «état des lieux».
+ * Marked words can be tapped: their audio plays and the German meaning appears under the document.
+ * Columns come from the script (two or more spaces) and become real rows, so they stay readable at
+ * every text size. Also used for the season epilogue. A document type this app does not know is
+ * shown as a notice (the schema already turns it into one).
  */
 import type { DocumentSegment, GlossaryEntry, ReadingDocument } from '@franzoesisch/content-schema';
 import { useState, type ReactNode } from 'react';
@@ -17,7 +20,21 @@ import { ListenButtons } from '../../ui/ListenButtons';
 import { BodyText, Heading } from '../../ui/Screen';
 import { appFonts } from '../../ui/theme';
 import { createThemedStyles, useAppColors } from '../../ui/ThemeContext';
-import { isDepartureAlert, isSectionHeading, isTotalLine, lineText, splitIntoColumns } from '../documentLayout';
+import {
+  groupColumnBlocks,
+  isDepartureAlert,
+  isPlaceAndDateLine,
+  isSectionHeading,
+  isTipLabel,
+  isTotalLine,
+  isWarningLabel,
+  lineText,
+  signatureLineIndex,
+  splitCheckmarkLine,
+  splitIntoColumns,
+  splitLabeledLine,
+  splitNumberedStep,
+} from '../documentLayout';
 import { MessageBubble } from './MessageBubble';
 
 const text = germanTexts.lesson;
@@ -105,8 +122,26 @@ function DocumentBody(documentProps: DocumentProps) {
       return <ReceiptDocument {...documentProps} />;
     case 'eventProgram':
       return <EventProgramDocument {...documentProps} />;
+    case 'recipe':
+      return <RecipeDocument {...documentProps} />;
+    case 'weatherForecast':
+      return <WeatherForecastDocument {...documentProps} />;
+    case 'infoPanel':
+      return <InfoPanelDocument {...documentProps} />;
+    case 'handwrittenCard':
+      return <HandwrittenCardDocument {...documentProps} />;
+    case 'newspaperClipping':
+      return <NewspaperClippingDocument {...documentProps} />;
+    case 'priceTable':
+      return <PriceTableDocument {...documentProps} />;
+    case 'groupChat':
+      return <GroupChatDocument {...documentProps} />;
+    case 'inventoryReport':
+      return <InventoryReportDocument {...documentProps} />;
     default:
-      return documentType satisfies never;
+      // Unreachable with parsed content (an unknown type becomes "notice"); kept as a safety net.
+      documentType satisfies never;
+      return <NoticeDocument {...documentProps} />;
   }
 }
 
@@ -115,6 +150,32 @@ function DocumentLine({ segments, textStyle, renderSegments, textColor }: { segm
   return (
     <Text style={[textStyle, { color: textColor }]} accessibilityLanguage="fr-FR">
       {segments.length === 0 ? ' ' : renderSegments(segments, textColor)}
+    </Text>
+  );
+}
+
+/** «Matin : brouillard…»: the label in bold (in its own colour), the value as normal text. */
+function LabeledOrPlainLine({
+  segments,
+  textStyle,
+  renderSegments,
+  textColor,
+  labelColor,
+}: {
+  segments: readonly DocumentSegment[];
+  textStyle: TextStyle | TextStyle[];
+  renderSegments: RenderSegments;
+  textColor: string;
+  labelColor: string;
+}) {
+  const documentStyles = useDocumentStyles();
+  const labeledLine = splitLabeledLine(segments);
+  if (!labeledLine) return <DocumentLine segments={segments} textStyle={textStyle} renderSegments={renderSegments} textColor={textColor} />;
+  return (
+    <Text style={[textStyle, { color: textColor }]} accessibilityLanguage="fr-FR">
+      <Text style={[documentStyles.lineLabel, { color: labelColor }]}>{renderSegments(labeledLine.labelSegments, labelColor)}</Text>
+      {' : '}
+      {renderSegments(labeledLine.valueSegments, textColor)}
     </Text>
   );
 }
@@ -378,6 +439,300 @@ function EventProgramDocument({ readingDocument, renderSegments }: DocumentProps
   );
 }
 
+/** Recipe card: numbered steps get a round badge, «Astuce : …» becomes a framed tip. */
+function RecipeDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.recipeCard}>
+      <View style={documentStyles.recipeHeader}>
+        <AppIcon iconName="restaurant-outline" iconSize={26} iconColor={appColors.menuAccent} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.recipeHeadline} renderSegments={renderSegments} textColor={appColors.menuAccent} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) => {
+        const numberedStep = splitNumberedStep(documentLine);
+        if (numberedStep) {
+          return (
+            <View key={lineIndex} style={documentStyles.recipeStepRow}>
+              <View style={documentStyles.recipeStepBadge}>
+                <Text style={documentStyles.recipeStepNumber}>{numberedStep.stepNumber}</Text>
+              </View>
+              <View style={documentStyles.flexText}>
+                <DocumentLine segments={numberedStep.stepSegments} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} />
+              </View>
+            </View>
+          );
+        }
+        const labeledLine = splitLabeledLine(documentLine);
+        if (labeledLine && isTipLabel(labeledLine.labelSegments)) {
+          return (
+            <View key={lineIndex} style={documentStyles.recipeTip}>
+              <AppIcon iconName="bulb-outline" iconSize={24} iconColor={appColors.menuAccent} />
+              <View style={documentStyles.flexText}>
+                <LabeledOrPlainLine segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.menuAccent} />
+              </View>
+            </View>
+          );
+        }
+        return (
+          <LabeledOrPlainLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.menuAccent} />
+        );
+      })}
+    </View>
+  );
+}
+
+/** Weather forecast: sky-blue card; a line without a label is a subheading (the day); a warning gets an icon. */
+function WeatherForecastDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.weatherCard}>
+      <View style={documentStyles.weatherHeader}>
+        <AppIcon iconName="partly-sunny-outline" iconSize={30} iconColor={appColors.weatherAccent} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.weatherHeadline} renderSegments={renderSegments} textColor={appColors.weatherAccent} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) => {
+        const labeledLine = splitLabeledLine(documentLine);
+        if (!labeledLine) {
+          return <DocumentLine key={lineIndex} segments={documentLine} textStyle={[documentStyles.paperLine, documentStyles.weatherSubheading]} renderSegments={renderSegments} textColor={appColors.weatherText} />;
+        }
+        if (isWarningLabel(labeledLine.labelSegments)) {
+          return (
+            <View key={lineIndex} style={documentStyles.weatherWarning}>
+              <AppIcon iconName="warning-outline" iconSize={24} iconColor={appColors.weatherAccent} />
+              <View style={documentStyles.flexText}>
+                <LabeledOrPlainLine segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.weatherText} labelColor={appColors.weatherAccent} />
+              </View>
+            </View>
+          );
+        }
+        return (
+          <LabeledOrPlainLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.weatherText} labelColor={appColors.weatherAccent} />
+        );
+      })}
+    </View>
+  );
+}
+
+/** Tourist information panel: dark brown sign with a frame; the line under the title is its subtitle. */
+function InfoPanelDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.infoPanel}>
+      <View style={documentStyles.infoPanelHeader}>
+        <AppIcon iconName="information-circle" iconSize={30} iconColor={appColors.infoPanelAccent} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.infoPanelHeadline} renderSegments={renderSegments} textColor={appColors.infoPanelAccent} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) =>
+        lineIndex === 0 && documentLine.length > 0 && !splitLabeledLine(documentLine) ? (
+          <DocumentLine key={lineIndex} segments={documentLine} textStyle={[documentStyles.paperLine, documentStyles.infoPanelSubtitle]} renderSegments={renderSegments} textColor={appColors.infoPanelText} />
+        ) : (
+          <LabeledOrPlainLine key={lineIndex} segments={documentLine} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.infoPanelText} labelColor={appColors.infoPanelAccent} />
+        ),
+      )}
+    </View>
+  );
+}
+
+/** Handwritten card or postcard: cream paper and blue ink; place and date and the signature on the right. */
+function HandwrittenCardDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const signatureIndex = signatureLineIndex(readingDocument.documentLines);
+  return (
+    <View style={documentStyles.handwrittenCard}>
+      <View style={documentStyles.handwrittenPen}>
+        <AppIcon iconName="create-outline" iconSize={22} iconColor={appColors.cardInk} />
+      </View>
+      {readingDocument.documentLines.map((documentLine, lineIndex) => {
+        const isRightAligned = lineIndex === signatureIndex || isPlaceAndDateLine(documentLine);
+        return (
+          <LabeledOrPlainLine
+            key={lineIndex}
+            segments={documentLine}
+            textStyle={isRightAligned ? [documentStyles.handwrittenLine, documentStyles.rightAligned] : documentStyles.handwrittenLine}
+            renderSegments={renderSegments}
+            textColor={appColors.cardInk}
+            labelColor={appColors.cardInk}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+/** Newspaper clipping: masthead between rules, a headline in capitals, serif body text. */
+function NewspaperClippingDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [masthead = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.newspaper}>
+      <View style={documentStyles.newspaperMasthead}>
+        <AppIcon iconName="newspaper-outline" iconSize={22} iconColor={appColors.newspaperText} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={masthead} textStyle={documentStyles.newspaperMastheadText} renderSegments={renderSegments} textColor={appColors.newspaperText} />
+        </View>
+      </View>
+      {bodyLines.map((documentLine, lineIndex) =>
+        isSectionHeading(documentLine) ? (
+          <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.newspaperHeadline} renderSegments={renderSegments} textColor={appColors.newspaperText} />
+        ) : (
+          <DocumentLine key={lineIndex} segments={documentLine} textStyle={documentStyles.newspaperLine} renderSegments={renderSegments} textColor={appColors.newspaperText} />
+        ),
+      )}
+    </View>
+  );
+}
+
+/** Three or more columns as a real table: bold header, a rule under every row, wrapped cells. */
+function DocumentTable({ headerCells, rows, renderSegments, textColor }: { headerCells: DocumentSegment[][]; rows: DocumentSegment[][][]; renderSegments: RenderSegments; textColor: string }) {
+  const documentStyles = useDocumentStyles();
+  const renderRow = (rowCells: DocumentSegment[][], isHeader: boolean, rowKey: string) => (
+    <View key={rowKey} style={[documentStyles.tableRow, isHeader && documentStyles.tableHeaderRow]}>
+      {rowCells.map((cellSegments, cellIndex) => (
+        <Text
+          key={cellIndex}
+          accessibilityLanguage="fr-FR"
+          style={[documentStyles.tableCell, cellIndex === 0 && documentStyles.tableFirstCell, isHeader && documentStyles.tableHeaderCell, { color: textColor }]}
+        >
+          {renderSegments(cellSegments, textColor)}
+        </Text>
+      ))}
+    </View>
+  );
+  return (
+    <View style={documentStyles.table}>
+      {renderRow(headerCells, true, 'header')}
+      {rows.map((rowCells, rowIndex) => renderRow(rowCells, false, `row-${rowIndex}`))}
+    </View>
+  );
+}
+
+/** Two cells side by side («Locataire : …   Propriétaire : …»); they wrap under each other when narrow. */
+function DocumentPair({ cells, renderSegments, textColor, labelColor }: { cells: DocumentSegment[][]; renderSegments: RenderSegments; textColor: string; labelColor: string }) {
+  const documentStyles = useDocumentStyles();
+  return (
+    <View style={documentStyles.pairRow}>
+      {cells.map((cellSegments, cellIndex) => (
+        <View key={cellIndex} style={documentStyles.pairCell}>
+          <LabeledOrPlainLine segments={cellSegments} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={textColor} labelColor={labelColor} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** La Poste price list: yellow band, a table of weights and prices, ticks for what is included. */
+function PriceTableDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.priceList}>
+      <View style={documentStyles.postBand}>
+        <AppIcon iconName="cube-outline" iconSize={28} iconColor={appColors.onPostBand} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.postBandHeadline} renderSegments={renderSegments} textColor={appColors.onPostBand} />
+        </View>
+      </View>
+      <View style={documentStyles.priceListBody}>
+        {groupColumnBlocks(bodyLines).map((columnBlock, blockIndex) => {
+          if (columnBlock.kind === 'table') {
+            return <DocumentTable key={blockIndex} headerCells={columnBlock.headerCells} rows={columnBlock.rows} renderSegments={renderSegments} textColor={appColors.paperText} />;
+          }
+          if (columnBlock.kind === 'pair') {
+            return <DocumentPair key={blockIndex} cells={columnBlock.cells} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.paperText} />;
+          }
+          const includedService = splitCheckmarkLine(columnBlock.segments);
+          if (includedService) {
+            return (
+              <View key={blockIndex} style={documentStyles.checkmarkRow}>
+                <AppIcon iconName="checkmark-circle" iconSize={22} iconColor={appColors.goodWordText} />
+                <View style={documentStyles.flexText}>
+                  <DocumentLine segments={includedService} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} />
+                </View>
+              </View>
+            );
+          }
+          return (
+            <LabeledOrPlainLine key={blockIndex} segments={columnBlock.segments} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.paperText} />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** «État des lieux»: a printed form with the rooms as a table and the signatures at the bottom. */
+function InventoryReportDocument({ readingDocument, renderSegments }: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  return (
+    <View style={documentStyles.reportSheet}>
+      <View style={documentStyles.reportHeader}>
+        <AppIcon iconName="clipboard-outline" iconSize={26} iconColor={appColors.paperText} />
+        <View style={documentStyles.flexText}>
+          <DocumentLine segments={headline} textStyle={documentStyles.reportHeadline} renderSegments={renderSegments} textColor={appColors.paperText} />
+        </View>
+      </View>
+      {groupColumnBlocks(bodyLines).map((columnBlock, blockIndex) => {
+        if (columnBlock.kind === 'table') {
+          return <DocumentTable key={blockIndex} headerCells={columnBlock.headerCells} rows={columnBlock.rows} renderSegments={renderSegments} textColor={appColors.paperText} />;
+        }
+        if (columnBlock.kind === 'pair') {
+          return <DocumentPair key={blockIndex} cells={columnBlock.cells} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.paperText} />;
+        }
+        return (
+          <LabeledOrPlainLine key={blockIndex} segments={columnBlock.segments} textStyle={documentStyles.paperLine} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.paperText} />
+        );
+      })}
+    </View>
+  );
+}
+
+/** Group chat: the group name and its members on top, then every message with its sender. */
+function GroupChatDocument(documentProps: DocumentProps) {
+  const documentStyles = useDocumentStyles();
+  const appColors = useAppColors();
+  const groupChat = documentProps.readingDocument.groupChat;
+  if (!groupChat) return <MessageDocument {...documentProps} />;
+  return (
+    <View style={documentStyles.chatWindow}>
+      <View style={documentStyles.chatHeader}>
+        <AppIcon iconName="people-circle-outline" iconSize={34} iconColor={appColors.primary} />
+        <View style={documentStyles.flexText}>
+          <Text style={documentStyles.chatGroupName} accessibilityLanguage="fr-FR">
+            {groupChat.groupName}
+          </Text>
+          <Text style={documentStyles.chatMemberCount}>{text.groupMemberCount(groupChat.memberCount)}</Text>
+        </View>
+      </View>
+      <View style={documentStyles.chatMessages}>
+        {groupChat.messages.map((chatMessage, messageIndex) => (
+          <MessageBubble key={messageIndex} senderName={chatMessage.senderName}>
+            {chatMessage.lines.map((messageLine, lineIndex) => (
+              <DocumentLine key={lineIndex} segments={messageLine} textStyle={documentStyles.messageLine} renderSegments={documentProps.renderSegments} textColor={appColors.messageBubbleText} />
+            ))}
+          </MessageBubble>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const useDocumentStyles = createThemedStyles((appColors) => ({
   flexText: { flex: 1 },
   paperLine: { fontSize: 19, lineHeight: 28 },
@@ -476,6 +831,72 @@ const useDocumentStyles = createThemedStyles((appColors) => ({
   posterHeadline: { fontFamily: appFonts.display, fontSize: 22, lineHeight: 32, textAlign: 'center', marginBottom: 4 },
   posterSubheading: { fontSize: 19, lineHeight: 28, fontWeight: '800', marginTop: 4 },
   posterLine: { fontSize: 19, lineHeight: 28 },
+
+  lineLabel: { fontWeight: '800' },
+  rightAligned: { textAlign: 'right' },
+
+  recipeCard: { backgroundColor: appColors.paperBackground, borderRadius: 12, borderWidth: 2, borderColor: appColors.menuAccent, paddingVertical: 16, paddingHorizontal: 16, gap: 6 },
+  recipeHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: appColors.border, paddingBottom: 10, marginBottom: 2 },
+  recipeHeadline: { fontFamily: appFonts.displaySemiBold, fontSize: 20, lineHeight: 28 },
+  recipeStepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  recipeStepBadge: { minWidth: 30, height: 30, borderRadius: 15, backgroundColor: appColors.menuAccent, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
+  recipeStepNumber: { fontSize: 18, fontWeight: '800', color: appColors.onAccentText },
+  recipeTip: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderWidth: 1.5, borderColor: appColors.menuAccent, borderStyle: 'dashed', borderRadius: 10, padding: 10, marginTop: 4 },
+
+  weatherCard: { backgroundColor: appColors.weatherBackground, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 16, gap: 4 },
+  weatherHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 4 },
+  weatherHeadline: { fontSize: 20, lineHeight: 28, fontWeight: '800', letterSpacing: 0.5 },
+  weatherSubheading: { fontWeight: '800' },
+  weatherWarning: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderLeftWidth: 4, borderLeftColor: appColors.weatherAccent, paddingLeft: 8, marginVertical: 4 },
+
+  infoPanel: { backgroundColor: appColors.infoPanelBackground, borderRadius: 8, borderWidth: 3, borderColor: appColors.infoPanelAccent, paddingVertical: 16, paddingHorizontal: 16, gap: 4 },
+  infoPanelHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  infoPanelHeadline: { fontFamily: appFonts.display, fontSize: 20, lineHeight: 28 },
+  infoPanelSubtitle: { fontStyle: 'italic', marginBottom: 4 },
+
+  handwrittenCard: {
+    backgroundColor: appColors.cardPaperBackground,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: appColors.border,
+    paddingVertical: 20,
+    paddingHorizontal: 18,
+    boxShadow: '0px 3px 10px rgba(0, 0, 0, 0.14)',
+    gap: 2,
+  },
+  handwrittenPen: { position: 'absolute', top: 8, right: 10 },
+  handwrittenLine: { fontFamily: 'serif', fontStyle: 'italic', fontSize: 20, lineHeight: 30 },
+
+  newspaper: { backgroundColor: appColors.newspaperBackground, borderRadius: 2, paddingVertical: 14, paddingHorizontal: 16, gap: 2, borderWidth: 1, borderColor: appColors.border },
+  newspaperMasthead: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 2, borderBottomWidth: 2, borderColor: appColors.newspaperText, paddingVertical: 4, marginBottom: 6 },
+  newspaperMastheadText: { fontFamily: 'serif', fontSize: 18, fontWeight: '700', letterSpacing: 1 },
+  newspaperHeadline: { fontFamily: 'serif', fontSize: 25, lineHeight: 32, fontWeight: '900', textAlign: 'center', marginVertical: 4 },
+  newspaperLine: { fontFamily: 'serif', fontSize: 19, lineHeight: 28 },
+
+  table: { borderTopWidth: 1, borderColor: appColors.controlBorder, marginVertical: 4 },
+  tableRow: { flexDirection: 'row', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: appColors.border },
+  tableHeaderRow: { borderBottomWidth: 2, borderBottomColor: appColors.controlBorder },
+  tableCell: { flex: 1, fontSize: 18, lineHeight: 25 },
+  tableFirstCell: { flex: 1.2, fontWeight: '700' },
+  tableHeaderCell: { fontWeight: '800' },
+  pairRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  pairCell: { flexGrow: 1, flexBasis: 140 },
+
+  priceList: { borderRadius: 10, borderWidth: 1, borderColor: appColors.controlBorder, backgroundColor: appColors.paperBackground, overflow: 'hidden' },
+  postBand: { backgroundColor: appColors.postBand, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
+  postBandHeadline: { fontSize: 19, lineHeight: 26, fontWeight: '800' },
+  priceListBody: { padding: 14, gap: 4 },
+  checkmarkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+
+  reportSheet: { backgroundColor: appColors.paperBackground, borderRadius: 4, borderWidth: 1, borderColor: appColors.controlBorder, paddingVertical: 16, paddingHorizontal: 14, gap: 4 },
+  reportHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 3, borderBottomColor: appColors.paperText, paddingBottom: 8, marginBottom: 4 },
+  reportHeadline: { fontSize: 20, lineHeight: 27, fontWeight: '900', letterSpacing: 1 },
+
+  chatWindow: { borderRadius: 14, borderWidth: 1, borderColor: appColors.border, backgroundColor: appColors.cardBackground, overflow: 'hidden' },
+  chatHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: appColors.border },
+  chatGroupName: { fontSize: 19, fontWeight: '800', color: appColors.text },
+  chatMemberCount: { fontSize: 18, color: appColors.mutedText },
+  chatMessages: { padding: 12, gap: 12 },
 
   tappableWord: { textDecorationLine: 'underline', fontStyle: 'italic', fontWeight: '700' },
   shownWord: {

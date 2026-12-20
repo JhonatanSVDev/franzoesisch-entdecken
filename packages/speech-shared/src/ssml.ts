@@ -42,21 +42,32 @@ export function lettersOf(word: string): string[] {
   return [...word.replace(/[^\p{L}]/gu, '')].map((letter) => letter.toUpperCase());
 }
 
-export function buildSpellingSsml(word: string, voiceName: string, speed: SpeechSpeed, spellingStyle: SpellingStyle): string {
+/**
+ * A character's own pitch («-8%»): one Azure voice can sound like another person (Noah, a 6-year-old boy,
+ * speaks with Eloise a little lower). Absent = the SSML stays exactly as before, so no audio changes.
+ */
+export const VOICE_PITCH_PATTERN = /^[+-]\d{1,2}%$/;
+
+function prosodyOpeningTag(speed: SpeechSpeed, voicePitch?: string): string {
+  if (voicePitch !== undefined && !VOICE_PITCH_PATTERN.test(voicePitch)) throw new Error(`voicePitch no válido: ${voicePitch}`);
+  return voicePitch ? `<prosody rate="${SPEECH_RATE_BY_SPEED[speed]}" pitch="${voicePitch}">` : `<prosody rate="${SPEECH_RATE_BY_SPEED[speed]}">`;
+}
+
+export function buildSpellingSsml(word: string, voiceName: string, speed: SpeechSpeed, spellingStyle: SpellingStyle, voicePitch?: string): string {
   const spelledBody =
     spellingStyle === 'sayAsCharacters'
       ? `<say-as interpret-as="characters">${escapeForSsml(lettersOf(word).join(''))}</say-as>`
       : lettersOf(word).map(escapeForSsml).join(PAUSE_BETWEEN_LETTERS);
   return (
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-FR">` +
-    `<voice name="${voiceName}"><prosody rate="${SPEECH_RATE_BY_SPEED[speed]}">` +
+    `<voice name="${voiceName}">${prosodyOpeningTag(speed, voicePitch)}` +
     spelledBody +
     `</prosody></voice></speak>`
   );
 }
 
 /** Slower prosody for a learner, and a short pause between sentences. */
-export function buildSpeechSsml(text: string, voiceName: string, speed: SpeechSpeed): string {
+export function buildSpeechSsml(text: string, voiceName: string, speed: SpeechSpeed, voicePitch?: string): string {
   const sentences = text
     .trim()
     .split(/(?<=[.!?…])\s+/)
@@ -64,7 +75,7 @@ export function buildSpeechSsml(text: string, voiceName: string, speed: SpeechSp
     .map(escapeForSsml);
   return (
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-FR">` +
-    `<voice name="${voiceName}"><prosody rate="${SPEECH_RATE_BY_SPEED[speed]}">` +
+    `<voice name="${voiceName}">${prosodyOpeningTag(speed, voicePitch)}` +
     sentences.join(PAUSE_BETWEEN_SENTENCES) +
     `</prosody></voice></speak>`
   );

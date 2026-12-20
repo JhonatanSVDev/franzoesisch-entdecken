@@ -17,7 +17,7 @@ import { useAppConfig } from './AppConfigContext';
 import { useSpeakingAttemptRecorder } from './PracticeContext';
 import { findMissingRequiredWords } from './katrinsSatzEvaluation';
 import { judgeOfflineOpenAnswer, pickEncouragementTemplate, type EncouragementTemplate } from './openAnswerEvaluation';
-import { useSpeechAttempt, type AttemptControls, type CapturedAttempt } from './useSpeechAttempt';
+import { useSpeechAttempt, type AttemptControls, type CapturedAttempt, type SpeechAttemptOptions } from './useSpeechAttempt';
 
 const text = germanTexts.speaking;
 
@@ -45,6 +45,7 @@ export function useOpenAnswerAttempt(
   openAnswerRequest: OpenAnswerRequest,
   requiredWords: readonly string[],
   exerciseIdentity: { exerciseId: string; exerciseType: string },
+  speechAttemptOptions: SpeechAttemptOptions = {},
 ) {
   const { appConfig } = useAppConfig();
   const recordSpeakingAttempt = useSpeakingAttemptRecorder(exerciseIdentity.exerciseId, exerciseIdentity.exerciseType);
@@ -147,6 +148,6 @@ export function useOpenAnswerAttempt(
     [addDebugLogEntry, appConfig.thresholds.minimumWordsForOfflineOpenAnswer, countJudgedAttempt, difficultyMode, exerciseLabel, isDebugMode, openAnswerRequest, recordSpeakingAttempt, requiredWords],
   );
 
-  const speechAttempt = useSpeechAttempt(exerciseLabel, evaluateAttempt);
+  const speechAttempt = useSpeechAttempt(exerciseLabel, evaluateAttempt, speechAttemptOptions);
   return { speechAttempt, shownFeedback };
 }

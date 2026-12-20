@@ -12,6 +12,7 @@ import { isWorkerConfigured } from '../api/workerClient';
 import { ensureMicrophonePermission } from '../audio/microphonePermission';
 import { describeRecognitionError, useDeviceSpeechRecognition, type DeviceRecognitionOutcome } from '../audio/useDeviceSpeechRecognition';
 import { useWavRecorder, type FinishedWavRecording } from '../audio/useWavRecorder';
+import { MAXIMUM_RECORDING_MILLISECONDS } from '../audio/recordingLimits';
 import { useDebugLog } from '../debug/debugLog';
 import { formatRecognitionEventLog } from '../audio/recognitionTranscript';
 import { germanTexts } from '../i18n/de';
@@ -40,7 +41,13 @@ export interface AttemptControls {
 
 export type AttemptEvaluator = (capturedAttempt: CapturedAttempt, attemptControls: AttemptControls) => Promise<void>;
 
-export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: AttemptEvaluator) {
+export interface SpeechAttemptOptions {
+  /** Longer than the usual 15 s only for «Lies deine Rede vor!» (READ_ALOUD_MAXIMUM_RECORDING_MILLISECONDS). */
+  maximumRecordingMilliseconds?: number;
+}
+
+export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: AttemptEvaluator, speechAttemptOptions: SpeechAttemptOptions = {}) {
+  const maximumRecordingMilliseconds = speechAttemptOptions.maximumRecordingMilliseconds ?? MAXIMUM_RECORDING_MILLISECONDS;
   const wavRecorder = useWavRecorder();
   const deviceRecognition = useDeviceSpeechRecognition();
   const { addDebugLogEntry } = useDebugLog();
@@ -70,7 +77,7 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
   );
 
   async function startOfflineAttempt() {
-    const recognitionOutcome = await deviceRecognition.listenOnce();
+    const recognitionOutcome = await deviceRecognition.listenOnce(maximumRecordingMilliseconds);
     addDebugLogEntry({
       cardName: `${exerciseLabel} · offline`,
       usedMode: 'offline',
@@ -123,7 +130,7 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
       await wavRecorder.start((finishedRecording) => {
         setLastRecordingUri(finishedRecording.fileUri);
         void runEvaluation({ captureMode: captureMode === 'recordOnly' ? 'recordOnly' : 'online', recording: finishedRecording });
-      });
+      }, maximumRecordingMilliseconds);
     } catch (recordingError) {
       setNoticeMessage(germanTexts.speaking.recordingCouldNotStart);
       addDebugLogEntry({ cardName: exerciseLabel, usedMode: 'online', latencyMilliseconds: 0, succeeded: false, rawResponseBody: null, errorText: String(recordingError) });

@@ -17,12 +17,12 @@ const FAKE_PNG = new Uint8Array([137, 80, 78, 71]);
 
 /** Each synthesized file contains its own inputs, so tests can check which voice/speed was used. */
 class FakeSpeechService implements SpeechService {
-  synthesizeCalls: { cleanText: string; voiceName: string; speed: string; audioFormat: string }[] = [];
+  synthesizeCalls: { cleanText: string; voiceName: string; speed: string; audioFormat: string; voicePitch?: string }[] = [];
   assessedReferences: string[] = [];
   constructor(private readonly availableVoices: string[] = ['fr-FR-BrigitteNeural', 'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'fr-FR-YvesNeural', 'fr-FR-JacquelineNeural', 'fr-FR-ClaudeNeural']) {}
 
-  async synthesize(cleanText: string, voiceName: string, speed: 'normal' | 'slow' | 'natural', audioFormat: 'mp3' | 'wav') {
-    this.synthesizeCalls.push({ cleanText, voiceName, speed, audioFormat });
+  async synthesize(cleanText: string, voiceName: string, speed: 'normal' | 'slow' | 'natural', audioFormat: 'mp3' | 'wav', _spellingStyle?: unknown, voicePitch?: string) {
+    this.synthesizeCalls.push({ cleanText, voiceName, speed, audioFormat, ...(voicePitch ? { voicePitch } : {}) });
     return new TextEncoder().encode(`${audioFormat}|${voiceName}|${speed}|${cleanText}`);
   }
   async listFrenchVoiceNames() {
@@ -210,6 +210,20 @@ describe('draft episodes (PRD v7.1 7.2)', () => {
 
 describe('buildContent (Episodes 1 and 2, fake Azure)', () => {
   const EPISODES_ONE_AND_TWO = createContentWithEpisodesOneAndTwo();
+  it('sends a character pitch to Azure for that character only (and nothing for the others)', async () => {
+    const contentRoot = createContentWithEpisodesOneAndTwo();
+    const charactersPath = join(contentRoot, 'characters.json');
+    const characters = JSON.parse(readFileSync(charactersPath, 'utf8')) as { id: string; voicePitch?: string }[];
+    writeFileSync(charactersPath, JSON.stringify(characters.map((character) => (character.id === 'laurent' ? { ...character, voicePitch: '+8%' } : character))));
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    const speechService = new FakeSpeechService();
+    await buildContent({ contentRoot, cacheRoot, outputRoot, speechService, renderPng: () => FAKE_PNG });
+    const henriCalls = speechService.synthesizeCalls.filter((call) => call.voiceName === 'fr-FR-HenriNeural' && call.audioFormat === 'mp3');
+    expect(henriCalls.length).toBeGreaterThan(0);
+    expect(henriCalls.every((call) => call.voicePitch === '+8%')).toBe(true);
+    expect(speechService.synthesizeCalls.filter((call) => call.voiceName !== 'fr-FR-HenriNeural').some((call) => call.voicePitch)).toBe(false);
+  });
+
   it('synthesizes every audio once, calibrates Nachsprechen and writes a consistent manifest', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     const speechService = new FakeSpeechService();
@@ -363,8 +377,8 @@ describe('publishContent', () => {
     const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
     expect(firstPublish.uploadedPaths).toHaveLength(manifest.assets.length);
-    expect(contentStore.uploadOrder.at(-1)).toBe('content/v3/manifest.json');
-    expect(contentStore.uploadOrder.every((objectKey) => objectKey.startsWith('content/v3/'))).toBe(true);
+    expect(contentStore.uploadOrder.at(-1)).toBe('content/v4/manifest.json');
+    expect(contentStore.uploadOrder.every((objectKey) => objectKey.startsWith('content/v4/'))).toBe(true);
 
     const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(secondPublish.uploadedPaths).toEqual([]);
@@ -381,11 +395,11 @@ describe('publishContent', () => {
     writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...changedManifest, latestAppVersion: '9.9.0' }));
     const releasePublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(releasePublish.uploadedPaths).toEqual([]);
-    expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v3/manifest.json']);
-    expect(JSON.parse(contentStore.objects.get('content/v3/manifest.json') ?? '{}').latestAppVersion).toBe('9.9.0');
+    expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v4/manifest.json']);
+    expect(JSON.parse(contentStore.objects.get('content/v4/manifest.json') ?? '{}').latestAppVersion).toBe('9.9.0');
   });
 
-  it('refreshes only the release info of the old content/v1 and content/v2 manifests, so older APKs show the update notice', async () => {
+  it('refreshes only the release info of the old content/v1, v2 and v3 manifests, so older APKs show the update notice', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const localManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
@@ -395,12 +409,17 @@ describe('publishContent', () => {
     contentStore.objects.set('content/v1/manifest.json', JSON.stringify(legacyManifest));
     const appOneOneManifest = { ...legacyManifest, schemaVersion: 3, seasons: [] };
     contentStore.objects.set('content/v2/manifest.json', JSON.stringify(appOneOneManifest));
+    const appOneTwoManifest = { ...appOneOneManifest, schemaVersion: 4 };
+    contentStore.objects.set('content/v3/manifest.json', JSON.stringify(appOneTwoManifest));
 
     const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(firstPublish.legacyNoticeUpdated).toBe(true);
     expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}')).toEqual({ ...legacyManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
     expect(contentStore.uploadOrder.filter((objectKey) => objectKey.startsWith('content/v1/'))).toEqual(['content/v1/manifest.json']);
     expect(JSON.parse(contentStore.objects.get('content/v2/manifest.json') ?? '{}')).toEqual({ ...appOneOneManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    // APK 1.2.x (season 1, content/v3/) learns about 1.3.0 the same way; its lessons stay untouched.
+    expect(JSON.parse(contentStore.objects.get('content/v3/manifest.json') ?? '{}')).toEqual({ ...appOneTwoManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    expect(contentStore.uploadOrder.filter((objectKey) => objectKey.startsWith('content/v3/'))).toEqual(['content/v3/manifest.json']);
 
     const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(secondPublish.legacyNoticeUpdated).toBe(false);

@@ -18,8 +18,15 @@ import type { AzureCredentials } from './pipelineEnvironment';
 
 /** What the build needs from a speech service — a fake implements it in tests. */
 export interface SpeechService {
-  /** spellingStyle set = cleanText is one word to spell out letter by letter. */
-  synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat, spellingStyle?: SpellingStyle): Promise<Uint8Array>;
+  /** spellingStyle set = cleanText is one word to spell out letter by letter; voicePitch = the speaker's own pitch («+12%»). */
+  synthesize(
+    cleanText: string,
+    voiceName: string,
+    speed: SpeechSpeed,
+    audioFormat: SpeechAudioFormat,
+    spellingStyle?: SpellingStyle,
+    voicePitch?: string,
+  ): Promise<Uint8Array>;
   listFrenchVoiceNames(): Promise<string[]>;
   assessPronunciation(wavAudio: Uint8Array, referenceText: string): Promise<SpeechRecognitionResult>;
 }
@@ -88,7 +95,14 @@ export class AzureSpeechClient implements SpeechService {
     }
   }
 
-  async synthesize(cleanText: string, voiceName: string, speed: SpeechSpeed, audioFormat: SpeechAudioFormat, spellingStyle?: SpellingStyle): Promise<Uint8Array> {
+  async synthesize(
+    cleanText: string,
+    voiceName: string,
+    speed: SpeechSpeed,
+    audioFormat: SpeechAudioFormat,
+    spellingStyle?: SpellingStyle,
+    voicePitch?: string,
+  ): Promise<Uint8Array> {
     const azureResponse = await this.requestWithRetry(
       `${this.ttsBaseUrl()}/v1`,
       {
@@ -99,7 +113,7 @@ export class AzureSpeechClient implements SpeechService {
           'X-Microsoft-OutputFormat': AZURE_OUTPUT_FORMATS[audioFormat].azureFormat,
           'User-Agent': 'franzoesisch-entdecken-content-build',
         },
-        body: spellingStyle ? buildSpellingSsml(cleanText, voiceName, speed, spellingStyle) : buildSpeechSsml(cleanText, voiceName, speed),
+        body: spellingStyle ? buildSpellingSsml(cleanText, voiceName, speed, spellingStyle, voicePitch) : buildSpeechSsml(cleanText, voiceName, speed, voicePitch),
       },
       `TTS «${cleanText.slice(0, 40)}»`,
     );

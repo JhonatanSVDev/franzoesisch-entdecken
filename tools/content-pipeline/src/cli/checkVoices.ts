@@ -19,7 +19,8 @@ try {
   const { characterReports, problems } = checkCharacterVoices(characterSources, availableVoiceNames);
   for (const report of characterReports) {
     const alternativeText = report.alternativeVoiceName ? `  · alternativa ${report.isAlternativeAvailable ? '✓' : '✗'} ${report.alternativeVoiceName}` : '';
-    console.log(`${report.isVoiceAvailable ? '✓' : '✗'} ${report.characterId.padEnd(11)} ${report.voiceName}${alternativeText}`);
+    const pitchText = report.voicePitch ? ` (tono ${report.voicePitch})` : '';
+    console.log(`${report.isVoiceAvailable ? '✓' : '✗'} ${report.characterId.padEnd(11)} ${report.voiceName}${pitchText}${alternativeText}`);
   }
   if (problems.length > 0) {
     console.error(`\n✗ ${problems.length} problema(s):\n  ${problems.join('\n  ')}`);
