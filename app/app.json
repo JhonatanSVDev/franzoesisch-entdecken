@@ -2,7 +2,7 @@
   "expo": {
     "name": "Französisch entdecken",
     "slug": "franzoesisch-entdecken",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "scheme": "franzoesischentdecken",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
     "backgroundColor": "#FAF4E8",
     "android": {
       "package": "com.franzoesischentdecken.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#F2ECDA",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -169,6 +169,20 @@ export const germanTexts = {
     closeNotice: 'Hinweis schließen',
   },
 
+  welcome: {
+    title: 'Frohe Weihnachten! 🎄',
+    paragraphs: [
+      'Diese App habe ich für dich gemacht – damit du dein Französisch jeden Tag ein bisschen üben kannst, ganz in Ruhe und ohne Druck.',
+      'Mit Katrin, Claire und den Nachbarn entdeckst du den Alltag in Lyon: beim Bäcker, am Bahnhof, auf der Post …',
+      'Und du sprichst selbst: Die App hört dir zu und hilft dir bei der Aussprache.',
+      'Unter «Mit KI üben» findest du kleine Anleitungen, wie du eine KI als geduldigen Gesprächspartner nutzen kannst.',
+      'Viel Freude beim Entdecken!',
+    ],
+    frenchWish: 'Joyeux Noël et bon courage !',
+    waitButton: (secondsLeft: number) => (secondsLeft === 1 ? 'Noch 1 Sekunde …' : `Noch ${secondsLeft} Sekunden …`),
+    startButton: 'Los geht’s!',
+  },
+
   appUpdate: {
     optionalTitle: (versionText: string) => `Eine neue App-Version ist da (${versionText}).`,
     optionalExplanation: 'Die neue Version ist nicht dringend. Du kannst sie installieren, wann es dir passt.',

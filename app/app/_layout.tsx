@@ -16,6 +16,7 @@ import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
 import { PracticeStreakProvider } from '../src/streak/PracticeStreakContext';
 import { appFonts } from '../src/ui/theme';
+import { WelcomeMessage } from '../src/welcome/WelcomeMessage';
 import { ThemeProvider, useAppColors, useThemeName } from '../src/ui/ThemeContext';
 
 installGlobalErrorHandler();
@@ -88,6 +89,7 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
           <Stack.Screen name="episode-challenge/[episodeId]" options={{ title: germanTexts.warmUpChallenge.screenTitle }} />
           <Stack.Screen name="placement" options={{ title: germanTexts.placement.screenTitle }} />
         </Stack>
+        <WelcomeMessage />
       </ContentGate>
     </>
   );
