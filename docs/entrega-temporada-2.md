@@ -35,15 +35,23 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 
 ### App 1.3.1 (correcciones tras la demo de la 1.3.0)
 
-Solo cambia la app; el contenido de `content/v4` y el Worker siguen igual.
+El contenido de `content/v4` no cambia; el Worker se redesplegó el 21 de diciembre de 2026 (versión `fd95d416`).
 
-- **Lesen**: la tarjeta con la traducción de una palabra tocada aparece fija en la parte de abajo de la pantalla (antes quedaba bajo el documento, fuera de la vista en los textos largos). Se cierra con «Schließen», tocando fuera o con Atrás.
-- **Lesen**: las líneas que el guion corta a mano se unen cuando la frase sigue (la línea siguiente empieza en minúscula tras una coma o una palabra en minúscula); el recorte de periódico fluye como un párrafo por bloque. Saludos, firmas, listas, tablas y titulares mantienen su línea. Cambia en el periódico (Ep. 10), el panel de Pérouges (Ep. 9) y el prospecto (Ep. 4).
-- **Tablas** (état des lieux, tarifas de La Poste): cada columna recibe el ancho de su palabra más larga más una parte de su texto, así que ya no se parten palabras como «Observations» o «réfrigérateur».
-- **Racha en pausa**: «1 Übungstag» en singular (antes «1 Übungstage»).
+- **Lesen, traducción**: la tarjeta de una palabra tocada aparece fija en la parte de abajo de la pantalla (antes quedaba bajo el documento, fuera de la vista en los textos largos). Se cierra con «Schließen», tocando fuera o con Atrás.
+- **Lesen, texto corrido** (`newspaperClipping`, `infoPanel`, `handwrittenCard` —tarjeta o postal— y `notice`): las líneas sueltas se unen y solo la línea en blanco separa párrafos. Mantienen su línea: el primer bloque (título y subtítulo, cabecera, lugar y fecha, saludo), titulares, listas, columnas, líneas «Etiqueta : texto», saludos, despedidas cortas («Bises,») y la firma. En los demás documentos solo se une una línea que empieza en minúscula tras una coma o una palabra en minúscula (el prospecto del Ep. 4).
+- **État des lieux**: en una pantalla estrecha (menos de 170 dp por columna, contando el tamaño de letra de la app y de Android) cada habitación es una tarjeta con «État : …» y «Observations : …»; en una tablet sigue siendo una tabla. Las tablas reparten el ancho según la palabra más larga de cada columna y, si una palabra aun así no cabe, Android la corta con guion.
+- **Inicio**: «1 Übungstag» / «2 Übungstage» en las tres frases de la racha.
+- **Schreiben, bloques de ayuda**: un bloque que empieza con mayúscula después de un texto que acaba en palabra recibe «. » delante («… personne. Je suis tellement contente …»). Tras «. ! ? : …», coma o punto y coma no se añade nada.
 - Versión 1.3.1 (versionCode 6); `content/release.json` dice 1.3.1.
 
-### Worker
+### Worker (21 de diciembre de 2026, para «Lies deine Rede vor!»)
+
+- La lectura se reconoce por la pregunta fija de la app (también desde la APK 1.3.0) o por el campo `readAloud=1`.
+- Compara por cómo suena, no por la ortografía: los finales -é/-ée/-és/-ées/-er/-ez y -ais/-ait/-aient cuentan como el mismo sonido y se descarta cualquier corrección que no cambie el sonido («arrivé» ↔ «arrivée»).
+- Si la transcripción se parece poco al texto (menos de `READ_ALOUD_MINIMUM_SIMILARITY`, 0,35 por defecto en `wrangler.jsonc`), no se evalúa y responde «Ich habe dich nicht gut verstanden – versuch es noch einmal.», sin llamar al modelo.
+- Las correcciones se formulan «Achte auf …» (el prompt lo pide y «Du sollst … sagen» se reescribe).
+
+### Worker (versión 1.3.0)
 
 - Sirve `content/v4`.
 - Corta a 600 caracteres la referencia de `/assess-open`.

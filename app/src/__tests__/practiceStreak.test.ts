@@ -52,5 +52,6 @@ describe('streak texts in German', () => {
   it('uses the plural «Übungstage» for more than one day', () => {
     expect(home.streakPaused(4)).toBe('4 Übungstage. Deine Serie macht gerade Pause – sie wartet auf dich.');
     expect(home.streakOpenToday(2)).toContain('2 Übungstage.');
+    expect(home.streakPracticedToday(3)).toContain('3 Übungstage in Folge');
   });
 });

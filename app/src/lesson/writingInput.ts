@@ -68,9 +68,15 @@ export function insertCharacterAtSelection(
 const NEEDS_NO_SPACE_BEFORE = /[\s'’(«-]$/u;
 const NEEDS_NO_SPACE_AFTER = /^[\s.,!?;:)»]/u;
 
+/** The text before ends with a word (letter or number), so a new sentence needs a full stop first. */
+const ENDS_WITH_WORD = /[\p{L}\p{N}]\s*$/u;
+
 /**
  * Help block («avec plaisir»): inserted as a word, with a space before it unless the cursor is at
  * the start or after a space/apostrophe, and a space after it unless punctuation or a space follows.
+ * A block that starts a sentence («Je suis tellement contente …») after a text that ends with a word
+ * gets «. » before it, so the blocks do not run into each other. After «.», «!», «?», «:», «…», a
+ * comma or a semicolon nothing is added.
  */
 export function insertWordAtSelection(
   currentText: string,
@@ -79,13 +85,14 @@ export function insertWordAtSelection(
   maximumCharacters: number = MAXIMUM_WRITING_CHARACTERS,
 ): TextAfterInsertion {
   const { start, end } = clampSelection(currentText, selection);
-  const textBefore = currentText.slice(0, start);
-  const textAfter = currentText.slice(end);
   const trimmedWord = insertedWord.trim();
+  const startsNewSentence = /^\p{Lu}/u.test(trimmedWord) && ENDS_WITH_WORD.test(currentText.slice(0, start));
+  const textBefore = startsNewSentence ? `${currentText.slice(0, start).trimEnd()}.` : currentText.slice(0, start);
+  const textAfter = currentText.slice(end);
   const spaceBefore = textBefore === '' || NEEDS_NO_SPACE_BEFORE.test(textBefore) ? '' : ' ';
   const spaceAfter = NEEDS_NO_SPACE_AFTER.test(textAfter) || /[’']$/u.test(trimmedWord) ? '' : ' ';
   const insertedText = `${spaceBefore}${trimmedWord}${spaceAfter}`;
-  return limitLength({ text: `${textBefore}${insertedText}${textAfter}`, cursorPosition: start + insertedText.length }, maximumCharacters);
+  return limitLength({ text: `${textBefore}${insertedText}${textAfter}`, cursorPosition: textBefore.length + insertedText.length }, maximumCharacters);
 }
 
 /** «Prüfen» needs at least one letter. */

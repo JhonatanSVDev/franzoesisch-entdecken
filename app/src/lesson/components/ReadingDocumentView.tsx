@@ -12,9 +12,10 @@
  */
 import type { DocumentSegment, GlossaryEntry, ReadingDocument } from '@franzoesisch/content-schema';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, View, type TextStyle } from 'react-native';
+import { Modal, Pressable, useWindowDimensions, View, type TextStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
+import { useFontScale } from '../../settings/SettingsContext';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
 import { AppIcon } from '../../ui/AppIcon';
@@ -33,6 +34,8 @@ import {
   isWarningLabel,
   joinWrappedLines,
   lineText,
+  RUNNING_TEXT_DOCUMENT_TYPES,
+  showsTableRowsAsCards,
   signatureLineIndex,
   splitCheckmarkLine,
   splitIntoColumns,
@@ -54,7 +57,7 @@ export function ReadingDocumentView({ readingDocument }: { readingDocument: Read
   const flowingDocument = useMemo(
     () => ({
       ...readingDocument,
-      documentLines: joinWrappedLines(readingDocument.documentLines, { joinWholeParagraphs: readingDocument.documentType === 'newspaperClipping' }),
+      documentLines: joinWrappedLines(readingDocument.documentLines, { joinWholeParagraphs: RUNNING_TEXT_DOCUMENT_TYPES.has(readingDocument.documentType) }),
     }),
     [readingDocument],
   );
@@ -627,6 +630,8 @@ function DocumentTable({ headerCells, rows, renderSegments, textColor }: { heade
         <Text
           key={cellIndex}
           accessibilityLanguage="fr-FR"
+          // If a word still does not fit, Android breaks it with a hyphen instead of cutting it silently.
+          android_hyphenationFrequency="normal"
           style={[
             documentStyles.tableCell,
             cellIndex === 0 && documentStyles.tableFirstCell,
@@ -643,6 +648,36 @@ function DocumentTable({ headerCells, rows, renderSegments, textColor }: { heade
     <View style={documentStyles.table}>
       {renderRow(headerCells, true, 'header')}
       {rows.map((rowCells, rowIndex) => renderRow(rowCells, false, `row-${rowIndex}`))}
+    </View>
+  );
+}
+
+/** A table on a narrow screen: one card per row, the first cell as title and the others as «Header : value». */
+function DocumentTableAsCards({ headerCells, rows, renderSegments, textColor }: { headerCells: DocumentSegment[][]; rows: DocumentSegment[][][]; renderSegments: RenderSegments; textColor: string }) {
+  const documentStyles = useDocumentStyles();
+  return (
+    <View style={documentStyles.tableCards}>
+      {/* The first header («Pièce») stays visible above the cards: it can be a word to tap. */}
+      <Text accessibilityLanguage="fr-FR" style={[documentStyles.tableCardsHeading, { color: textColor }]}>
+        {renderSegments(headerCells[0] ?? [], textColor)}
+      </Text>
+      {rows.map((rowCells, rowIndex) => {
+        const [titleCell = [], ...valueCells] = rowCells;
+        return (
+          <View key={rowIndex} style={documentStyles.tableCard}>
+            <Text accessibilityLanguage="fr-FR" style={[documentStyles.tableCardTitle, { color: textColor }]}>
+              {renderSegments(titleCell, textColor)}
+            </Text>
+            {valueCells.map((valueSegments, valueIndex) => (
+              <Text key={valueIndex} accessibilityLanguage="fr-FR" android_hyphenationFrequency="normal" style={[documentStyles.tableCardLine, { color: textColor }]}>
+                <Text style={documentStyles.tableCardLabel}>{renderSegments(headerCells[valueIndex + 1] ?? [], textColor)}</Text>
+                {' : '}
+                {renderSegments(valueSegments, textColor)}
+              </Text>
+            ))}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -702,11 +737,13 @@ function PriceTableDocument({ readingDocument, renderSegments }: DocumentProps) 
   );
 }
 
-/** «État des lieux»: a printed form with the rooms as a table and the signatures at the bottom. */
+/** «État des lieux»: a printed form with the rooms as a table (one card per room on a narrow screen) and the signatures at the bottom. */
 function InventoryReportDocument({ readingDocument, renderSegments }: DocumentProps) {
   const documentStyles = useDocumentStyles();
   const appColors = useAppColors();
   const [headline = [], ...bodyLines] = readingDocument.documentLines;
+  const { width: windowWidth, fontScale: systemFontScale } = useWindowDimensions();
+  const learnerFontScale = useFontScale();
   return (
     <View style={documentStyles.reportSheet}>
       <View style={documentStyles.reportHeader}>
@@ -717,7 +754,8 @@ function InventoryReportDocument({ readingDocument, renderSegments }: DocumentPr
       </View>
       {groupColumnBlocks(bodyLines).map((columnBlock, blockIndex) => {
         if (columnBlock.kind === 'table') {
-          return <DocumentTable key={blockIndex} headerCells={columnBlock.headerCells} rows={columnBlock.rows} renderSegments={renderSegments} textColor={appColors.paperText} />;
+          const TableView = showsTableRowsAsCards(windowWidth, learnerFontScale * systemFontScale, columnBlock.headerCells.length) ? DocumentTableAsCards : DocumentTable;
+          return <TableView key={blockIndex} headerCells={columnBlock.headerCells} rows={columnBlock.rows} renderSegments={renderSegments} textColor={appColors.paperText} />;
         }
         if (columnBlock.kind === 'pair') {
           return <DocumentPair key={blockIndex} cells={columnBlock.cells} renderSegments={renderSegments} textColor={appColors.paperText} labelColor={appColors.paperText} />;
@@ -906,6 +944,12 @@ const useDocumentStyles = createThemedStyles((appColors) => ({
   tableCell: { flex: 1, fontSize: 18, lineHeight: 25 },
   tableFirstCell: { fontWeight: '700' },
   tableHeaderCell: { fontWeight: '800' },
+  tableCards: { gap: 10, marginVertical: 4 },
+  tableCardsHeading: { fontSize: 18, fontWeight: '800', borderBottomWidth: 2, borderBottomColor: appColors.controlBorder, paddingBottom: 4 },
+  tableCard: { borderWidth: 1, borderColor: appColors.controlBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
+  tableCardTitle: { fontSize: 19, lineHeight: 26, fontWeight: '800' },
+  tableCardLine: { fontSize: 18, lineHeight: 25 },
+  tableCardLabel: { fontWeight: '700' },
   pairRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   pairCell: { flexGrow: 1, flexBasis: 140 },
 

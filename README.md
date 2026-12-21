@@ -68,7 +68,7 @@ Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
 |---|---|
 | `GET /health` | comprobación |
 | `POST /assess-scripted` | evaluación de pronunciación (puntuaciones por fonema sin nombre; campo opcional `includeRawAzure=1` devuelve la respuesta cruda de Azure para depurar) |
-| `POST /assess-open` | respuesta libre: Azure STT + cadena de modelos; devuelve `languageModelProvider`, `languageModelMs` y `providerFailures` |
+| `POST /assess-open` | respuesta libre: Azure STT + cadena de modelos; devuelve `languageModelProvider`, `languageModelMs` y `providerFailures`. Con «Lies deine Rede vor!» (pregunta fija de la app o `readAloud=1`) compara por sonido y, por debajo de `READ_ALOUD_MINIMUM_SIMILARITY`, responde «Ich habe dich nicht gut verstanden – versuch es noch einmal.» sin modelo |
 | `POST /tts` | `{text, voice: "claire"|"narrator", speed: "normal"|"slow", format: "mp3"|"wav"}` → audio; caché en R2 (`X-Cache: HIT/MISS`) |
 | `GET /config` | umbrales, palabras funcionales y voces |
 | `GET /usage?days=7` | llamadas por día y proveedor (Workers AI, Claude, Gemini, TTS) |

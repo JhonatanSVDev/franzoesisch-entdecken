@@ -189,6 +189,29 @@ export function tableColumnWeights(headerCells: readonly (readonly DocumentSegme
 const OPEN_SENTENCE_END_PATTERN = /[,;\p{Ll}]$/u;
 /** List items, ticks and numbered steps always keep their own line. */
 const LIST_START_PATTERN = /^(\s*[-•✓]\s|\s*\d+[.)]\s)/u;
+/** «Chère Maman,» «Bonjour Madame Weber,»: the greeting of a card or letter stays on its own line. */
+const GREETING_PATTERN = /^(cher|chère|chers|chères|bonjour|bonsoir|salut|coucou|madame|monsieur)\b.*,$/iu;
+/** «Bises,» «Gros bisous,» «Bonne soirée,»: a short closing formula, followed by the signature. */
+const CLOSING_FORMULA_PATTERN = /^(\S+\s){0,2}\S+,$/u;
+
+/**
+ * Documents made of running text (PRD v7.1 demo fixes): their lines are joined into paragraphs and
+ * only the blank lines of the script separate paragraphs. A postcard is a «handwrittenCard».
+ */
+export const RUNNING_TEXT_DOCUMENT_TYPES: ReadonlySet<string> = new Set(['newspaperClipping', 'infoPanel', 'handwrittenCard', 'notice']);
+
+/** A line that has its own place in the layout and is never joined with its neighbours. */
+function isStructuralLine(documentLine: readonly DocumentSegment[]): boolean {
+  const plainText = lineText(documentLine).trim();
+  return (
+    splitIntoColumns(documentLine).length > 1 ||
+    isSectionHeading(documentLine) ||
+    LIST_START_PATTERN.test(plainText) ||
+    splitLabeledLine(documentLine) !== null ||
+    isPlaceAndDateLine(documentLine) ||
+    GREETING_PATTERN.test(plainText)
+  );
+}
 
 function canJoinLines(previousLine: readonly DocumentSegment[], nextLine: readonly DocumentSegment[], joinWholeParagraphs: boolean): boolean {
   if (previousLine.length === 0 || nextLine.length === 0) return false;
@@ -197,28 +220,46 @@ function canJoinLines(previousLine: readonly DocumentSegment[], nextLine: readon
   const previousText = lineText(previousLine).trimEnd();
   const nextText = lineText(nextLine).trimStart();
   if (LIST_START_PATTERN.test(nextText)) return false;
-  if (joinWholeParagraphs) return true;
+  if (joinWholeParagraphs) {
+    return !isStructuralLine(previousLine) && !isStructuralLine(nextLine) && !CLOSING_FORMULA_PATTERN.test(nextText.trimEnd()) && !CLOSING_FORMULA_PATTERN.test(previousText);
+  }
   return OPEN_SENTENCE_END_PATTERN.test(previousText) && /^\p{Ll}/u.test(nextText);
 }
 
 /**
  * The scripts wrap long sentences by hand («… devant les stations Perrache,» / «Bellecour …»); on a
- * phone those breaks leave ragged half-empty lines. A line that obviously continues the sentence
- * (it starts in lower case after a line ending in a comma or a lower-case word) is joined to the
- * previous one, so the text flows with the width of the screen. Greetings and signatures («Bises,» / «Claire») stay
- * apart because the name starts with a capital. Running text such as a newspaper article
- * (`joinWholeParagraphs`) becomes one paragraph per block between blank lines; headlines, columns
- * and list items always keep their own line.
+ * phone those breaks leave ragged half-empty lines.
+ * - Running text (`joinWholeParagraphs`: newspaper, info panel, card or postcard, notice): every
+ *   paragraph becomes one flowing block; only blank lines separate paragraphs. The first block (title
+ *   and subtitle, masthead, place and date, greeting), headlines, list items, columns,
+ *   «Label : text» lines, greetings, short closing formulas and the signature after them keep their
+ *   own line.
+ * - Other documents: only a line that obviously continues the sentence (it starts in lower case
+ *   after a line ending in a comma or a lower-case word) is joined to the previous one.
  */
 export function joinWrappedLines(documentLines: readonly (readonly DocumentSegment[])[], { joinWholeParagraphs }: { joinWholeParagraphs: boolean }): DocumentSegment[][] {
+  const firstBlankLineIndex = documentLines.findIndex((documentLine) => lineText(documentLine).trim() === '');
   const joinedLines: DocumentSegment[][] = [];
-  for (const documentLine of documentLines) {
+  documentLines.forEach((documentLine, lineIndex) => {
     const previousLine = joinedLines.at(-1);
-    if (previousLine && canJoinLines(previousLine, documentLine, joinWholeParagraphs)) {
+    const isInFirstBlock = joinWholeParagraphs && (firstBlankLineIndex === -1 ? lineIndex <= 1 : lineIndex <= firstBlankLineIndex);
+    if (previousLine && !isInFirstBlock && canJoinLines(previousLine, documentLine, joinWholeParagraphs)) {
       joinedLines[joinedLines.length - 1] = [...previousLine, { text: ' ' }, ...documentLine];
     } else {
       joinedLines.push([...documentLine]);
     }
-  }
+  });
   return joinedLines;
+}
+
+/** Room a table column needs at the drawn text size (dp); below that a table is shown as cards. */
+export const MINIMUM_TABLE_COLUMN_WIDTH = 170;
+
+/**
+ * «État des lieux» on a narrow screen: three columns side by side leave no room for the words, so
+ * every row becomes a card (room as title, then «État : …», «Observations : …»). The width counts
+ * in the text size she chose in the app and in Android.
+ */
+export function showsTableRowsAsCards(windowWidth: number, drawnFontScale: number, columnCount: number): boolean {
+  return windowWidth / Math.max(drawnFontScale, 0.1) < columnCount * MINIMUM_TABLE_COLUMN_WIDTH;
 }

@@ -6,6 +6,8 @@ import {
   isWarningLabel,
   joinWrappedLines,
   lineText,
+  RUNNING_TEXT_DOCUMENT_TYPES,
+  showsTableRowsAsCards,
   signatureLineIndex,
   splitCheckmarkLine,
   splitLabeledLine,
@@ -170,6 +172,82 @@ describe('season 2 documents: lines wrapped by hand in the script', () => {
   });
 });
 
+describe('running text: only blank lines separate paragraphs (newspaper, info panel, card or postcard, notice)', () => {
+  const blank: DocumentSegment[] = [];
+  const joinParagraphs = (scriptLines: (string | null)[]) =>
+    texts(joinWrappedLines(scriptLines.map((scriptLine) => (scriptLine === null ? blank : line(scriptLine))), { joinWholeParagraphs: true }));
+
+  it('applies to exactly these document types', () => {
+    expect([...RUNNING_TEXT_DOCUMENT_TYPES].sort()).toEqual(['handwrittenCard', 'infoPanel', 'newspaperClipping', 'notice']);
+  });
+
+  it('joins the sentences of a notice into one paragraph and keeps the paragraph breaks (Ep. 1)', () => {
+    expect(joinParagraphs(['AVIS AUX RÉSIDENTS', null, "L'ascenseur est en panne jusqu'à vendredi.", 'Merci de votre compréhension.', null, 'Le syndic'])).toEqual([
+      'AVIS AUX RÉSIDENTS',
+      '',
+      "L'ascenseur est en panne jusqu'à vendredi. Merci de votre compréhension.",
+      '',
+      'Le syndic',
+    ]);
+  });
+
+  it('keeps title and subtitle of an info panel and its «À voir : …» lines (Ep. 9)', () => {
+    expect(
+      joinParagraphs([
+        'PÉROUGES — Cité médiévale',
+        'Un des « Plus Beaux Villages de France »',
+        null,
+        'Au XVe siècle, Pérouges était un centre important du tissage :',
+        'on y fabriquait de la toile de lin et de chanvre.',
+        "Aujourd'hui, grâce à des passionnés, ses maisons ont été restaurées.",
+        null,
+        'À voir : la place du Tilleul, la rue des Rondes.',
+        'À goûter : la galette de Pérouges.',
+      ]),
+    ).toEqual([
+      'PÉROUGES — Cité médiévale',
+      'Un des « Plus Beaux Villages de France »',
+      '',
+      "Au XVe siècle, Pérouges était un centre important du tissage : on y fabriquait de la toile de lin et de chanvre. Aujourd'hui, grâce à des passionnés, ses maisons ont été restaurées.",
+      '',
+      'À voir : la place du Tilleul, la rue des Rondes.',
+      'À goûter : la galette de Pérouges.',
+    ]);
+  });
+
+  it('keeps place and date, greeting, closing formula and signature of a postcard (Ep. 8, 10)', () => {
+    expect(
+      joinParagraphs([
+        'Saint-Jean-de-Luz, le 18 juillet 1978',
+        null,
+        'Chère Maman,',
+        "Je t'écris de la colo. Il fait beau, on mange mal !",
+        "Le matin, on va à la plage et l'après-midi, on fait des jeux.",
+        'Réponds-moi avant mardi.',
+        'Gros bisous,',
+        'Ta Claire',
+      ]),
+    ).toEqual([
+      'Saint-Jean-de-Luz, le 18 juillet 1978',
+      '',
+      'Chère Maman,',
+      "Je t'écris de la colo. Il fait beau, on mange mal ! Le matin, on va à la plage et l'après-midi, on fait des jeux. Réponds-moi avant mardi.",
+      'Gros bisous,',
+      'Ta Claire',
+    ]);
+  });
+
+  it('never joins list items (Ep. 7 notice)', () => {
+    expect(joinParagraphs(['AVIS', null, 'Quelques conseils :', '• Fermez bien la porte.', '• Ne bouchez pas les grilles.'])).toEqual([
+      'AVIS',
+      '',
+      'Quelques conseils :',
+      '• Fermez bien la porte.',
+      '• Ne bouchez pas les grilles.',
+    ]);
+  });
+});
+
 describe('season 2 documents: table column widths', () => {
   function tableOf(scriptLines: string[]) {
     const [tableBlock] = groupColumnBlocks(scriptLines.map((scriptLine) => line(scriptLine)));
@@ -192,6 +270,14 @@ describe('season 2 documents: table column widths', () => {
     expect(observationsWeight).toBeGreaterThan(stateWeight);
     // «réfrigérateur» (13 letters) needs far more than the third of the width that equal columns gave it.
     expect(observationsWeight / totalWeight).toBeGreaterThan(0.45);
+  });
+
+  it('shows the rooms of the état des lieux as cards on a phone and as a table on a tablet (Ep. 12)', () => {
+    // Samsung S23 Ultra: 411 dp wide; at normal text size three columns do not fit.
+    expect(showsTableRowsAsCards(411, 1, 3)).toBe(true);
+    expect(showsTableRowsAsCards(800, 1, 3)).toBe(false);
+    // A tablet with large text (app × Android) is narrow again.
+    expect(showsTableRowsAsCards(800, 1.3 * 1.3, 3)).toBe(true);
   });
 
   it('keeps every column wide enough for its longest word in the La Poste price list (Ep. 11)', () => {
