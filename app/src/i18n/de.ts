@@ -38,7 +38,7 @@ export const germanTexts = {
     episodeRowAccessibility: (episodeOrder: number, titleGerman: string, statusText: string) => `Episode ${episodeOrder}: ${titleGerman}. ${statusText}`,
     streakPracticedToday: (dayCount: number) => (dayCount === 1 ? '1 Übungstag – schön, dass du heute da warst!' : `${dayCount} Übungstage in Folge – heute schon geübt.`),
     streakOpenToday: (dayCount: number) => (dayCount === 1 ? '1 Übungstag. Heute geht es weiter.' : `${dayCount} Übungstage. Heute geht es weiter.`),
-    streakPaused: (dayCount: number) => `${dayCount} Übungstage. Deine Serie macht gerade Pause – sie wartet auf dich.`,
+    streakPaused: (dayCount: number) => `${dayCount === 1 ? '1 Übungstag' : `${dayCount} Übungstage`}. Deine Serie macht gerade Pause – sie wartet auf dich.`,
     streakNone: 'Schön, dass du da bist! Jeder Tag mit ein paar Minuten zählt.',
     streakExplanation: 'Ein oder zwei Tage Pause beenden deine Serie nicht.',
     lessonLabel: (lessonOrder: number) => `Lektion ${lessonOrder}`,

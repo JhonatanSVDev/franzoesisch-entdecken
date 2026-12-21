@@ -4,11 +4,13 @@ import {
   isPlaceAndDateLine,
   isTipLabel,
   isWarningLabel,
+  joinWrappedLines,
   lineText,
   signatureLineIndex,
   splitCheckmarkLine,
   splitLabeledLine,
   splitNumberedStep,
+  tableColumnWeights,
 } from '../lesson/documentLayout';
 
 /** «Matin : [brouillard] dans la vallée» → segments, a word in brackets is a tappable glossary word. */
@@ -104,6 +106,103 @@ describe('season 2 documents: columns of the price list and the «état des lieu
       ['Entrée', 'Bon état', '—'],
       ['Salon', 'Bon état', 'Petite tache sur le canapé (non retenue)'],
     ]);
+  });
+});
+
+describe('season 2 documents: lines wrapped by hand in the script', () => {
+  const blank: DocumentSegment[] = [];
+
+  it('joins a line that continues the sentence in lower case (info panel Ep. 9, medicine package Ep. 4)', () => {
+    const joinedLines = joinWrappedLines(
+      [
+        line("Beaucoup d'habitants sont partis travailler à Lyon,"),
+        line('et le village a failli disparaître.'),
+        line('Matin et soir : 1 pastille à laisser fondre dans la bouche,'),
+        line('toutes les 2 heures si nécessaire.'),
+      ],
+      { joinWholeParagraphs: false },
+    );
+    expect(texts(joinedLines)).toEqual([
+      "Beaucoup d'habitants sont partis travailler à Lyon, et le village a failli disparaître.",
+      'Matin et soir : 1 pastille à laisser fondre dans la bouche, toutes les 2 heures si nécessaire.',
+    ]);
+  });
+
+  it('keeps greetings, signatures, sentences, names with a note in brackets, columns and list items on their own line (Ep. 2, 7, 8)', () => {
+    const cardLines = [
+      line('Bonjour Madame Weber,'),
+      line('Le technicien, Karim Benali, passera demain.'),
+      line('il apportera la pièce.'),
+      line('Bises,'),
+      line('Claire'),
+      line('SAINT-MARCELLIN (Isère)'),
+      line('lait de vache — 3,80 € pièce'),
+      line('Poids            Colissimo'),
+      line('jusqu\'à 1 kg     18 €'),
+      line('- du beurre'),
+      line('- des œufs'),
+    ];
+    expect(texts(joinWrappedLines(cardLines, { joinWholeParagraphs: false }))).toEqual(texts(cardLines));
+  });
+
+  it('turns a newspaper article into one paragraph per block, keeping the tappable words (Ep. 10)', () => {
+    const joinedLines = joinWrappedLines(
+      [
+        line('LYON — 3 mai 1978'),
+        blank,
+        line('LE MÉTRO EST ARRIVÉ !'),
+        blank,
+        line('Hier, les Lyonnais ont découvert leur métro. Dès 6 heures du matin,'),
+        line('[des centaines de curieux] attendaient devant les stations Perrache,'),
+        line('Bellecour et Hôtel de Ville.'),
+        line('Les nouvelles lignes A et B [relient] le centre aux quartiers de l\'est.'),
+      ],
+      { joinWholeParagraphs: true },
+    );
+    expect(texts(joinedLines)).toEqual([
+      'LYON — 3 mai 1978',
+      '',
+      'LE MÉTRO EST ARRIVÉ !',
+      '',
+      "Hier, les Lyonnais ont découvert leur métro. Dès 6 heures du matin, des centaines de curieux attendaient devant les stations Perrache, Bellecour et Hôtel de Ville. Les nouvelles lignes A et B relient le centre aux quartiers de l'est.",
+    ]);
+    expect(joinedLines[4]?.filter((segment) => segment.glossaryId).map((segment) => segment.glossaryId)).toEqual(['des centaines de curieux', 'relient']);
+  });
+});
+
+describe('season 2 documents: table column widths', () => {
+  function tableOf(scriptLines: string[]) {
+    const [tableBlock] = groupColumnBlocks(scriptLines.map((scriptLine) => line(scriptLine)));
+    if (tableBlock?.kind !== 'table') throw new Error('table expected');
+    return tableBlock;
+  }
+
+  it('gives the observations of the état des lieux the widest column, so no word is cut in the middle (Ep. 12)', () => {
+    const roomTable = tableOf([
+      'Pièce            État            Observations',
+      'Entrée           Bon état        —',
+      'Cuisine          Très bon état   Four et réfrigérateur propres',
+      'Salon            Bon état        Petite tache sur le canapé (sans retenue)',
+      'Chambre          Très bon état   —',
+      'Salle de bains   Bon état        —',
+    ]);
+    const [roomWeight = 0, stateWeight = 0, observationsWeight = 0] = tableColumnWeights(roomTable.headerCells, roomTable.rows);
+    const totalWeight = roomWeight + stateWeight + observationsWeight;
+    expect(observationsWeight).toBeGreaterThan(roomWeight);
+    expect(observationsWeight).toBeGreaterThan(stateWeight);
+    // «réfrigérateur» (13 letters) needs far more than the third of the width that equal columns gave it.
+    expect(observationsWeight / totalWeight).toBeGreaterThan(0.45);
+  });
+
+  it('keeps every column wide enough for its longest word in the La Poste price list (Ep. 11)', () => {
+    const priceTable = tableOf([
+      'Poids            Colissimo (4–5 jours)   Chronopost (2 jours)',
+      "jusqu'à 1 kg     18 €                    45 €",
+      "jusqu'à 10 kg    55 €                    95 €",
+    ]);
+    const columnWeights = tableColumnWeights(priceTable.headerCells, priceTable.rows);
+    expect(columnWeights).toHaveLength(3);
+    for (const columnWeight of columnWeights) expect(columnWeight).toBeGreaterThanOrEqual('Chronopost'.length * 0.7);
   });
 });
 

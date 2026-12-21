@@ -1,4 +1,5 @@
 import { describePracticeStreak, MAXIMUM_GAP_DAYS } from '../streak/practiceStreak';
+import { germanTexts } from '../i18n/de';
 
 describe('soft practice streak', () => {
   it('has no streak before the first practice day', () => {
@@ -36,5 +37,20 @@ describe('soft practice streak', () => {
 
   it('crosses month and year boundaries', () => {
     expect(describePracticeStreak(['2026-12-30', '2027-01-01'], '2027-01-02')).toEqual({ state: 'openToday', practiceDayCount: 2, restDaysLeft: 2 });
+  });
+});
+
+describe('streak texts in German', () => {
+  const { home } = germanTexts;
+
+  it('uses the singular «Übungstag» for one day in every streak state', () => {
+    expect(home.streakPracticedToday(1)).toContain('1 Übungstag ');
+    expect(home.streakOpenToday(1)).toContain('1 Übungstag.');
+    expect(home.streakPaused(1)).toBe('1 Übungstag. Deine Serie macht gerade Pause – sie wartet auf dich.');
+  });
+
+  it('uses the plural «Übungstage» for more than one day', () => {
+    expect(home.streakPaused(4)).toBe('4 Übungstage. Deine Serie macht gerade Pause – sie wartet auf dich.');
+    expect(home.streakOpenToday(2)).toContain('2 Übungstage.');
   });
 });

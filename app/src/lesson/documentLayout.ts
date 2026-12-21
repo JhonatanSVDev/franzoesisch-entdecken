@@ -169,3 +169,56 @@ export function signatureLineIndex(documentLines: readonly (readonly DocumentSeg
   }
   return -1;
 }
+
+/**
+ * How wide each table column should be (flex weights). Equal columns break long words in the
+ * middle on a phone («Observatio-ns», «réf-rigérateur»), so every column gets room for its
+ * longest word plus a share of its average text length; long free text gets the most space.
+ */
+export function tableColumnWeights(headerCells: readonly (readonly DocumentSegment[])[], rows: readonly (readonly (readonly DocumentSegment[])[])[]): number[] {
+  const allRows = [headerCells, ...rows];
+  return headerCells.map((_, columnIndex) => {
+    const cellTexts = allRows.map((rowCells) => lineText(rowCells[columnIndex] ?? []).trim());
+    const longestWordLength = Math.max(1, ...cellTexts.flatMap((cellText) => cellText.split(/\s+/).map((word) => word.length)));
+    const averageTextLength = cellTexts.reduce((lengthSum, cellText) => lengthSum + cellText.length, 0) / cellTexts.length;
+    return longestWordLength + averageTextLength / 3;
+  });
+}
+
+/** A sentence cut in the middle: the line stops after a comma or inside a word group. */
+const OPEN_SENTENCE_END_PATTERN = /[,;\p{Ll}]$/u;
+/** List items, ticks and numbered steps always keep their own line. */
+const LIST_START_PATTERN = /^(\s*[-•✓]\s|\s*\d+[.)]\s)/u;
+
+function canJoinLines(previousLine: readonly DocumentSegment[], nextLine: readonly DocumentSegment[], joinWholeParagraphs: boolean): boolean {
+  if (previousLine.length === 0 || nextLine.length === 0) return false;
+  if (splitIntoColumns(previousLine).length > 1 || splitIntoColumns(nextLine).length > 1) return false;
+  if (isSectionHeading(previousLine) || isSectionHeading(nextLine)) return false;
+  const previousText = lineText(previousLine).trimEnd();
+  const nextText = lineText(nextLine).trimStart();
+  if (LIST_START_PATTERN.test(nextText)) return false;
+  if (joinWholeParagraphs) return true;
+  return OPEN_SENTENCE_END_PATTERN.test(previousText) && /^\p{Ll}/u.test(nextText);
+}
+
+/**
+ * The scripts wrap long sentences by hand («… devant les stations Perrache,» / «Bellecour …»); on a
+ * phone those breaks leave ragged half-empty lines. A line that obviously continues the sentence
+ * (it starts in lower case after a line ending in a comma or a lower-case word) is joined to the
+ * previous one, so the text flows with the width of the screen. Greetings and signatures («Bises,» / «Claire») stay
+ * apart because the name starts with a capital. Running text such as a newspaper article
+ * (`joinWholeParagraphs`) becomes one paragraph per block between blank lines; headlines, columns
+ * and list items always keep their own line.
+ */
+export function joinWrappedLines(documentLines: readonly (readonly DocumentSegment[])[], { joinWholeParagraphs }: { joinWholeParagraphs: boolean }): DocumentSegment[][] {
+  const joinedLines: DocumentSegment[][] = [];
+  for (const documentLine of documentLines) {
+    const previousLine = joinedLines.at(-1);
+    if (previousLine && canJoinLines(previousLine, documentLine, joinWholeParagraphs)) {
+      joinedLines[joinedLines.length - 1] = [...previousLine, { text: ' ' }, ...documentLine];
+    } else {
+      joinedLines.push([...documentLine]);
+    }
+  }
+  return joinedLines;
+}

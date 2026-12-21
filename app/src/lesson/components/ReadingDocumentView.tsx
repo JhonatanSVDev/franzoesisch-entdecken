@@ -3,14 +3,17 @@
  * notice, chalkboard, SMS, e-mail, departure board, medicine package, doctor's advice, menu, receipt
  * and event programme. Season 2 adds a recipe, a weather forecast, a tourist information panel, a
  * handwritten card, a newspaper clipping, a price list, a group chat and an «état des lieux».
- * Marked words can be tapped: their audio plays and the German meaning appears under the document.
+ * Marked words can be tapped: their audio plays and the German meaning appears in a card fixed at the
+ * bottom of the screen, so it is visible even in a long document. Lines that the script wrapped by
+ * hand are joined again (see joinWrappedLines).
  * Columns come from the script (two or more spaces) and become real rows, so they stay readable at
  * every text size. Also used for the season epilogue. A document type this app does not know is
  * shown as a notice (the schema already turns it into one).
  */
 import type { DocumentSegment, GlossaryEntry, ReadingDocument } from '@franzoesisch/content-schema';
-import { useState, type ReactNode } from 'react';
-import { View, type TextStyle } from 'react-native';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Modal, Pressable, View, type TextStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
 import { germanTexts } from '../../i18n/de';
 import { ActionButton } from '../../ui/ActionButton';
@@ -28,12 +31,14 @@ import {
   isTipLabel,
   isTotalLine,
   isWarningLabel,
+  joinWrappedLines,
   lineText,
   signatureLineIndex,
   splitCheckmarkLine,
   splitIntoColumns,
   splitLabeledLine,
   splitNumberedStep,
+  tableColumnWeights,
 } from '../documentLayout';
 import { MessageBubble } from './MessageBubble';
 
@@ -46,6 +51,14 @@ export function ReadingDocumentView({ readingDocument }: { readingDocument: Read
   const playSpokenSentence = useSpokenSentencePlayer();
   const [shownGlossaryEntry, setShownGlossaryEntry] = useState<GlossaryEntry | null>(null);
   const glossaryById = new Map(readingDocument.glossary.map((glossaryEntry) => [glossaryEntry.id, glossaryEntry]));
+  const flowingDocument = useMemo(
+    () => ({
+      ...readingDocument,
+      documentLines: joinWrappedLines(readingDocument.documentLines, { joinWholeParagraphs: readingDocument.documentType === 'newspaperClipping' }),
+    }),
+    [readingDocument],
+  );
+  const closeGlossaryEntry = () => setShownGlossaryEntry(null);
 
   const showGlossaryEntry = (glossaryId: string) => {
     const glossaryEntry = glossaryById.get(glossaryId);
@@ -78,18 +91,26 @@ export function ReadingDocumentView({ readingDocument }: { readingDocument: Read
     <>
       <Heading>{readingDocument.titleGerman}</Heading>
       <BodyText>{readingDocument.introGerman}</BodyText>
-      <DocumentBody readingDocument={readingDocument} renderSegments={renderSegments} />
+      <DocumentBody readingDocument={flowingDocument} renderSegments={renderSegments} />
       {readingDocument.glossary.length > 0 ? <BodyText isMuted>{text.tapWordHint}</BodyText> : null}
-      {shownGlossaryEntry ? (
-        <View style={documentStyles.glossaryCard} accessibilityLiveRegion="polite">
-          <Text style={documentStyles.glossaryFrench} accessibilityLanguage="fr-FR">
-            {shownGlossaryEntry.french.sentence.cleanText}
-          </Text>
-          <Text style={documentStyles.glossaryGerman}>{shownGlossaryEntry.german}</Text>
-          <ListenButtons spokenSentence={shownGlossaryEntry.french} />
-          <ActionButton buttonLabel={text.glossaryClose} iconName="close" onPress={() => setShownGlossaryEntry(null)} />
+      {/* A transparent sheet at the bottom: the document stays visible above it; tapping outside closes it. */}
+      <Modal visible={shownGlossaryEntry !== null} transparent animationType="slide" navigationBarTranslucent statusBarTranslucent onRequestClose={closeGlossaryEntry}>
+        <View style={documentStyles.glossarySheetBackdrop}>
+          <Pressable style={documentStyles.glossarySheetDismissArea} accessibilityRole="button" accessibilityLabel={text.glossaryClose} onPress={closeGlossaryEntry} />
+          <SafeAreaView edges={['bottom']} style={documentStyles.glossarySheet}>
+            {shownGlossaryEntry ? (
+              <View style={documentStyles.glossaryCard} accessibilityLiveRegion="polite">
+                <Text style={documentStyles.glossaryFrench} accessibilityLanguage="fr-FR">
+                  {shownGlossaryEntry.french.sentence.cleanText}
+                </Text>
+                <Text style={documentStyles.glossaryGerman}>{shownGlossaryEntry.german}</Text>
+                <ListenButtons spokenSentence={shownGlossaryEntry.french} />
+                <ActionButton buttonLabel={text.glossaryClose} iconName="close" onPress={closeGlossaryEntry} />
+              </View>
+            ) : null}
+          </SafeAreaView>
         </View>
-      ) : null}
+      </Modal>
     </>
   );
 }
@@ -599,13 +620,19 @@ function NewspaperClippingDocument({ readingDocument, renderSegments }: Document
 /** Three or more columns as a real table: bold header, a rule under every row, wrapped cells. */
 function DocumentTable({ headerCells, rows, renderSegments, textColor }: { headerCells: DocumentSegment[][]; rows: DocumentSegment[][][]; renderSegments: RenderSegments; textColor: string }) {
   const documentStyles = useDocumentStyles();
+  const columnWeights = tableColumnWeights(headerCells, rows);
   const renderRow = (rowCells: DocumentSegment[][], isHeader: boolean, rowKey: string) => (
     <View key={rowKey} style={[documentStyles.tableRow, isHeader && documentStyles.tableHeaderRow]}>
       {rowCells.map((cellSegments, cellIndex) => (
         <Text
           key={cellIndex}
           accessibilityLanguage="fr-FR"
-          style={[documentStyles.tableCell, cellIndex === 0 && documentStyles.tableFirstCell, isHeader && documentStyles.tableHeaderCell, { color: textColor }]}
+          style={[
+            documentStyles.tableCell,
+            cellIndex === 0 && documentStyles.tableFirstCell,
+            isHeader && documentStyles.tableHeaderCell,
+            { flex: columnWeights[cellIndex] ?? 1, color: textColor },
+          ]}
         >
           {renderSegments(cellSegments, textColor)}
         </Text>
@@ -877,7 +904,7 @@ const useDocumentStyles = createThemedStyles((appColors) => ({
   tableRow: { flexDirection: 'row', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: appColors.border },
   tableHeaderRow: { borderBottomWidth: 2, borderBottomColor: appColors.controlBorder },
   tableCell: { flex: 1, fontSize: 18, lineHeight: 25 },
-  tableFirstCell: { flex: 1.2, fontWeight: '700' },
+  tableFirstCell: { fontWeight: '700' },
   tableHeaderCell: { fontWeight: '800' },
   pairRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   pairCell: { flexGrow: 1, flexBasis: 140 },
@@ -907,6 +934,9 @@ const useDocumentStyles = createThemedStyles((appColors) => ({
     textDecorationColor: appColors.text,
     backgroundColor: appColors.selectedBackground,
   },
+  glossarySheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.12)' },
+  glossarySheetDismissArea: { flex: 1 },
+  glossarySheet: { paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12 },
   glossaryCard: { backgroundColor: appColors.cardBackground, borderRadius: 14, borderWidth: 2, borderColor: appColors.primary, padding: 14, gap: 8 },
   glossaryFrench: { fontSize: 22, fontWeight: '700', color: appColors.text },
   glossaryGerman: { fontSize: 19, color: appColors.mutedText },

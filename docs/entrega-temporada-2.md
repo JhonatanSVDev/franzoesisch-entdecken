@@ -1,6 +1,6 @@
-# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0
+# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0 / 1.3.1
 
-**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. Falta pasar la APK 1.3.0 a la alumna (paso A.6); su 1.2.1 ya muestra el aviso «neue Version 1.3.0». Lo que sigue describe el camino hasta aquí.
+**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. La alumna recibe directamente la **APK 1.3.1** (correcciones de la demo, ver abajo; se instala encima de la 1.2.1 o de la 1.3.0 y conserva el progreso). Su 1.2.1 ya muestra el aviso «neue Version 1.3.0»; tras volver a construir y publicar con `release.json` en 1.3.1 (paso A.6), el aviso dirá 1.3.1. Lo que sigue describe el camino hasta aquí.
 
 | Qué | Dónde |
 |---|---|
@@ -32,6 +32,16 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **«Welcher Zug?»** (Ep. 9 L2): las opciones se ven como un panel de salidas.
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
+
+### App 1.3.1 (correcciones tras la demo de la 1.3.0)
+
+Solo cambia la app; el contenido de `content/v4` y el Worker siguen igual.
+
+- **Lesen**: la tarjeta con la traducción de una palabra tocada aparece fija en la parte de abajo de la pantalla (antes quedaba bajo el documento, fuera de la vista en los textos largos). Se cierra con «Schließen», tocando fuera o con Atrás.
+- **Lesen**: las líneas que el guion corta a mano se unen cuando la frase sigue (la línea siguiente empieza en minúscula tras una coma o una palabra en minúscula); el recorte de periódico fluye como un párrafo por bloque. Saludos, firmas, listas, tablas y titulares mantienen su línea. Cambia en el periódico (Ep. 10), el panel de Pérouges (Ep. 9) y el prospecto (Ep. 4).
+- **Tablas** (état des lieux, tarifas de La Poste): cada columna recibe el ancho de su palabra más larga más una parte de su texto, así que ya no se parten palabras como «Observations» o «réfrigérateur».
+- **Racha en pausa**: «1 Übungstag» en singular (antes «1 Übungstage»).
+- Versión 1.3.1 (versionCode 6); `content/release.json` dice 1.3.1.
 
 ### Worker
 
@@ -87,7 +97,7 @@ Comprobar la versión nativa: debe decir `versionCode 5` y `versionName "1.3.0"`
 Select-String -Path app/android/app/build.gradle -Pattern "versionCode|versionName"
 ```
 
-### 4. APK release 1.3.0
+### 4. APK release 1.3.0 (y 1.3.1)
 
 Con `app/.env` completo y la keystore en `%USERPROFILE%\.gradle\gradle.properties`:
 
@@ -95,7 +105,7 @@ Con `app/.env` completo y la keystore en `%USERPROFILE%\.gradle\gradle.propertie
 cd app/android; .\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso.
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso. Para la 1.3.1 el comando es el mismo: `build.gradle` debe decir `versionCode 6` y `versionName "1.3.1"` (regenerar con `npx expo prebuild --platform android` si no).
 
 ```powershell
 adb install -r app/android/app/build/outputs/apk/release/app-release.apk
@@ -119,7 +129,7 @@ npm run content:publish
 
 ### 6. Pasar la APK
 
-Pásala a la persona por Drive o WhatsApp.
+Pásala a la persona por Drive o WhatsApp. Desde el 21 de diciembre de 2026 es la **1.3.1** (la 1.3.0 no llegó a entregarse). Para que las APK antiguas anuncien la 1.3.1 en vez de la 1.3.0, vuelve a construir y publicar (`npm run content:build` y después `npm run content:publish`): `release.json` se lee al construir; el audio sale de la caché (0 caracteres de Azure) y solo se suben los manifiestos, porque el contenido no cambió.
 
 ---
 
