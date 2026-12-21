@@ -1,6 +1,6 @@
 # Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0
 
-Los Episodios 7–12 están en borrador (`status: draft`): se ven solo en la build de desarrollo, con la etiqueta «Entwurf», y no tienen audio publicado. **Los guiones todavía no tienen revisión nativa.** La APK release 1.3.0 los muestra como «Bald verfügbar» hasta que se publiquen; entonces llegan **sin APK nueva** (el contenido se descarga solo).
+**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. Falta pasar la APK 1.3.0 a la alumna (paso A.6); su 1.2.1 ya muestra el aviso «neue Version 1.3.0». Lo que sigue describe el camino hasta aquí.
 
 | Qué | Dónde |
 |---|---|

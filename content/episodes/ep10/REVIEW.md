@@ -1,6 +1,6 @@
 # Episodio 10 — Revisión antes de publicar
 
-Estado: `status: draft`. Revisión nativa hecha y aplicada (ver abajo). Falta escuchar el audio de prueba antes de publicar; no se genera audio ni se publica hasta entonces (solo pruebas locales con `--allow-draft`).
+Estado: `status: published` (21 de diciembre de 2026, `content/v4`, versión de contenido 2375053dd3). Revisión nativa hecha y aplicada (ver abajo).
 En los YAML, «REVISAR» marca lo que el guion no trae y se añadió (traducciones, ejemplos, instrucciones).
 Fechas: martes 29 de diciembre de 2026 – viernes 1 de enero de 2027 (según el documento de los Episodios 10–12).
 

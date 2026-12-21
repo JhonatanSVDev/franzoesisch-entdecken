@@ -609,7 +609,7 @@ describe('a character pitch on a voice (Noah = Eloise, a little lower)', () => {
     const noah = compileResult.characters.find((character) => character.id === 'noah');
     expect(noah).toMatchObject({ voiceName: 'fr-FR-EloiseNeural', voicePitch: '-8%' });
     expect(compileResult.characters.filter((character) => character.voicePitch).map((character) => character.id)).toEqual(['noah']);
-    const noahJobs = compileResult.draftAudioJobs.filter((audioJob) => audioJob.cleanText.startsWith("C'est moi le plus jeune"));
+    const noahJobs = compileResult.audioJobs.filter((audioJob) => audioJob.cleanText.startsWith("C'est moi le plus jeune"));
     expect(noahJobs).toHaveLength(3);
     expect(noahJobs.every((audioJob) => audioJob.voicePitch === noah?.voicePitch)).toBe(true);
   });

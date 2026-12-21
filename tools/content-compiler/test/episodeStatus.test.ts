@@ -20,7 +20,7 @@ describe('episode status draft / published (PRD v7.1 7.2)', () => {
     const compileResult = compileContent(contentRoot);
 
     expect(compileResult.diagnostics).toEqual([]);
-    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep03', 'ep04', 'ep05', 'ep06']);
+    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep03', 'ep04', 'ep05', 'ep06', 'ep07', 'ep08', 'ep09', 'ep10', 'ep11', 'ep12']);
     expect(compileResult.draftEpisodes.map(({ episode }) => [episode.id, episode.status])).toContainEqual(['ep02', 'draft']);
     const seasonEpisodes = compileResult.seasons.flatMap((season) => season.episodes);
     expect(seasonEpisodes.find((seasonEpisode) => seasonEpisode.episodeId === 'ep02')?.isPublished).toBe(false);
@@ -38,7 +38,7 @@ describe('episode status draft / published (PRD v7.1 7.2)', () => {
     expect(compileResult.diagnostics.some((diagnostic) => diagnostic.message.includes('status: draft'))).toBe(true);
   });
 
-  it('all six episodes of season 1 are published', () => {
+  it('all twelve episodes of seasons 1 and 2 are published', () => {
     const compileResult = compileContent(REAL_CONTENT_ROOT);
     expect(compileResult.episodes.filter(({ episode }) => episode.status === 'published').map(({ episode }) => episode.id)).toEqual([
       'ep01',
@@ -47,8 +47,15 @@ describe('episode status draft / published (PRD v7.1 7.2)', () => {
       'ep04',
       'ep05',
       'ep06',
+      'ep07',
+      'ep08',
+      'ep09',
+      'ep10',
+      'ep11',
+      'ep12',
     ]);
-    // Season 2 (Ep. 7–12) is still a draft; nothing of season 1 is.
-    expect(compileResult.draftEpisodes.map(({ episode }) => episode.seasonId)).not.toContain('s1');
+    // Season 2 published after its native review (21 Dec 2026): no drafts left.
+    expect(compileResult.draftEpisodes).toEqual([]);
+    expect(compileResult.seasons.flatMap((season) => season.episodes).every((seasonEpisode) => seasonEpisode.isPublished)).toBe(true);
   });
 });

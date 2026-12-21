@@ -303,11 +303,11 @@ describe('markup report of the real content (Episodes 1–12, Hito 4)', () => {
   const approvedForms = JSON.parse(readFileSync(join(contentRoot, 'markup-approved-forms.json'), 'utf8')) as ApprovedMarkupForms;
   const markupReport = buildMarkupReport(sourceFilesOf(/^ep\d+$/), knownCharacterIds, approvedForms);
 
-  it('keeps markup-approved-forms.json in step with the published episodes (now 1–6)', () => {
+  it('keeps markup-approved-forms.json in step with the published episodes (now 1–12)', () => {
     const publishedEpisodeIds = readdirSync(episodesRoot).filter(
       (folderName) => /^ep\d+$/.test(folderName) && /^status:\s*published\b/m.test(readFileSync(join(episodesRoot, folderName, 'episode.yaml'), 'utf8')),
     );
-    expect(publishedEpisodeIds.sort()).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']);
+    expect(publishedEpisodeIds.sort()).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06', 'ep07', 'ep08', 'ep09', 'ep10', 'ep11', 'ep12']);
     const publishedForms = approvedFormsOf(buildMarkupReport(sourceFilesOf(new RegExp(`^(${publishedEpisodeIds.join('|')})$`)), knownCharacterIds), approvedForms.approvedFrom);
     expect(approvedForms).toEqual(publishedForms);
   });
@@ -323,9 +323,9 @@ describe('markup report of the real content (Episodes 1–12, Hito 4)', () => {
     expect(markupReport.warnings).toEqual([]);
   });
 
-  it('marks as new only forms that appear in season 2', () => {
+  it('has no new forms left once season 2 is published (every form is approved)', () => {
     const newForms = [...markupReport.silentLetterForms, ...markupReport.liaisons, ...markupReport.genderGroups].filter((entry) => entry.isNew);
-    expect(newForms.length).toBeGreaterThan(0);
-    for (const newForm of newForms) expect(newForm.episodeIds.every((episodeId) => Number(episodeId.slice(2)) >= 7)).toBe(true);
+    expect(newForms).toEqual([]);
+    expect(markupReport.newFormCounts).toEqual({ silentLetterForms: 0, liaisons: 0, genderGroups: 0 });
   });
 });

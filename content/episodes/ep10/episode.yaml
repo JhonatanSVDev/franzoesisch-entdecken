@@ -5,7 +5,7 @@ id: ep10
 order: 10
 titleFrench: "Quand j'étais jeune…"
 titleGerman: "Als ich jung war …"
-status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+status: published   # PRD v7.1 7.2: publicado tras la revisión nativa (21 dic. 2026)
 markupStyle: light
 lessonFiles:
   - lesson-01-claires-fotoalbum.yaml

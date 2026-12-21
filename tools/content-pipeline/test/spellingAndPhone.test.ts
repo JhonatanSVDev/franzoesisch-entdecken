@@ -14,6 +14,8 @@ const REAL_CONTENT_ROOT = resolve(import.meta.dirname, '../../../content');
 const ALL_CONTENT_VOICES = [
   'fr-FR-BrigitteNeural', 'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'fr-FR-YvesNeural', 'fr-FR-JacquelineNeural', 'fr-FR-ClaudeNeural',
   'fr-FR-JeromeNeural', 'fr-FR-CoralieNeural', 'fr-FR-AlainNeural', 'fr-FR-CelesteNeural', 'fr-FR-JosephineNeural', 'fr-FR-MauriceNeural', 'fr-FR-YvetteNeural',
+  // Season 2 (published since 21 Dec 2026): Madame Martin, Julien and Noah.
+  'fr-FR-VivienneMultilingualNeural', 'fr-FR-RemyMultilingualNeural', 'fr-FR-EloiseNeural',
 ];
 
 /** Records the spelling style; can refuse say-as like an Azure resource that does not support it. */
@@ -39,7 +41,9 @@ async function buildDraftAudioContaining(onlyText: string, speechService: Speech
   const draftOutputRoot = join(temporaryRoot, 'drafts');
   // Episode 6 is published; a copy turns it back into a draft so its audio goes to the draft build.
   const contentRoot = join(temporaryRoot, 'content');
-  cpSync(REAL_CONTENT_ROOT, contentRoot, { recursive: true, filter: (sourcePath) => !sourcePath.includes(join('content', 'build')) });
+  // Season 2 stays out (a missing folder is «Bald verfügbar»): this test is about episode 6, and 5000 more fake audios only slow it down.
+  const isSeasonTwoFolder = (sourcePath: string) => /[\\/]episodes[\\/]ep(0[7-9]|1[0-2])([\\/]|$)/.test(sourcePath);
+  cpSync(REAL_CONTENT_ROOT, contentRoot, { recursive: true, filter: (sourcePath) => !sourcePath.includes(join('content', 'build')) && !isSeasonTwoFolder(sourcePath) });
   const episodeSixPath = join(contentRoot, 'episodes', 'ep06', 'episode.yaml');
   writeFileSync(episodeSixPath, readFileSync(episodeSixPath, 'utf8').replace(/^status: published/m, 'status: draft'));
   await buildContent({

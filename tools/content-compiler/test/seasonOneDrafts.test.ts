@@ -18,8 +18,8 @@ describe('Episodes 3–6 (content/episodes/ep03–ep06)', () => {
       expect(episodeById.get(episodeId)?.episode).toMatchObject({ status: 'published', seasonId: 's1', markupStyle: 'light' });
       expect(lessonsOf(episodeId).map((lesson) => lesson.id)).toEqual([1, 2, 3, 4].map((lessonOrder) => `${episodeId}-l${lessonOrder}`));
     }
-    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']);
-    // Season 2 (Ep. 7–12) is still a draft: see seasonTwoDrafts.test.ts. Nothing of season 1 is a draft.
+    expect(compileResult.episodes.map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06', 'ep07', 'ep08', 'ep09', 'ep10', 'ep11', 'ep12']);
+    // Season 2 (Ep. 7–12) is published too: see seasonTwoDrafts.test.ts. Nothing of season 1 is a draft.
     expect(compileResult.draftEpisodes.map(({ episode }) => episode.seasonId)).not.toContain('s1');
   });
 

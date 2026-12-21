@@ -16,26 +16,25 @@ function yamlFilesUnder(directory: string): string[] {
   });
 }
 
-/** Season 2 «Leben in Lyon» (Ep. 7–12): the 24 script files, still without native review, so all drafts. */
-describe('Season 2 drafts (content/episodes/ep07–ep12)', () => {
+/** Season 2 «Leben in Lyon» (Ep. 7–12): the 24 script files, published after the native review (21 Dec 2026). */
+describe('Season 2 (content/episodes/ep07–ep12)', () => {
   const compileResult = compileContent(CONTENT_ROOT);
-  const draftEpisodeById = new Map(compileResult.draftEpisodes.map((loadedEpisode) => [loadedEpisode.episode.id, loadedEpisode]));
-  const lessonsOf = (episodeId: string): Lesson[] => draftEpisodeById.get(episodeId)?.lessons ?? [];
+  const episodeById = new Map(compileResult.episodes.map((loadedEpisode) => [loadedEpisode.episode.id, loadedEpisode]));
+  const lessonsOf = (episodeId: string): Lesson[] => episodeById.get(episodeId)?.lessons ?? [];
   const allLessons = SEASON_TWO_EPISODE_IDS.flatMap(lessonsOf);
 
-  it('compiles all 24 lessons as drafts of season 2, without errors or warnings, and publishes none of their audio', () => {
+  it('compiles all 24 lessons as published episodes of season 2, without errors or warnings, with their audio in the published build', () => {
     expect(compileResult.diagnostics).toEqual([]);
     expect(compileResult.warnings).toEqual([]);
-    expect(compileResult.draftEpisodes.map(({ episode }) => episode.id)).toEqual(SEASON_TWO_EPISODE_IDS);
+    expect(compileResult.draftEpisodes).toEqual([]);
+    expect(compileResult.episodes.map(({ episode }) => episode.id).filter((episodeId) => SEASON_TWO_EPISODE_IDS.includes(episodeId))).toEqual(SEASON_TWO_EPISODE_IDS);
     expect(allLessons).toHaveLength(24);
     for (const episodeId of SEASON_TWO_EPISODE_IDS) {
-      expect(draftEpisodeById.get(episodeId)?.episode).toMatchObject({ status: 'draft', seasonId: 's2', markupStyle: 'light' });
+      expect(episodeById.get(episodeId)?.episode).toMatchObject({ status: 'published', seasonId: 's2', markupStyle: 'light' });
       expect(lessonsOf(episodeId).map((lesson) => lesson.id)).toEqual([1, 2, 3, 4].map((lessonOrder) => `${episodeId}-l${lessonOrder}`));
     }
-    expect(compileResult.episodes.map(({ episode }) => episode.id)).not.toContain('ep07');
-    const publishedAudioPaths = new Set(compileResult.audioJobs.map((audioJob) => audioJob.path));
-    expect(compileResult.draftAudioJobs.length).toBeGreaterThan(0);
-    expect(compileResult.draftAudioJobs.some((draftAudioJob) => publishedAudioPaths.has(draftAudioJob.path))).toBe(false);
+    expect(compileResult.draftAudioJobs).toEqual([]);
+    expect(compileResult.audioJobs.some((audioJob) => audioJob.cleanText.startsWith('Le TGV de 9 h 04 va partir dans quelques instants'))).toBe(true);
   });
 
   it('activates season 2 in the manifest with the German titles approved on 20 Dec 2026', () => {
@@ -83,7 +82,7 @@ describe('Season 2 drafts (content/episodes/ep07–ep12)', () => {
   });
 
   it('ends the season with two epilogue documents; the crown emoji is shown but never spoken', () => {
-    const finale = draftEpisodeById.get('ep12')?.episode;
+    const finale = episodeById.get('ep12')?.episode;
     expect(finale?.epilogue?.senderName).toBe('Pierre Garnier');
     expect(finale?.additionalEpilogueDocuments?.map((document) => document.senderName)).toEqual(['Claire']);
     const claireLine = finale?.additionalEpilogueDocuments?.[0]?.documentLines[0]?.map((segment) => segment.text).join('');
@@ -112,14 +111,14 @@ describe('Season 2 drafts (content/episodes/ep07–ep12)', () => {
   });
 
   it('only «Welcher Zug?» looks like a departure board', () => {
-    const departureBoardGames = compileResult.draftEpisodes.flatMap(({ lessons }) =>
+    const departureBoardGames = compileResult.episodes.flatMap(({ lessons }) =>
       lessons.filter((lesson) => lesson.miniGame?.type === 'hoerenUndWaehlen' && lesson.miniGame.optionStyle).map((lesson) => lesson.id),
     );
     expect(departureBoardGames).toEqual(['ep09-l2']);
   });
 
   it('every season 2 writing task has criteria the Worker reads whole (at most 400 characters)', () => {
-    const schreibenTasks = compileResult.draftEpisodes.flatMap(({ lessons }) => lessons.flatMap((lesson) => (lesson.schreiben ? [lesson.schreiben] : [])));
+    const schreibenTasks = allLessons.flatMap((lesson) => (lesson.schreiben ? [lesson.schreiben] : []));
     expect(schreibenTasks).toHaveLength(12);
     for (const schreiben of schreibenTasks) expect(schreiben.writingCriteria?.length ?? 0).toBeGreaterThan(0);
     for (const schreiben of schreibenTasks) expect(schreiben.writingCriteria?.length ?? 0).toBeLessThanOrEqual(400);

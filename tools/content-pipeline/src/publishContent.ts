@@ -14,9 +14,9 @@
  * or an episode with status "draft" stops the publication before anything is uploaded.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { contentManifestSchema, episodeSchema, type ContentManifest } from '@franzoesisch/content-schema';
 
 /** The ONLY bucket this script may write to. */
@@ -58,11 +58,19 @@ export interface PublishOptions {
   store: ContentStore;
   dryRun?: boolean;
   concurrentUploads?: number;
+  /**
+   * Local record of the files already uploaded for this manifest (one «prefix path sha256» per line),
+   * so an interrupted publish resumes where it stopped instead of uploading thousands of files again.
+   * Deleted once the manifest is up. Omit to upload every changed file.
+   */
+  uploadJournalPath?: string;
   log?: (message: string) => void;
 }
 
 export interface PublishReport {
   uploadedPaths: string[];
+  /** Files an earlier, interrupted publish of this manifest already uploaded (from the upload journal). */
+  resumedCount: number;
   unchangedCount: number;
   previousContentVersion: string | null;
   contentVersion: string;
@@ -90,6 +98,7 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
   const changedAssets = selectChangedAssets(localManifest, remoteManifest);
   const report: PublishReport = {
     uploadedPaths: [],
+    resumedCount: 0,
     unchangedCount: localManifest.assets.length - changedAssets.length,
     previousContentVersion: remoteManifest?.contentVersion ?? null,
     contentVersion: localManifest.contentVersion,
@@ -116,16 +125,27 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
     return report;
   }
 
-  const pendingAssets = [...changedAssets];
+  const journalLineOf = (asset: ContentManifest['assets'][number]): string => `${CONTENT_KEY_PREFIX} ${asset.path} ${asset.sha256}`;
+  const journaledLines = new Set(
+    options.uploadJournalPath && existsSync(options.uploadJournalPath) ? readFileSync(options.uploadJournalPath, 'utf8').split('\n').filter(Boolean) : [],
+  );
+  const pendingAssets = changedAssets.filter((asset) => !journaledLines.has(journalLineOf(asset)));
+  report.resumedCount = changedAssets.length - pendingAssets.length;
+  if (report.resumedCount > 0) log(`  ${report.resumedCount} ya subidos en un intento anterior; se retoma con ${pendingAssets.length}.`);
+  if (options.uploadJournalPath) mkdirSync(dirname(options.uploadJournalPath), { recursive: true });
+  const pendingCount = pendingAssets.length;
   const uploadWorkers = Array.from({ length: Math.max(1, options.concurrentUploads ?? 4) }, async () => {
     for (let nextAsset = pendingAssets.shift(); nextAsset; nextAsset = pendingAssets.shift()) {
       await options.store.uploadFile(`${CONTENT_KEY_PREFIX}${nextAsset.path}`, join(options.publishRoot, nextAsset.path), contentTypeFor(nextAsset.path));
+      if (options.uploadJournalPath) appendFileSync(options.uploadJournalPath, `${journalLineOf(nextAsset)}\n`);
       report.uploadedPaths.push(nextAsset.path);
-      if (report.uploadedPaths.length % 20 === 0) log(`  … ${report.uploadedPaths.length}/${changedAssets.length}`);
+      if (report.uploadedPaths.length % 20 === 0) log(`  … ${report.uploadedPaths.length}/${pendingCount}`);
     }
   });
   await Promise.all(uploadWorkers);
   await options.store.uploadFile(`${CONTENT_KEY_PREFIX}manifest.json`, localManifestPath, contentTypeFor(localManifestPath));
+  // The remote manifest now lists every file: the next publish compares against it.
+  if (options.uploadJournalPath) rmSync(options.uploadJournalPath, { force: true });
   return report;
 }
 
@@ -186,6 +206,29 @@ async function refreshLegacyReleaseInfo(
 }
 
 /** Runs wrangler (from worker/node_modules) directly with node: no shell, so paths are never re-parsed. */
+/** Waits between upload attempts: R2's API answers a 502 now and then in a long upload. */
+export const UPLOAD_RETRY_DELAYS_MS = [2_000, 10_000, 30_000] as const;
+
+/**
+ * Runs an idempotent operation (an R2 put of the same bytes) again after each failure, waiting
+ * retryDelaysMs between attempts; the last error is thrown when every attempt failed.
+ */
+export async function withRetries<Result>(
+  operation: () => Promise<Result>,
+  retryDelaysMs: readonly number[] = UPLOAD_RETRY_DELAYS_MS,
+  wait: (delayMs: number) => Promise<void> = (delayMs) => new Promise((resolveWait) => setTimeout(resolveWait, delayMs)),
+): Promise<Result> {
+  for (let attemptIndex = 0; ; attemptIndex += 1) {
+    try {
+      return await operation();
+    } catch (operationError) {
+      const retryDelayMs = retryDelaysMs[attemptIndex];
+      if (retryDelayMs === undefined) throw operationError;
+      await wait(retryDelayMs);
+    }
+  }
+}
+
 export class WranglerContentStore implements ContentStore {
   readonly bucketName = CONTENT_BUCKET_NAME;
 
@@ -219,7 +262,9 @@ export class WranglerContentStore implements ContentStore {
   }
 
   async uploadFile(objectKey: string, localFilePath: string, contentType: string): Promise<void> {
-    const runResult = await this.runWrangler(['r2', 'object', 'put', `${this.bucketName}/${objectKey}`, '--file', localFilePath, '--content-type', contentType, '--remote']);
-    if (runResult.exitCode !== 0) throw new Error(`No se pudo subir ${objectKey}: ${runResult.standardError.slice(0, 400)}`);
+    await withRetries(async () => {
+      const runResult = await this.runWrangler(['r2', 'object', 'put', `${this.bucketName}/${objectKey}`, '--file', localFilePath, '--content-type', contentType, '--remote']);
+      if (runResult.exitCode !== 0) throw new Error(`No se pudo subir ${objectKey}: ${runResult.standardError.slice(0, 400)}`);
+    });
   }
 }

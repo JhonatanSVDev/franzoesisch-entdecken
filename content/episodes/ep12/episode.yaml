@@ -4,7 +4,7 @@ id: ep12
 order: 12
 titleFrench: "Au revoir, Lyon"
 titleGerman: "Auf Wiedersehen, Lyon"
-status: draft   # PRD v7.1 7.2: solo en la build de desarrollo y sin audio hasta la revisión nativa
+status: published   # PRD v7.1 7.2: publicado tras la revisión nativa (21 dic. 2026)
 markupStyle: light
 lessonFiles:
   - lesson-01-die-ueberraschung-ist-keine-mehr.yaml

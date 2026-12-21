@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -397,6 +397,32 @@ describe('publishContent', () => {
     expect(releasePublish.uploadedPaths).toEqual([]);
     expect(contentStore.uploadOrder.slice(uploadsBefore)).toEqual(['content/v4/manifest.json']);
     expect(JSON.parse(contentStore.objects.get('content/v4/manifest.json') ?? '{}').latestAppVersion).toBe('9.9.0');
+  });
+
+  it('resumes an interrupted publish from the upload journal, uploads the manifest last and then forgets the journal', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+    const manifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
+    const uploadJournalPath = join(mkdtempSync(join(tmpdir(), 'publish-journal-')), 'cache', 'publish-journal.txt');
+
+    // R2 stops answering after three files (a 502 that outlasts the retries, or a closed terminal).
+    const failingStore = new InMemoryContentStore();
+    const workingUploadFile = failingStore.uploadFile.bind(failingStore);
+    failingStore.uploadFile = async (objectKey: string, localFilePath: string) => {
+      if (failingStore.uploadOrder.length >= 3) throw new Error('502: Bad Gateway');
+      await workingUploadFile(objectKey, localFilePath);
+    };
+    await expect(publishContent({ publishRoot: outputRoot, store: failingStore, concurrentUploads: 1, uploadJournalPath })).rejects.toThrow('502');
+    expect(failingStore.objects.has('content/v4/manifest.json')).toBe(false);
+    expect(readFileSync(uploadJournalPath, 'utf8').trim().split('\n')).toHaveLength(3);
+
+    const resumingStore = new InMemoryContentStore();
+    const resumedPublish = await publishContent({ publishRoot: outputRoot, store: resumingStore, uploadJournalPath });
+    expect(resumedPublish.resumedCount).toBe(3);
+    expect(resumedPublish.uploadedPaths).toHaveLength(manifest.assets.length - 3);
+    expect(resumingStore.uploadOrder.some((objectKey) => failingStore.uploadOrder.includes(objectKey))).toBe(false);
+    expect(resumingStore.uploadOrder.at(-1)).toBe('content/v4/manifest.json');
+    expect(existsSync(uploadJournalPath)).toBe(false);
   });
 
   it('refreshes only the release info of the old content/v1, v2 and v3 manifests, so older APKs show the update notice', async () => {
