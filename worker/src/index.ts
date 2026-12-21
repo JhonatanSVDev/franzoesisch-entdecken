@@ -23,6 +23,7 @@ import {
 } from './languageModels/promptEvaluationCases';
 import { readProviderDailyUsage, todayAsIsoDate } from './languageModels/providerUsage';
 import { NOTHING_HEARD_FEEDBACK } from './languageModels/validateOpenAnswerFeedback';
+import { isReadAloudRequest, parseMinimumSimilarity } from './languageModels/readAloudRules';
 import { parseDifficultyMode } from './languageModels/difficultyMode';
 import { parseWritingRequest } from './languageModels/parseWritingRequest';
 import { assessWritingWithSafetyRules } from './languageModels/writingSafetyRules';
@@ -70,7 +71,8 @@ async function handleScriptedAssessment(request: Request, environment: WorkerEnv
 
 /**
  * POST /assess-open — form fields: audio (WAV), question, suggestedAnswer, optional noteForModel,
- * difficultyMode and includeSpanishDebug ("1" only in the app's test mode). feedbackLanguage is
+ * difficultyMode, includeSpanishDebug ("1" only in the app's test mode) and readAloud ("1"; the fixed
+ * question of «Lies deine Rede vor!» also counts, see readAloudRules.ts). feedbackLanguage is
  * accepted but ignored: feedback is always German.
  */
 async function handleOpenAnswerAssessment(request: Request, environment: WorkerEnvironment): Promise<Response> {
@@ -79,9 +81,10 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
   const { wavAudioBytes, wavAudioFormat, textFields } = await readIncomingAudioRequest(
     request,
     ['question', 'suggestedAnswer'],
-    ['feedbackLanguage', 'noteForModel', 'difficultyMode', 'includeSpanishDebug'],
+    ['feedbackLanguage', 'noteForModel', 'difficultyMode', 'includeSpanishDebug', 'readAloud'],
   );
   const difficultyMode = parseDifficultyMode(textFields.difficultyMode);
+  const isReadAloud = isReadAloudRequest(textFields);
 
   const azureStartTime = Date.now();
   const { simplifiedResult } = await recognizeFrenchSpeech(environment, wavAudioBytes);
@@ -108,6 +111,7 @@ async function handleOpenAnswerAssessment(request: Request, environment: WorkerE
         noteForModel: textFields.noteForModel,
         ...(difficultyMode ? { difficultyMode } : {}),
         ...(textFields.includeSpanishDebug === '1' ? { includeSpanishDebug: true } : {}),
+        ...(isReadAloud ? { readAloud: { minimumSimilarity: parseMinimumSimilarity(environment.READ_ALOUD_MINIMUM_SIMILARITY) } } : {}),
       },
       { usageStore: environment.RATE_LIMIT_KV },
     );

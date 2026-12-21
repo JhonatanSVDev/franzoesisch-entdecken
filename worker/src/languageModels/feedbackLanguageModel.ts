@@ -18,6 +18,8 @@ export interface OpenAnswerFeedbackRequest {
   difficultyMode?: LearnerDifficultyMode;
   /** Only while the app's test mode is on: the model also translates its German text into Spanish. */
   includeSpanishDebug?: boolean;
+  /** «Lies deine Rede vor!»: she reads her own text aloud (see readAloudRules.ts). */
+  readAloud?: { minimumSimilarity: number };
 }
 
 /**

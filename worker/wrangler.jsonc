@@ -37,6 +37,8 @@
 		"CLAUDE_DAILY_REQUEST_LIMIT": "100",
 		"GEMINI_MODEL": "gemini-3.5-flash-lite",
 		"TTS_VOICE_CLAIRE": "fr-FR-DeniseNeural",
-		"TTS_VOICE_NARRATOR": "fr-FR-HenriNeural"
+		"TTS_VOICE_NARRATOR": "fr-FR-HenriNeural",
+		// «Lies deine Rede vor!»: below this share of matching words (0–1) the reading is not evaluated.
+		"READ_ALOUD_MINIMUM_SIMILARITY": "0.35"
 	}
 }

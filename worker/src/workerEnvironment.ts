@@ -23,6 +23,8 @@ export interface WorkerEnvironment {
   /** Azure neural voice per character, e.g. fr-FR-DeniseNeural. */
   TTS_VOICE_CLAIRE?: string;
   TTS_VOICE_NARRATOR?: string;
+  /** «Lies deine Rede vor!»: share of matching words (0–1) below which the reading is not evaluated; default 0.35. */
+  READ_ALOUD_MINIMUM_SIMILARITY?: string;
   /** Optional JSON that overrides parts of GET /config (thresholds, function words). */
   APP_CONFIG_OVERRIDES?: string;
 

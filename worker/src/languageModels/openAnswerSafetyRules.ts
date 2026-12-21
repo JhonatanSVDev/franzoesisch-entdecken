@@ -9,6 +9,7 @@
  */
 import type { OpenAnswerFeedback, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 import { buildOpenAnswerPrompt } from './openAnswerPrompt';
+import { applyReadAloudRules, READ_ALOUD_NOT_UNDERSTOOD_FEEDBACK, readingSimilarity } from './readAloudRules';
 import { runLanguageModelChain, type LanguageModelChainLink, type LanguageModelChainOptions, type LanguageModelChainOutcome } from './languageModelChain';
 
 /** Lower case, no accents, apostrophes/hyphens/punctuation → spaces. */
@@ -45,6 +46,11 @@ HOMOPHONE_GROUPS.forEach((homophoneGroup, groupIndex) => {
     for (const normalizedWord of splitIntoNormalizedWords(groupWord)) HOMOPHONE_KEY_BY_WORD.set(normalizedWord, `#${groupIndex}`);
   }
 });
+
+/** The shared key of a normalized word that belongs to a homophone group, or undefined. */
+export function homophoneKeyOf(normalizedWord: string): string | undefined {
+  return HOMOPHONE_KEY_BY_WORD.get(normalizedWord);
+}
 
 function toHomophoneKey(frenchText: string): string {
   return splitIntoNormalizedWords(frenchText)
@@ -118,7 +124,7 @@ export function applyOpenAnswerSafetyRules(feedback: OpenAnswerFeedback, feedbac
   return feedback;
 }
 
-/** Rule 1 before the chain, rules 2–3 after it. languageModelProvider "rules" = answered without a model. */
+/** Rule 1 (and the read-aloud similarity check) before the chain, rules 2–3 (and the read-aloud rules) after it. languageModelProvider "rules" = answered without a model. */
 export async function assessOpenAnswerWithSafetyRules(
   chainLinks: readonly LanguageModelChainLink[],
   feedbackRequest: OpenAnswerFeedbackRequest,
@@ -134,7 +140,19 @@ export async function assessOpenAnswerWithSafetyRules(
       totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
     };
   }
+  // «Lies deine Rede vor!»: a transcript that hardly resembles her text is not evaluated at all.
+  if (feedbackRequest.readAloud && readingSimilarity(feedbackRequest.learnerTranscript, feedbackRequest.suggestedAnswer) < feedbackRequest.readAloud.minimumSimilarity) {
+    return {
+      feedback: READ_ALOUD_NOT_UNDERSTOOD_FEEDBACK,
+      languageModelProvider: 'rules',
+      languageModelMs: 0,
+      providerFailures: [],
+      usedFallbackFeedback: false,
+      totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
+    };
+  }
   const chainOutcome = await runLanguageModelChain(chainLinks, buildOpenAnswerPrompt(feedbackRequest), chainOptions);
   if (chainOutcome.usedFallbackFeedback) return chainOutcome;
-  return { ...chainOutcome, feedback: applyOpenAnswerSafetyRules(chainOutcome.feedback, feedbackRequest) };
+  const safeFeedback = applyOpenAnswerSafetyRules(chainOutcome.feedback, feedbackRequest);
+  return { ...chainOutcome, feedback: feedbackRequest.readAloud ? applyReadAloudRules(safeFeedback, feedbackRequest) : safeFeedback };
 }

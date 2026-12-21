@@ -1,4 +1,5 @@
 import { describeDifficultyForModel } from './difficultyMode';
+import { READ_ALOUD_MODEL_RULE } from './readAloudRules';
 import type { FeedbackJsonSchema, FeedbackPrompt, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 
 /** Spend protection: the learner transcript is cut to this many characters before it reaches any model. */
@@ -63,6 +64,7 @@ export function buildOpenAnswerUserMessage(feedbackRequest: OpenAnswerFeedbackRe
     `Character's question: ${feedbackRequest.characterQuestion.trim().slice(0, MAXIMUM_REFERENCE_CHARACTERS)}`,
     `Example answer (only an idea): ${feedbackRequest.suggestedAnswer.trim().slice(0, MAXIMUM_REFERENCE_CHARACTERS)}`,
     ...(noteForModel ? [`Note from the lesson author (follow it): ${noteForModel}`] : []),
+    ...(feedbackRequest.readAloud ? [`Reading aloud (follow it): ${READ_ALOUD_MODEL_RULE}`] : []),
     ...(difficultyLine ? [difficultyLine] : []),
     `Learner's transcribed answer: ${trimTranscriptForModel(feedbackRequest.learnerTranscript)}`,
   ].join('\n');
