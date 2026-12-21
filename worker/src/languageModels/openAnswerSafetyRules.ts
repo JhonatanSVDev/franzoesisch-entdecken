@@ -9,7 +9,7 @@
  */
 import type { OpenAnswerFeedback, OpenAnswerFeedbackRequest } from './feedbackLanguageModel';
 import { buildOpenAnswerPrompt } from './openAnswerPrompt';
-import { applyReadAloudRules, READ_ALOUD_NOT_UNDERSTOOD_FEEDBACK, readingSimilarity } from './readAloudRules';
+import { applyReadAloudRules, READ_ALOUD_NOT_UNDERSTOOD_FEEDBACK, READ_ALOUD_PROVIDER_TIMEOUT_MILLISECONDS, readingSimilarity } from './readAloudRules';
 import { runLanguageModelChain, type LanguageModelChainLink, type LanguageModelChainOptions, type LanguageModelChainOutcome } from './languageModelChain';
 
 /** Lower case, no accents, apostrophes/hyphens/punctuation → spaces. */
@@ -151,7 +151,8 @@ export async function assessOpenAnswerWithSafetyRules(
       totalTokenUsage: { inputTokens: 0, outputTokens: 0 },
     };
   }
-  const chainOutcome = await runLanguageModelChain(chainLinks, buildOpenAnswerPrompt(feedbackRequest), chainOptions);
+  const effectiveChainOptions = feedbackRequest.readAloud ? { timeoutMilliseconds: READ_ALOUD_PROVIDER_TIMEOUT_MILLISECONDS, ...chainOptions } : chainOptions;
+  const chainOutcome = await runLanguageModelChain(chainLinks, buildOpenAnswerPrompt(feedbackRequest), effectiveChainOptions);
   if (chainOutcome.usedFallbackFeedback) return chainOutcome;
   const safeFeedback = applyOpenAnswerSafetyRules(chainOutcome.feedback, feedbackRequest);
   return { ...chainOutcome, feedback: feedbackRequest.readAloud ? applyReadAloudRules(safeFeedback, feedbackRequest) : safeFeedback };

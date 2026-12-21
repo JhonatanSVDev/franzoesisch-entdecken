@@ -13,6 +13,13 @@ import { homophoneKeyOf, splitIntoNormalizedWords } from './openAnswerSafetyRule
 /** The question the app sends with «Lies deine Rede vor!» (app/src/lesson/readAloud.ts, READ_ALOUD_QUESTION). */
 export const READ_ALOUD_QUESTION = 'Un discours ! Allez, Katrin, lis-nous ton discours !';
 
+/**
+ * A whole speech (reference up to 600 characters plus a long transcript) takes Workers AI about 4 s, so
+ * the usual 4 s limit cut every few readings off with the neutral answer (21 dic. 2026). 6 s keeps the
+ * whole request (Azure for up to 30 s of audio plus the model) under the app's 12 s timeout.
+ */
+export const READ_ALOUD_PROVIDER_TIMEOUT_MILLISECONDS = 6000;
+
 /** Default share of matching words below which the reading is not evaluated (READ_ALOUD_MINIMUM_SIMILARITY). */
 export const DEFAULT_READ_ALOUD_MINIMUM_SIMILARITY = 0.35;
 

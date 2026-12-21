@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import type { OpenAnswerFeedback, OpenAnswerFeedbackRequest } from '../src/languageModels/feedbackLanguageModel';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { FeedbackLanguageModel, OpenAnswerFeedback, OpenAnswerFeedbackRequest, ProviderFeedbackResult } from '../src/languageModels/feedbackLanguageModel';
 import { buildOpenAnswerUserMessage } from '../src/languageModels/openAnswerPrompt';
 import { assessOpenAnswerWithSafetyRules } from '../src/languageModels/openAnswerSafetyRules';
 import {
@@ -9,6 +9,7 @@ import {
   isReadAloudRequest,
   parseMinimumSimilarity,
   READ_ALOUD_NOT_UNDERSTOOD_PRAISE,
+  READ_ALOUD_PROVIDER_TIMEOUT_MILLISECONDS,
   READ_ALOUD_QUESTION,
   readingSimilarity,
   rephraseAsAchteAuf,
@@ -150,5 +151,46 @@ describe('read aloud: a transcript that hardly resembles her text is not evaluat
       { usageStore: new InMemoryUsageStore() },
     );
     expect(outcome.feedback.correctionGerman).toBe('Du sollst „arrivée“ sagen.');
+  });
+});
+
+/** Answers like Workers AI with a whole speech in the demo: correct, but only after 5 s. */
+class SlowLanguageModel implements FeedbackLanguageModel {
+  readonly providerName = 'workersAi';
+  async generateFeedback(): Promise<ProviderFeedbackResult> {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    return {
+      rawFeedback: { isMeaningfulAnswer: true, praiseGerman: 'Deine Rede klingt toll!', correctionGerman: null, correctedSentence: null, resultType: 'perfekt' },
+      tokenUsage: { inputTokens: 400, outputTokens: 40 },
+    };
+  }
+}
+
+describe('read aloud: the model gets more time for a whole speech', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const assessWithFakeClock = async (feedbackRequest: OpenAnswerFeedbackRequest) => {
+    vi.useFakeTimers();
+    const pendingOutcome = assessOpenAnswerWithSafetyRules([{ languageModel: new SlowLanguageModel(), dailyRequestLimit: null }], feedbackRequest, {
+      usageStore: new InMemoryUsageStore(),
+      retryDelayMilliseconds: 1,
+    });
+    await vi.advanceTimersByTimeAsync(7000);
+    return pendingOutcome;
+  };
+
+  it('waits up to 6 s for the model, so a 5 s answer is not replaced by the neutral one (demo of 1.3.1)', async () => {
+    expect(READ_ALOUD_PROVIDER_TIMEOUT_MILLISECONDS).toBe(6000);
+    const outcome = await assessWithFakeClock(readAloudRequest(GOOD_READING));
+    expect(outcome.usedFallbackFeedback).toBe(false);
+    expect(outcome.feedback).toMatchObject({ resultType: 'perfekt', praiseGerman: 'Deine Rede klingt toll!' });
+  });
+
+  it('keeps the usual 4 s for ordinary open answers', async () => {
+    const outcome = await assessWithFakeClock({ characterQuestion: 'Claire : Ça va ?', suggestedAnswer: 'Ça va bien, merci.', learnerTranscript: 'ça va bien merci' });
+    expect(outcome.usedFallbackFeedback).toBe(true);
+    expect(outcome.providerFailures[0]?.reason).toMatch(/timeout after 4000 ms/);
   });
 });
