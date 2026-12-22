@@ -1,6 +1,6 @@
-# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0 / 1.3.1 / 1.3.2
+# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0 – 1.3.3
 
-**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. La alumna recibe directamente la **APK 1.3.2** (correcciones de la demo y el mensaje de bienvenida de Navidad, ver abajo; se instala encima de la 1.2.1, la 1.3.0 o la 1.3.1 y conserva el progreso). Su 1.2.1 ya muestra el aviso «neue Version 1.3.0»; tras volver a construir y publicar con `release.json` en 1.3.1 (paso A.6), el aviso dirá 1.3.1. Lo que sigue describe el camino hasta aquí.
+**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. La alumna recibe directamente la **APK 1.3.3** (correcciones de la demo, el mensaje de bienvenida de Navidad y la descarga que sigue en segundo plano, ver abajo; se instala encima de cualquier versión anterior y conserva el progreso). Su 1.2.1 ya muestra el aviso «neue Version 1.3.0»; tras volver a construir y publicar con `release.json` en 1.3.1 (paso A.6), el aviso dirá 1.3.1. Lo que sigue describe el camino hasta aquí.
 
 | Qué | Dónde |
 |---|---|
@@ -33,10 +33,17 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
 
+### App 1.3.3 (descarga en segundo plano; bienvenida de 15 s)
+
+- **La descarga sigue en otras apps**: mientras se bajan archivos, un servicio en primer plano de Android (tipo `dataSync`, módulo local `app/modules/download-keep-alive`) muestra la notificación «Lektionen werden geladen – 1234 von 5272 Dateien» y mantiene viva la app, su red y la CPU (wake lock, como mucho 1 h). Se quita al terminar, al fallar o sin conexión. La pantalla de carga dice «Du kannst inzwischen eine andere App benutzen – das Laden geht weiter.» Si Android rechaza el servicio, la descarga sigue como antes, mientras la app está abierta.
+- **Una descarga interrumpida se reanuda**: antes, al arrancar, la sincronización borraba todo lo que no era de la versión activa, también lo ya descargado de la versión nueva, y empezaba de cero. Ahora solo borra lo que no pertenece ni a la versión activa ni a la del servidor (nada si no hay conexión), y el contador sigue donde se quedó («3120 von 5272»). Cada archivo se reintenta tras un error de red (2 s y 5 s; un 404 no se reintenta). Al volver a la app después de un fallo, la descarga continúa sola.
+- El mensaje de bienvenida espera **15 segundos** («Noch 15 Sekunden …»).
+- Versión 1.3.3 (versionCode 8); `content/release.json` dice 1.3.3.
+
 ### App 1.3.2 (mensaje de bienvenida de Navidad)
 
 - Al abrir la app aparece una sola vez, a pantalla completa, «Frohe Weihnachten! 🎄» con un texto corto en alemán: para qué es la app (practicar francés, el día a día en Lyon, hablar) y dónde están las guías de «Mit KI üben»; termina con «Joyeux Noël et bon courage !». El texto está en `app/src/i18n/de.ts` (`welcome`).
-- El botón cuenta «Noch 5 Sekunden …» … «Noch 1 Sekunde …» y solo después dice «Los geht’s!»; Atrás tampoco lo cierra antes. Se guarda como visto (`hasSeenWelcomeMessage`) al tocar «Los geht’s!»: si la app se cierra durante la espera, vuelve a salir. También lo ve quien ya tenía la app.
+- El botón cuenta «Noch 15 Sekunden …» … «Noch 1 Sekunde …» y solo después dice «Los geht’s!»; Atrás tampoco lo cierra antes. Se guarda como visto (`hasSeenWelcomeMessage`) al tocar «Los geht’s!»: si la app se cierra durante la espera, vuelve a salir. También lo ve quien ya tenía la app.
 - Versión 1.3.2 (versionCode 7); `content/release.json` dice 1.3.2. El contenido no cambia.
 
 ### App 1.3.1 (correcciones tras la demo de la 1.3.0)
@@ -119,7 +126,7 @@ Con `app/.env` completo y la keystore en `%USERPROFILE%\.gradle\gradle.propertie
 cd app/android; .\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso. Para la 1.3.2 el comando es el mismo: `build.gradle` debe decir `versionCode 7` y `versionName "1.3.2"` (regenerar con `npx expo prebuild --platform android` si no).
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso. Para la 1.3.3 el comando es el mismo: `build.gradle` debe decir `versionCode 8` y `versionName "1.3.3"` (regenerar con `npx expo prebuild --platform android` si no).
 
 ```powershell
 adb install -r app/android/app/build/outputs/apk/release/app-release.apk
@@ -143,7 +150,7 @@ npm run content:publish
 
 ### 6. Pasar la APK
 
-Pásala a la persona por Drive o WhatsApp. Desde el 21 de diciembre de 2026 es la **1.3.2** (la 1.3.0 y la 1.3.1 no llegaron a entregarse). Para que las APK antiguas anuncien la 1.3.2 en vez de la 1.3.1, vuelve a construir y publicar (`npm run content:build` y después `npm run content:publish`): `release.json` se lee al construir; el audio sale de la caché (0 caracteres de Azure) y solo se suben los manifiestos, porque el contenido no cambió.
+Pásala a la persona por Drive o WhatsApp. Desde el 22 de diciembre de 2026 es la **1.3.3** (la 1.3.0, la 1.3.1 y la 1.3.2 no llegaron a entregarse). Para que las APK antiguas anuncien la 1.3.3 en vez de la 1.3.1, vuelve a construir y publicar (`npm run content:build` y después `npm run content:publish`): `release.json` se lee al construir; el audio sale de la caché (0 caracteres de Azure) y solo se suben los manifiestos, porque el contenido no cambió.
 
 ---
 

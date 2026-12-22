@@ -4,7 +4,7 @@
  * remembered as seen only when she taps «Los geht’s!».
  */
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { germanTexts } from '../i18n/de';
 import { useSettings } from '../settings/SettingsContext';
@@ -13,7 +13,7 @@ import { Text } from '../ui/AppText';
 import { BodyText, HeroCard, Screen } from '../ui/Screen';
 import { appFonts } from '../ui/theme';
 import { createThemedStyles } from '../ui/ThemeContext';
-import { secondsLeftBeforeClosing, shouldShowWelcomeMessage } from './welcomeMessageRules';
+import { countdownStartAfterAppStateChange, secondsLeftBeforeClosing, shouldShowWelcomeMessage } from './welcomeMessageRules';
 
 const text = germanTexts.welcome;
 
@@ -32,13 +32,24 @@ function WelcomePanel({ onClose }: { onClose: () => void }) {
   const [secondsLeft, setSecondsLeft] = useState(() => secondsLeftBeforeClosing(0));
 
   useEffect(() => {
-    const shownAt = Date.now();
+    let countdownStart = countdownStartAfterAppStateChange(AppState.currentState, Date.now());
+    const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
+      countdownStart = countdownStartAfterAppStateChange(nextAppState, Date.now());
+      setSecondsLeft(secondsLeftBeforeClosing(0));
+    });
     const countdownTimer = setInterval(() => {
-      const nextSecondsLeft = secondsLeftBeforeClosing(Date.now() - shownAt);
+      if (countdownStart === null) return;
+      const nextSecondsLeft = secondsLeftBeforeClosing(Date.now() - countdownStart);
       setSecondsLeft(nextSecondsLeft);
-      if (nextSecondsLeft === 0) clearInterval(countdownTimer);
+      if (nextSecondsLeft === 0) {
+        clearInterval(countdownTimer);
+        appStateSubscription.remove();
+      }
     }, 250);
-    return () => clearInterval(countdownTimer);
+    return () => {
+      clearInterval(countdownTimer);
+      appStateSubscription.remove();
+    };
   }, []);
 
   const canClose = secondsLeft === 0;

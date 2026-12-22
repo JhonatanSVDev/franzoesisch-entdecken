@@ -49,7 +49,10 @@ export function ContentGate({ children }: { children: ReactNode }) {
             <ActivityIndicator size="large" color={appColors.primary} accessibilityLabel={text.loadingTitle} />
             <Text style={gateStyles.message}>{text.loadingTitle}</Text>
             {loadState.status === 'downloading' ? (
-              <Text style={gateStyles.progress}>{text.downloadingProgress(loadState.downloadedCount, loadState.totalCount)}</Text>
+              <>
+                <Text style={gateStyles.progress}>{text.downloadingProgress(loadState.downloadedCount, loadState.totalCount)}</Text>
+                <Text style={gateStyles.progress}>{text.downloadingInBackgroundHint}</Text>
+              </>
             ) : null}
           </View>
         ) : (

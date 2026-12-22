@@ -154,6 +154,10 @@ export const germanTexts = {
   content: {
     loadingTitle: 'Die Lektionen werden geladen …',
     downloadingProgress: (downloadedCount: number, totalCount: number) => `${downloadedCount} von ${totalCount} Dateien`,
+    downloadingInBackgroundHint: 'Du kannst inzwischen eine andere App benutzen – das Laden geht weiter.',
+    downloadNotificationTitle: 'Lektionen werden geladen',
+    downloadNotificationPreparing: 'Gleich geht es los …',
+    downloadNotificationText: (storedCount: number, totalCount: number) => `${storedCount} von ${totalCount} Dateien`,
     firstDownloadNeedsInternet:
       'Für den ersten Start braucht die App einmal Internet, um die Lektionen zu laden. Danach geht alles auch offline.',
     downloadFailed: 'Die Lektionen konnten gerade nicht geladen werden. Bitte prüfe die Internetverbindung.',

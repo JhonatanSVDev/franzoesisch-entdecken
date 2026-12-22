@@ -5,20 +5,24 @@
  * - Nothing on the phone yet (first start): a loading screen with progress; without internet,
  *   a friendly German message with "try again".
  * - «Nur über WLAN herunterladen»: downloads wait for Wi-Fi; the learner can still load now.
+ * - While files are downloaded, a notification keeps the download going in other apps (downloadKeepAlive);
+ *   a download that broke off resumes when she comes back to the app.
  * - Every server answer carries the release info (new APK); content that needs a newer app is not
  *   activated (PRD 6.6), the lessons already on the phone keep working.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
 import { setContentVersionForErrorLog } from '../persistence/errorLogRepository';
 import { useSettings } from '../settings/SettingsContext';
 import { decideAppUpdateNotice, releaseInfoOf, type AppUpdateNotice, type ReleaseInfo } from './appUpdate';
 import { contentFileUriFor, loadContentLibrary, mergeDraftEpisodes, type ContentLibrary, type ContentLibraryOptions, type DraftContent } from './contentLibrary';
-import { createSingleFlightRunner, parseManifestText, synchronizeContent, type ContentSyncResult } from './contentSync';
+import { createSingleFlightRunner, parseManifestText, shouldResumeSyncOnReturn, synchronizeContent, type ContentSyncResult } from './contentSync';
 import { ARE_DRAFT_EPISODES_INCLUDED, loadDraftContent } from './draftContent';
 import { draftServerContentSource, expoDraftFileStore } from './expoDraftContentStorage';
 import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
+import { createExpoDownloadKeepAlive } from './expoDownloadKeepAlive';
 import {
   computeSha256WithExpoCrypto,
   expoContentFileStore,
@@ -109,6 +113,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setContentVersionForErrorLog(loadState.status === 'ready' ? loadState.library.contentVersion : null);
   }, [loadState]);
   const { addDebugLogEntry } = useDebugLog();
+  const lastSyncResultRef = useRef<ContentSyncResult | null>(null);
+  const hasActivatedContentThisSessionRef = useRef(false);
 
   /** Development build only: the draft episodes from `npm run content:serve-drafts` (or the last ones loaded). */
   const refreshDraftContent = useCallback(async () => {
@@ -134,17 +140,22 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     const hadContent = hasActiveContent ?? loadStateRef.current.status === 'ready';
     if (!hadContent) setLoadState({ status: 'loading' });
     const syncStartTime = Date.now();
+    const downloadKeepAlive = createExpoDownloadKeepAlive();
+    if (!hadContent) downloadKeepAlive.startBeforeChecking();
     const syncResult = await synchronizeContent({
       fileStore: expoContentFileStore,
       contentSource: workerContentSource,
       computeSha256: computeSha256WithExpoCrypto,
       appVersion: installedAppVersion(),
       isDownloadAllowed: async () => checkOptions.ignoreWifiOnly === true || !isWifiOnlyRef.current || (await isOnUnmeteredConnection()),
-      onProgress: (downloadedCount, totalCount) => {
-        if (!hadContent && totalCount > 0) setLoadState({ status: 'downloading', downloadedCount, totalCount });
+      onProgress: (storedCount, totalCount) => {
+        downloadKeepAlive.reportProgress(storedCount, totalCount);
+        if (!hadContent && totalCount > 0) setLoadState({ status: 'downloading', downloadedCount: storedCount, totalCount });
       },
-    });
+    }).finally(() => downloadKeepAlive.finish());
     setLastSyncResult(syncResult);
+    lastSyncResultRef.current = syncResult;
+    if (syncResult.outcome === 'updated') hasActivatedContentThisSessionRef.current = true;
     if ('releaseInfo' in syncResult) {
       setReleaseInfo(syncResult.releaseInfo);
       writeStoredReleaseInfo(syncResult.releaseInfo).catch(() => undefined);
@@ -189,6 +200,15 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       await runSync(activeLibrary !== null);
     })();
   }, [areSettingsLoaded, runSync]);
+
+  // Back in the app after a download broke off in the background: go on where it stopped.
+  useEffect(() => {
+    const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState !== 'active' || !shouldResumeSyncOnReturn(lastSyncResultRef.current, hasActivatedContentThisSessionRef.current)) return;
+      void runSync();
+    });
+    return () => appStateSubscription.remove();
+  }, [runSync]);
 
   const appUpdateNotice = useMemo(
     () => decideAppUpdateNotice(installedAppVersion(), releaseInfo, appSettings.dismissedAppVersion || null),

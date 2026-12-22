@@ -5,9 +5,14 @@
  * manifest maps each published path (e.g. "episodes/ep01/lessons/ep01-l1.json") to its hash.
  * A new version is downloaded next to the old one; only when every file is present, verified and
  * the lesson JSON is valid does a single write switch the active manifest. If anything fails, the
- * old manifest stays active and still points to complete files. Files no longer referenced by
- * the active manifest are removed at the start of the next sync (never while a lesson might be
- * playing them).
+ * old manifest stays active and still points to complete files.
+ *
+ * An interrupted download resumes (the app was closed or Android stopped it in the background): files
+ * of the new version that are already stored are kept and not downloaded again, and the progress
+ * counts them. At the start of a sync only files that neither the active nor the server manifest
+ * references are removed (older versions, half-written .part files), and nothing is removed while the
+ * server cannot be reached. Files of the previous version stay until the next sync (never removed
+ * while a lesson might be playing them).
  *
  * The remote manifest is always read (it is small), so the release info for the new-APK notice
  * arrives even when the lessons did not change. Downloading lessons can wait for Wi-Fi, and content
@@ -68,9 +73,13 @@ export function selectMissingAssets(manifest: ContentManifest, storedFileNames: 
   return [...missingAssets.values()];
 }
 
-/** Stored files that the active manifest no longer references (older versions, interrupted downloads). */
-export function selectUnreferencedFiles(activeManifest: ContentManifest, storedFileNames: readonly string[]): string[] {
-  const referencedFileNames = new Set(activeManifest.assets.map(storedFileNameFor));
+/**
+ * Stored files that none of the given manifests references (older versions, half-written .part files).
+ * Pass the active and the server manifest, so the files of an interrupted download are kept.
+ */
+export function selectUnreferencedFiles(keptManifests: readonly (ContentManifest | null)[], storedFileNames: readonly string[]): string[] {
+  const referencedFileNames = new Set<string>();
+  for (const manifest of keptManifests) for (const asset of manifest?.assets ?? []) referencedFileNames.add(storedFileNameFor(asset));
   return storedFileNames.filter((storedFileName) => !referencedFileNames.has(storedFileName));
 }
 
@@ -94,10 +103,39 @@ export interface ContentSyncOptions {
   /** Asked only when files must be downloaded: false while "nur über WLAN" is on and there is no Wi-Fi. */
   isDownloadAllowed?: () => Promise<boolean>;
   concurrentDownloads?: number;
-  onProgress?: (downloadedCount: number, totalCount: number) => void;
+  /** storedCount = files of the new version on the phone (also those of an earlier, interrupted try). */
+  onProgress?: (storedCount: number, totalCount: number) => void;
+  /** Waits before trying a file again after a network error (a short drop, the app in the background). */
+  fileRetryDelaysMilliseconds?: readonly number[];
 }
 
+export const DEFAULT_FILE_RETRY_DELAYS_MILLISECONDS: readonly number[] = [2000, 5000];
+
 class IntegrityError extends Error {}
+
+/** A missing file or a wrong token does not get better by asking again; a network error might. */
+function isWorthRetrying(downloadError: unknown): boolean {
+  if (downloadError instanceof IntegrityError) return false;
+  const errorMessage = downloadError instanceof Error ? downloadError.message : String(downloadError);
+  return !/HTTP 4\d\d/.test(errorMessage);
+}
+
+async function fetchFileWithRetries(contentSource: ContentSource, relativePath: string, retryDelaysMilliseconds: readonly number[]): Promise<Uint8Array> {
+  for (let attemptIndex = 0; ; attemptIndex++) {
+    try {
+      return await contentSource.fetchFileBytes(relativePath);
+    } catch (downloadError) {
+      const retryDelayMilliseconds = retryDelaysMilliseconds[attemptIndex];
+      if (retryDelayMilliseconds === undefined || !isWorthRetrying(downloadError)) throw downloadError;
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMilliseconds));
+    }
+  }
+}
+
+/** Unique stored files of a manifest (two paths with the same content are one file). */
+function countUniqueStoredFiles(manifest: ContentManifest): number {
+  return new Set(manifest.assets.map(storedFileNameFor)).size;
+}
 
 async function validateStructuredFiles(manifest: ContentManifest, fileStore: ContentFileStore): Promise<void> {
   const assetByPath = new Map(manifest.assets.map((asset) => [asset.path, asset]));
@@ -114,6 +152,16 @@ async function validateStructuredFiles(manifest: ContentManifest, fileStore: Con
       if (!parsedLesson.success) throw new IntegrityError(`${lessonFile}: ${parsedLesson.error.message.slice(0, 300)}`);
     }
   }
+}
+
+/**
+ * When she comes back to the app: try again after a download that broke off (Android cut the network
+ * in the background, a short drop). Never after the content was switched in this session: the next
+ * sync would remove files of the previous version, which a lesson that is open may still play.
+ */
+export function shouldResumeSyncOnReturn(lastSyncResult: ContentSyncResult | null, hasActivatedContentThisSession: boolean): boolean {
+  if (!lastSyncResult || hasActivatedContentThisSession) return false;
+  return lastSyncResult.outcome === 'failed' || lastSyncResult.outcome === 'offline';
 }
 
 /**
@@ -138,12 +186,6 @@ export async function synchronizeContent(options: ContentSyncOptions): Promise<C
   const activeManifest = parseManifestText(await fileStore.readActiveManifestText());
   const activeContentVersion = activeManifest?.contentVersion ?? null;
 
-  // Clean up files of older versions first: nothing is playing yet at this point.
-  const storedFileNames = await fileStore.listStoredFileNames();
-  if (activeManifest) {
-    for (const unreferencedFile of selectUnreferencedFiles(activeManifest, storedFileNames)) await fileStore.deleteStoredFile(unreferencedFile);
-  }
-
   let remoteManifestText: string | null;
   try {
     remoteManifestText = await contentSource.fetchManifestText();
@@ -156,6 +198,12 @@ export async function synchronizeContent(options: ContentSyncOptions): Promise<C
   const remoteManifest = parseManifestText(remoteManifestText);
   if (!remoteManifest) return { outcome: 'failed', activeContentVersion, failureReason: 'Manifest ungültig' };
   const releaseInfo = releaseInfoOf(remoteManifest);
+
+  // Clean up files of older versions first (nothing is playing yet at this point), but keep what an
+  // interrupted download of the server version already stored.
+  for (const unreferencedFile of selectUnreferencedFiles([activeManifest, remoteManifest], await fileStore.listStoredFileNames())) {
+    await fileStore.deleteStoredFile(unreferencedFile);
+  }
   if (remoteManifest.contentVersion === activeContentVersion) return { outcome: 'upToDate', contentVersion: remoteManifest.contentVersion, releaseInfo };
   if (isAppTooOldFor(options.appVersion, remoteManifest)) return { outcome: 'appUpdateRequired', activeContentVersion, releaseInfo };
 
@@ -165,17 +213,20 @@ export async function synchronizeContent(options: ContentSyncOptions): Promise<C
     return { outcome: 'waitingForWifi', activeContentVersion, pendingBytes, releaseInfo };
   }
   let downloadedCount = 0;
-  options.onProgress?.(0, missingAssets.length);
+  const totalFileCount = countUniqueStoredFiles(remoteManifest);
+  const alreadyStoredCount = totalFileCount - missingAssets.length;
+  const retryDelaysMilliseconds = options.fileRetryDelaysMilliseconds ?? DEFAULT_FILE_RETRY_DELAYS_MILLISECONDS;
+  if (missingAssets.length > 0) options.onProgress?.(alreadyStoredCount, totalFileCount);
   const pendingAssets = [...missingAssets];
   try {
     const downloadWorkers = Array.from({ length: Math.max(1, options.concurrentDownloads ?? 4) }, async () => {
       for (let nextAsset = pendingAssets.shift(); nextAsset; nextAsset = pendingAssets.shift()) {
-        const fileBytes = await contentSource.fetchFileBytes(nextAsset.path);
+        const fileBytes = await fetchFileWithRetries(contentSource, nextAsset.path, retryDelaysMilliseconds);
         const actualSha256 = await computeSha256(fileBytes);
         if (actualSha256 !== nextAsset.sha256) throw new IntegrityError(`${nextAsset.path}: Prüfsumme stimmt nicht`);
         await fileStore.writeStoredFile(storedFileNameFor(nextAsset), fileBytes);
         downloadedCount++;
-        options.onProgress?.(downloadedCount, missingAssets.length);
+        options.onProgress?.(alreadyStoredCount + downloadedCount, totalFileCount);
       }
     });
     await Promise.all(downloadWorkers);
