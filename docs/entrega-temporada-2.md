@@ -1,6 +1,6 @@
-# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0 – 1.3.3
+# Entrega: temporada 2 «Leben in Lyon» (Episodios 7–12) y app 1.3.0 – 1.3.4
 
-**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. La alumna recibe directamente la **APK 1.3.3** (correcciones de la demo, el mensaje de bienvenida de Navidad y la descarga que sigue en segundo plano, ver abajo; se instala encima de cualquier versión anterior y conserva el progreso). Su 1.2.1 ya muestra el aviso «neue Version 1.3.0»; tras volver a construir y publicar con `release.json` en 1.3.1 (paso A.6), el aviso dirá 1.3.1. Lo que sigue describe el camino hasta aquí.
+**Publicada el 21 de diciembre de 2026** en `content/v4` (versión de contenido `2375053dd3`, 5272 archivos): los Episodios 7–12 pasaron la revisión nativa, tienen audio y la APK 1.3.0 los descarga sola. La alumna recibe directamente la **APK 1.3.4** (correcciones de la demo, el mensaje de bienvenida de Navidad y la descarga que sigue en segundo plano, ver abajo; se instala encima de cualquier versión anterior y conserva el progreso). Su 1.2.1 ya muestra el aviso «neue Version 1.3.0»; tras volver a construir y publicar con `release.json` en 1.3.1 (paso A.6), el aviso dirá 1.3.1. Lo que sigue describe el camino hasta aquí.
 
 | Qué | Dónde |
 |---|---|
@@ -32,6 +32,11 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **«Welcher Zug?»** (Ep. 9 L2): las opciones se ven como un panel de salidas.
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
+
+### App 1.3.4 (permiso de notificaciones al principio)
+
+- Al abrir la app por primera vez, Android pregunta si puede mostrar notificaciones (Android 13 o superior), para que se vea el progreso de la descarga mientras se usan otras apps. La descarga empieza a la vez, sin esperar la respuesta. Se pregunta una sola vez (`hasAskedForNotificationsAtStart`), también a quien ya tenía la app; si dice que no, la descarga sigue igual, pero sin notificación visible.
+- Versión 1.3.4 (versionCode 9); `content/release.json` dice 1.3.4.
 
 ### App 1.3.3 (descarga en segundo plano; bienvenida de 15 s)
 
@@ -126,7 +131,7 @@ Con `app/.env` completo y la keystore en `%USERPROFILE%\.gradle\gradle.propertie
 cd app/android; .\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso. Para la 1.3.3 el comando es el mismo: `build.gradle` debe decir `versionCode 8` y `versionName "1.3.3"` (regenerar con `npx expo prebuild --platform android` si no).
+El APK queda en `app/android/app/build/outputs/apk/release/app-release.apk`. Se instala encima de la 1.2.1 (misma firma, versionCode mayor) y conserva el progreso. Para la 1.3.4 el comando es el mismo: `build.gradle` debe decir `versionCode 9` y `versionName "1.3.4"` (regenerar con `npx expo prebuild --platform android` si no).
 
 ```powershell
 adb install -r app/android/app/build/outputs/apk/release/app-release.apk
@@ -150,7 +155,7 @@ npm run content:publish
 
 ### 6. Pasar la APK
 
-Pásala a la persona por Drive o WhatsApp. Desde el 22 de diciembre de 2026 es la **1.3.3** (la 1.3.0, la 1.3.1 y la 1.3.2 no llegaron a entregarse). Para que las APK antiguas anuncien la 1.3.3 en vez de la 1.3.1, vuelve a construir y publicar (`npm run content:build` y después `npm run content:publish`): `release.json` se lee al construir; el audio sale de la caché (0 caracteres de Azure) y solo se suben los manifiestos, porque el contenido no cambió.
+Pásala a la persona por Drive o WhatsApp. Desde el 24 de diciembre de 2026 es la **1.3.4**. Para que las APK antiguas anuncien la 1.3.4 en vez de la 1.3.3, vuelve a construir y publicar (`npm run content:build` y después `npm run content:publish`): `release.json` se lee al construir; el audio sale de la caché (0 caracteres de Azure) y solo se suben los manifiestos, porque el contenido no cambió.
 
 ---
 

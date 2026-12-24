@@ -12,6 +12,7 @@ import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { MarkingsLegendProvider } from '../src/markings/MarkingsLegend';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
+import { NotificationPermissionAtStart } from '../src/reminder/NotificationPermissionAtStart';
 import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
 import { PracticeStreakProvider } from '../src/streak/PracticeStreakContext';
@@ -38,6 +39,7 @@ export default function RootLayout() {
         <SettingsProvider>
           <ThemeProvider>
             <ReminderSync />
+            <NotificationPermissionAtStart />
             <AppConfigProvider>
               <ContentProvider>
                 <PracticeStreakProvider>
