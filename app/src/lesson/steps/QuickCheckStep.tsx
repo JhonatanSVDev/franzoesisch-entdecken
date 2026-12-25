@@ -7,14 +7,14 @@ import type { QuickCheckItem } from '../quickCheck';
 
 const text = germanTexts.lesson;
 
-export function QuickCheckStep({ items }: { items: readonly QuickCheckItem[] }) {
+export function QuickCheckStep({ items, onCompleted }: { items: readonly QuickCheckItem[]; onCompleted: () => void }) {
   const questions = useMemo(() => items.map((item) => item.question), [items]);
   const spokenSentenceByQuestionId = useMemo(() => new Map(items.map((item) => [item.question.id, item.term])), [items]);
   return (
     <>
       <Heading>{text.quickCheckTitle}</Heading>
       <BodyText>{text.quickCheckIntro}</BodyText>
-      <ComprehensionQuestions questions={questions} wrongAnswerHint={text.quickCheckWrongHint} spokenSentenceByQuestionId={spokenSentenceByQuestionId} />
+      <ComprehensionQuestions questions={questions} wrongAnswerHint={text.quickCheckWrongHint} spokenSentenceByQuestionId={spokenSentenceByQuestionId} onAllSolved={onCompleted} />
     </>
   );
 }

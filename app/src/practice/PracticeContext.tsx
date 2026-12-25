@@ -17,6 +17,20 @@ export function SpeakingResultListenerProvider({ onSpeakingResult, children }: {
   return <SpeakingResultListenerContext.Provider value={onSpeakingResult}>{children}</SpeakingResultListenerContext.Provider>;
 }
 
+/**
+ * Hears that an exercise could not be judged for a technical reason (no microphone permission, no
+ * speech recognition, no connection): the lesson then lets her go on without a judged attempt.
+ */
+const SpeakingUnavailableListenerContext = createContext<(() => void) | null>(null);
+
+export function SpeakingUnavailableListenerProvider({ onSpeakingUnavailable, children }: { onSpeakingUnavailable: () => void; children: ReactNode }) {
+  return <SpeakingUnavailableListenerContext.Provider value={onSpeakingUnavailable}>{children}</SpeakingUnavailableListenerContext.Provider>;
+}
+
+export function useSpeakingUnavailableListener(): (() => void) | null {
+  return useContext(SpeakingUnavailableListenerContext);
+}
+
 export function PracticeContextProvider({ practiceContext, children }: { practiceContext: PracticeContextName; children: ReactNode }) {
   return <PracticeContext.Provider value={practiceContext}>{children}</PracticeContext.Provider>;
 }

@@ -17,13 +17,13 @@ import { describeEpisodeCompletion } from '../episodeClosing';
 
 const text = germanTexts.home;
 
-export function EpisodeHeroCard({ episode }: { episode: Episode }) {
+export function EpisodeHeroCard({ episode, showsWarmUp = true }: { episode: Episode; /** false on the home screen, which stays short. */ showsWarmUp?: boolean }) {
   const heroStyles = useHeroStyles();
   const appColors = useAppColors();
   const router = useRouter();
   const { progressByLessonId } = useLessonProgress();
   const { appSettings } = useSettings();
-  const isWarmUp = episode.isWarmUp && isWarmUpOffered(appSettings.learnerLevel);
+  const isWarmUp = showsWarmUp && episode.isWarmUp && isWarmUpOffered(appSettings.learnerLevel);
   const episodeCompletion = describeEpisodeCompletion(episode.lessonIds, progressByLessonId);
   return (
     <HeroCard>

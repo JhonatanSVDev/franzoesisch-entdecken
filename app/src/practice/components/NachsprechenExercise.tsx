@@ -98,7 +98,7 @@ export function NachsprechenExercise({ exercise, voiceName, onContinue }: { exer
       <ExerciseHeader exerciseTitle={text.exerciseTitles.nachsprechen} instructionGerman={exercise.instructionGerman} />
       <Card>
         <MarkedSentenceView sentence={exercise.model.sentence} textSize="large" />
-        {exercise.german ? <Text style={{ fontSize: 18, color: appColors.mutedText }}>{exercise.german}</Text> : null}
+        {exercise.german ? <Text selectable style={{ fontSize: 18, color: appColors.mutedText }}>{exercise.german}</Text> : null}
         <ListenButtons spokenSentence={exercise.model} />
       </Card>
       <SpeakArea speechAttempt={speechAttempt} />

@@ -4,10 +4,12 @@
  *   group, and an elided l' gets "(m.)" / "(f.)" — colour is never the only signal;
  * - silent letters in a readable grey (contrast ≥ 4.5:1);
  * - a liaison as a thin arc under the two joined words.
- * Screen readers read the clean French sentence.
+ * Screen readers read the clean French sentence. A tap on a word opens the dictionary sheet.
  */
 import type { DisplayWord, MarkedSentence } from '@franzoesisch/content-schema';
 import { useWindowDimensions, View } from 'react-native';
+import { isFrenchWord } from '../dictionary/frenchDictionary';
+import { useWordLookup } from '../dictionary/WordLookupContext';
 import { Text } from './AppText';
 import Svg, { Path } from 'react-native-svg';
 import { germanTexts } from '../i18n/de';
@@ -45,7 +47,17 @@ function LiaisonArc({ fontSize }: { fontSize: number }) {
   );
 }
 
-export function MarkedSentenceView({ sentence, textSize = 'normal' }: { sentence: MarkedSentence; textSize?: SentenceTextSize }) {
+export function MarkedSentenceView({
+  sentence,
+  textSize = 'normal',
+  isWordLookupEnabled = true,
+}: {
+  sentence: MarkedSentence;
+  textSize?: SentenceTextSize;
+  /** false while the meaning is exactly what is being asked. */
+  isWordLookupEnabled?: boolean;
+}) {
+  const lookUpWord = useWordLookup();
   const sentenceStyles = useSentenceStyles();
   const appColors = useAppColors();
   const fontSize = FONT_SIZE_BY_TEXT_SIZE[textSize];
@@ -65,9 +77,11 @@ export function MarkedSentenceView({ sentence, textSize = 'normal' }: { sentence
         const wordColor = colorForWord(displayWord, appColors);
         const trailingPunctuation = displayWord.trailingText.trimEnd();
         const hasSpaceAfter = displayWord.trailingText !== trailingPunctuation;
+        const wordText = displayWord.segments.map((textSegment) => textSegment.text).join('');
+        const openMeaning = isWordLookupEnabled && lookUpWord && isFrenchWord(wordText) ? () => lookUpWord(wordText, sentence.cleanText) : undefined;
         return (
           <View key={wordPosition} style={sentenceStyles.wordWithGap}>
-            <Text style={[sentenceStyles.word, { fontSize, lineHeight: fontSize * 1.35, color: wordColor }, displayWord.genderGroup && sentenceStyles.genderWord]}>
+            <Text onPress={openMeaning} style={[sentenceStyles.word, { fontSize, lineHeight: fontSize * 1.35, color: wordColor }, displayWord.genderGroup && sentenceStyles.genderWord]}>
               {displayWord.leadingText}
               {displayWord.segments.map((textSegment, segmentPosition) => (
                 <Text key={segmentPosition} style={textSegment.isSilent ? sentenceStyles.silentLetters : undefined}>

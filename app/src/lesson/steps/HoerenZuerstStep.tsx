@@ -19,11 +19,14 @@ const text = germanTexts.lesson;
  * likes (normal or slow, no penalty), then 1–2 questions in German. «Text zeigen» shows the
  * transcript on request; once every question is answered correctly it appears by itself.
  */
-export function HoerenZuerstStep({ lesson, episode, onStartChallenge }: { lesson: Lesson; episode: Episode; onStartChallenge: (() => void) | null }) {
+export function HoerenZuerstStep({ lesson, episode, onStartChallenge, onCompleted }: { lesson: Lesson; episode: Episode; onStartChallenge: (() => void) | null; onCompleted: () => void }) {
   const hoerenStyles = useHoerenStyles();
   const { playingLineIndex, isPlayingWholeDialogue, hasHeardWholeDialogue, playWholeDialogue, stopDialogue } = useDialoguePlayer(lesson.dialogue);
   const [areQuestionsSolved, setAreQuestionsSolved] = useState(false);
-  const markQuestionsSolved = useCallback(() => setAreQuestionsSolved(true), []);
+  const markQuestionsSolved = useCallback(() => {
+    setAreQuestionsSolved(true);
+    onCompleted();
+  }, [onCompleted]);
   const speakerName = (speakerId: string) => episode.characters.find((character) => character.id === speakerId)?.displayName ?? speakerId;
   const hoerenZuerst = lesson.hoerenZuerst;
   if (!hoerenZuerst) return null;

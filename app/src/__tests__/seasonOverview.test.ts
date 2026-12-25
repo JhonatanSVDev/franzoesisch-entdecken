@@ -1,6 +1,6 @@
 import type { Episode, Lesson, Season } from '@franzoesisch/content-schema';
 import type { LoadedEpisode } from '../content/contentLibrary';
-import { buildSeasonOverviews, collectWarmUpChallengeItems, lessonsToMarkAsKnown, selectCurrentEpisodeId } from '../episode/seasonOverview';
+import { buildSeasonOverviews, collectWarmUpChallengeItems, findNextLesson, findSeasonOfEpisode, lessonsToMarkAsKnown, selectCurrentEpisodeId, type SeasonOverview } from '../episode/seasonOverview';
 
 const SEASONS: Season[] = [
   {
@@ -101,5 +101,23 @@ describe('warm-up episode challenge', () => {
       ['ep01-l2', { status: 'inProgress' as const }],
     ]);
     expect(lessonsToMarkAsKnown(lessons, progress).map((foundLesson) => foundLesson.id)).toEqual(['ep01-l2', 'ep01-l3']);
+  });
+});
+
+describe('short home screen: one next lesson, one season at a time', () => {
+  const lessons = [{ id: 'l1' }, { id: 'l2' }, { id: 'l3' }];
+
+  it('offers the started lesson, then the first open one, and none when all are done', () => {
+    expect(findNextLesson(lessons, new Map())?.id).toBe('l1');
+    expect(findNextLesson(lessons, new Map([['l1', { status: 'completed' as const }]]))?.id).toBe('l2');
+    expect(findNextLesson(lessons, new Map([['l3', { status: 'inProgress' as const }]]))?.id).toBe('l3');
+    expect(findNextLesson(lessons, new Map(lessons.map(({ id }) => [id, { status: 'skipped' as const }])))).toBeNull();
+  });
+
+  it('opens the list at the season of the current episode', () => {
+    const seasonOverviews = ['ep01', 'ep07'].map((episodeId, index) => ({ season: { id: `s${index + 1}` }, episodes: [{ seasonEpisode: { episodeId } }] })) as unknown as SeasonOverview[];
+    expect(findSeasonOfEpisode(seasonOverviews, 'ep07')?.season.id).toBe('s2');
+    expect(findSeasonOfEpisode(seasonOverviews, null)?.season.id).toBe('s1');
+    expect(findSeasonOfEpisode([], null)).toBeUndefined();
   });
 });

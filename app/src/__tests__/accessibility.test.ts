@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { canDoListText, describeEpisodeCompletion, orderEpisodesFirst } from '../episode/episodeClosing';
+import { canDoListText, describeEpisodeCompletion } from '../episode/episodeClosing';
 import { spokenLabel, spokenLabelIfDifferent } from '../ui/accessibilityText';
 import { contrastRatio, MINIMUM_CONTROL_CONTRAST, MINIMUM_TEXT_CONTRAST } from '../ui/contrast';
 import { MINIMUM_LABEL_FONT_SIZE, MINIMUM_TOUCH_SIZE, PALETTES, READING_FONT_SIZE, type AppColors, type ThemeName } from '../ui/theme';
@@ -179,11 +179,5 @@ describe('episode closing (PRD 4.6)', () => {
   it('shows the «Du kannst jetzt» list without repeating the heading', () => {
     expect(canDoListText('Du kannst jetzt: dich vorstellen und bestellen.')).toBe('dich vorstellen und bestellen.');
     expect(canDoListText('dich vorstellen.')).toBe('dich vorstellen.');
-  });
-
-  it('puts the episode the learner came from first in «Mit KI üben»', () => {
-    const loadedEpisodes = [{ episode: { id: 'ep01', order: 1 } }, { episode: { id: 'ep02', order: 2 } }, { episode: { id: 'ep03', order: 3 } }];
-    expect(orderEpisodesFirst(loadedEpisodes, 'ep02').map(({ episode }) => episode.id)).toEqual(['ep02', 'ep01', 'ep03']);
-    expect(orderEpisodesFirst(loadedEpisodes, undefined).map(({ episode }) => episode.id)).toEqual(['ep01', 'ep02', 'ep03']);
   });
 });

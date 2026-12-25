@@ -1,12 +1,15 @@
 import { Cinzel_600SemiBold, Cinzel_700Bold, useFonts } from '@expo-google-fonts/cinzel';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ContentGate } from '../src/content/ContentGate';
 import { removeLegacyRecordings } from '../src/audio/recordingStorage';
 import { ContentProvider } from '../src/content/ContentContext';
 import { DebugLogProvider } from '../src/debug/debugLog';
+import { DictionaryProvider } from '../src/dictionary/DictionaryProvider';
+import { SavedWordsProvider } from '../src/dictionary/SavedWordsContext';
 import { installGlobalErrorHandler } from '../src/errors/globalErrorHandler';
 import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
@@ -45,7 +48,11 @@ export default function RootLayout() {
                 <PracticeStreakProvider>
                   <LessonProgressProvider>
                     <MarkingsLegendProvider>
-                      <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                      <SavedWordsProvider>
+                        <DictionaryProvider>
+                          <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                        </DictionaryProvider>
+                      </SavedWordsProvider>
                     </MarkingsLegendProvider>
                   </LessonProgressProvider>
                 </PracticeStreakProvider>
@@ -58,8 +65,13 @@ export default function RootLayout() {
   );
 }
 
+const HEADER_TITLE_FONT_SIZE = 20;
+const MAXIMUM_HEADER_TITLE_SCALE = 1.1;
+
 /** Waits for the stored settings, so a learner with «Dunkles Design» never sees a light flash. */
 function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
+  // The header has one line only: the phone's large letters may enlarge the title a little, not cut it off.
+  const headerTitleFontSize = HEADER_TITLE_FONT_SIZE / Math.max(1, useWindowDimensions().fontScale / MAXIMUM_HEADER_TITLE_SCALE);
   const appColors = useAppColors();
   const themeName = useThemeName();
   const { areSettingsLoaded } = useSettings();
@@ -72,7 +84,7 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
           screenOptions={{
             headerStyle: { backgroundColor: appColors.background },
             headerTintColor: appColors.text,
-            headerTitleStyle: { fontFamily: hasDisplayFont ? appFonts.displaySemiBold : undefined, color: appColors.titleText },
+            headerTitleStyle: { fontSize: headerTitleFontSize, fontFamily: hasDisplayFont ? appFonts.displaySemiBold : undefined, color: appColors.titleText },
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: appColors.background },
@@ -84,6 +96,7 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
           <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
           <Stack.Screen name="vocabulary" options={{ title: germanTexts.library.vocabularyTitle }} />
           <Stack.Screen name="grammar" options={{ title: germanTexts.library.grammarTitle }} />
+          <Stack.Screen name="episodes" options={{ title: germanTexts.home.allEpisodesTitle }} />
           <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
           <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
           <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeOverview.screenTitle }} />

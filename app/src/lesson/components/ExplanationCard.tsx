@@ -10,7 +10,7 @@ export function ExplanationCard({ microExplanation, children }: { microExplanati
   const explanationStyles = useExplanationStyles();
   return (
     <Card>
-      <Text accessibilityRole="header" style={explanationStyles.title}>
+      <Text selectable accessibilityRole="header" style={explanationStyles.title}>
         {microExplanation.titleGerman}
       </Text>
       <LightMarkdownText markdownText={microExplanation.bodyGerman} />

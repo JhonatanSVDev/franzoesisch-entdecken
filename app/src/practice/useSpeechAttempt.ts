@@ -16,6 +16,7 @@ import { MAXIMUM_RECORDING_MILLISECONDS } from '../audio/recordingLimits';
 import { useDebugLog } from '../debug/debugLog';
 import { formatRecognitionEventLog } from '../audio/recognitionTranscript';
 import { germanTexts } from '../i18n/de';
+import { useSpeakingUnavailableListener } from './PracticeContext';
 
 export type CaptureMode = 'online' | 'offline' | 'recordOnly';
 
@@ -51,6 +52,7 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
   const wavRecorder = useWavRecorder();
   const deviceRecognition = useDeviceSpeechRecognition();
   const { addDebugLogEntry } = useDebugLog();
+  const onSpeakingUnavailable = useSpeakingUnavailableListener();
   const [preferredMode, setPreferredMode] = useState<'online' | 'offline'>(isWorkerConfigured() ? 'online' : 'offline');
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -66,14 +68,17 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
           switchToOffline: (reasonMessage) => {
             setPreferredMode('offline');
             setNoticeMessage(reasonMessage);
+            onSpeakingUnavailable?.();
           },
           showNotice: setNoticeMessage,
         });
+        // Nobody judges this recording: listening to it herself is the whole exercise.
+        if (capturedAttempt.captureMode === 'recordOnly') onSpeakingUnavailable?.();
       } finally {
         setIsEvaluating(false);
       }
     },
-    [evaluateAttempt],
+    [evaluateAttempt, onSpeakingUnavailable],
   );
 
   async function startOfflineAttempt() {
@@ -94,6 +99,7 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
     const recognitionErrorMessage = describeRecognitionError(recognitionOutcome.errorCode);
     if (recognitionErrorMessage) {
       setNoticeMessage(recognitionErrorMessage);
+      onSpeakingUnavailable?.();
       return;
     }
     if (recognitionOutcome.transcript.trim() === '') {
@@ -113,7 +119,10 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
       return;
     }
     setNoticeMessage(null);
-    if (!(await ensureMicrophonePermission())) return;
+    if (!(await ensureMicrophonePermission())) {
+      onSpeakingUnavailable?.();
+      return;
+    }
 
     let captureMode: CaptureMode = preferredMode;
     if (captureMode === 'online' && !(await hasInternetConnection())) {
@@ -133,6 +142,7 @@ export function useSpeechAttempt(exerciseLabel: string, evaluateAttempt: Attempt
       }, maximumRecordingMilliseconds);
     } catch (recordingError) {
       setNoticeMessage(germanTexts.speaking.recordingCouldNotStart);
+      onSpeakingUnavailable?.();
       addDebugLogEntry({ cardName: exerciseLabel, usedMode: 'online', latencyMilliseconds: 0, succeeded: false, rawResponseBody: null, errorText: String(recordingError) });
     }
   }

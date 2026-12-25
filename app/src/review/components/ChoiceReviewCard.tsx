@@ -68,7 +68,7 @@ export function ChoiceReviewCard({ reviewItem, exerciseType, choicePools, onAnsw
       <Text style={cardStyles.exerciseType}>{text.exerciseTitles[exerciseType]}</Text>
       {exerciseType === 'chooseMeaning' ? (
         <Card>
-          <MarkedSentenceView sentence={reviewItem.french.sentence} />
+          <MarkedSentenceView sentence={reviewItem.french.sentence} isWordLookupEnabled={isAnswered} />
           <ListenButtons spokenSentence={reviewItem.french} />
         </Card>
       ) : exerciseType === 'listenAndChoose' ? (

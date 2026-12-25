@@ -20,10 +20,10 @@ export function FeedbackPanel({ feedbackMessage, debugTranslation, correctionMes
   const panelStyles = usePanelStyles();
   return (
     <View style={panelStyles.panel}>
-      <Text style={panelStyles.message}>{feedbackMessage}</Text>
+      <Text selectable style={panelStyles.message}>{feedbackMessage}</Text>
       {debugTranslation ? <Text style={panelStyles.debugTranslation}>{debugTranslation}</Text> : null}
-      {correctionMessage ? <Text style={panelStyles.correction}>{correctionMessage}</Text> : null}
-      {correctedSentence ? <Text style={panelStyles.correctedSentence}>{`„${correctedSentence}“`}</Text> : null}
+      {correctionMessage ? <Text selectable style={panelStyles.correction}>{correctionMessage}</Text> : null}
+      {correctedSentence ? <Text selectable style={panelStyles.correctedSentence}>{`„${correctedSentence}“`}</Text> : null}
       {showContinueButton && !continueOfferMessage && onContinue ? <ActionButton buttonLabel={continueButtonLabel} iconName="arrow-forward" onPress={onContinue} /> : null}
       {continueOfferMessage && onContinue ? (
         <View style={panelStyles.continueBox}>

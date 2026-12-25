@@ -1,22 +1,23 @@
 /**
  * Lesson flow: one step at a time with a big «Weiter». Progress is saved at the end of every step,
- * so closing the app in the middle resumes at the same step (PRD 4.1).
+ * so closing the app in the middle resumes at the same step (PRD 4.1). «Weiter» stays locked until the
+ * exercises of the step are done (findOpenRequirement).
  * PRD v7 §3.3: the difficulty is chosen at the start (default from the settings); the first-try score
  * of the visit is stored at the end and may lead to a soft proposal to change the default.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { stopAllPlayback } from '../../src/audio/audioPlayback';
 import { ContentSnapshotProvider, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { DifficultyChooser } from '../../src/difficulty/DifficultyChooser';
-import { suggestDifficultyChange, type DifficultyMode, type DifficultyProposal } from '../../src/difficulty/difficultyRules';
+import { behaviorOf, suggestDifficultyChange, type DifficultyMode, type DifficultyProposal } from '../../src/difficulty/difficultyRules';
 import { LessonDifficultyProvider } from '../../src/difficulty/LessonDifficultyContext';
 import { LessonScoreSheet, speakingScoreOf } from '../../src/difficulty/lessonScore';
 import { readRecentFinishedLessonRuns, saveFinishedLessonRun } from '../../src/persistence/lessonRunRepository';
-import { SpeakingResultListenerProvider } from '../../src/practice/PracticeContext';
-import { useSettings } from '../../src/settings/SettingsContext';
+import { SpeakingResultListenerProvider, SpeakingUnavailableListenerProvider } from '../../src/practice/PracticeContext';
+import { useFontScale, useSettings } from '../../src/settings/SettingsContext';
 import { debugPanelLabels } from '../../src/debug/debugPanelLabels';
 import { germanTexts } from '../../src/i18n/de';
 import { describeEpisodeCompletion } from '../../src/episode/episodeClosing';
@@ -25,6 +26,7 @@ import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
 import {
   buildLessonSteps,
   describeStepPosition,
+  findOpenRequirement,
   findResumeStepIndex,
   isFirstVisitOfStep,
   moveThroughCards,
@@ -46,11 +48,15 @@ import { MiniGameView } from '../../src/miniGames/MiniGameView';
 import { SpeakingStep } from '../../src/practice/components/SpeakingStep';
 import { ActionButton, ButtonRow } from '../../src/ui/ActionButton';
 import type { AppIconName } from '../../src/ui/AppIcon';
+import { Text } from '../../src/ui/AppText';
 import { DraftBadge } from '../../src/ui/DraftBadge';
 import { BodyText, Card, Eyebrow, Heading, HeroCard, ProgressBar, Screen, SectionHeader } from '../../src/ui/Screen';
+import { useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.lesson;
 const difficultyText = germanTexts.difficulty;
+
+const MINIMUM_FOOTER_WIDTH_FOR_BOTH_LABELS = 340;
 
 const STEP_ICON: Record<LessonStep['kind'], AppIconName> = {
   scene: 'image-outline',
@@ -77,6 +83,10 @@ export default function LessonScreen() {
 function LessonScreenContent() {
   const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
   const router = useRouter();
+  const appColors = useAppColors();
+  // Room for «Zurück» and «Weiter» side by side, measured in letters: large text on a small phone has less.
+  const { width: windowWidth, fontScale: systemFontScale } = useWindowDimensions();
+  const isFooterNarrow = windowWidth / (useFontScale() * systemFontScale) < MINIMUM_FOOTER_WIDTH_FOR_BOTH_LABELS;
   const contentLibrary = useContentLibrary();
   const { progressByLessonId, recordResumeStep, recordLessonFinished } = useLessonProgress();
   const foundLesson = useMemo(() => contentLibrary.findLesson(lessonId ?? ''), [contentLibrary, lessonId]);
@@ -104,10 +114,18 @@ function LessonScreenContent() {
   const [scoreSheet] = useState(() => new LessonScoreSheet());
   const [lessonStartedAt] = useState(() => new Date().toISOString());
   const recordScoredItem = useCallback((itemId: string, wasFirstTryCorrect: boolean) => scoreSheet.recordFirstTry(itemId, wasFirstTryCorrect), [scoreSheet]);
+  /** Steps whose exercises are done in this visit: they open «Weiter». */
+  const [completedStepKeys, setCompletedStepKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const shownStepKey = lessonSteps[stepIndex]?.stepKey ?? null;
+  const completeCurrentStep = useCallback(() => {
+    if (shownStepKey !== null) setCompletedStepKeys((previousKeys) => (previousKeys.has(shownStepKey) ? previousKeys : new Set([...previousKeys, shownStepKey])));
+  }, [shownStepKey]);
   const recordSpeakingScore = useCallback((exerciseId: string, resultType: string | null) => {
     const speakingScore = speakingScoreOf(resultType);
     if (speakingScore !== null) scoreSheet.recordFirstTry(exerciseId, speakingScore);
-  }, [scoreSheet]);
+    // One word is no answer yet; any other judged attempt opens «Weiter», right or wrong.
+    if (resultType !== 'tooShort') completeCurrentStep();
+  }, [completeCurrentStep, scoreSheet]);
 
   useEffect(() => () => stopAllPlayback(), []);
   useEffect(() => stopAllPlayback(), [stepIndex]);
@@ -128,6 +146,16 @@ function LessonScreenContent() {
   const { lesson, episode } = foundLesson;
   const currentStep: LessonStep | undefined = lessonSteps[stepIndex];
   const isLastStep = stepIndex === lessonSteps.length - 1;
+  const openRequirement = currentStep
+    ? findOpenRequirement({
+        lessonStep: currentStep,
+        lesson,
+        difficultyBehavior: behaviorOf(lessonDifficultyMode),
+        completedStepKeys,
+        stepIndex,
+        furthestStepIndex,
+      })
+    : null;
   const stepPosition = describeStepPosition(lessonSteps, stepIndex);
   const stepEyebrowText = [
     text.stepCounter(stepPosition.stepNumber, stepPosition.stepCount),
@@ -279,27 +307,34 @@ function LessonScreenContent() {
   return (
     <LessonDifficultyProvider difficultyMode={lessonDifficultyMode} lessonListeningSpeed={lessonListeningSpeed} onScoredItem={recordScoredItem}>
       <SpeakingResultListenerProvider onSpeakingResult={recordSpeakingScore}>
+      <SpeakingUnavailableListenerProvider onSpeakingUnavailable={completeCurrentStep}>
     <Screen
       footer={
-        <View style={lessonStyles.footerRow}>
-          {stepIndex > 0 ? (
-            <ActionButton
-              buttonLabel={text.backButton}
-              iconName="arrow-back"
-              accessibilityHint={text.backButtonHint}
-              isDisabled={isSaving}
-              onPress={handleBackPress}
-            />
-          ) : null}
-          <View style={lessonStyles.continueButton}>
-            <ActionButton
-              buttonSize="big"
-              buttonLabel={isLastStep ? text.finishLesson : text.continueButton}
-              iconName={isLastStep ? 'flag' : 'arrow-forward'}
-              isIconAfterLabel={!isLastStep}
-              isBusy={isSaving}
-              onPress={handleContinuePress}
-            />
+        <View style={lessonStyles.footer}>
+          {openRequirement ? <Text style={[lessonStyles.lockReason, { color: appColors.mutedText }]}>{text.continueLockedReasons[openRequirement]}</Text> : null}
+          <View style={lessonStyles.footerRow}>
+            {stepIndex > 0 ? (
+              <ActionButton
+                buttonLabel={text.backButton}
+                isLabelHidden={isFooterNarrow}
+                iconName="arrow-back"
+                accessibilityHint={text.backButtonHint}
+                isDisabled={isSaving}
+                onPress={handleBackPress}
+              />
+            ) : null}
+            <View style={lessonStyles.continueButton}>
+              <ActionButton
+                buttonSize="big"
+                buttonLabel={isLastStep ? text.finishLesson : text.continueButton}
+                iconName={openRequirement ? 'lock-closed' : isLastStep ? 'flag' : 'arrow-forward'}
+                isIconAfterLabel={!isLastStep && !openRequirement}
+                isBusy={isSaving}
+                isDisabled={openRequirement !== null}
+                accessibilityHint={openRequirement ? text.continueLockedReasons[openRequirement] : undefined}
+                onPress={handleContinuePress}
+              />
+            </View>
           </View>
         </View>
       }
@@ -318,18 +353,21 @@ function LessonScreenContent() {
         </Card>
       ) : null}
       {currentStep?.kind === 'scene' ? <SceneStep lesson={lesson} onStartChallenge={challengeStarter} /> : null}
-      {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} episode={episode} onStartChallenge={challengeStarter} /> : null}
+      {currentStep?.kind === 'hoerenZuerst' ? <HoerenZuerstStep lesson={lesson} episode={episode} onStartChallenge={challengeStarter} onCompleted={completeCurrentStep} /> : null}
       {currentStep?.kind === 'vocabulary' ? <VocabularyStep lesson={lesson} cardIndex={vocabularyCardIndex} onCardIndexChange={setVocabularyCardIndex} /> : null}
-      {currentStep?.kind === 'quickCheck' ? <QuickCheckStep items={currentStep.items} /> : null}
+      {currentStep?.kind === 'quickCheck' ? <QuickCheckStep items={currentStep.items} onCompleted={completeCurrentStep} /> : null}
       {currentStep?.kind === 'dialogue' ? <DialogueStep lesson={lesson} episode={episode} /> : null}
-      {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} /> : null}
+      {currentStep?.kind === 'explanation' ? <ExplanationStep lesson={lesson} onCompleted={completeCurrentStep} /> : null}
       {currentStep?.kind === 'speaking' ? <SpeakingStep key={currentStep.stepKey} exercise={currentStep.exercise} characters={episode.characters} onContinue={() => void finishCurrentStep()} /> : null}
-      {currentStep?.kind === 'lesen' ? <LesenStep lesson={lesson} /> : null}
-      {currentStep?.kind === 'schreiben' ? <SchreibenStep lesson={lesson} /> : null}
+      {currentStep?.kind === 'lesen' ? <LesenStep lesson={lesson} onCompleted={completeCurrentStep} /> : null}
+      {currentStep?.kind === 'schreiben' ? <SchreibenStep lesson={lesson} onCompleted={completeCurrentStep} /> : null}
       {currentStep?.kind === 'miniGame' ? <MiniGameView
           key={currentStep.miniGame.id}
           game={currentStep.miniGame}
-          onFinished={(solvedWithoutHelp) => recordScoredItem(currentStep.miniGame.id, solvedWithoutHelp)}
+          onFinished={(solvedWithoutHelp) => {
+            recordScoredItem(currentStep.miniGame.id, solvedWithoutHelp);
+            completeCurrentStep();
+          }}
         /> : null}
       {stepIndex === 0 && challengeStarter ? null : (
         <View style={lessonStyles.stepSkipBox}>
@@ -352,12 +390,15 @@ function LessonScreenContent() {
         ]}
       />
     </Screen>
+      </SpeakingUnavailableListenerProvider>
       </SpeakingResultListenerProvider>
     </LessonDifficultyProvider>
   );
 }
 
 const lessonStyles = StyleSheet.create({
+  footer: { gap: 8 },
+  lockReason: { fontSize: 16, lineHeight: 22, textAlign: 'center' },
   progressHeader: { gap: 10 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   continueButton: { flex: 1 },

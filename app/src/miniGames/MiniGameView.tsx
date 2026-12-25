@@ -271,9 +271,9 @@ function MultipleChoiceGame({ game, onFinished }: GameProps<Extract<MiniGameCont
   return (
     <ChoiceItemsGame
       itemCount={game.items.length}
-      renderPrompt={(itemIndex) => {
+      renderPrompt={(itemIndex, isItemSolved) => {
         const choiceItem = game.items[itemIndex];
-        return choiceItem ? <MarkedSentenceView sentence={choiceItem.prompt} textSize="large" /> : null;
+        return choiceItem ? <MarkedSentenceView sentence={choiceItem.prompt} textSize="large" isWordLookupEnabled={isItemSolved} /> : null;
       }}
       optionsFor={(itemIndex) => game.items[itemIndex]?.options ?? []}
       correctIndexFor={(itemIndex) => game.items[itemIndex]?.correctOptionIndex ?? -1}

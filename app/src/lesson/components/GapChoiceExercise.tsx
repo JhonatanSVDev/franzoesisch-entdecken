@@ -38,8 +38,9 @@ export function GapChoiceExercise({ gapExercise, onAnswered }: { gapExercise: Pi
 
   return (
     <Card>
-      <Text style={gapStyles.instruction}>{gapExercise.instructionGerman}</Text>
+      <Text selectable style={gapStyles.instruction}>{gapExercise.instructionGerman}</Text>
       <Text
+        selectable
         style={gapStyles.sentence}
         accessibilityLanguage="fr-FR"
         accessibilityLabel={isSolved ? gapExercise.solution.sentence.cleanText : `${sentenceStart} … ${sentenceEnd}`}

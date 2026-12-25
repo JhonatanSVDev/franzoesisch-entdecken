@@ -1,48 +1,31 @@
 /**
- * Home (PRD v7): the soft streak, the current episode with its lessons, every season with its
- * episodes («Bald verfügbar» for the ones still being written), and the tool tiles (review, «Mein
- * Wortschatz», «Meine Grammatik», «Mit KI üben», settings). Status is always text + symbol.
+ * Home (PRD v7), kept short: the soft streak, the current episode with only its next lesson, and the
+ * menu tiles (all episodes, review, «Mein Wortschatz», «Meine Grammatik», «Mit KI üben», settings).
+ * The lists live on their own screens (/episodes, /episode/[episodeId]).
  */
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { AppUpdateNoticeCard } from '../src/content/AppUpdateNoticeCard';
 import { useContent, useContentLibrary } from '../src/content/ContentContext';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { EpisodeHeroCard } from '../src/episode/components/EpisodeHeroCard';
 import { EpisodeLessonList } from '../src/episode/components/EpisodeLessonList';
-import { buildSeasonOverviews, selectCurrentEpisodeId, type SeasonEpisodeOverview, type SeasonEpisodeStatus } from '../src/episode/seasonOverview';
+import { buildSeasonOverviews, findNextLesson, selectCurrentEpisodeId } from '../src/episode/seasonOverview';
 import { germanTexts } from '../src/i18n/de';
 import { useLessonProgress } from '../src/lesson/LessonProgressContext';
 import { useTodayReviewCount } from '../src/review/useTodayReviewCount';
-import { isWarmUpOffered } from '../src/placement/placementRecommendation';
 import { useSettings } from '../src/settings/SettingsContext';
 import { usePracticeStreak } from '../src/streak/PracticeStreakContext';
 import type { PracticeStreak } from '../src/streak/practiceStreak';
 import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
-import { ActionTile } from '../src/ui/ActionTile';
-import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
-import { DraftBadge } from '../src/ui/DraftBadge';
+import { ActionTile, TileGrid } from '../src/ui/ActionTile';
+import { AppIcon } from '../src/ui/AppIcon';
 import { Text } from '../src/ui/AppText';
-import { BodyText, Card, Eyebrow, Heading, HeroCard, NoticeText, Screen } from '../src/ui/Screen';
-import { appFonts } from '../src/ui/theme';
+import { BodyText, Eyebrow, Heading, HeroCard, NoticeText, Screen } from '../src/ui/Screen';
 import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
 
 const text = germanTexts.home;
-
-const EPISODE_STATUS_ICON: Record<SeasonEpisodeStatus, AppIconName> = {
-  completed: 'checkmark-circle',
-  inProgress: 'time-outline',
-  notStarted: 'ellipse-outline',
-  comingSoon: 'hourglass-outline',
-};
-
-function episodeStatusText(episodeOverview: SeasonEpisodeOverview): string {
-  if (episodeOverview.status === 'completed') return text.episodeStatusCompleted;
-  if (episodeOverview.status === 'inProgress') return text.episodeStatusInProgress(episodeOverview.finishedLessonCount, episodeOverview.lessonCount);
-  if (episodeOverview.status === 'comingSoon') return text.episodeStatusComingSoon;
-  return text.episodeStatusNotStarted;
-}
 
 function streakText(practiceStreak: PracticeStreak): string {
   if (practiceStreak.state === 'practicedToday') return text.streakPracticedToday(practiceStreak.practiceDayCount);
@@ -83,41 +66,6 @@ function PlacementOfferCard() {
   );
 }
 
-function SeasonEpisodeRow({ episodeOverview, isCurrent }: { episodeOverview: SeasonEpisodeOverview; isCurrent: boolean }) {
-  const homeStyles = useHomeStyles();
-  const appColors = useAppColors();
-  const router = useRouter();
-  const { appSettings } = useSettings();
-  const { seasonEpisode, status } = episodeOverview;
-  const isComingSoon = status === 'comingSoon';
-  const statusText = episodeStatusText(episodeOverview);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: isComingSoon }}
-      accessibilityLabel={text.episodeRowAccessibility(seasonEpisode.order, seasonEpisode.titleGerman, statusText)}
-      disabled={isComingSoon}
-      onPress={() => router.push({ pathname: '/episode/[episodeId]', params: { episodeId: seasonEpisode.episodeId } })}
-      style={({ pressed }) => [homeStyles.episodeRow, isCurrent && homeStyles.currentEpisodeRow, isComingSoon && homeStyles.comingSoonRow, pressed && homeStyles.pressedRow]}
-    >
-      <Text style={[homeStyles.episodeNumber, isComingSoon && homeStyles.comingSoonText]}>{String(seasonEpisode.order)}</Text>
-      <View style={homeStyles.episodeRowTexts}>
-        <Text accessibilityLanguage="fr-FR" style={[homeStyles.episodeRowTitle, isComingSoon && homeStyles.comingSoonText]}>
-          {seasonEpisode.titleFrench}
-        </Text>
-        <Text style={homeStyles.episodeRowSubtitle}>{`${seasonEpisode.titleGerman} · ${seasonEpisode.level}`}</Text>
-        <View style={homeStyles.episodeStatusRow}>
-          <AppIcon iconName={EPISODE_STATUS_ICON[status]} iconSize={18} iconColor={status === 'completed' ? appColors.goodWordText : appColors.mutedText} />
-          <Text style={[homeStyles.episodeStatus, status === 'completed' && homeStyles.completedStatus]}>{statusText}</Text>
-          {episodeOverview.isWarmUp && isWarmUpOffered(appSettings.learnerLevel) ? <Text style={homeStyles.warmUpBadge}>{text.warmUpLabel}</Text> : null}
-        </View>
-        {episodeOverview.isDraft ? <DraftBadge /> : null}
-      </View>
-      {isComingSoon ? null : <AppIcon iconName="chevron-forward" iconSize={22} iconColor={appColors.mutedText} />}
-    </Pressable>
-  );
-}
-
 export default function HomeScreen() {
   const homeStyles = useHomeStyles();
   const router = useRouter();
@@ -134,6 +82,7 @@ export default function HomeScreen() {
   const currentEpisodeId = selectCurrentEpisodeId(seasonOverviews, appSettings.startEpisodeId || null);
   const isPlacementOffered = contentLibrary.placementTest !== null && appSettings.placementOfferState === 'open';
   const currentEpisode = contentLibrary.episodes.find(({ episode }) => episode.id === currentEpisodeId);
+  const nextLesson = currentEpisode ? findNextLesson(currentEpisode.lessons, progressByLessonId) : null;
 
   return (
     <Screen>
@@ -152,35 +101,25 @@ export default function HomeScreen() {
       {currentEpisode ? (
         <View style={homeStyles.currentEpisode}>
           <Heading>{text.currentEpisodeTitle}</Heading>
-          <EpisodeHeroCard episode={currentEpisode.episode} />
-          <EpisodeLessonList lessons={currentEpisode.lessons} />
+          <EpisodeHeroCard episode={currentEpisode.episode} showsWarmUp={false} />
+          {nextLesson ? <EpisodeLessonList lessons={[nextLesson]} /> : null}
+          <ActionButton
+            buttonLabel={text.showEpisodeLessons}
+            iconName="list"
+            onPress={() => router.push({ pathname: '/episode/[episodeId]', params: { episodeId: currentEpisode.episode.id } })}
+          />
         </View>
       ) : null}
 
-      <Heading>{text.allEpisodesTitle}</Heading>
-      {seasonOverviews.map(({ season, episodes }) => (
-        <Card key={season.id}>
-          <Text accessibilityRole="header" style={homeStyles.seasonTitle}>
-            {text.seasonTitle(season.order, season.titleGerman)}
-          </Text>
-          {episodes.map((episodeOverview) => (
-            <SeasonEpisodeRow
-              key={episodeOverview.seasonEpisode.episodeId}
-              episodeOverview={episodeOverview}
-              isCurrent={episodeOverview.seasonEpisode.episodeId === currentEpisodeId}
-            />
-          ))}
-        </Card>
-      ))}
-
       <Heading>{text.toolsTitle}</Heading>
-      <View style={homeStyles.tiles}>
+      <TileGrid>
+        <ActionTile tileLabel={text.allEpisodesTitle} iconName="albums-outline" onPress={() => router.push('/episodes')} />
         <ActionTile tileLabel={germanTexts.review.homeButton(todayReviewCount)} iconName="repeat" onPress={() => router.push('/review')} />
         <ActionTile tileLabel={germanTexts.library.homeVocabularyButton} iconName="book-outline" onPress={() => router.push('/vocabulary')} />
         <ActionTile tileLabel={germanTexts.library.homeGrammarButton} iconName="school-outline" onPress={() => router.push('/grammar')} />
         <ActionTile tileLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push('/ai-practice')} />
         <ActionTile tileLabel={text.settingsButton} iconName="settings-outline" onPress={() => router.push('/settings')} />
-      </View>
+      </TileGrid>
       <DebugPanel location="home" extraLines={[`contentVersion ${contentLibrary.contentVersion} · current ${currentEpisodeId ?? '-'}`]} />
     </Screen>
   );
@@ -200,35 +139,4 @@ const useHomeStyles = createThemedStyles((appColors) => ({
   streakText: { fontSize: 19, fontWeight: '700', color: appColors.text },
   streakHint: { fontSize: 16, color: appColors.mutedText },
   currentEpisode: { gap: 14 },
-  seasonTitle: { fontFamily: appFonts.displaySemiBold, fontSize: 22, color: appColors.titleText, marginBottom: 4 },
-  episodeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 64,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-  },
-  currentEpisodeRow: { borderWidth: 2, borderColor: appColors.primary },
-  comingSoonRow: { opacity: 0.75 },
-  pressedRow: { backgroundColor: appColors.heroBackground },
-  episodeNumber: { fontFamily: appFonts.display, fontSize: 24, width: 32, textAlign: 'center', color: appColors.titleText },
-  episodeRowTexts: { flex: 1, gap: 2 },
-  episodeRowTitle: { fontSize: 20, fontWeight: '700', color: appColors.text },
-  episodeRowSubtitle: { fontSize: 17, color: appColors.mutedText },
-  comingSoonText: { color: appColors.mutedText },
-  episodeStatusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  episodeStatus: { fontSize: 17, color: appColors.mutedText },
-  completedStatus: { color: appColors.goodWordText, fontWeight: '600' },
-  warmUpBadge: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: appColors.primary,
-    borderWidth: 1,
-    borderColor: appColors.primary,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-  },
-  tiles: { gap: 12 },
 }));

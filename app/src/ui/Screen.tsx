@@ -70,7 +70,7 @@ export function Heading({ children }: { children: ReactNode }) {
 export function QuestionText({ children }: { children: ReactNode }) {
   const screenStyles = useScreenStyles();
   return (
-    <Text accessibilityRole="header" style={screenStyles.question}>
+    <Text selectable accessibilityRole="header" style={screenStyles.question}>
       {children}
     </Text>
   );
@@ -106,12 +106,12 @@ export function SectionHeader({ children, iconName }: { children: string; iconNa
 
 export function BodyText({ children, isMuted = false }: { children: ReactNode; isMuted?: boolean }) {
   const screenStyles = useScreenStyles();
-  return <Text style={[screenStyles.bodyText, isMuted && screenStyles.mutedText]}>{children}</Text>;
+  return <Text selectable style={[screenStyles.bodyText, isMuted && screenStyles.mutedText]}>{children}</Text>;
 }
 
 export function NoticeText({ children }: { children: ReactNode }) {
   const screenStyles = useScreenStyles();
-  return <Text style={screenStyles.notice}>{children}</Text>;
+  return <Text selectable style={screenStyles.notice}>{children}</Text>;
 }
 
 /** Gold progress bar; the words next to it say the same for TalkBack. */
@@ -139,7 +139,7 @@ const useScreenStyles = createThemedStyles((appColors) => ({
   heading: { fontFamily: appFonts.display, fontSize: 25, lineHeight: 33, color: appColors.titleText, letterSpacing: 0.4 },
   question: { fontSize: 23, lineHeight: 31, fontWeight: '700', color: appColors.text },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  eyebrow: { fontSize: 16, fontWeight: '800', letterSpacing: 1.6, color: appColors.primary },
+  eyebrow: { flexShrink: 1, fontSize: 16, fontWeight: '800', letterSpacing: 1.6, color: appColors.primary },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionIcon: {
     width: 40,
