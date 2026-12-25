@@ -1,29 +1,26 @@
 /**
- * Home (PRD v7), kept short: the soft streak, the current episode with only its next lesson, and the
- * menu tiles (all episodes, review, «Mein Wortschatz», «Meine Grammatik», «Mit KI üben», settings).
- * The lists live on their own screens (/episodes, /episode/[episodeId]).
+ * «Lernen», the start screen (PRD v7), kept short: the soft streak, the current episode with only its
+ * next lesson, and the way to all lessons and episodes (/episode/[episodeId], /episodes).
  */
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { AppUpdateNoticeCard } from '../src/content/AppUpdateNoticeCard';
-import { useContent, useContentLibrary } from '../src/content/ContentContext';
-import { DebugPanel } from '../src/debug/DebugPanel';
-import { EpisodeHeroCard } from '../src/episode/components/EpisodeHeroCard';
-import { EpisodeLessonList } from '../src/episode/components/EpisodeLessonList';
-import { buildSeasonOverviews, findNextLesson, selectCurrentEpisodeId } from '../src/episode/seasonOverview';
-import { germanTexts } from '../src/i18n/de';
-import { useLessonProgress } from '../src/lesson/LessonProgressContext';
-import { useTodayReviewCount } from '../src/review/useTodayReviewCount';
-import { useSettings } from '../src/settings/SettingsContext';
-import { usePracticeStreak } from '../src/streak/PracticeStreakContext';
-import type { PracticeStreak } from '../src/streak/practiceStreak';
-import { ActionButton, ButtonRow } from '../src/ui/ActionButton';
-import { ActionTile, TileGrid } from '../src/ui/ActionTile';
-import { AppIcon } from '../src/ui/AppIcon';
-import { Text } from '../src/ui/AppText';
-import { BodyText, Eyebrow, Heading, HeroCard, NoticeText, Screen } from '../src/ui/Screen';
-import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
+import { AppUpdateNoticeCard } from '../../src/content/AppUpdateNoticeCard';
+import { useContent, useContentLibrary } from '../../src/content/ContentContext';
+import { DebugPanel } from '../../src/debug/DebugPanel';
+import { EpisodeHeroCard } from '../../src/episode/components/EpisodeHeroCard';
+import { EpisodeLessonList } from '../../src/episode/components/EpisodeLessonList';
+import { buildSeasonOverviews, findNextLesson, selectCurrentEpisodeId } from '../../src/episode/seasonOverview';
+import { germanTexts } from '../../src/i18n/de';
+import { useLessonProgress } from '../../src/lesson/LessonProgressContext';
+import { useSettings } from '../../src/settings/SettingsContext';
+import { usePracticeStreak } from '../../src/streak/PracticeStreakContext';
+import type { PracticeStreak } from '../../src/streak/practiceStreak';
+import { ActionButton, ButtonRow } from '../../src/ui/ActionButton';
+import { AppIcon } from '../../src/ui/AppIcon';
+import { Text } from '../../src/ui/AppText';
+import { BodyText, Eyebrow, Heading, HeroCard, NoticeText, Screen } from '../../src/ui/Screen';
+import { createThemedStyles, useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.home;
 
@@ -71,7 +68,6 @@ export default function HomeScreen() {
   const router = useRouter();
   const contentLibrary = useContentLibrary();
   const { progressByLessonId } = useLessonProgress();
-  const todayReviewCount = useTodayReviewCount();
   const { appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice } = useContent();
   const { appSettings } = useSettings();
 
@@ -85,7 +81,7 @@ export default function HomeScreen() {
   const nextLesson = currentEpisode ? findNextLesson(currentEpisode.lessons, progressByLessonId) : null;
 
   return (
-    <Screen>
+    <Screen isAboveTabBar>
       <AppUpdateNoticeCard appUpdateNotice={appUpdateNotice} />
       {hasFreshContentNotice ? (
         <View style={homeStyles.freshContent} accessibilityLiveRegion="polite">
@@ -108,18 +104,10 @@ export default function HomeScreen() {
             iconName="list"
             onPress={() => router.push({ pathname: '/episode/[episodeId]', params: { episodeId: currentEpisode.episode.id } })}
           />
+          <ActionButton buttonLabel={text.allEpisodesTitle} iconName="albums-outline" onPress={() => router.push('/episodes')} />
         </View>
       ) : null}
 
-      <Heading>{text.toolsTitle}</Heading>
-      <TileGrid>
-        <ActionTile tileLabel={text.allEpisodesTitle} iconName="albums-outline" onPress={() => router.push('/episodes')} />
-        <ActionTile tileLabel={germanTexts.review.homeButton(todayReviewCount)} iconName="repeat" onPress={() => router.push('/review')} />
-        <ActionTile tileLabel={germanTexts.library.homeVocabularyButton} iconName="book-outline" onPress={() => router.push('/vocabulary')} />
-        <ActionTile tileLabel={germanTexts.library.homeGrammarButton} iconName="school-outline" onPress={() => router.push('/grammar')} />
-        <ActionTile tileLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push('/ai-practice')} />
-        <ActionTile tileLabel={text.settingsButton} iconName="settings-outline" onPress={() => router.push('/settings')} />
-      </TileGrid>
       <DebugPanel location="home" extraLines={[`contentVersion ${contentLibrary.contentVersion} · current ${currentEpisodeId ?? '-'}`]} />
     </Screen>
   );

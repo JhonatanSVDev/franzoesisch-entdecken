@@ -11,7 +11,8 @@ import { spokenLabelIfDifferent } from './accessibilityText';
 import { scaledFontStyle } from './fontScaling';
 
 export function Text(textProps: TextProps) {
-  const fontScale = useFontScale();
+  const learnerFontScale = useFontScale();
+  const fontScale = textProps.allowFontScaling === false ? 1 : learnerFontScale;
   const extraStyle = scaledFontStyle(StyleSheet.flatten(textProps.style), fontScale);
   const accessibilityLabel = textProps.accessibilityLabel ?? spokenLabelIfDifferent(textProps.children);
   return <NativeText {...textProps} accessibilityLabel={accessibilityLabel} style={extraStyle ? [textProps.style, extraStyle] : textProps.style} />;

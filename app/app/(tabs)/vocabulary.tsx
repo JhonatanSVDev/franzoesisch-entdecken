@@ -7,22 +7,22 @@
 import type { SpokenSentence } from '@franzoesisch/content-schema';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { speakFrench } from '../src/audio/audioPlayback';
-import { useSpokenSentencePlayer } from '../src/audio/useSpokenSentencePlayer';
-import { useSavedWords } from '../src/dictionary/SavedWordsContext';
-import { germanTexts } from '../src/i18n/de';
-import { buildVocabularyGroups, countVocabularyEntries, filterSavedWords, type LessonSource, type VocabularyEntry, type WordProgressLabel } from '../src/library/learnerLibrary';
-import { useLearnerLibrary } from '../src/library/useLearnerLibrary';
-import type { SavedWord } from '../src/persistence/savedWordRepository';
-import { useAppConfig } from '../src/practice/AppConfigContext';
-import { useFontScale } from '../src/settings/SettingsContext';
-import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
-import { Text } from '../src/ui/AppText';
-import { CollapsibleSection } from '../src/ui/CollapsibleSection';
-import { MarkedSentenceView } from '../src/ui/MarkedSentenceView';
-import { BodyText, Screen } from '../src/ui/Screen';
-import { MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
-import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
+import { speakFrench } from '../../src/audio/audioPlayback';
+import { useSpokenSentencePlayer } from '../../src/audio/useSpokenSentencePlayer';
+import { useSavedWords } from '../../src/dictionary/SavedWordsContext';
+import { germanTexts } from '../../src/i18n/de';
+import { buildVocabularyGroups, countVocabularyEntries, filterSavedWords, type LessonSource, type VocabularyEntry, type WordProgressLabel } from '../../src/library/learnerLibrary';
+import { useLearnerLibrary } from '../../src/library/useLearnerLibrary';
+import type { SavedWord } from '../../src/persistence/savedWordRepository';
+import { useAppConfig } from '../../src/practice/AppConfigContext';
+import { useFontScale } from '../../src/settings/SettingsContext';
+import { AppIcon, type AppIconName } from '../../src/ui/AppIcon';
+import { Text } from '../../src/ui/AppText';
+import { CollapsibleSection } from '../../src/ui/CollapsibleSection';
+import { MarkedSentenceView } from '../../src/ui/MarkedSentenceView';
+import { BodyText, Screen } from '../../src/ui/Screen';
+import { MINIMUM_TOUCH_SIZE } from '../../src/ui/theme';
+import { createThemedStyles, useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.library;
 
@@ -43,10 +43,10 @@ export default function VocabularyScreen() {
   const isSearching = searchText.trim() !== '';
   const shownGroups = !isSearching ? allGroups : buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, searchText);
 
-  if (!isLoaded) return <Screen>{null}</Screen>;
+  if (!isLoaded) return <Screen isAboveTabBar>{null}</Screen>;
   if (allGroups.length === 0 && savedWords.length === 0) {
     return (
-      <Screen>
+      <Screen isAboveTabBar>
         <BodyText>{text.vocabularyEmpty}</BodyText>
         <BodyText isMuted>{text.savedWordsEmpty}</BodyText>
       </Screen>
@@ -54,7 +54,7 @@ export default function VocabularyScreen() {
   }
   const shownSavedWords = filterSavedWords(savedWords, searchText);
   return (
-    <Screen>
+    <Screen isAboveTabBar>
       <BodyText isMuted>{`${text.vocabularyIntro} ${text.wordCount(countVocabularyEntries(allGroups))}.`}</BodyText>
       <View style={screenStyles.searchRow}>
         <AppIcon iconName="search" iconSize={22} iconColor={appColors.mutedText} />

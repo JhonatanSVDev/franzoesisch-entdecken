@@ -95,7 +95,7 @@ export default function EpisodeClosingScreen() {
       <Card>
         <SectionHeader iconName="map">{text.nextStepsTitle}</SectionHeader>
         <BodyText>{text.nextStepsReview}</BodyText>
-        <ActionButton buttonLabel={text.reviewButton} iconName="repeat" onPress={() => router.push('/review')} />
+        <ActionButton buttonLabel={text.reviewButton} iconName="repeat" onPress={() => router.dismissTo('/review')} />
         <BodyText>{text.nextStepsAiPractice}</BodyText>
         <ActionButton buttonLabel={text.aiPracticeButton} iconName="sparkles" onPress={() => router.push({ pathname: '/ai-practice', params: { episodeId: episode.id } })} />
       </Card>

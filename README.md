@@ -83,6 +83,7 @@ Todas, salvo `/health`, exigen la cabecera `X-App-Token`.
 app/
   app/                 pantallas (expo-router): index (inicio), lesson/[lessonId], challenge/[lessonId], review, settings, ai-practice
   src/content/         sincronización (manifiesto, SHA-256, activación todo o nada) y carga de lecciones
+  src/navigation/      barra inferior y aspecto de la barra de título
   src/lesson/          motor de lección: pasos, progreso, pantallas de cada componente
   src/practice/        práctica oral: scoring y plantillas del spike, Nachsprechen, Katrins Satz, Freie Antwort
   src/miniGames/       Satz bauen, Multiple Choice, Zuordnen, Hören und wählen
@@ -118,11 +119,11 @@ El código C++ generado por React Native (safe-area-context, screens, svg) produ
 ### Repaso, ajustes y copia de seguridad (Hito 4)
 
 - **Leitner de 4 cajas** (`app/src/review/leitner.ts`, lógica pura con tests): intervalos 1 / 3 / 7 / 21–30 días; correcta sin ayuda sube, con pista se queda, incorrecta baja (mínimo 1). A la caja 4 solo se llega **diciéndolo** (PRD 3.3). Los elementos entran al terminar una lección (caja 1, primer repaso al día siguiente) o al superar «Das kann ich schon» (caja 2).
-- **Repaso diario** (`app/app/review.tsx`): cuatro tipos que se alternan (significado, elegir el francés, decirlo desde el alemán, escuchar y repetir); tope diario según el ritmo (entspannt 12, zügig 20 — nunca más de 20); después de días sin usar, primero la caja 1 y lo que más ha esperado.
+- **Repaso diario** (resumen en `app/app/(tabs)/review.tsx`, tarjetas en `app/app/review-session.tsx`): cuatro tipos que se alternan (significado, elegir el francés, decirlo desde el alemán, escuchar y repetir); tope diario según el ritmo (entspannt 12, zügig 20 — nunca más de 20); después de días sin usar, primero la caja 1 y lo que más ha esperado.
 - **«Weiter» bloqueado** (`app/src/lesson/lessonSteps.ts`): hasta responder las preguntas o hacer el ejercicio del paso, con el motivo escrito encima del botón. No se bloquean la escena, las palabras, el diálogo ni los pasos ya superados; si el micrófono o el reconocimiento fallan, el paso se abre. «Das kann ich schon» sigue siendo la salida voluntaria.
 - **Diccionario** (`app/src/dictionary/`): al tocar una palabra francesa se abre una ficha con su significado, hasta dos ejemplos de las lecciones, «Anhören», «Wort merken» y copiar. Funciona sin internet. Cada palabra de `content/` debe estar en `frenchGermanWords.json`; lo comprueba `tools/content-compiler/test/dictionaryCoverage.test.ts`.
 - **«Meine gemerkten Wörter»**: las palabras guardadas aparecen arriba en «Mein Wortschatz» (tabla `saved_word`, SQLite v4). Son una lista; no entran en el repaso diario.
-- **Navegación**: inicio corto (episodio actual y siguiente lección), «Alle Episoden» (`app/app/episodes.tsx`, una temporada a la vez) y «Mit KI üben» con una página por episodio.
+- **Navegación**: barra fija abajo con «Lernen», «Wiederholen», «Wörter» y «Mehr» (`app/app/(tabs)/`, dibujada en `app/src/navigation/AppTabBar.tsx`). «Mehr» lleva a «Meine Grammatik», «Mit KI üben» (una página por episodio) y «Einstellungen»; «Alle Episoden» (`app/app/episodes.tsx`, una temporada a la vez) se abre desde «Lernen». Las lecciones y el repaso se abren sin la barra. Atrás vuelve primero a «Lernen».
 - **SQLite v2** (`app/src/persistence/migrations.ts`): pasos completados, elementos Leitner e historial de repasos, intentos de habla (sin audio ni transcripción) y registro de errores (últimos 300).
 - **Ajustes**: tamaño de letra (Sehr klein / Klein / Normal / Groß / Sehr groß, encima de la escala del sistema), Hörtempo, traducción, ritmo, recordatorio diario (desactivado por defecto, notificación local), «Fehlerbericht senden» (texto por el menú de compartir de Android). Debug: fecha de prueba «+1 Tag» para probar el repaso del día siguiente.
 - **Auto Backup**: `app/plugins/withAndroidBackupRules.js` incluye la base SQLite y excluye `files/content/` (se puede volver a descargar y no gasta los 25 MB de cuota). Las grabaciones van a la caché (`recordings/`), que nunca entra en la copia.

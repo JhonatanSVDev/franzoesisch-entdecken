@@ -20,6 +20,16 @@ export const germanTexts = {
     badgeAccessibility: 'Entwurf: Diese Episode ist noch nicht von einer Muttersprachlerin geprüft.',
   },
 
+  tabs: {
+    learn: 'Lernen',
+    review: 'Wiederholen',
+    reviewAccessibility: (dueCount: number) => (dueCount === 1 ? 'Wiederholen, heute 1 Karte' : `Wiederholen, heute ${dueCount} Karten`),
+    words: 'Wörter',
+    more: 'Mehr',
+    grammarDetail: 'Alle Erklärungen aus deinen Lektionen',
+    aiPracticeDetail: 'Fertige Texte für ChatGPT, Gemini oder Claude',
+    settingsDetail: 'Schriftgröße, Tempo, Erinnerung',
+  },
   home: {
     episodeLabel: (episodeOrder: number) => `Episode ${episodeOrder}`,
     episodeEyebrow: (episodeOrder: number, levelText: string) => `Episode ${episodeOrder} · Niveau ${levelText}`,
@@ -51,13 +61,10 @@ export const germanTexts = {
     startLesson: 'Lektion starten',
     continueLesson: 'Weitermachen',
     repeatLesson: 'Noch einmal',
-    aiPracticeButton: 'Mit KI üben',
-    settingsButton: 'Einstellungen',
     lessonButtonAccessibility: (buttonLabel: string, lessonTitle: string) => `${buttonLabel}: ${lessonTitle}`,
     episodeProgress: (finishedCount: number, lessonCount: number) => `${finishedCount} von ${lessonCount} Lektionen geschafft`,
     episodeCompleted: 'Episode geschafft!',
     showEpisodeClosing: 'Rückblick ansehen',
-    toolsTitle: 'Dein Reisegepäck',
   },
 
   placement: {
@@ -181,7 +188,7 @@ export const germanTexts = {
       'Diese App habe ich für dich gemacht – damit du dein Französisch jeden Tag ein bisschen üben kannst, ganz in Ruhe und ohne Druck.',
       'Mit Katrin, Claire und den Nachbarn entdeckst du den Alltag in Lyon: beim Bäcker, am Bahnhof, auf der Post …',
       'Und du sprichst selbst: Die App hört dir zu und hilft dir bei der Aussprache.',
-      'Unter «Mit KI üben» findest du kleine Anleitungen, wie du eine KI als geduldigen Gesprächspartner nutzen kannst.',
+      'Unter «Mehr» → «Mit KI üben» findest du kleine Anleitungen, wie du eine KI als geduldigen Gesprächspartner nutzen kannst.',
       'Viel Freude beim Entdecken!',
     ],
     frenchWish: 'Joyeux Noël et bon courage !',
@@ -472,13 +479,10 @@ export const germanTexts = {
     progressLabels: { neu: 'neu', wirdSicherer: 'wird sicherer', sitzt: 'sitzt' },
     listenWord: (frenchWord: string) => `${frenchWord} anhören`,
     listenWordSlowly: (frenchWord: string) => `${frenchWord} langsam anhören`,
-    homeGrammarButton: 'Meine Grammatik',
-    homeVocabularyButton: 'Mein Wortschatz',
   },
 
   review: {
     title: 'Wiederholen',
-    homeButton: (dueCount: number) => (dueCount > 0 ? `Wiederholen (${dueCount})` : 'Wiederholen'),
     loading: 'Einen Moment …',
     nothingYet: 'Hier wiederholst du jeden Tag ein paar Wörter und Sätze aus deinen Lektionen. Schließ zuerst eine Lektion ab.',
     nothingDueToday: 'Für heute ist alles wiederholt. Schön!',
@@ -589,7 +593,7 @@ export const germanTexts = {
     contentUpdated: 'Neue Lektionen geladen.',
     contentOffline: 'Kein Internet. Die Lektionen auf dem Handy funktionieren trotzdem.',
     contentWaitingForWifi: (megabytesText: string) => `Neue Lektionen (${megabytesText} MB) warten auf WLAN.`,
-    contentNeedsAppUpdate: 'Die neuen Lektionen brauchen eine neuere App-Version. Die Anleitung steht auf der Startseite.',
+    contentNeedsAppUpdate: 'Die neuen Lektionen brauchen eine neuere App-Version. Die Anleitung steht unter «Lernen».',
     wifiOnlyDownload: 'Nur über WLAN herunterladen',
     wifiOnlyDownloadHint: 'Neue Lektionen werden nur im WLAN geladen. Die Lektionen auf dem Handy gehen immer, auch ohne Internet.',
     on: 'An',

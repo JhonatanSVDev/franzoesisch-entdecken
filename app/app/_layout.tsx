@@ -1,7 +1,6 @@
 import { Cinzel_600SemiBold, Cinzel_700Bold, useFonts } from '@expo-google-fonts/cinzel';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ContentGate } from '../src/content/ContentGate';
@@ -14,12 +13,12 @@ import { installGlobalErrorHandler } from '../src/errors/globalErrorHandler';
 import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { MarkingsLegendProvider } from '../src/markings/MarkingsLegend';
+import { useHeaderOptions } from '../src/navigation/useHeaderOptions';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
 import { NotificationPermissionAtStart } from '../src/reminder/NotificationPermissionAtStart';
 import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
 import { PracticeStreakProvider } from '../src/streak/PracticeStreakContext';
-import { appFonts } from '../src/ui/theme';
 import { WelcomeMessage } from '../src/welcome/WelcomeMessage';
 import { ThemeProvider, useAppColors, useThemeName } from '../src/ui/ThemeContext';
 
@@ -50,7 +49,7 @@ export default function RootLayout() {
                     <MarkingsLegendProvider>
                       <SavedWordsProvider>
                         <DictionaryProvider>
-                          <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                          <ThemedNavigation />
                         </DictionaryProvider>
                       </SavedWordsProvider>
                     </MarkingsLegendProvider>
@@ -65,13 +64,9 @@ export default function RootLayout() {
   );
 }
 
-const HEADER_TITLE_FONT_SIZE = 20;
-const MAXIMUM_HEADER_TITLE_SCALE = 1.1;
-
 /** Waits for the stored settings, so a learner with «Dunkles Design» never sees a light flash. */
-function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
-  // The header has one line only: the phone's large letters may enlarge the title a little, not cut it off.
-  const headerTitleFontSize = HEADER_TITLE_FONT_SIZE / Math.max(1, useWindowDimensions().fontScale / MAXIMUM_HEADER_TITLE_SCALE);
+function ThemedNavigation() {
+  const headerOptions = useHeaderOptions();
   const appColors = useAppColors();
   const themeName = useThemeName();
   const { areSettingsLoaded } = useSettings();
@@ -82,19 +77,15 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
       <ContentGate>
         <Stack
           screenOptions={{
-            headerStyle: { backgroundColor: appColors.background },
-            headerTintColor: appColors.text,
-            headerTitleStyle: { fontSize: headerTitleFontSize, fontFamily: hasDisplayFont ? appFonts.displaySemiBold : undefined, color: appColors.titleText },
-            headerShadowVisible: false,
+            ...headerOptions,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: appColors.background },
           }}
         >
-          <Stack.Screen name="index" options={{ title: germanTexts.appTitle }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
           <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
-          <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
-          <Stack.Screen name="vocabulary" options={{ title: germanTexts.library.vocabularyTitle }} />
+          <Stack.Screen name="review-session" options={{ title: germanTexts.review.title }} />
           <Stack.Screen name="grammar" options={{ title: germanTexts.library.grammarTitle }} />
           <Stack.Screen name="episodes" options={{ title: germanTexts.home.allEpisodesTitle }} />
           <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />

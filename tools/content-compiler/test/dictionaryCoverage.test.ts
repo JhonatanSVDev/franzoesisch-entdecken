@@ -14,6 +14,9 @@ function collectFrenchTexts(contentNode: unknown, frenchTexts: string[]): void {
   for (const childNode of Object.values(contentNode)) collectFrenchTexts(childNode, frenchTexts);
 }
 
+/** Compiles all the lessons: more than the usual 5 s on a busy computer. */
+const COMPILE_ALL_TIMEOUT_MILLISECONDS = 60_000;
+
 describe('dictionary coverage', () => {
   it('knows every word of the lessons (add missing ones to app/src/dictionary/frenchGermanWords.json)', () => {
     const { episodes } = compileContent(join(import.meta.dirname, '../../../content'));
@@ -29,5 +32,5 @@ describe('dictionary coverage', () => {
     }
     expect(frenchTexts.length).toBeGreaterThan(1000);
     expect([...unknownWords].sort()).toEqual([]);
-  });
+  }, COMPILE_ALL_TIMEOUT_MILLISECONDS);
 });

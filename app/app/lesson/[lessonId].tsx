@@ -293,7 +293,7 @@ function LessonScreenContent() {
               iconName="play"
               onPress={() =>
                 router.replace({
-                  pathname: '/review',
+                  pathname: '/review-session',
                   params: { extraRoundLessonId: lesson.id, ...(hasJustCompletedEpisode ? { closingEpisodeId: episode.id } : {}) },
                 })
               }

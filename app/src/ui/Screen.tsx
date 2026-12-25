@@ -21,7 +21,7 @@ export function useScreenScroll(): ScreenScroll {
 }
 
 /** Scrollable page with the app's background and an optional fixed footer (e.g. the big «Weiter»). */
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({ children, footer, isAboveTabBar = false }: { children: ReactNode; footer?: ReactNode; /** The bar already keeps the space of Android's buttons free. */ isAboveTabBar?: boolean }) {
   const screenStyles = useScreenStyles();
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollToElement = useCallback((elementRef: RefObject<ComponentRef<typeof View> | null>) => {
@@ -34,7 +34,7 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
   }, []);
   const screenScroll = useMemo<ScreenScroll>(() => ({ scrollToElement }), [scrollToElement]);
   return (
-    <SafeAreaView style={screenStyles.safeArea} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView style={screenStyles.safeArea} edges={isAboveTabBar ? ['left', 'right'] : ['bottom', 'left', 'right']}>
       <ScreenScrollContext.Provider value={screenScroll}>
         <ScrollView ref={scrollViewRef} contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled">
           {children}
