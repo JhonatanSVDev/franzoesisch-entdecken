@@ -14,7 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from 'react-native';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
-import { setContentVersionForErrorLog } from '../persistence/errorLogRepository';
+import { recordAppError, setContentVersionForErrorLog } from '../persistence/errorLogRepository';
 import { useSettings } from '../settings/SettingsContext';
 import { decideAppUpdateNotice, releaseInfoOf, type AppUpdateNotice, type ReleaseInfo } from './appUpdate';
 import { contentFileUriFor, loadContentLibrary, mergeDraftEpisodes, type ContentLibrary, type ContentLibraryOptions, type DraftContent } from './contentLibrary';
@@ -23,6 +23,8 @@ import { ARE_DRAFT_EPISODES_INCLUDED, loadDraftContent } from './draftContent';
 import { draftServerContentSource, expoDraftFileStore } from './expoDraftContentStorage';
 import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
 import { createExpoDownloadKeepAlive } from './expoDownloadKeepAlive';
+import { fetchReleaseInfo } from './expoNewVersionCheck';
+import { createReleaseInfoRefresher } from './releaseInfoRefresh';
 import {
   computeSha256WithExpoCrypto,
   expoContentFileStore,
@@ -115,6 +117,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const { addDebugLogEntry } = useDebugLog();
   const lastSyncResultRef = useRef<ContentSyncResult | null>(null);
   const hasActivatedContentThisSessionRef = useRef(false);
+  const releaseInfoRefresherRef = useRef(
+    createReleaseInfoRefresher({ readStoredReleaseInfo, fetchReleaseInfo, storeReleaseInfo: writeStoredReleaseInfo, now: Date.now }),
+  );
 
   /** Development build only: the draft episodes from `npm run content:serve-drafts` (or the last ones loaded). */
   const refreshDraftContent = useCallback(async () => {
@@ -158,6 +163,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     if (syncResult.outcome === 'updated') hasActivatedContentThisSessionRef.current = true;
     if ('releaseInfo' in syncResult) {
       setReleaseInfo(syncResult.releaseInfo);
+      releaseInfoRefresherRef.current.noteServerAnswer();
       writeStoredReleaseInfo(syncResult.releaseInfo).catch(() => undefined);
     }
     addDebugLogEntry({
@@ -210,13 +216,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     return () => appStateSubscription.remove();
   }, [runSync]);
 
-  // The background check may have found a newer APK while the app was not in use.
+  // Back in an app that stayed open for hours or days: there may be a newer APK by now.
   useEffect(() => {
     const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState !== 'active') return;
-      void readStoredReleaseInfo().then((storedReleaseInfo) => {
-        if (storedReleaseInfo) setReleaseInfo(storedReleaseInfo);
-      });
+      releaseInfoRefresherRef.current.refreshOnReturn(setReleaseInfo).catch((refreshError: unknown) => recordAppError('appUpdate', refreshError));
     });
     return () => appStateSubscription.remove();
   }, []);

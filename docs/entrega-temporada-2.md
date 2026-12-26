@@ -33,6 +33,11 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
 
+### App 1.5.1 (aviso de versión nueva sin cerrar la app)
+
+- Hasta la 1.5.0, la app solo preguntaba por versiones nuevas al arrancar desde cero, y Android puede tenerla abierta varios días. Ahora pregunta también al volver a ella, si la última respuesta tiene 3 horas o más (`app/src/content/releaseInfoRefresh.ts`). Solo mira el número de versión: las lecciones no se cambian mientras la app está abierta.
+- Versión 1.5.1 (versionCode 12).
+
 ### App 1.5.0 (notificación de versión nueva)
 
 - **Notificación cuando hay una APK nueva**: Android despierta la app más o menos una vez al día (`expo-background-task`), consulta el manifiesto y muestra una notificación local, una sola vez por versión. Sin servicio de push ni servidor nuevo: 0 €. Al tocarla se abre el inicio con las instrucciones.
