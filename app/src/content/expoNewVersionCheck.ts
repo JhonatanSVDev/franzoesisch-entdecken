@@ -12,12 +12,12 @@ import { checkForNewVersion, NEW_VERSION_NOTIFICATION_KIND, type NewVersionCheck
 const NEW_VERSION_CHANNEL_ID = 'new-app-version';
 const text = germanTexts.appUpdate;
 
-async function fetchReleaseInfo(): Promise<ReleaseInfo | null> {
+export async function fetchReleaseInfo(): Promise<ReleaseInfo | null> {
   try {
     const manifest: unknown = JSON.parse((await fetchContentManifestText()) ?? 'null');
     return isReleaseInfo(manifest) ? releaseInfoOf(manifest) : null;
   } catch {
-    return null; // offline: Android asks again later
+    return null; // offline: asked again later
   }
 }
 

@@ -1,11 +1,12 @@
 /** Builds manifest.json: every published file with its SHA-256 and size, plus app-version info. */
 import { createHash } from 'node:crypto';
-import { CONTENT_SCHEMA_VERSION, contentManifestSchema, type ContentManifest } from '@franzoesisch/content-schema';
+import { CONTENT_SCHEMA_VERSION, contentManifestSchema, type ContentManifest, type ReleaseNote } from '@franzoesisch/content-schema';
 
 export interface ReleaseInfo {
   latestAppVersion: string;
   minAppVersion: string;
   apkDownloadUrl: string;
+  releaseNotes?: ReleaseNote[];
 }
 
 export interface PublishedFile {
@@ -37,6 +38,7 @@ export function buildContentManifest(
     latestAppVersion: releaseInfo.latestAppVersion,
     minAppVersion: releaseInfo.minAppVersion,
     apkDownloadUrl: releaseInfo.apkDownloadUrl,
+    ...(releaseInfo.releaseNotes ? { releaseNotes: releaseInfo.releaseNotes } : {}),
     seasons,
     episodes,
     ...(placementFile ? { placementFile } : {}),

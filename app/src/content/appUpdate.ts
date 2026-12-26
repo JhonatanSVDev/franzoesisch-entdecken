@@ -7,50 +7,34 @@
  * - app older than latestAppVersion: a friendly notice that can be hidden for that version;
  * - otherwise nothing.
  */
-import type { ContentManifest } from '@franzoesisch/content-schema';
+import type { ContentManifest, ReleaseNote } from '@franzoesisch/content-schema';
+import { compareAppVersions } from './appVersions';
+import { readableReleaseNotes, releaseNotesForUpdate } from './releaseNotes';
 
-export type ReleaseInfo = Pick<ContentManifest, 'latestAppVersion' | 'minAppVersion' | 'apkDownloadUrl'>;
+export { compareAppVersions } from './appVersions';
+
+export type ReleaseInfo = Pick<ContentManifest, 'latestAppVersion' | 'minAppVersion' | 'apkDownloadUrl' | 'releaseNotes'>;
 
 export function releaseInfoOf(manifest: ReleaseInfo): ReleaseInfo {
-  return { latestAppVersion: manifest.latestAppVersion, minAppVersion: manifest.minAppVersion, apkDownloadUrl: manifest.apkDownloadUrl };
-}
-
-function versionParts(versionText: string): number[] {
-  return versionText
-    .trim()
-    .replace(/^v/i, '')
-    .split(/[.+-]/)
-    .slice(0, 3)
-    .map((versionPart) => {
-      const parsedPart = Number.parseInt(versionPart, 10);
-      return Number.isFinite(parsedPart) ? parsedPart : 0;
-    });
-}
-
-/** Negative when first < second, 0 when equal, positive when first > second ("1.0.10" > "1.0.9"). */
-export function compareAppVersions(firstVersion: string, secondVersion: string): number {
-  const firstParts = versionParts(firstVersion);
-  const secondParts = versionParts(secondVersion);
-  for (let partIndex = 0; partIndex < 3; partIndex++) {
-    const difference = (firstParts[partIndex] ?? 0) - (secondParts[partIndex] ?? 0);
-    if (difference !== 0) return difference;
-  }
-  return 0;
+  const { latestAppVersion, minAppVersion, apkDownloadUrl } = manifest;
+  const releaseNotes = readableReleaseNotes(manifest.releaseNotes);
+  return { latestAppVersion, minAppVersion, apkDownloadUrl, ...(releaseNotes.length > 0 ? { releaseNotes } : {}) };
 }
 
 export function isAppTooOldFor(appVersion: string, releaseInfo: Pick<ReleaseInfo, 'minAppVersion'>): boolean {
   return compareAppVersions(appVersion, releaseInfo.minAppVersion) < 0;
 }
 
-export type AppUpdateNotice = { kind: 'none' } | { kind: 'optional' | 'required'; newVersion: string; downloadUrl: string | null };
+export type AppUpdateNotice = { kind: 'none' } | { kind: 'optional' | 'required'; newVersion: string; downloadUrl: string | null; releaseNotes: ReleaseNote[] };
 
 export function decideAppUpdateNotice(appVersion: string, releaseInfo: ReleaseInfo | null, dismissedVersion: string | null): AppUpdateNotice {
   if (!releaseInfo) return { kind: 'none' };
   const downloadUrl = /^https:\/\//i.test(releaseInfo.apkDownloadUrl.trim()) ? releaseInfo.apkDownloadUrl.trim() : null;
   const newVersion = compareAppVersions(releaseInfo.latestAppVersion, releaseInfo.minAppVersion) >= 0 ? releaseInfo.latestAppVersion : releaseInfo.minAppVersion;
-  if (isAppTooOldFor(appVersion, releaseInfo)) return { kind: 'required', newVersion, downloadUrl };
+  const releaseNotes = releaseNotesForUpdate(releaseInfo.releaseNotes ?? [], appVersion, newVersion);
+  if (isAppTooOldFor(appVersion, releaseInfo)) return { kind: 'required', newVersion, downloadUrl, releaseNotes };
   if (compareAppVersions(appVersion, releaseInfo.latestAppVersion) < 0 && dismissedVersion !== releaseInfo.latestAppVersion) {
-    return { kind: 'optional', newVersion: releaseInfo.latestAppVersion, downloadUrl };
+    return { kind: 'optional', newVersion: releaseInfo.latestAppVersion, downloadUrl, releaseNotes };
   }
   return { kind: 'none' };
 }

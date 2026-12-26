@@ -425,6 +425,21 @@ describe('publishContent', () => {
     expect(existsSync(uploadJournalPath)).toBe(false);
   });
 
+  it('publishes the release notes of a new APK, also when only their text changed', async () => {
+    const { cacheRoot, outputRoot } = createTemporaryFolders();
+    const contentRoot = createContentWithEpisodesOneAndTwo();
+    const releaseInfo = { latestAppVersion: '1.2.0', minAppVersion: '1.0.0', apkDownloadUrl: '' };
+    const contentStore = new InMemoryContentStore();
+    const publishWithNote = async (change: string) => {
+      writeFileSync(join(contentRoot, 'release.json'), JSON.stringify({ ...releaseInfo, releaseNotes: [{ version: '1.2.0', changes: [change] }] }));
+      await buildContent({ contentRoot, cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
+      await publishContent({ publishRoot: outputRoot, store: contentStore });
+      return JSON.parse(contentStore.objects.get('content/v4/manifest.json') ?? '{}').releaseNotes;
+    };
+    expect(await publishWithNote('Neue Wörter.')).toEqual([{ version: '1.2.0', changes: ['Neue Wörter.'] }]);
+    expect(await publishWithNote('Neue Wörter und Texte.')).toEqual([{ version: '1.2.0', changes: ['Neue Wörter und Texte.'] }]);
+  });
+
   it('refreshes only the release info of the old content/v1, v2 and v3 manifests, so older APKs show the update notice', async () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });

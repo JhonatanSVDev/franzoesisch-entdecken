@@ -10,6 +10,7 @@ import { formatMegabytes } from '../src/content/appUpdate';
 import type { ContentSyncResult } from '../src/content/contentSync';
 import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
 import { runNewVersionCheckOnLeavingApp } from '../src/content/expoNewVersionCheck';
+import { ReleaseNotesList } from '../src/content/ReleaseNotesList';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { OnOffRow } from '../src/ui/OnOffRow';
 import { DifficultyChooser } from '../src/difficulty/DifficultyChooser';
@@ -81,13 +82,14 @@ export default function SettingsScreen() {
   const settingsStyles = useSettingsStyles();
   const { appSettings, updateSetting } = useSettings();
   const { openMarkingsLegend } = useMarkingsLegend();
-  const { loadState, checkForNewContent } = useContent();
+  const { loadState, checkForNewContent, installedReleaseNotes } = useContent();
   const { resetAllProgress } = useLessonProgress();
   const [contentMessage, setContentMessage] = useState<string | null>(null);
   const [isWaitingForWifi, setIsWaitingForWifi] = useState(false);
   const [isCheckingContent, setIsCheckingContent] = useState(false);
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const [errorReportMessage, setErrorReportMessage] = useState<string | null>(null);
+  const [areReleaseNotesVisible, setAreReleaseNotesVisible] = useState(false);
   const [versionTapCount, setVersionTapCount] = useState(0);
   const [isVersionNoticeTestReady, setIsVersionNoticeTestReady] = useState(false);
   const lastVersionTapRef = useRef(0);
@@ -280,6 +282,14 @@ export default function SettingsScreen() {
         </Pressable>
         {versionTapCount >= 3 ? <BodyText isMuted>{text.debugTapsRemaining(TAPS_TO_TOGGLE_DEBUG_MODE - versionTapCount)}</BodyText> : null}
         {appSettings.isDebugModeEnabled ? <BodyText isMuted>{text.debugEnabled}</BodyText> : null}
+        {installedReleaseNotes.length > 0 ? (
+          <ActionButton
+            buttonLabel={areReleaseNotesVisible ? text.hideReleaseNotes : text.showReleaseNotes}
+            iconName="information-circle"
+            onPress={() => setAreReleaseNotesVisible(!areReleaseNotesVisible)}
+          />
+        ) : null}
+        {areReleaseNotesVisible ? <ReleaseNotesList releaseNotes={installedReleaseNotes} /> : null}
       </Card>
 
       {appSettings.isDebugModeEnabled ? (

@@ -12,9 +12,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import type { ReleaseNote } from '@franzoesisch/content-schema';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
-import { setContentVersionForErrorLog } from '../persistence/errorLogRepository';
+import { recordAppError, setContentVersionForErrorLog } from '../persistence/errorLogRepository';
 import { useSettings } from '../settings/SettingsContext';
 import { decideAppUpdateNotice, releaseInfoOf, type AppUpdateNotice, type ReleaseInfo } from './appUpdate';
 import { contentFileUriFor, loadContentLibrary, mergeDraftEpisodes, type ContentLibrary, type ContentLibraryOptions, type DraftContent } from './contentLibrary';
@@ -23,6 +24,9 @@ import { ARE_DRAFT_EPISODES_INCLUDED, loadDraftContent } from './draftContent';
 import { draftServerContentSource, expoDraftFileStore } from './expoDraftContentStorage';
 import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
 import { createExpoDownloadKeepAlive } from './expoDownloadKeepAlive';
+import { fetchReleaseInfo } from './expoNewVersionCheck';
+import { createReleaseInfoRefresher } from './releaseInfoRefresh';
+import { releaseNotesUpTo } from './releaseNotes';
 import {
   computeSha256WithExpoCrypto,
   expoContentFileStore,
@@ -51,6 +55,8 @@ interface ContentContextValue {
   checkForNewContent: (checkOptions?: CheckForNewContentOptions) => Promise<ContentSyncResult>;
   /** Which new-APK notice to show (optional notices can be hidden per version). */
   appUpdateNotice: AppUpdateNotice;
+  /** What the installed version and the ones before it brought, newest first (empty until the server answered once). */
+  installedReleaseNotes: ReleaseNote[];
   /** True after new lessons were activated in the background, until the learner closes the notice. */
   hasFreshContentNotice: boolean;
   dismissFreshContentNotice: () => void;
@@ -115,6 +121,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const { addDebugLogEntry } = useDebugLog();
   const lastSyncResultRef = useRef<ContentSyncResult | null>(null);
   const hasActivatedContentThisSessionRef = useRef(false);
+  const releaseInfoRefresherRef = useRef(
+    createReleaseInfoRefresher({ readStoredReleaseInfo, fetchReleaseInfo, storeReleaseInfo: writeStoredReleaseInfo, now: Date.now }),
+  );
 
   /** Development build only: the draft episodes from `npm run content:serve-drafts` (or the last ones loaded). */
   const refreshDraftContent = useCallback(async () => {
@@ -158,6 +167,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     if (syncResult.outcome === 'updated') hasActivatedContentThisSessionRef.current = true;
     if ('releaseInfo' in syncResult) {
       setReleaseInfo(syncResult.releaseInfo);
+      releaseInfoRefresherRef.current.noteServerAnswer();
       writeStoredReleaseInfo(syncResult.releaseInfo).catch(() => undefined);
     }
     addDebugLogEntry({
@@ -210,13 +220,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     return () => appStateSubscription.remove();
   }, [runSync]);
 
-  // The background check may have found a newer APK while the app was not in use.
+  // Back in an app that stayed open for hours or days: there may be a newer APK by now.
   useEffect(() => {
     const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
       if (nextAppState !== 'active') return;
-      void readStoredReleaseInfo().then((storedReleaseInfo) => {
-        if (storedReleaseInfo) setReleaseInfo(storedReleaseInfo);
-      });
+      releaseInfoRefresherRef.current.refreshOnReturn(setReleaseInfo).catch((refreshError: unknown) => recordAppError('appUpdate', refreshError));
     });
     return () => appStateSubscription.remove();
   }, []);
@@ -225,6 +233,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     () => decideAppUpdateNotice(installedAppVersion(), releaseInfo, appSettings.dismissedAppVersion || null),
     [releaseInfo, appSettings.dismissedAppVersion],
   );
+  const installedReleaseNotes = useMemo(() => releaseNotesUpTo(releaseInfo?.releaseNotes ?? [], installedAppVersion()), [releaseInfo]);
   const dismissFreshContentNotice = useCallback(() => setHasFreshContentNotice(false), []);
 
   // The published library plus the draft episodes (development build only).
@@ -245,11 +254,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       lastSyncResult,
       checkForNewContent: (checkOptions?: CheckForNewContentOptions) => runSync(undefined, checkOptions),
       appUpdateNotice,
+      installedReleaseNotes,
       hasFreshContentNotice,
       dismissFreshContentNotice,
       resolveContentUri,
     }),
-    [loadStateWithDrafts, lastSyncResult, runSync, appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
+    [loadStateWithDrafts, lastSyncResult, runSync, appUpdateNotice, installedReleaseNotes, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
   );
   return <ContentContext.Provider value={contextValue}>{children}</ContentContext.Provider>;
 }

@@ -11,6 +11,7 @@ import { ActionButton, ButtonRow } from '../ui/ActionButton';
 import { Text } from '../ui/AppText';
 import { BodyText } from '../ui/Screen';
 import type { AppUpdateNotice } from './appUpdate';
+import { ReleaseNotesList } from './ReleaseNotesList';
 import { createThemedStyles } from '../ui/ThemeContext';
 
 const text = germanTexts.appUpdate;
@@ -21,7 +22,7 @@ export function AppUpdateNoticeCard({ appUpdateNotice }: { appUpdateNotice: AppU
   const [hasOpenFailed, setHasOpenFailed] = useState(false);
   if (appUpdateNotice.kind === 'none') return null;
   const isRequired = appUpdateNotice.kind === 'required';
-  const { downloadUrl, newVersion } = appUpdateNotice;
+  const { downloadUrl, newVersion, releaseNotes } = appUpdateNotice;
 
   function openDownload() {
     if (!downloadUrl) return;
@@ -38,6 +39,7 @@ export function AppUpdateNoticeCard({ appUpdateNotice }: { appUpdateNotice: AppU
         {`ⓘ  ${isRequired ? text.requiredTitle(newVersion) : text.optionalTitle(newVersion)}`}
       </Text>
       <BodyText>{isRequired ? text.requiredExplanation : text.optionalExplanation}</BodyText>
+      <ReleaseNotesList releaseNotes={releaseNotes} />
       {downloadUrl ? (
         <>
           <BodyText>{text.stepsTitle}</BodyText>
