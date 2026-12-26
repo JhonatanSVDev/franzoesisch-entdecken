@@ -56,6 +56,8 @@ export interface AppSettings {
   hasAskedForNotificationsAtStart: boolean;
   /** The background check already announced this APK version ("" = none yet): one notification per version. */
   lastNotifiedAppVersion: string;
+  /** Up to which app version she has read what is new after an update; '' = never (see releaseNotes.ts). */
+  lastExplainedAppVersion: string;
 }
 
 export type DifficultyMode = 'relaxed' | 'normal' | 'challenging';
@@ -86,6 +88,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   hasSeenWelcomeMessage: false,
   hasAskedForNotificationsAtStart: false,
   lastNotifiedAppVersion: '',
+  lastExplainedAppVersion: '',
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -124,6 +127,7 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   hasSeenWelcomeMessage: isBoolean,
   hasAskedForNotificationsAtStart: isBoolean,
   lastNotifiedAppVersion: isAppVersionOrEmpty,
+  lastExplainedAppVersion: isAppVersionOrEmpty,
 };
 
 export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {

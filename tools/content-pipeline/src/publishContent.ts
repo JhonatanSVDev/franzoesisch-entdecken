@@ -112,7 +112,8 @@ export async function publishContent(options: PublishOptions): Promise<PublishRe
     remoteManifest !== null &&
     remoteManifest.latestAppVersion === localManifest.latestAppVersion &&
     remoteManifest.minAppVersion === localManifest.minAppVersion &&
-    remoteManifest.apkDownloadUrl === localManifest.apkDownloadUrl;
+    remoteManifest.apkDownloadUrl === localManifest.apkDownloadUrl &&
+    JSON.stringify(remoteManifest.releaseNotes ?? []) === JSON.stringify(localManifest.releaseNotes ?? []);
   if (changedAssets.length === 0 && remoteManifest?.contentVersion === localManifest.contentVersion && isReleaseInfoUnchanged) {
     log('Nada nuevo: el contenido publicado ya es esta versión.');
     return report;

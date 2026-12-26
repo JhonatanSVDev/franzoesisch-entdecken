@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { installedAppVersion } from '../content/deviceState';
 import { germanTexts } from '../i18n/de';
 import { useSettings } from '../settings/SettingsContext';
 import { ActionButton } from '../ui/ActionButton';
@@ -20,9 +21,16 @@ const text = germanTexts.welcome;
 export function WelcomeMessage() {
   const { appSettings, updateSetting } = useSettings();
   const isVisible = shouldShowWelcomeMessage(appSettings);
+
+  function closeWelcomeMessage() {
+    updateSetting('hasSeenWelcomeMessage', true);
+    // A new learner gets no «what is new»: for her everything is new.
+    updateSetting('lastExplainedAppVersion', installedAppVersion());
+  }
+
   return (
     <Modal visible={isVisible} animationType="fade" onRequestClose={() => undefined}>
-      {isVisible ? <WelcomePanel onClose={() => updateSetting('hasSeenWelcomeMessage', true)} /> : null}
+      {isVisible ? <WelcomePanel onClose={closeWelcomeMessage} /> : null}
     </Modal>
   );
 }

@@ -36,6 +36,7 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 ### App 1.5.1 (aviso de versión nueva sin cerrar la app)
 
 - Hasta la 1.5.0, la app solo preguntaba por versiones nuevas al arrancar desde cero, y Android puede tenerla abierta varios días. Ahora pregunta también al volver a ella, si la última respuesta tiene 3 horas o más (`app/src/content/releaseInfoRefresh.ts`). Solo mira el número de versión: las lecciones no se cambian mientras la app está abierta.
+- **Qué trae cada versión**: el aviso muestra «Das ist neu in Version …» con las novedades de las versiones que faltan (las 3 más nuevas como mucho), y Einstellungen → «Was ist neu?» las de las versiones ya instaladas. Los textos están en `content/release.json` (`releaseNotes`, en alemán y sin tecnicismos) y viajan con el manifiesto. **En cada versión nueva hay que añadir los suyos**: `appVersion.test.ts` falla si faltan. Las APK anteriores a la 1.5.1 no los muestran, pero siguen avisando igual. Por eso, después de actualizar, el inicio explica una vez lo nuevo («Deine App ist aktualisiert.», hasta «Alles klar»): a quien viene de la 1.3.4, la 1.4.0, la 1.5.0 y la 1.5.1; después, solo cada versión nueva. En una instalación nueva no sale.
 - Versión 1.5.1 (versionCode 12).
 
 ### App 1.5.0 (notificación de versión nueva)

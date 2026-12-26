@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { AppUpdateNoticeCard } from '../../src/content/AppUpdateNoticeCard';
+import { UpdatedAppCard } from '../../src/content/UpdatedAppCard';
 import { useContent, useContentLibrary } from '../../src/content/ContentContext';
 import { DebugPanel } from '../../src/debug/DebugPanel';
 import { EpisodeHeroCard } from '../../src/episode/components/EpisodeHeroCard';
@@ -83,6 +84,7 @@ export default function HomeScreen() {
   return (
     <Screen isAboveTabBar>
       <AppUpdateNoticeCard appUpdateNotice={appUpdateNotice} />
+      {appUpdateNotice.kind === 'none' ? <UpdatedAppCard /> : null}
       {hasFreshContentNotice ? (
         <View style={homeStyles.freshContent} accessibilityLiveRegion="polite">
           <NoticeText>{`ⓘ  ${germanTexts.content.freshContentNotice}`}</NoticeText>

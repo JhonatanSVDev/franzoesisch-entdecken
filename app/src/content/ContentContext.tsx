@@ -12,6 +12,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import type { ReleaseNote } from '@franzoesisch/content-schema';
 import { isWorkerConfigured } from '../api/workerClient';
 import { useDebugLog } from '../debug/debugLog';
 import { recordAppError, setContentVersionForErrorLog } from '../persistence/errorLogRepository';
@@ -25,6 +26,7 @@ import { installedAppVersion, isOnUnmeteredConnection } from './deviceState';
 import { createExpoDownloadKeepAlive } from './expoDownloadKeepAlive';
 import { fetchReleaseInfo } from './expoNewVersionCheck';
 import { createReleaseInfoRefresher } from './releaseInfoRefresh';
+import { releaseNotesUpTo } from './releaseNotes';
 import {
   computeSha256WithExpoCrypto,
   expoContentFileStore,
@@ -53,6 +55,8 @@ interface ContentContextValue {
   checkForNewContent: (checkOptions?: CheckForNewContentOptions) => Promise<ContentSyncResult>;
   /** Which new-APK notice to show (optional notices can be hidden per version). */
   appUpdateNotice: AppUpdateNotice;
+  /** What the installed version and the ones before it brought, newest first (empty until the server answered once). */
+  installedReleaseNotes: ReleaseNote[];
   /** True after new lessons were activated in the background, until the learner closes the notice. */
   hasFreshContentNotice: boolean;
   dismissFreshContentNotice: () => void;
@@ -229,6 +233,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     () => decideAppUpdateNotice(installedAppVersion(), releaseInfo, appSettings.dismissedAppVersion || null),
     [releaseInfo, appSettings.dismissedAppVersion],
   );
+  const installedReleaseNotes = useMemo(() => releaseNotesUpTo(releaseInfo?.releaseNotes ?? [], installedAppVersion()), [releaseInfo]);
   const dismissFreshContentNotice = useCallback(() => setHasFreshContentNotice(false), []);
 
   // The published library plus the draft episodes (development build only).
@@ -249,11 +254,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       lastSyncResult,
       checkForNewContent: (checkOptions?: CheckForNewContentOptions) => runSync(undefined, checkOptions),
       appUpdateNotice,
+      installedReleaseNotes,
       hasFreshContentNotice,
       dismissFreshContentNotice,
       resolveContentUri,
     }),
-    [loadStateWithDrafts, lastSyncResult, runSync, appUpdateNotice, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
+    [loadStateWithDrafts, lastSyncResult, runSync, appUpdateNotice, installedReleaseNotes, hasFreshContentNotice, dismissFreshContentNotice, resolveContentUri],
   );
   return <ContentContext.Provider value={contextValue}>{children}</ContentContext.Provider>;
 }

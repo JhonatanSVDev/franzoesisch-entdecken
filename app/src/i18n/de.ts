@@ -199,6 +199,9 @@ export const germanTexts = {
   appUpdate: {
     optionalTitle: (versionText: string) => `Eine neue App-Version ist da (${versionText}).`,
     optionalExplanation: 'Die neue Version ist nicht dringend. Du kannst sie installieren, wann es dir passt.',
+    updatedTitle: 'Deine App ist aktualisiert.',
+    updatedClose: 'Alles klar',
+    changesTitle: (versionText: string) => `Das ist neu in Version ${versionText}:`,
     requiredTitle: (versionText: string) => `Bitte installiere die neue App-Version (${versionText}).`,
     requiredExplanation: 'Neue Lektionen brauchen die neue Version. Die Lektionen auf dem Handy und dein Fortschritt bleiben erhalten.',
     stepsTitle: 'So geht es:',
@@ -587,6 +590,8 @@ export const germanTexts = {
   settings: {
     title: 'Einstellungen',
     appVersionLabel: 'App-Version',
+    showReleaseNotes: 'Was ist neu?',
+    hideReleaseNotes: 'Neuerungen ausblenden',
     contentVersionLabel: 'Inhaltsversion',
     debugEnabled: 'Testmodus ist an.',
     debugDisabled: 'Testmodus ist aus.',

@@ -26,14 +26,14 @@ describe('new APK notice (PRD 6.6)', () => {
 
   it('shows an optional notice that can be hidden for that version', () => {
     const releaseInfo = release('1.1.0', '1.0.0', 'https://example.invalid/app.apk');
-    expect(decideAppUpdateNotice('1.0.0', releaseInfo, null)).toEqual({ kind: 'optional', newVersion: '1.1.0', downloadUrl: 'https://example.invalid/app.apk' });
+    expect(decideAppUpdateNotice('1.0.0', releaseInfo, null)).toEqual({ kind: 'optional', newVersion: '1.1.0', downloadUrl: 'https://example.invalid/app.apk', releaseNotes: [] });
     expect(decideAppUpdateNotice('1.0.0', releaseInfo, '1.1.0')).toEqual({ kind: 'none' });
     // hidden for an older version: the newer one is shown again
     expect(decideAppUpdateNotice('1.0.0', release('1.2.0', '1.0.0'), '1.1.0').kind).toBe('optional');
   });
 
   it('shows a required notice that cannot be hidden', () => {
-    expect(decideAppUpdateNotice('1.0.0', release('1.1.0', '1.1.0'), '1.1.0')).toEqual({ kind: 'required', newVersion: '1.1.0', downloadUrl: null });
+    expect(decideAppUpdateNotice('1.0.0', release('1.1.0', '1.1.0'), '1.1.0')).toEqual({ kind: 'required', newVersion: '1.1.0', downloadUrl: null, releaseNotes: [] });
   });
 
   it('only offers https links', () => {

@@ -593,6 +593,13 @@ export const manifestAssetSchema = z.object({
 });
 export type ManifestAsset = z.infer<typeof manifestAssetSchema>;
 
+/** What one app version brings, in German and for the learner (content/release.json). */
+export const releaseNoteSchema = z.object({
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  changes: z.array(z.string().trim().min(1)).min(1),
+});
+export type ReleaseNote = z.infer<typeof releaseNoteSchema>;
+
 export const contentManifestSchema = z.object({
   schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
   contentVersion: z.string().min(1),
@@ -600,6 +607,8 @@ export const contentManifestSchema = z.object({
   latestAppVersion: z.string().min(1),
   minAppVersion: z.string().min(1),
   apkDownloadUrl: z.string(),
+  /** Absent in manifests from before app 1.5.1; older apps ignore it. */
+  releaseNotes: z.array(releaseNoteSchema).optional(),
   seasons: z.array(seasonSchema).min(1),
   episodes: z.array(z.object({ id: z.string().min(1), file: z.string().min(1), lessonFiles: z.array(z.string().min(1)) })),
   /** The level test (PRD v7); absent = the app does not offer it. */

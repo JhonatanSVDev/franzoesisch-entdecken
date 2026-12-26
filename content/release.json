@@ -1,5 +1,54 @@
 {
   "latestAppVersion": "1.5.1",
   "minAppVersion": "1.1.0",
-  "apkDownloadUrl": "https://drive.google.com/drive/folders/10LuIP8rwGa8vuzGplR11LMSDaO895BAe"
+  "apkDownloadUrl": "https://drive.google.com/drive/folders/10LuIP8rwGa8vuzGplR11LMSDaO895BAe",
+  "releaseNotes": [
+    {
+      "version": "1.5.1",
+      "changes": [
+        "Bei jeder neuen Version siehst du jetzt, was neu ist. Später findest du es in den Einstellungen.",
+        "Du siehst den Hinweis auf eine neue Version auch, wenn die App lange offen war."
+      ]
+    },
+    {
+      "version": "1.5.0",
+      "changes": ["Dein Handy sagt dir Bescheid, wenn es eine neue Version gibt."]
+    },
+    {
+      "version": "1.4.0",
+      "changes": [
+        "Unten gibt es jetzt eine feste Leiste: Lernen, Wiederholen, Wörter und Mehr.",
+        "Tippe auf ein französisches Wort: Du siehst die Bedeutung, auch ohne Internet.",
+        "Du kannst dir Wörter merken und später wieder ansehen.",
+        "Du kannst zwischen fünf Schriftgrößen wählen."
+      ]
+    },
+    {
+      "version": "1.3.4",
+      "changes": ["Die App fragt beim ersten Start, ob sie dir Mitteilungen zeigen darf."]
+    },
+    {
+      "version": "1.3.3",
+      "changes": ["Neue Lektionen werden weiter geladen, auch wenn du eine andere App benutzt."]
+    },
+    {
+      "version": "1.3.2",
+      "changes": ["Beim ersten Start begrüßt dich eine Weihnachtsnachricht."]
+    },
+    {
+      "version": "1.3.1",
+      "changes": [
+        "Beim Lesen bleibt die Übersetzung unten auf dem Bildschirm sichtbar.",
+        "Lange Texte und Tabellen sind besser lesbar."
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "changes": [
+        "Staffel 2 ist da: sechs neue Episoden, von «Es ist kalt!» bis «Auf Wiedersehen, Lyon».",
+        "Es gibt neue Texte zum Lesen und Schreiben, zum Beispiel Rezepte, Postkarten und Chats.",
+        "Du kannst deine eigene Rede laut vorlesen und bekommst eine Rückmeldung."
+      ]
+    }
+  ]
 }
