@@ -13,6 +13,7 @@ import {
   setNotificationHandler,
 } from 'expo-notifications';
 import { Platform } from 'react-native';
+import { isNewVersionNotification } from '../content/newVersionNotification';
 import { germanTexts } from '../i18n/de';
 import { splitReminderTime } from './reminderTime';
 
@@ -21,12 +22,18 @@ const text = germanTexts.reminder;
 
 let isHandlerConfigured = false;
 
-/** While the app is open the learner is already practising: no banner then. */
+/**
+ * While the app is open the learner is already practising: no reminder then. The new-version notice is
+ * only sent when the app is not in use; Android still asks here for a moment after she has left the app.
+ */
 export function configureNotificationHandler(): void {
   if (isHandlerConfigured) return;
   isHandlerConfigured = true;
   setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async (notification) => {
+      const isShown = isNewVersionNotification(notification.request.content.data);
+      return { shouldShowBanner: isShown, shouldShowList: isShown, shouldPlaySound: false, shouldSetBadge: false };
+    },
   });
 }
 
