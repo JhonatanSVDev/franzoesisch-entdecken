@@ -54,6 +54,8 @@ export interface AppSettings {
   hasSeenWelcomeMessage: boolean;
   /** Android's notification permission is asked once on the first start (download progress, 1.3.4). */
   hasAskedForNotificationsAtStart: boolean;
+  /** The background check already announced this APK version ("" = none yet): one notification per version. */
+  lastNotifiedAppVersion: string;
 }
 
 export type DifficultyMode = 'relaxed' | 'normal' | 'challenging';
@@ -83,6 +85,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   hasSeenLightMarkupNotice: false,
   hasSeenWelcomeMessage: false,
   hasAskedForNotificationsAtStart: false,
+  lastNotifiedAppVersion: '',
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -120,6 +123,7 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   hasSeenLightMarkupNotice: isBoolean,
   hasSeenWelcomeMessage: isBoolean,
   hasAskedForNotificationsAtStart: isBoolean,
+  lastNotifiedAppVersion: isAppVersionOrEmpty,
 };
 
 export function isValidSettingValue<SettingKey extends keyof AppSettings>(settingKey: SettingKey, settingValue: unknown): settingValue is AppSettings[SettingKey] {

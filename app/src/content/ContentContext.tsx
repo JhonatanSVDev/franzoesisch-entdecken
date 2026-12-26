@@ -210,6 +210,17 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     return () => appStateSubscription.remove();
   }, [runSync]);
 
+  // The background check may have found a newer APK while the app was not in use.
+  useEffect(() => {
+    const appStateSubscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState !== 'active') return;
+      void readStoredReleaseInfo().then((storedReleaseInfo) => {
+        if (storedReleaseInfo) setReleaseInfo(storedReleaseInfo);
+      });
+    });
+    return () => appStateSubscription.remove();
+  }, []);
+
   const appUpdateNotice = useMemo(
     () => decideAppUpdateNotice(installedAppVersion(), releaseInfo, appSettings.dismissedAppVersion || null),
     [releaseInfo, appSettings.dismissedAppVersion],

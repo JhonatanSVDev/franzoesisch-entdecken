@@ -33,6 +33,14 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
 
+### App 1.5.0 (notificación de versión nueva)
+
+- **Notificación cuando hay una APK nueva**: Android despierta la app más o menos una vez al día (`expo-background-task`), consulta el manifiesto y muestra una notificación local, una sola vez por versión. Sin servicio de push ni servidor nuevo: 0 €. Al tocarla se abre el inicio con las instrucciones.
+- No sale si la app está en uso, si ya se pulsó «Später» para esa versión o si no hay permiso de notificaciones. El aviso del inicio sigue siendo lo seguro: el ahorro de batería (Huawei sobre todo) puede retrasar o impedir la consulta.
+- **Verla a mano**: modo de prueba → «Versionshinweis testen» y salir de la app; hace falta que en el servidor haya una versión más nueva.
+- Módulos nativos nuevos: `expo-background-task` y `expo-task-manager`. La app arranca ahora desde `app/index.ts`, para que la tarea exista también sin pantalla.
+- Versión 1.5.0 (versionCode 11). Quien tiene la 1.4.0 o anterior se entera por el aviso del inicio; la notificación sirve a partir de la siguiente versión.
+
 ### App 1.4.0 (barra inferior, diccionario y lista de palabras)
 
 - **Barra fija abajo**: Lernen, Wiederholen (con el número de tarjetas de hoy), Wörter y Mehr (Grammatik, «Mit KI üben», Einstellungen). «Alle Episoden» muestra una temporada a la vez.

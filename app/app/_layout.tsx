@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ContentGate } from '../src/content/ContentGate';
+import { NewVersionNotificationSync } from '../src/content/NewVersionNotificationSync';
 import { removeLegacyRecordings } from '../src/audio/recordingStorage';
 import { ContentProvider } from '../src/content/ContentContext';
 import { DebugLogProvider } from '../src/debug/debugLog';
@@ -95,6 +96,7 @@ function ThemedNavigation() {
           <Stack.Screen name="episode-challenge/[episodeId]" options={{ title: germanTexts.warmUpChallenge.screenTitle }} />
           <Stack.Screen name="placement" options={{ title: germanTexts.placement.screenTitle }} />
         </Stack>
+        <NewVersionNotificationSync />
         <WelcomeMessage />
       </ContentGate>
     </>

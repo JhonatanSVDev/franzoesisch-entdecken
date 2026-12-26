@@ -1,7 +1,7 @@
 /**
  * Settings (PRD 5.4, 6.7, 9): text size, listening speed, translation, pace, daily reminder,
  * «Fehlerbericht senden», content and app versions. The hidden debug mode (7 taps on the version)
- * adds the test date, the progress reset and the debug panel.
+ * adds the test date, the new-version notification test, the progress reset and the debug panel.
  */
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { Alert, Pressable, Share } from 'react-native';
 import { formatMegabytes } from '../src/content/appUpdate';
 import type { ContentSyncResult } from '../src/content/contentSync';
 import { useContent, type CheckForNewContentOptions } from '../src/content/ContentContext';
+import { runNewVersionCheckOnLeavingApp } from '../src/content/expoNewVersionCheck';
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { OnOffRow } from '../src/ui/OnOffRow';
 import { DifficultyChooser } from '../src/difficulty/DifficultyChooser';
@@ -88,6 +89,7 @@ export default function SettingsScreen() {
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const [errorReportMessage, setErrorReportMessage] = useState<string | null>(null);
   const [versionTapCount, setVersionTapCount] = useState(0);
+  const [isVersionNoticeTestReady, setIsVersionNoticeTestReady] = useState(false);
   const lastVersionTapRef = useRef(0);
 
   const contentVersion = loadState.status === 'ready' ? loadState.library.contentVersion : null;
@@ -105,6 +107,13 @@ export default function SettingsScreen() {
       return;
     }
     setVersionTapCount(tapCount);
+  }
+
+  /** Test mode: forgets the announced version, so the notification can be seen again. */
+  function testNewVersionNotice() {
+    updateSetting('lastNotifiedAppVersion', '');
+    setIsVersionNoticeTestReady(true);
+    runNewVersionCheckOnLeavingApp((checkError) => recordAppError('newVersionCheck', checkError));
   }
 
   async function handleCheckForContent(checkOptions?: CheckForNewContentOptions) {
@@ -281,6 +290,10 @@ export default function SettingsScreen() {
               <ActionButton buttonLabel={text.debugNextDay} iconName="calendar" onPress={() => updateSetting('debugDayOffset', Math.min(365, appSettings.debugDayOffset + 1))} />
               <ActionButton buttonLabel={text.debugResetDay} iconName="today" onPress={() => updateSetting('debugDayOffset', 0)} />
             </ButtonRow>
+          </Card>
+          <Card>
+            <ActionButton buttonLabel={text.debugTestVersionNotice} iconName="notifications" onPress={testNewVersionNotice} />
+            {isVersionNoticeTestReady ? <BodyText isMuted>{text.debugTestVersionNoticeReady}</BodyText> : null}
           </Card>
           <ActionButton buttonLabel={text.resetProgress} iconName="trash" onPress={confirmResetProgress} />
           <DebugPanel location="settings" />

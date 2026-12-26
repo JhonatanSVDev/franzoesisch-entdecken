@@ -212,6 +212,9 @@ export const germanTexts = {
     noDownloadLink: 'Bitte frag die Person, die dir die App eingerichtet hat, nach der neuen Version.',
     later: 'Später',
     openFailed: 'Der Link konnte nicht geöffnet werden. Bitte frag die Person, die dir die App eingerichtet hat.',
+    notificationChannelName: 'Neue App-Version',
+    notificationTitle: 'Eine neue Version ist da!',
+    notificationText: (versionText: string) => `Tippe hier: So installierst du Version ${versionText}.`,
   },
 
   lesson: {
@@ -636,6 +639,8 @@ export const germanTexts = {
     debugDayOffset: (dayOffset: number) => `Testdatum: heute + ${dayOffset} Tage`,
     debugNextDay: '+1 Tag',
     debugResetDay: 'Heute',
+    debugTestVersionNotice: 'Versionshinweis testen',
+    debugTestVersionNoticeReady: 'Verlass jetzt die App: Der Hinweis kommt, wenn es auf dem Server eine neuere Version gibt.',
   },
 
   reminder: {
