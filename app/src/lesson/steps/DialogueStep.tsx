@@ -25,7 +25,7 @@ const text = germanTexts.lesson;
 
 /**
  * Dialogue (PRD 4.3): compact lines (Season 2 dialogues have 13–16) with ▶ / 🐢 per line and a tap on
- * the French text; «Ganzen Dialog abspielen» plays all lines at the lesson speed, highlights and
+ * the French text; a tap on a word opens the dictionary; «Ganzen Dialog abspielen» plays all lines at the lesson speed, highlights and
  * scrolls to the one that is playing, and can pause and continue. Also used for the voice messages.
  */
 export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Episode }) {
@@ -92,6 +92,7 @@ export function DialogueStep({ lesson, episode }: { lesson: Lesson; episode: Epi
       <ButtonRow>
         <WholeDialogueControls dialoguePlayer={dialoguePlayer} />
       </ButtonRow>
+      <BodyText isMuted>{text.dialogueWordHint}</BodyText>
       {translationRules.offersShowAllSwitch ? (
         <OnOffRow labelText={text.showAllTranslations} isOn={areAllTranslationsShown} onToggle={toggleAllTranslations} />
       ) : null}
@@ -144,8 +145,8 @@ function WholeDialogueControls({ dialoguePlayer }: { dialoguePlayer: DialoguePla
 }
 
 /**
- * One line: speaker with ▶ (normal) and 🐢 (slow) in one row, the French text (tap = play at normal
- * speed) and the German translation. The page scrolls to the line when it starts playing.
+ * One line: speaker with ▶ (normal) and 🐢 (slow) in one row, the French text (tap on a word = its
+ * meaning, next to it or with TalkBack = play at normal speed) and the German translation. The page scrolls to the line when it starts playing.
  */
 function DialogueLineCard({
   dialogueLine,
@@ -216,7 +217,7 @@ function DialogueLineCard({
       >
         <MarkedSentenceView sentence={dialogueLine.spoken.sentence} />
       </Pressable>
-      {isTranslationVisible ? <Text style={dialogueStyles.german}>{dialogueLine.german}</Text> : null}
+      {isTranslationVisible ? <Text selectable style={dialogueStyles.german}>{dialogueLine.german}</Text> : null}
       {offersTranslationToggle ? (
         <Pressable
           accessibilityRole="button"

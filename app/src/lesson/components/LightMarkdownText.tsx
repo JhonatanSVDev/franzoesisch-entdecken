@@ -25,7 +25,7 @@ export function LightMarkdownText({ markdownText, paragraphStyle }: { markdownTe
           return (
             <View key={blockIndex} style={markdownStyles.listItem}>
               <Text style={[markdownStyles.paragraph, paragraphStyle, markdownStyles.listMarker]}>{markdownBlock.marker}</Text>
-              <Text style={[markdownStyles.paragraph, paragraphStyle, markdownStyles.listText]}>
+              <Text selectable style={[markdownStyles.paragraph, paragraphStyle, markdownStyles.listText]}>
                 <TextRuns textRuns={markdownBlock.textRuns} />
               </Text>
             </View>
@@ -33,7 +33,7 @@ export function LightMarkdownText({ markdownText, paragraphStyle }: { markdownTe
         }
         if (markdownBlock.kind === 'tableRow') {
           return (
-            <Text key={blockIndex} style={[markdownStyles.paragraph, paragraphStyle, markdownBlock.isHeader ? markdownStyles.tableHeader : markdownStyles.tableRow]}>
+            <Text selectable key={blockIndex} style={[markdownStyles.paragraph, paragraphStyle, markdownBlock.isHeader ? markdownStyles.tableHeader : markdownStyles.tableRow]}>
               {markdownBlock.cells.map((cellRuns, cellIndex) => (
                 <Text key={cellIndex}>
                   {cellIndex > 0 ? '  →  ' : ''}
@@ -44,7 +44,7 @@ export function LightMarkdownText({ markdownText, paragraphStyle }: { markdownTe
           );
         }
         return (
-          <Text key={blockIndex} style={[markdownStyles.paragraph, paragraphStyle]}>
+          <Text selectable key={blockIndex} style={[markdownStyles.paragraph, paragraphStyle]}>
             <TextRuns textRuns={markdownBlock.textRuns} />
           </Text>
         );

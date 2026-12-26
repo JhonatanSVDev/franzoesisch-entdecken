@@ -4,7 +4,7 @@
  */
 import { getDatabase } from './database';
 
-export type FontSizeLevel = 'normal' | 'gross' | 'sehrGross';
+export type FontSizeLevel = 'sehrKlein' | 'klein' | 'normal' | 'gross' | 'sehrGross';
 export type ListeningSpeed = 'normal' | 'etwasLangsamer' | 'langsam';
 export type LearningPace = 'entspannt' | 'zuegig';
 
@@ -101,7 +101,7 @@ const SETTING_VALIDATORS: { [SettingKey in keyof AppSettings]: (storedValue: unk
   isDebugModeEnabled: isBoolean,
   showsAllDialogueTranslationsInNormal: isBoolean,
   hasSeenHiddenTranslationNotice: isBoolean,
-  fontSizeLevel: isOneOf<FontSizeLevel>(['normal', 'gross', 'sehrGross']),
+  fontSizeLevel: isOneOf<FontSizeLevel>(['sehrKlein', 'klein', 'normal', 'gross', 'sehrGross']),
   listeningSpeed: isOneOf<ListeningSpeed>(['normal', 'etwasLangsamer', 'langsam']),
   learningPace: isOneOf<LearningPace>(['entspannt', 'zuegig']),
   isDailyReminderEnabled: isBoolean,
@@ -158,7 +158,7 @@ export async function writeAppSetting<SettingKey extends keyof AppSettings>(sett
 
 // ---------- derived values ----------
 
-export const FONT_SCALE_BY_LEVEL: Record<FontSizeLevel, number> = { normal: 1, gross: 1.2, sehrGross: 1.4 };
+export const FONT_SCALE_BY_LEVEL: Record<FontSizeLevel, number> = { sehrKlein: 0.8, klein: 0.9, normal: 1, gross: 1.2, sehrGross: 1.4 };
 export const DAILY_REVIEW_LIMIT_BY_PACE: Record<LearningPace, number> = { entspannt: 12, zuegig: 20 };
 
 /** The debug day offset only counts while the debug mode is on. */

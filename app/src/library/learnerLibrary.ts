@@ -3,6 +3,7 @@
  * situation («Bäckerei», «Nachbarn», «Bestellen»), never by grammar terms. Pure logic: the screens
  * only render the groups.
  */
+import type { SavedWord } from '../persistence/savedWordRepository';
 import type { Lesson, VocabularyCard } from '@franzoesisch/content-schema';
 import type { LeitnerBox } from '../review/leitner';
 import { comparableTypedText } from '../review/typedAnswer';
@@ -62,6 +63,14 @@ function matchesSearch(vocabularyCard: VocabularyCard, comparableSearch: string)
   return (
     comparableTypedText(vocabularyCard.term.sentence.cleanText).includes(comparableSearch) ||
     comparableTypedText(vocabularyCard.german).includes(comparableSearch)
+  );
+}
+
+/** The words she noted herself, with the same search (word, meaning or the sentence it came from). */
+export function filterSavedWords(savedWords: readonly SavedWord[], searchText: string): SavedWord[] {
+  const comparableSearch = comparableTypedText(searchText);
+  return savedWords.filter(({ frenchWord, german, foundInSentence }) =>
+    [frenchWord, german ?? '', foundInSentence].some((searchableText) => comparableTypedText(searchableText).includes(comparableSearch)),
   );
 }
 

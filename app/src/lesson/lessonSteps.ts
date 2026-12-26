@@ -9,6 +9,7 @@
  * passive screen (the dialogue), a «Schnellcheck» with three of the words goes in between.
  */
 import type { Lesson, MiniGame, SpeakingExercise } from '@franzoesisch/content-schema';
+import { questionsForDifficulty, type DifficultyBehavior } from '../difficulty/difficultyRules';
 import { buildVocabularyQuickCheck, type QuickCheckItem } from './quickCheck';
 
 export type LessonStep =
@@ -49,6 +50,52 @@ export function isPassiveStep(lessonStep: LessonStep, lesson: Lesson): boolean {
     default:
       return false;
   }
+}
+
+/** What has to be done on a step before «Weiter» opens; null = nothing (she only looks and listens). */
+export type StepRequirement = 'questions' | 'gaps' | 'speaking' | 'writing' | 'game';
+
+export function stepRequirement(lessonStep: LessonStep, lesson: Lesson, difficultyBehavior: DifficultyBehavior): StepRequirement | null {
+  switch (lessonStep.kind) {
+    case 'scene':
+    case 'vocabulary':
+    case 'dialogue':
+      return null;
+    case 'hoerenZuerst':
+      return questionsForDifficulty(lesson.hoerenZuerst?.questions ?? [], difficultyBehavior).length > 0 ? 'questions' : null;
+    case 'quickCheck':
+      return lessonStep.items.length > 0 ? 'questions' : null;
+    case 'explanation':
+      return lesson.kurzGeuebt.length > 0 ? 'gaps' : null;
+    case 'speaking':
+      return 'speaking';
+    case 'lesen':
+      return questionsForDifficulty(lesson.lesen?.questions ?? [], difficultyBehavior).length > 0 ? 'questions' : null;
+    case 'schreiben':
+      return 'writing';
+    case 'miniGame': {
+      const { miniGame } = lessonStep;
+      // «Hör und tipp!» can be empty in the easier modes: then there is nothing to solve.
+      return miniGame.type === 'hoerUndTipp' && questionsForDifficulty(miniGame.items, difficultyBehavior).length === 0 ? null : 'game';
+    }
+  }
+}
+
+/**
+ * «Weiter» is locked until the exercises of the step are done. A step she already passed (she came
+ * back with «Zurück») stays open; «Das kann ich schon» is the way out on every step.
+ */
+export function findOpenRequirement(stepState: {
+  lessonStep: LessonStep;
+  lesson: Lesson;
+  difficultyBehavior: DifficultyBehavior;
+  completedStepKeys: ReadonlySet<string>;
+  stepIndex: number;
+  furthestStepIndex: number;
+}): StepRequirement | null {
+  const { lessonStep, lesson, difficultyBehavior, completedStepKeys, stepIndex, furthestStepIndex } = stepState;
+  if (stepIndex < furthestStepIndex || completedStepKeys.has(lessonStep.stepKey)) return null;
+  return stepRequirement(lessonStep, lesson, difficultyBehavior);
 }
 
 function insertQuickCheckAfterVocabulary(lesson: Lesson, lessonSteps: LessonStep[]): LessonStep[] {

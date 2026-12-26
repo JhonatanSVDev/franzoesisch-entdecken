@@ -10,7 +10,8 @@ import { buildGrammarGroups, type LessonSource } from '../src/library/learnerLib
 import { useLearnerLibrary } from '../src/library/useLearnerLibrary';
 import { germanTexts } from '../src/i18n/de';
 import { ActionButton } from '../src/ui/ActionButton';
-import { BodyText, Screen, SectionHeader } from '../src/ui/Screen';
+import { CollapsibleSection } from '../src/ui/CollapsibleSection';
+import { BodyText, Screen } from '../src/ui/Screen';
 import type { Lesson } from '@franzoesisch/content-schema';
 
 const text = germanTexts.library;
@@ -31,6 +32,7 @@ export default function GrammarScreen() {
               situationGerman={grammarGroup.situationGerman}
               lessons={grammarGroup.entries.map((entry) => entry.lesson)}
               sourceByLessonId={sourceByLessonId}
+              isInitiallyOpen={grammarGroups.length === 1}
             />
           ))}
         </>
@@ -43,18 +45,19 @@ function GrammarGroupSection({
   situationGerman,
   lessons,
   sourceByLessonId,
+  isInitiallyOpen,
 }: {
   situationGerman: string;
   lessons: readonly Lesson[];
   sourceByLessonId: ReadonlyMap<string, LessonSource>;
+  isInitiallyOpen: boolean;
 }) {
   return (
-    <>
-      <SectionHeader iconName="bookmark-outline">{situationGerman}</SectionHeader>
+    <CollapsibleSection title={situationGerman} detailText={text.explanationCount(lessons.length)} isInitiallyOpen={isInitiallyOpen}>
       {lessons.map((lesson) => (
         <GrammarCard key={lesson.id} lesson={lesson} lessonSource={sourceByLessonId.get(lesson.id)} />
       ))}
-    </>
+    </CollapsibleSection>
   );
 }
 

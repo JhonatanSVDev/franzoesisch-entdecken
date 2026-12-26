@@ -7,16 +7,18 @@ import { ContentGate } from '../src/content/ContentGate';
 import { removeLegacyRecordings } from '../src/audio/recordingStorage';
 import { ContentProvider } from '../src/content/ContentContext';
 import { DebugLogProvider } from '../src/debug/debugLog';
+import { DictionaryProvider } from '../src/dictionary/DictionaryProvider';
+import { SavedWordsProvider } from '../src/dictionary/SavedWordsContext';
 import { installGlobalErrorHandler } from '../src/errors/globalErrorHandler';
 import { germanTexts } from '../src/i18n/de';
 import { LessonProgressProvider } from '../src/lesson/LessonProgressContext';
 import { MarkingsLegendProvider } from '../src/markings/MarkingsLegend';
+import { useHeaderOptions } from '../src/navigation/useHeaderOptions';
 import { AppConfigProvider } from '../src/practice/AppConfigContext';
 import { NotificationPermissionAtStart } from '../src/reminder/NotificationPermissionAtStart';
 import { ReminderSync } from '../src/reminder/ReminderSync';
 import { SettingsProvider, useSettings } from '../src/settings/SettingsContext';
 import { PracticeStreakProvider } from '../src/streak/PracticeStreakContext';
-import { appFonts } from '../src/ui/theme';
 import { WelcomeMessage } from '../src/welcome/WelcomeMessage';
 import { ThemeProvider, useAppColors, useThemeName } from '../src/ui/ThemeContext';
 
@@ -45,7 +47,11 @@ export default function RootLayout() {
                 <PracticeStreakProvider>
                   <LessonProgressProvider>
                     <MarkingsLegendProvider>
-                      <ThemedNavigation hasDisplayFont={!fontLoadError} />
+                      <SavedWordsProvider>
+                        <DictionaryProvider>
+                          <ThemedNavigation />
+                        </DictionaryProvider>
+                      </SavedWordsProvider>
                     </MarkingsLegendProvider>
                   </LessonProgressProvider>
                 </PracticeStreakProvider>
@@ -59,7 +65,8 @@ export default function RootLayout() {
 }
 
 /** Waits for the stored settings, so a learner with «Dunkles Design» never sees a light flash. */
-function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
+function ThemedNavigation() {
+  const headerOptions = useHeaderOptions();
   const appColors = useAppColors();
   const themeName = useThemeName();
   const { areSettingsLoaded } = useSettings();
@@ -70,20 +77,17 @@ function ThemedNavigation({ hasDisplayFont }: { hasDisplayFont: boolean }) {
       <ContentGate>
         <Stack
           screenOptions={{
-            headerStyle: { backgroundColor: appColors.background },
-            headerTintColor: appColors.text,
-            headerTitleStyle: { fontFamily: hasDisplayFont ? appFonts.displaySemiBold : undefined, color: appColors.titleText },
-            headerShadowVisible: false,
+            ...headerOptions,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: appColors.background },
           }}
         >
-          <Stack.Screen name="index" options={{ title: germanTexts.appTitle }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="lesson/[lessonId]" options={{ title: '' }} />
           <Stack.Screen name="challenge/[lessonId]" options={{ title: germanTexts.lesson.challengeTitle }} />
-          <Stack.Screen name="review" options={{ title: germanTexts.review.title }} />
-          <Stack.Screen name="vocabulary" options={{ title: germanTexts.library.vocabularyTitle }} />
+          <Stack.Screen name="review-session" options={{ title: germanTexts.review.title }} />
           <Stack.Screen name="grammar" options={{ title: germanTexts.library.grammarTitle }} />
+          <Stack.Screen name="episodes" options={{ title: germanTexts.home.allEpisodesTitle }} />
           <Stack.Screen name="settings" options={{ title: germanTexts.settings.title }} />
           <Stack.Screen name="ai-practice" options={{ title: germanTexts.aiPractice.title }} />
           <Stack.Screen name="episode/[episodeId]" options={{ title: germanTexts.episodeOverview.screenTitle }} />

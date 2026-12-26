@@ -8,6 +8,7 @@ import {
   DAILY_REVIEW_LIMIT_BY_PACE,
   DEFAULT_APP_SETTINGS,
   effectiveDayOffset,
+  FONT_SCALE_BY_LEVEL,
   isValidSettingValue,
   settingsFromStoredRows,
 } from '../persistence/settingsRepository';
@@ -50,6 +51,20 @@ describe('settings', () => {
 });
 
 describe('text size', () => {
+  it('offers five sizes, from «Sehr klein» to «Sehr groß», each larger than the one before', () => {
+    const fontSizeLevels = Object.keys(germanTexts.settings.fontSizeLevels) as (keyof typeof FONT_SCALE_BY_LEVEL)[];
+    expect(fontSizeLevels).toEqual(['sehrKlein', 'klein', 'normal', 'gross', 'sehrGross']);
+    expect(fontSizeLevels.map((fontSizeLevel) => FONT_SCALE_BY_LEVEL[fontSizeLevel])).toEqual([0.8, 0.9, 1, 1.2, 1.4]);
+    for (const fontSizeLevel of fontSizeLevels) expect(isValidSettingValue('fontSizeLevel', fontSizeLevel)).toBe(true);
+    expect(isValidSettingValue('fontSizeLevel', 'winzig')).toBe(false);
+  });
+
+  it('never shrinks a text below 12, and leaves a text designed smaller as it is', () => {
+    expect(scaledFontStyle({ fontSize: 20, lineHeight: 30 }, 0.8)).toEqual({ fontSize: 16, lineHeight: 24 });
+    expect(scaledFontStyle({ fontSize: 14, lineHeight: 21 }, 0.8)).toEqual({ fontSize: 12, lineHeight: 18 });
+    expect(scaledFontStyle({ fontSize: 11 }, 0.8)).toEqual({ fontSize: 11 });
+  });
+
   it('scales explicit font sizes and line heights, and leaves inherited sizes alone', () => {
     expect(scaledFontStyle({ fontSize: 20, lineHeight: 27 }, 1.2)).toEqual({ fontSize: 24, lineHeight: 27 * 1.2 });
     expect(scaledFontStyle({ fontSize: 20 }, 1)).toBeNull();

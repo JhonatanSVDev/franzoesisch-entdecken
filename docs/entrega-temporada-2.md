@@ -33,6 +33,15 @@ Coste: 0 €. Nada de esto usa el bucket `bodyli-backups`; el contenido va solo 
 - **Contenido más nuevo que la app**: un tipo de documento desconocido se muestra como aviso y un formulario desconocido como mensaje normal, en lugar de bloquear la actualización.
 - La app 1.2.x sigue leyendo `content/v3` y solo recibe el aviso de versión nueva.
 
+### App 1.4.0 (barra inferior, diccionario y lista de palabras)
+
+- **Barra fija abajo**: Lernen, Wiederholen (con el número de tarjetas de hoy), Wörter y Mehr (Grammatik, «Mit KI üben», Einstellungen). «Alle Episoden» muestra una temporada a la vez.
+- **Diccionario francés → alemán sin conexión**: tocar una palabra abre su ficha con significado, ejemplos, «Anhören», «Wort merken» y copiar. ⚠️ Los significados todavía no los ha revisado una persona nativa.
+- **«Meine gemerkten Wörter»** en «Mein Wortschatz» (SQLite v4, tabla nueva `saved_word`; el progreso se conserva).
+- **«Weiter» bloqueado** hasta responder las preguntas o hacer el ejercicio del paso; «Das kann ich schon» sigue permitiendo saltar.
+- **Cinco tamaños de letra**, y pantallas adaptadas a la letra y la visualización de Android al máximo (P20 Lite: 320 dp, × 1,3).
+- Versión 1.4.0 (versionCode 10); `content/release.json` dice 1.4.0. No vuelvas a publicar el contenido hasta que el APK 1.4.0 esté en la carpeta de Drive: el aviso de versión nueva sale en cuanto se publica.
+
 ### App 1.3.4 (permiso de notificaciones al principio)
 
 - Al abrir la app por primera vez, Android pregunta si puede mostrar notificaciones (Android 13 o superior), para que se vea el progreso de la descarga mientras se usan otras apps. La descarga empieza a la vez, sin esperar la respuesta. Se pregunta una sola vez (`hasAskedForNotificationsAtStart`), también a quien ya tenía la app; si dice que no, la descarga sigue igual, pero sin notificación visible.

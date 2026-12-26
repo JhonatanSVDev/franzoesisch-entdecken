@@ -93,3 +93,18 @@ export function lessonsToMarkAsKnown(lessons: readonly Lesson[], progressByLesso
     return lessonStatus !== 'completed' && lessonStatus !== 'skipped';
   });
 }
+
+/** The season that contains the episode; without one, the first season. */
+export function findSeasonOfEpisode(seasonOverviews: readonly SeasonOverview[], episodeId: string | null): SeasonOverview | undefined {
+  return seasonOverviews.find(({ episodes }) => episodes.some(({ seasonEpisode }) => seasonEpisode.episodeId === episodeId)) ?? seasonOverviews[0];
+}
+
+/** The lesson the home screen offers: the one she started, otherwise the first open one; null when all are done. */
+export function findNextLesson<LessonItem extends Pick<Lesson, 'id'>>(lessons: readonly LessonItem[], progressByLessonId: ProgressByLessonId): LessonItem | null {
+  const isFinished = (lesson: LessonItem) => {
+    const lessonStatus = progressByLessonId.get(lesson.id)?.status;
+    return lessonStatus === 'completed' || lessonStatus === 'skipped';
+  };
+  const openLessons = lessons.filter((lesson) => !isFinished(lesson));
+  return openLessons.find((lesson) => progressByLessonId.has(lesson.id)) ?? openLessons[0] ?? null;
+}

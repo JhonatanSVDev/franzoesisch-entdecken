@@ -118,7 +118,7 @@ export async function markLessonFinished(
   });
 }
 
-/** Debug only: start again from zero (lessons, steps, review, speaking history, streak, runs, level test). Settings stay. */
+/** Debug only: start again from zero (lessons, steps, review, speaking history, streak, runs, level test, noted words). Settings stay. */
 export async function deleteAllLearningProgress(): Promise<void> {
   const database = await getDatabase();
   await database.withExclusiveTransactionAsync(async (transaction) => {
@@ -128,6 +128,7 @@ export async function deleteAllLearningProgress(): Promise<void> {
     await transaction.runAsync('DELETE FROM practice_day', []);
     await transaction.runAsync('DELETE FROM lesson_run', []);
     await transaction.runAsync('DELETE FROM placement_result', []);
+    await transaction.runAsync('DELETE FROM saved_word', []);
     await deleteAllReviewData(transaction);
   });
 }

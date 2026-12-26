@@ -1,5 +1,5 @@
 import type { Lesson } from '@franzoesisch/content-schema';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { DebugTranslation } from '../../debug/DebugTranslation';
 import { useDifficultyBehavior } from '../../difficulty/LessonDifficultyContext';
@@ -8,6 +8,7 @@ import { useFontScale } from '../../settings/SettingsContext';
 import { AccentBar } from '../../ui/AccentBar';
 import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { Text } from '../../ui/AppText';
+import { TappableFrenchWords } from '../../dictionary/TappableFrenchText';
 import { FeedbackPanel } from '../../ui/FeedbackPanel';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { BodyText, Card, Heading, NoticeText, QuestionText } from '../../ui/Screen';
@@ -40,13 +41,13 @@ type Schreiben = NonNullable<Lesson['schreiben']>;
  * text can also go into a web form, a review (stars, title) or a formal e-mail (subject); season 2
  * adds a group chat, a card, a diary page and a speech, which she may then read aloud (Ep. 12).
  */
-export function SchreibenStep({ lesson }: { lesson: Lesson }) {
+export function SchreibenStep({ lesson, onCompleted }: { lesson: Lesson; onCompleted: () => void }) {
   const schreiben = lesson.schreiben;
   if (!schreiben) return null;
-  return <SchreibenExercise key={schreiben.id} schreiben={schreiben} />;
+  return <SchreibenExercise key={schreiben.id} schreiben={schreiben} onCompleted={onCompleted} />;
 }
 
-function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
+function SchreibenExercise({ schreiben, onCompleted }: { schreiben: Schreiben; onCompleted: () => void }) {
   const schreibenStyles = useSchreibenStyles();
   const appColors = useAppColors();
   const fontScale = useFontScale();
@@ -66,6 +67,11 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
   const { areSuggestedAnswersHidden } = useDifficultyBehavior();
   const { checkState, checkText, writeAgain, confirmSelfCheck } = useWritingCheck(schreiben);
   const isEditable = isWritingEditable(checkState);
+  // Done = she wrote something and had it checked (offline: compared it with the example herself).
+  const isWritingDone = checkState.phase === 'feedback' || checkState.phase === 'selfConfirmed';
+  useEffect(() => {
+    if (isWritingDone) onCompleted();
+  }, [isWritingDone, onCompleted]);
 
   const applyInsertion = (textAfterInsertion: TextAfterInsertion) => {
     setWrittenText(textAfterInsertion.text);
@@ -80,7 +86,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
       <Text style={schreibenStyles.label}>{text.modelAnswerLabel}</Text>
       {schreiben.modelAnswers.map((modelAnswer) => (
         <Text key={modelAnswer} style={schreibenStyles.frenchText} accessibilityLanguage="fr-FR">
-          {modelAnswer}
+          <TappableFrenchWords frenchText={modelAnswer} />
         </Text>
       ))}
     </Card>
@@ -137,7 +143,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
       {schreiben.receivedMessage ? (
         <MessageBubble senderName={schreiben.receivedMessage.senderName}>
           <Text style={schreibenStyles.bubbleText} accessibilityLanguage="fr-FR">
-            {schreiben.receivedMessage.spoken.sentence.cleanText}
+            <TappableFrenchWords frenchText={schreiben.receivedMessage.spoken.sentence.cleanText} />
           </Text>
         </MessageBubble>
       ) : null}
@@ -216,7 +222,7 @@ function SchreibenExercise({ schreiben }: { schreiben: Schreiben }) {
           <DebugTranslation germanMessage={checkState.feedback.praiseGerman} modelSpanishTranslations={checkState.feedback.spanishDebug} />
           <DebugTranslation germanMessage={checkState.feedback.correctionGerman} modelSpanishTranslations={checkState.feedback.spanishDebug} />
           {checkState.feedback.exampleSuggestion ? (
-            <Text style={schreibenStyles.suggestion}>{`${text.writingSuggestionHint} „${checkState.feedback.exampleSuggestion}“`}</Text>
+            <Text selectable style={schreibenStyles.suggestion}>{`${text.writingSuggestionHint} „${checkState.feedback.exampleSuggestion}“`}</Text>
           ) : null}
           <ActionButton buttonLabel={text.writeAgain} iconName="create-outline" onPress={writeAgain} />
         </>

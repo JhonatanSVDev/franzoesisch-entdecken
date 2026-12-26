@@ -22,6 +22,8 @@ interface ActionButtonProps {
   isDisabled?: boolean;
   isBusy?: boolean;
   accessibilityHint?: string;
+  /** Too little room for the words (large text, small phone): only the icon; TalkBack still says the label. */
+  isLabelHidden?: boolean;
   /** When the visible label alone is not enough (e.g. «An» → «Tägliche Erinnerung: An»). */
   accessibilityLabel?: string;
 }
@@ -38,11 +40,13 @@ export function ActionButton({
   isBusy = false,
   accessibilityHint,
   accessibilityLabel,
+  isLabelHidden = false,
 }: ActionButtonProps) {
   const buttonStyles = useButtonStyles();
   const appColors = useAppColors();
   const isBig = buttonSize === 'big';
   const hasDarkLabel = isBig || isHighlighted;
+  const isSingleWord = !/\s/.test(buttonLabel.trim());
   const contentColor = hasDarkLabel ? appColors.onAccentText : appColors.primary;
   const icon = iconName ? <AppIcon iconName={iconName} iconSize={isBig ? 26 : 20} iconColor={contentColor} /> : null;
   return (
@@ -64,7 +68,15 @@ export function ActionButton({
       {isBig && !isHighlighted ? <GradientFill startColor={appColors.accentStart} endColor={appColors.accentEnd} /> : null}
       <View style={buttonStyles.row}>
         {isBusy ? <ActivityIndicator color={contentColor} /> : isIconAfterLabel ? null : icon}
-        <Text style={[buttonStyles.label, isBig ? buttonStyles.bigLabel : buttonStyles.normalLabel, { color: contentColor }]}>{buttonLabel}</Text>
+        {isLabelHidden ? null : (
+          <Text
+            // A single word shrinks a little instead of breaking in two («Weit-er»).
+            {...(isSingleWord ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}
+            style={[buttonStyles.label, isBig ? buttonStyles.bigLabel : buttonStyles.normalLabel, { color: contentColor }]}
+          >
+            {buttonLabel}
+          </Text>
+        )}
         {isIconAfterLabel && !isBusy ? icon : null}
       </View>
     </Pressable>
@@ -83,6 +95,7 @@ const useButtonStyles = createThemedStyles((appColors) => ({
     justifyContent: 'center',
     minHeight: MINIMUM_TOUCH_SIZE,
     minWidth: MINIMUM_TOUCH_SIZE,
+    maxWidth: '100%',
     overflow: 'hidden',
   },
   // The outline keeps a button recognisable as a button, not only by its background (≥ 3:1).
@@ -97,7 +110,7 @@ const useButtonStyles = createThemedStyles((appColors) => ({
   highlighted: { backgroundColor: appColors.recording, borderColor: appColors.recording },
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.45 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  row: { flexDirection: 'row', maxWidth: '100%', alignItems: 'center', justifyContent: 'center', gap: 10 },
   label: { fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   normalLabel: { fontSize: 18 },
   bigLabel: { fontSize: 21, letterSpacing: 0.3 },

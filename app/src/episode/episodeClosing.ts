@@ -30,15 +30,3 @@ const CAN_DO_PREFIX = /^\s*Du kannst jetzt:\s*/i;
 export function canDoListText(closingCanDoGerman: string): string {
   return closingCanDoGerman.replace(CAN_DO_PREFIX, '').trim();
 }
-
-/** «Mit KI üben»: the episode the learner came from first, the others in their order. */
-export function orderEpisodesFirst<LoadedEpisodeItem extends { episode: { id: string; order: number } }>(
-  loadedEpisodes: readonly LoadedEpisodeItem[],
-  firstEpisodeId: string | undefined,
-): LoadedEpisodeItem[] {
-  return [...loadedEpisodes].sort((first, second) => {
-    const firstRank = first.episode.id === firstEpisodeId ? 0 : 1;
-    const secondRank = second.episode.id === firstEpisodeId ? 0 : 1;
-    return firstRank - secondRank || first.episode.order - second.episode.order;
-  });
-}

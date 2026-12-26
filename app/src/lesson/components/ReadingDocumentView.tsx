@@ -3,7 +3,8 @@
  * notice, chalkboard, SMS, e-mail, departure board, medicine package, doctor's advice, menu, receipt
  * and event programme. Season 2 adds a recipe, a weather forecast, a tourist information panel, a
  * handwritten card, a newspaper clipping, a price list, a group chat and an «état des lieux».
- * Marked words can be tapped: their audio plays and the German meaning appears in a card fixed at the
+ * Every word can be tapped for its meaning (dictionary); the words marked in the script have their own
+ * explanation. Marked words can be tapped: their audio plays and the German meaning appears in a card fixed at the
  * bottom of the screen, so it is visible even in a long document. Lines that the script wrapped by
  * hand are joined again (see joinWrappedLines).
  * Columns come from the script (two or more spaces) and become real rows, so they stay readable at
@@ -17,9 +18,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSpokenSentencePlayer } from '../../audio/useSpokenSentencePlayer';
 import { useFontScale } from '../../settings/SettingsContext';
 import { germanTexts } from '../../i18n/de';
-import { ActionButton } from '../../ui/ActionButton';
+import { ActionButton, ButtonRow } from '../../ui/ActionButton';
 import { AppIcon } from '../../ui/AppIcon';
+import { TappableFrenchWords } from '../../dictionary/TappableFrenchText';
 import { Text } from '../../ui/AppText';
+import { CopyTextButton } from '../../ui/CopyTextButton';
 import { ListenButtons } from '../../ui/ListenButtons';
 import { BodyText, Heading } from '../../ui/Screen';
 import { appFonts } from '../../ui/theme';
@@ -73,7 +76,7 @@ export function ReadingDocumentView({ readingDocument }: { readingDocument: Read
   const renderSegments: RenderSegments = (segments, textColor) =>
     segments.map((segment, segmentIndex) => {
       const glossaryId = segment.glossaryId;
-      if (!glossaryId) return segment.text;
+      if (!glossaryId) return <TappableFrenchWords key={segmentIndex} frenchText={segment.text} sentenceOnScreen={lineText(segments)} />;
       const isShown = glossaryId === shownGlossaryEntry?.id;
       return (
         <Text
@@ -95,7 +98,10 @@ export function ReadingDocumentView({ readingDocument }: { readingDocument: Read
       <Heading>{readingDocument.titleGerman}</Heading>
       <BodyText>{readingDocument.introGerman}</BodyText>
       <DocumentBody readingDocument={flowingDocument} renderSegments={renderSegments} />
-      {readingDocument.glossary.length > 0 ? <BodyText isMuted>{text.tapWordHint}</BodyText> : null}
+      <BodyText isMuted>{readingDocument.glossary.length > 0 ? text.tapMarkedOrAnyWordHint : text.tapAnyWordHint}</BodyText>
+      <ButtonRow>
+        <CopyTextButton buttonLabel={germanTexts.copying.copyDocument} copiedText={flowingDocument.documentLines.map(lineText).join('\n')} />
+      </ButtonRow>
       {/* A transparent sheet at the bottom: the document stays visible above it; tapping outside closes it. */}
       <Modal visible={shownGlossaryEntry !== null} transparent animationType="slide" navigationBarTranslucent statusBarTranslucent onRequestClose={closeGlossaryEntry}>
         <View style={documentStyles.glossarySheetBackdrop}>

@@ -22,6 +22,8 @@ import { readAppSettings, writeAppSetting, DEFAULT_APP_SETTINGS } from '../persi
 import { MAXIMUM_ERROR_LOG_ENTRIES, readRecentErrors, recordAppError } from '../persistence/errorLogRepository';
 import { saveSpeakingAttempt, countSpeakingAttempts } from '../persistence/speakingAttemptRepository';
 import { readAllPracticeDays, recordPracticeDay } from '../persistence/practiceDayRepository';
+import { deleteSavedWord, readAllSavedWords, storeSavedWord } from '../persistence/savedWordRepository';
+import { filterSavedWords } from '../library/learnerLibrary';
 import { readLatestPlacementResult, savePlacementResult } from '../persistence/placementRepository';
 import { readRecentFinishedLessonRuns, saveFinishedLessonRun } from '../persistence/lessonRunRepository';
 import { applyReviewOutcome, createItemState } from '../review/leitner';
@@ -239,5 +241,25 @@ describe('Hito D: library and mixed review storage', () => {
       await saveReviewResult({ previousState: before, updatedState: after, outcome: 'correct', exerciseType, reviewedDay: '2026-12-06' });
       expect((await readAllReviewItems()).find((itemState) => itemState.itemId === 'ep01-l9/gap-1')!.lastExerciseType).toBe(exerciseType);
     }
+  });
+});
+
+describe('saved words («Wort merken»)', () => {
+  it('keeps each word once, newest first, and forgets it again', async () => {
+    await storeSavedWord({ frenchWord: 'légumes', german: 'Gemüse', foundInSentence: 'Ces légumes sont bons.' }, new Date('2026-12-24T10:00:00Z'));
+    await storeSavedWord({ frenchWord: 'parapente', german: null, foundInSentence: 'Je fais du parapente.' }, new Date('2026-12-25T10:00:00Z'));
+    await storeSavedWord({ frenchWord: 'légumes', german: 'Gemüse', foundInSentence: 'Encore des légumes !' }, new Date('2026-12-26T10:00:00Z'));
+    const savedWords = await readAllSavedWords();
+    expect(savedWords).toEqual([
+      { frenchWord: 'parapente', german: null, foundInSentence: 'Je fais du parapente.' },
+      { frenchWord: 'légumes', german: 'Gemüse', foundInSentence: 'Ces légumes sont bons.' },
+    ]);
+    expect(filterSavedWords(savedWords, 'legumes')).toHaveLength(1);
+    expect(filterSavedWords(savedWords, 'gemüse')).toHaveLength(1);
+    expect(filterSavedWords(savedWords, '')).toHaveLength(2);
+    await deleteSavedWord('légumes');
+    expect((await readAllSavedWords()).map(({ frenchWord }) => frenchWord)).toEqual(['parapente']);
+    await deleteAllLearningProgress();
+    expect(await readAllSavedWords()).toEqual([]);
   });
 });

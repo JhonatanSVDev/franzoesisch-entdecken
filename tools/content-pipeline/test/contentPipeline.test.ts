@@ -429,7 +429,8 @@ describe('publishContent', () => {
     const { cacheRoot, outputRoot } = createTemporaryFolders();
     await buildContent({ contentRoot: createContentWithEpisodesOneAndTwo(), cacheRoot, outputRoot, speechService: new FakeSpeechService(), renderPng: () => FAKE_PNG });
     const localManifest = contentManifestSchema.parse(JSON.parse(readFileSync(join(outputRoot, 'manifest.json'), 'utf8')));
-    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...localManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' }));
+    const newReleaseInfo = { latestAppVersion: '1.1.0', minAppVersion: '1.1.0', apkDownloadUrl: 'https://example.invalid/apk-folder' };
+    writeFileSync(join(outputRoot, 'manifest.json'), JSON.stringify({ ...localManifest, ...newReleaseInfo }));
     const contentStore = new InMemoryContentStore();
     const legacyManifest = { schemaVersion: 2, contentVersion: 'old', latestAppVersion: '1.0.0', minAppVersion: '1.0.0', apkDownloadUrl: '', episodes: [], assets: [] };
     contentStore.objects.set('content/v1/manifest.json', JSON.stringify(legacyManifest));
@@ -440,11 +441,11 @@ describe('publishContent', () => {
 
     const firstPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });
     expect(firstPublish.legacyNoticeUpdated).toBe(true);
-    expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}')).toEqual({ ...legacyManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    expect(JSON.parse(contentStore.objects.get('content/v1/manifest.json') ?? '{}')).toEqual({ ...legacyManifest, ...newReleaseInfo });
     expect(contentStore.uploadOrder.filter((objectKey) => objectKey.startsWith('content/v1/'))).toEqual(['content/v1/manifest.json']);
-    expect(JSON.parse(contentStore.objects.get('content/v2/manifest.json') ?? '{}')).toEqual({ ...appOneOneManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    expect(JSON.parse(contentStore.objects.get('content/v2/manifest.json') ?? '{}')).toEqual({ ...appOneOneManifest, ...newReleaseInfo });
     // APK 1.2.x (season 1, content/v3/) learns about 1.3.0 the same way; its lessons stay untouched.
-    expect(JSON.parse(contentStore.objects.get('content/v3/manifest.json') ?? '{}')).toEqual({ ...appOneTwoManifest, latestAppVersion: '1.1.0', minAppVersion: '1.1.0' });
+    expect(JSON.parse(contentStore.objects.get('content/v3/manifest.json') ?? '{}')).toEqual({ ...appOneTwoManifest, ...newReleaseInfo });
     expect(contentStore.uploadOrder.filter((objectKey) => objectKey.startsWith('content/v3/'))).toEqual(['content/v3/manifest.json']);
 
     const secondPublish = await publishContent({ publishRoot: outputRoot, store: contentStore });

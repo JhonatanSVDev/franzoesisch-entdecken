@@ -50,7 +50,7 @@ function TappableExample({ example }: { example: MarkedSentence }) {
       style={({ pressed }) => [legendStyles.example, pressed && legendStyles.pressedExample]}
     >
       <View style={legendStyles.exampleSentence} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <MarkedSentenceView sentence={example} textSize="large" />
+        <MarkedSentenceView sentence={example} textSize="large" isWordLookupEnabled={false} />
       </View>
       <AppIcon iconName="volume-high" iconSize={22} iconColor={appColors.primary} />
     </Pressable>

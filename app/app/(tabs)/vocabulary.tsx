@@ -1,22 +1,28 @@
 /**
  * «Mein Wortschatz» (PRD v6): every word from the lessons the learner has done, grouped by situation,
  * with audio (normal and slow), a friendly progress label from the Leitner box («neu», «wird
- * sicherer», «sitzt» — text and icon, never colour alone) and a search in French or German.
+ * sicherer», «sitzt» — text and icon, never colour alone) and a search in French or German. On top,
+ * the words she noted herself from the dictionary sheet.
  */
 import type { SpokenSentence } from '@franzoesisch/content-schema';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { useSpokenSentencePlayer } from '../src/audio/useSpokenSentencePlayer';
-import { germanTexts } from '../src/i18n/de';
-import { buildVocabularyGroups, countVocabularyEntries, type LessonSource, type VocabularyEntry, type WordProgressLabel } from '../src/library/learnerLibrary';
-import { useLearnerLibrary } from '../src/library/useLearnerLibrary';
-import { useFontScale } from '../src/settings/SettingsContext';
-import { AppIcon, type AppIconName } from '../src/ui/AppIcon';
-import { Text } from '../src/ui/AppText';
-import { MarkedSentenceView } from '../src/ui/MarkedSentenceView';
-import { BodyText, Screen, SectionHeader } from '../src/ui/Screen';
-import { MINIMUM_TOUCH_SIZE } from '../src/ui/theme';
-import { createThemedStyles, useAppColors } from '../src/ui/ThemeContext';
+import { speakFrench } from '../../src/audio/audioPlayback';
+import { useSpokenSentencePlayer } from '../../src/audio/useSpokenSentencePlayer';
+import { useSavedWords } from '../../src/dictionary/SavedWordsContext';
+import { germanTexts } from '../../src/i18n/de';
+import { buildVocabularyGroups, countVocabularyEntries, filterSavedWords, type LessonSource, type VocabularyEntry, type WordProgressLabel } from '../../src/library/learnerLibrary';
+import { useLearnerLibrary } from '../../src/library/useLearnerLibrary';
+import type { SavedWord } from '../../src/persistence/savedWordRepository';
+import { useAppConfig } from '../../src/practice/AppConfigContext';
+import { useFontScale } from '../../src/settings/SettingsContext';
+import { AppIcon, type AppIconName } from '../../src/ui/AppIcon';
+import { Text } from '../../src/ui/AppText';
+import { CollapsibleSection } from '../../src/ui/CollapsibleSection';
+import { MarkedSentenceView } from '../../src/ui/MarkedSentenceView';
+import { BodyText, Screen } from '../../src/ui/Screen';
+import { MINIMUM_TOUCH_SIZE } from '../../src/ui/theme';
+import { createThemedStyles, useAppColors } from '../../src/ui/ThemeContext';
 
 const text = germanTexts.library;
 
@@ -31,20 +37,24 @@ export default function VocabularyScreen() {
   const appColors = useAppColors();
   const fontScale = useFontScale();
   const { lessonsInOrder, milestonesByLessonId, boxByItemId, sourceByLessonId, isLoaded } = useLearnerLibrary();
+  const { savedWords, removeWord } = useSavedWords();
   const [searchText, setSearchText] = useState('');
   const allGroups = buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, '');
-  const shownGroups = searchText.trim() === '' ? allGroups : buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, searchText);
+  const isSearching = searchText.trim() !== '';
+  const shownGroups = !isSearching ? allGroups : buildVocabularyGroups(lessonsInOrder, milestonesByLessonId, boxByItemId, searchText);
 
-  if (!isLoaded) return <Screen>{null}</Screen>;
-  if (allGroups.length === 0) {
+  if (!isLoaded) return <Screen isAboveTabBar>{null}</Screen>;
+  if (allGroups.length === 0 && savedWords.length === 0) {
     return (
-      <Screen>
+      <Screen isAboveTabBar>
         <BodyText>{text.vocabularyEmpty}</BodyText>
+        <BodyText isMuted>{text.savedWordsEmpty}</BodyText>
       </Screen>
     );
   }
+  const shownSavedWords = filterSavedWords(savedWords, searchText);
   return (
-    <Screen>
+    <Screen isAboveTabBar>
       <BodyText isMuted>{`${text.vocabularyIntro} ${text.wordCount(countVocabularyEntries(allGroups))}.`}</BodyText>
       <View style={screenStyles.searchRow}>
         <AppIcon iconName="search" iconSize={22} iconColor={appColors.mutedText} />
@@ -59,16 +69,70 @@ export default function VocabularyScreen() {
           style={[screenStyles.searchInput, { fontSize: 18 * fontScale }]}
         />
       </View>
-      {shownGroups.length === 0 ? <BodyText>{text.noSearchResults(searchText.trim())}</BodyText> : null}
+      {isSearching && shownGroups.length === 0 && shownSavedWords.length === 0 ? <BodyText>{text.noSearchResults(searchText.trim())}</BodyText> : null}
+      {savedWords.length === 0 ? <BodyText isMuted>{text.savedWordsEmpty}</BodyText> : null}
+      {shownSavedWords.length > 0 ? (
+        <CollapsibleSection key={`savedWords-${isSearching}`} title={text.savedWordsTitle} detailText={text.wordCount(shownSavedWords.length)} isInitiallyOpen>
+          {shownSavedWords.map((savedWord) => (
+            <SavedWordRow key={savedWord.frenchWord} savedWord={savedWord} onRemove={() => removeWord(savedWord.frenchWord)} />
+          ))}
+        </CollapsibleSection>
+      ) : null}
       {shownGroups.map((vocabularyGroup) => (
-        <View key={vocabularyGroup.situationGerman} style={screenStyles.group}>
-          <SectionHeader iconName="bookmark-outline">{vocabularyGroup.situationGerman}</SectionHeader>
+        // While searching, every group with a match is open.
+        <CollapsibleSection
+          key={`${vocabularyGroup.situationGerman}-${isSearching}`}
+          title={vocabularyGroup.situationGerman}
+          detailText={text.wordCount(vocabularyGroup.entries.length)}
+          isInitiallyOpen={isSearching || allGroups.length === 1}
+        >
           {vocabularyGroup.entries.map((vocabularyEntry) => (
             <WordRow key={vocabularyEntry.vocabularyCard.id} vocabularyEntry={vocabularyEntry} lessonSource={sourceByLessonId.get(vocabularyEntry.lessonId)} />
           ))}
-        </View>
+        </CollapsibleSection>
       ))}
     </Screen>
+  );
+}
+
+/** A word she noted: its meaning, the sentence where she met it, listen and remove. */
+function SavedWordRow({ savedWord, onRemove }: { savedWord: SavedWord; onRemove: () => void }) {
+  const screenStyles = useScreenStyles();
+  const appColors = useAppColors();
+  const { appConfig } = useAppConfig();
+  const { frenchWord, german, foundInSentence } = savedWord;
+  return (
+    <View style={screenStyles.wordRow}>
+      <View style={screenStyles.wordTexts}>
+        <Text selectable style={screenStyles.savedWord} accessibilityLanguage="fr-FR">
+          {frenchWord}
+        </Text>
+        <Text selectable style={screenStyles.german}>
+          {german ?? '–'}
+        </Text>
+        <Text selectable style={screenStyles.foundInSentence} accessibilityLanguage="fr-FR">
+          {foundInSentence}
+        </Text>
+      </View>
+      <View style={screenStyles.audioButtons}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={text.listenWord(frenchWord)}
+          onPress={() => void speakFrench(frenchWord, 'normal', appConfig.voices.claire)}
+          style={({ pressed }) => [screenStyles.audioButton, pressed && screenStyles.audioButtonPressed]}
+        >
+          <AppIcon iconName="volume-high" iconSize={22} iconColor={appColors.primary} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={germanTexts.dictionary.removeWordAccessibility(frenchWord)}
+          onPress={onRemove}
+          style={({ pressed }) => [screenStyles.audioButton, pressed && screenStyles.audioButtonPressed]}
+        >
+          <AppIcon iconName="trash-outline" iconSize={22} iconColor={appColors.primary} />
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -81,7 +145,7 @@ function WordRow({ vocabularyEntry, lessonSource }: { vocabularyEntry: Vocabular
     <View style={screenStyles.wordRow}>
       <View style={screenStyles.wordTexts}>
         <MarkedSentenceView sentence={vocabularyCard.term.sentence} />
-        <Text style={screenStyles.german}>{vocabularyCard.german}</Text>
+        <Text selectable style={screenStyles.german}>{vocabularyCard.german}</Text>
         <View style={screenStyles.labelRow}>
           <AppIcon iconName={PROGRESS_ICON[progressLabel]} iconSize={18} iconColor={labelColor} />
           <Text style={[screenStyles.progressLabel, { color: labelColor }]}>{text.progressLabels[progressLabel]}</Text>
@@ -125,7 +189,6 @@ const useScreenStyles = createThemedStyles((appColors) => ({
     backgroundColor: appColors.cardBackground,
   },
   searchInput: { flex: 1, minHeight: MINIMUM_TOUCH_SIZE, color: appColors.text },
-  group: { gap: 10 },
   wordRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -138,6 +201,8 @@ const useScreenStyles = createThemedStyles((appColors) => ({
   },
   wordTexts: { flex: 1, gap: 4 },
   german: { fontSize: 18, color: appColors.mutedText },
+  savedWord: { fontSize: 19, fontWeight: '700', color: appColors.text },
+  foundInSentence: { fontSize: 17, fontStyle: 'italic', color: appColors.mutedText },
   sourceLabel: { fontSize: 17, color: appColors.mutedText },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   progressLabel: { fontSize: 16, fontWeight: '700' },

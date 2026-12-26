@@ -127,4 +127,17 @@ export const DATABASE_MIGRATIONS: readonly DatabaseMigration[] = [
       );
     `,
   },
+  {
+    // Words she noted herself from the dictionary sheet («Meine gemerkten Wörter»). german is empty for a
+    // word the dictionary does not know; the sentence is where she met the word.
+    version: 4,
+    sql: `
+      CREATE TABLE saved_word (
+        french_word TEXT PRIMARY KEY NOT NULL,
+        german TEXT,
+        found_in_sentence TEXT NOT NULL,
+        saved_at TEXT NOT NULL
+      );
+    `,
+  },
 ];

@@ -76,7 +76,7 @@ export function VocabularyStep({ lesson, cardIndex, onCardIndexChange }: { lesso
               >
                 <View style={vocabularyStyles.card}>
                   <MarkedSentenceView sentence={vocabularyCard.term.sentence} textSize="large" />
-                  <Text style={vocabularyStyles.german}>{vocabularyCard.german}</Text>
+                  <Text selectable style={vocabularyStyles.german}>{vocabularyCard.german}</Text>
                   <ListenButtons spokenSentence={vocabularyCard.term} />
                   <View style={vocabularyStyles.exampleBox}>
                     <Text style={vocabularyStyles.exampleLabel}>{text.exampleLabel}</Text>
